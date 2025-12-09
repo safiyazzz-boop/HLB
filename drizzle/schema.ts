@@ -25,4 +25,37 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const masterclassRegistrations = mysqlTable("masterclass_registrations", {
+  id: int("id").autoincrement().primaryKey(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  masterclassTitle: varchar("masterclassTitle", { length: 255 }).notNull(),
+  masterclassDate: varchar("masterclassDate", { length: 50 }).notNull(),
+  companyName: varchar("companyName", { length: 255 }),
+  companyType: varchar("companyType", { length: 100 }),
+  message: text("message"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type MasterclassRegistration = typeof masterclassRegistrations.$inferSelect;
+export type InsertMasterclassRegistration = typeof masterclassRegistrations.$inferInsert;
+
+export const privateAppointments = mysqlTable("private_appointments", {
+  id: int("id").autoincrement().primaryKey(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  companyName: varchar("companyName", { length: 255 }),
+  companyType: varchar("companyType", { length: 100 }),
+  preferredDate: varchar("preferredDate", { length: 50 }),
+  preferredTime: varchar("preferredTime", { length: 50 }),
+  subject: varchar("subject", { length: 255 }).notNull(),
+  message: text("message"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PrivateAppointment = typeof privateAppointments.$inferSelect;
+export type InsertPrivateAppointment = typeof privateAppointments.$inferInsert;
