@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -120,4 +120,51 @@ export async function getAllPrivateAppointments() {
     return [];
   }
   return db.select().from(privateAppointments);
+}
+
+export async function getAllMasterclasses() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(masterclasses);
+}
+
+export async function getMasterclassById(id: number) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+  const result = await db.select().from(masterclasses).where(eq(masterclasses.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createMasterclassPayment(data: InsertMasterclassPayment) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const result = await db.insert(masterclassPayments).values(data);
+  return result;
+}
+
+export async function getMasterclassPaymentByStripeSessionId(sessionId: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+  const result = await db.select().from(masterclassPayments).where(eq(masterclassPayments.stripeSessionId, sessionId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateMasterclassPaymentStatus(id: number, status: string, paidAt?: Date) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const updateData: any = { status };
+  if (paidAt) {
+    updateData.paidAt = paidAt;
+  }
+  await db.update(masterclassPayments).set(updateData).where(eq(masterclassPayments.id, id));
 }

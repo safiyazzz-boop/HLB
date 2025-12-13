@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -59,3 +59,41 @@ export const privateAppointments = mysqlTable("private_appointments", {
 
 export type PrivateAppointment = typeof privateAppointments.$inferSelect;
 export type InsertPrivateAppointment = typeof privateAppointments.$inferInsert;
+
+export const masterclasses = mysqlTable("masterclasses", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  date: varchar("date", { length: 50 }).notNull(),
+  timeHour: varchar("timeHour", { length: 10 }).notNull(),
+  timeMinute: varchar("timeMinute", { length: 10 }).notNull(),
+  timezone: varchar("timezone", { length: 50 }).default("America/Martinique").notNull(),
+  price: int("price").default(3900).notNull(),
+  maxParticipants: int("maxParticipants"),
+  teamsLink: text("teamsLink"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Masterclass = typeof masterclasses.$inferSelect;
+export type InsertMasterclass = typeof masterclasses.$inferInsert;
+
+export const masterclassPayments = mysqlTable("masterclass_payments", {
+  id: int("id").autoincrement().primaryKey(),
+  masterclassId: int("masterclassId").notNull(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  companyName: varchar("companyName", { length: 255 }),
+  companyType: varchar("companyType", { length: 100 }),
+  stripePaymentId: varchar("stripePaymentId", { length: 255 }).notNull(),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }).notNull(),
+  amount: int("amount").notNull(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(),
+  teamsLinkSent: tinyint("teamsLinkSent").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  paidAt: timestamp("paidAt"),
+});
+
+export type MasterclassPayment = typeof masterclassPayments.$inferSelect;
+export type InsertMasterclassPayment = typeof masterclassPayments.$inferInsert;
