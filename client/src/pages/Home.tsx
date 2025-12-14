@@ -324,10 +324,11 @@ J’ai construit des projets, traversé différentes phases de développement et
       {/* Signature Section */}
       <section className="py-20 bg-white text-center">
         <div className="container max-w-3xl">
-          <div className="border-l-4 border-[#004c85] pl-8 py-8">
-            <p className="text-4xl font-bold text-[#004c85] leading-relaxed italic">
-              « J'aide les entrepreneurs à créer plus de valeur<br />
-              en utilisant leur argent de façon stratégique. »
+          <div className="flex flex-col items-center">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-24 w-auto mb-8" />
+            <p className="text-5xl font-bold text-[#004c85] leading-relaxed" style={{ fontFamily: 'Playfair Display, serif' }}>
+              J'aide les entrepreneur.e.s à créer plus de valeur<br />
+              en utilisant leur argent de façon stratégique.
             </p>
           </div>
         </div>
@@ -338,9 +339,9 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <img src="/logo.png" alt="High Level Business" className="h-20 w-auto mb-4" />
+              <img src="/logo.png" alt="High Level Business" className="h-32 w-auto mb-4" />
               <p className="text-blue-100">
-                Conseil en optimisation fiscale et financement d'entreprise pour entrepreneurs.
+                Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s.
               </p>
             </div>
             <div>
