@@ -326,7 +326,7 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container max-w-3xl">
           <div className="flex flex-col items-center">
             <img src="/quotes-orange.png" alt="Guillemets" className="h-24 w-auto mb-8" />
-            <p className="text-5xl font-bold text-[#004c85] leading-relaxed" style={{ fontFamily: 'Playfair Display, serif' }}>
+            <p className="text-5xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
               J'aide les entrepreneur.e.s à créer plus de valeur<br />
               en utilisant leur argent de façon stratégique.
             </p>
