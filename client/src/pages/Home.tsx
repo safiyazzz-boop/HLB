@@ -15,13 +15,11 @@ export default function Home() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
-  const [contactForm, setContactForm] = useState({
-    fullName: "",
-    phone: "",
-    email: "",
-    message: "",
-  });
+  const [contactForm, setContactForm] = useState({ fullName: "", phone: "", email: "", message: "" });
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [showEbookModal, setShowEbookModal] = useState(false);
+  const [ebookEmail, setEbookEmail] = useState("");
+  const [ebookSubmitted, setEbookSubmitted] = useState(false);
 
   const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
 
@@ -48,6 +46,25 @@ export default function Home() {
   };
 
   const contactMutation = trpc.email.sendContact.useMutation();
+  const ebookMutation = trpc.email.sendNewsletter.useMutation();
+
+  const handleEbookSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (ebookEmail.trim()) {
+      try {
+        await ebookMutation.mutateAsync({ email: ebookEmail });
+        setEbookSubmitted(true);
+        setEbookEmail("");
+        setTimeout(() => {
+          setEbookSubmitted(false);
+          setShowEbookModal(false);
+        }, 2000);
+      } catch (error) {
+        console.error("Ebook error:", error);
+        alert("Erreur lors de la demande d'ebook. Veuillez réessayer.");
+      }
+    }
+  };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -352,13 +369,13 @@ Chaque masterclass est indépendante et coûte 49 € HT.
               <p className="text-green-100 text-lg mb-8">
                 Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale et la transition de statut.
               </p>
-              <a
-                href="mailto:info@highlevel.business?subject=Demande%20d'ebook%20-%20D'entrepreneur%20individuel%20à%20EARL%20ou%20SASU"
+              <button
+                onClick={() => setShowEbookModal(true)}
                 className="inline-flex items-center gap-2 bg-white text-[#379a00] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition"
               >
                 <BookOpen className="w-5 h-5" />
                 Télécharger l'ebook
-              </a>
+              </button>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
@@ -452,6 +469,55 @@ Chaque masterclass est indépendante et coûte 49 € HT.
           onOpenChange={setShowPaymentModal}
           masterclass={selectedMasterclass}
         />
+      )}
+
+      {/* Ebook Modal */}
+      {showEbookModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md mx-4 border-0 shadow-2xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#379a00] to-[#5ac900] text-white">
+              <CardTitle>Télécharger l'ebook</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              {ebookSubmitted ? (
+                <div className="text-center py-8">
+                  <p className="text-green-600 font-semibold mb-2">Merci !</p>
+                  <p className="text-gray-600 text-sm">L'ebook a été envoyé à votre adresse email.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleEbookSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Votre adresse email *</label>
+                    <input
+                      type="email"
+                      value={ebookEmail}
+                      onChange={(e) => setEbookEmail(e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#379a00]"
+                      placeholder="votre@email.com"
+                      required
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500">Nous ne partagerons jamais votre email avec des tiers.</p>
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-[#379a00] hover:bg-[#5ac900] text-white"
+                    >
+                      Recevoir l'ebook
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => setShowEbookModal(false)}
+                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800"
+                    >
+                      Fermer
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {/* Contact Modal */}
