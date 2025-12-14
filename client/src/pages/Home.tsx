@@ -35,7 +35,7 @@ export default function Home() {
     },
     {
       question: "Comment fonctionne le paiement des masterclass ?",
-      answer: "Les masterclass coûtent 39€ chacune. Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
+      answer: "Les masterclass coûtent 49€ chacune. Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
     },
     {
       question: "Puis-je assister à plusieurs masterclass ?",
@@ -189,7 +189,7 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Participez à nos masterclass exclusives en visio (Teams) pour approfondir vos connaissances. Chaque masterclass coûte 39€.
+            Participez à nos masterclass exclusives en visio (Teams) pour approfondir vos connaissances. Chaque masterclass coûte 49€.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
@@ -312,6 +312,16 @@ J’ai construit des projets, traversé différentes phases de développement et
           >
             Prendre rendez-vous maintenant
           </Button>
+        </div>
+      </section>
+
+      {/* Signature Section */}
+      <section className="py-20 bg-white text-center">
+        <div className="container max-w-3xl">
+          <p className="text-3xl font-bold text-[#004c85] leading-relaxed">
+            J'aide les entrepreneurs à créer plus de valeur<br />
+            en utilisant leur argent de façon stratégique.
+          </p>
         </div>
       </section>
 
