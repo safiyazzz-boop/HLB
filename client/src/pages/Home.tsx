@@ -339,7 +339,7 @@ J'ai construit des projets, traversé différentes phases de développement et a
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <img src="/logo-white.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
               <p className="text-blue-100">
                 Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s.
               </p>
