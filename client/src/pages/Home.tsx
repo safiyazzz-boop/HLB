@@ -148,9 +148,7 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Votre entreprise gagne de l'argent.
-                <br />
-                Mais est-ce qu'elle travaille vraiment pour vous ?
+                Entrepreneurs DOM : maîtrisez statut, charges, rémunération et financement de votre entreprise
               </h1>
               <p className="text-xl mb-8 text-blue-100">
                 J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir. Optimisez votre fiscalité en Martinique, Guadeloupe et Guyane.
@@ -213,7 +211,7 @@ export default function Home() {
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
               <p className="text-gray-700 text-lg mb-4 italic text-[#004c85] font-semibold">
-                Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.
+                Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, pas une source de pression.
               </p>
               <p className="text-gray-700 text-lg mb-4">
                 Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008. Spécialiste en optimisation fiscale, structure juridique d'entreprise et financement privé pour les entrepreneur.e.s afro-cariibéens et les femmes entrepreneurs. J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
@@ -225,8 +223,7 @@ export default function Home() {
                 J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                Aujourd’hui, je transmets l’essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
-Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s en Martinique, Guadeloupe et Guyane à maîttriser leur statut entreprise (EI/EURL/SARL), optimiser leur fiscalité outre-mer, gérer leur trésorerie et accéder au financement privé. Une éducation business encore peu diffusée localement, des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
