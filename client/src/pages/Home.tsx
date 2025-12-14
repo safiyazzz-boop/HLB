@@ -335,35 +335,37 @@ J'ai construit des projets, traversé différentes phases de développement et a
       </section>
 
       {/* Footer */}
-      <footer className="bg-gradient-to-r from-[#f5f5f5] to-[#fafafa] text-gray-800 py-12 border-t-4 border-[#fc8200]">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            <div className="flex flex-col items-start">
-              <div className="bg-gradient-to-br from-[#fc8200] to-[#fdb800] p-3 rounded-lg mb-4">
-                <img src="/logo.png" alt="High Level Business" className="h-32 w-auto" />
-              </div>
-              <p className="text-gray-700 font-medium">
-                Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4 text-[#004c85]">Contact</h4>
-              <ul className="space-y-2 text-gray-700">
-                <li>Email: <a href="mailto:info@highlevel.business" className="hover:text-[#fc8200] font-medium transition">info@highlevel.business</a></li>
-                <li>Tél: <a href="tel:+33749028341" className="hover:text-[#fc8200] font-medium transition">+33 7 49 02 83 41</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4 text-[#004c85]">Navigation</h4>
-              <ul className="space-y-2 text-gray-700">
-                <li><a href="#services" className="hover:text-[#fc8200] transition">Services</a></li>
-                <li><a href="#masterclass" className="hover:text-[#fc8200] transition">Masterclass</a></li>
-                <li><a href="#faq" className="hover:text-[#fc8200] transition">FAQ</a></li>
-              </ul>
-            </div>
+      <footer className="bg-[#004c85] text-white">
+        <div className="flex">
+          {/* Left section: White background with logo (1/4) */}
+          <div className="w-1/4 bg-white text-gray-800 py-12 px-8 flex flex-col items-start justify-center">
+            <img src="/logo.png" alt="High Level Business" className="h-24 w-auto mb-4" />
+            <p className="text-gray-700 text-sm font-medium leading-relaxed">
+              Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s.
+            </p>
           </div>
-          <div className="border-t border-gray-300 pt-8 text-center text-gray-600">
-            <p>&copy; 2025 High Level Business. Tous droits réservés.</p>
+          {/* Right section: Dark blue background with contact and navigation (3/4) */}
+          <div className="w-3/4 py-12 px-12">
+            <div className="grid grid-cols-2 gap-12">
+              <div>
+                <h4 className="font-semibold mb-4 text-white">Contact</h4>
+                <ul className="space-y-2 text-blue-100">
+                  <li>Email: <a href="mailto:info@highlevel.business" className="hover:text-white transition">info@highlevel.business</a></li>
+                  <li>Tél: <a href="tel:+33749028341" className="hover:text-white transition">+33 7 49 02 83 41</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-4 text-white">Navigation</h4>
+                <ul className="space-y-2 text-blue-100">
+                  <li><a href="#services" className="hover:text-white transition">Services</a></li>
+                  <li><a href="#masterclass" className="hover:text-white transition">Masterclass</a></li>
+                  <li><a href="#faq" className="hover:text-white transition">FAQ</a></li>
+                </ul>
+              </div>
+            </div>
+            <div className="border-t border-blue-400 mt-8 pt-8 text-center text-blue-100">
+              <p>&copy; 2025 High Level Business. Tous droits réservés.</p>
+            </div>
           </div>
         </div>
       </footer>
