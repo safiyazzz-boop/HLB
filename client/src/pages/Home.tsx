@@ -170,7 +170,7 @@ export default function Home() {
             </div>
           </div>
           <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.jpg" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+            <img src="/hero-entrepreneur-woman-enhanced.png" alt="Femme entrepreneur stressée au bureau avec ordinateur et calculatrice" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
