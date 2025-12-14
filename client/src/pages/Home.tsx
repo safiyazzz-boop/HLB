@@ -103,8 +103,8 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
               <p className="text-gray-700 text-lg mb-4">
-                Je suis entrepreneure depuis 2008.
-J’ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
+                Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008.
+J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
               </p>
               <p className="text-gray-700 text-lg mb-4">
                 Chaque étape m’a permis d’affiner ma compréhension des mécanismes clés d’une entreprise : structure juridique, trésorerie, rémunération et financement.
