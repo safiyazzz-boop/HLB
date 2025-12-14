@@ -87,7 +87,7 @@ export default function Home() {
   const faqItems = [
     {
       question: "Qui suis-je et quelle est mon expérience ?",
-      answer: "Je suis entrepreneure depuis 2008. J'ai connu des faillites comme des succès, ce qui m'a permis d'acquérir une expérience unique. J'ai expérimenté tous les types de financement : subventions et levées de fonds. Je suis graduée du Founder Institute, du VC Lab, et d'un executive MBA. J'ai accompagné une trentaine d'entreprises martiniquaises à changer d'échelle.",
+      answer: "Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.\n\nJ'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.\n\nAujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.\n\nLes conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.",
     },
     {
       question: "Pourquoi changer de statut fiscal ?",
