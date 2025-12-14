@@ -239,10 +239,10 @@ J'ai construit des projets, traversé différentes phases de développement et a
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 mb-4">
-                  Vous êtes entrepreneur.e individuel.le, en EURL ou SARL et vous payez trop d'impôts ? Vous vous posez des questions sur votre statut ?
+                  Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
                 <p className="text-gray-600">
-                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération et vos charges, et à planifier votre succession.
+                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération (parfois sans salaire), à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
               </CardContent>
             </Card>
@@ -257,10 +257,10 @@ J'ai construit des projets, traversé différentes phases de développement et a
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 mb-4">
-                  Vous souhaitez comprendre comment fonctionnent les levées de fonds et les mécanismes du financement privé ?
+                  Vous souhaitez comprendre comment fonctionnent réellement les levées de fonds et le financement privé ?
                 </p>
                 <p className="text-gray-600">
-                  Je vous explique les rôles des business angels, des fonds d'investissement, et comment préparer votre levée de fonds.
+                  Je vous explique les rôles des business angels et des fonds, les règles du jeu, et surtout quand lever des fonds… ou ne pas le faire.
                 </p>
               </CardContent>
             </Card>
@@ -273,7 +273,8 @@ J'ai construit des projets, traversé différentes phases de développement et a
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Participez à nos masterclass exclusives en visio (Teams) pour approfondir vos connaissances. Chaque masterclass coûte 49€ HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
+Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
