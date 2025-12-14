@@ -225,7 +225,8 @@ export default function Home() {
                 J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s en Martinique, Guadeloupe et Guyane à maîttriser leur statut entreprise (EI/EURL/SARL), optimiser leur fiscalité outre-mer, gérer leur trésorerie et accéder au financement privé. Une éducation business encore peu diffusée localement, des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                Aujourd’hui, je transmets l’essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
+Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
