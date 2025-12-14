@@ -35,6 +35,12 @@ export default function Home() {
     if (newsletterEmail.trim()) {
       try {
         await newsletterMutation.mutateAsync({ email: newsletterEmail });
+        // Track newsletter signup in Google Analytics
+        if ((window as any).gtag) {
+          (window as any).gtag('event', 'newsletter_signup', {
+            email_domain: newsletterEmail.split('@')[1],
+          });
+        }
         setNewsletterSubmitted(true);
         setNewsletterEmail("");
         setTimeout(() => setNewsletterSubmitted(false), 3000);
@@ -53,6 +59,13 @@ export default function Home() {
     if (ebookEmail.trim()) {
       try {
         await ebookMutation.mutateAsync({ email: ebookEmail });
+        // Track ebook download in Google Analytics
+        if ((window as any).gtag) {
+          (window as any).gtag('event', 'ebook_download', {
+            email_domain: ebookEmail.split('@')[1],
+            ebook_title: 'D\'entrepreneur individuel à EARL ou SASU',
+          });
+        }
         setEbookSubmitted(true);
         setEbookEmail("");
         setTimeout(() => {
