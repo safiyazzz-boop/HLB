@@ -148,13 +148,10 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Votre entreprise gagne de l'argent.
-                <br />
-                Mais est-ce qu'elle travaille vraiment pour vous ?
+                Entrepreneurs DOM : maîtrisez statut, charges, rémunération et financement de votre entreprise
               </h1>
               <p className="text-xl mb-8 text-blue-100">
-                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL
-à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
+                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir. Optimisez votre fiscalité en Martinique, Guadeloupe et Guyane.
               </p>
               <div className="flex gap-4">
                 <Button
@@ -217,8 +214,7 @@ export default function Home() {
                 Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, pas une source de pression.
               </p>
               <p className="text-gray-700 text-lg mb-4">
-                Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008.
-J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
+                Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008. Spécialiste en optimisation fiscale, structure juridique d'entreprise et financement privé pour les entrepreneur.e.s afro-cariibéens et les femmes entrepreneurs. J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
               </p>
               <p className="text-gray-700 text-lg mb-4">
                 J’ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m’a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
@@ -227,8 +223,7 @@ J'ai construit des projets, traversé différentes phases de développement et a
                 J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                Aujourd’hui, je transmets l’essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
-Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s en Martinique, Guadeloupe et Guyane à maîttriser leur statut entreprise (EI/EURL/SARL), optimiser leur fiscalité outre-mer, gérer leur trésorerie et accéder au financement privé. Une éducation business encore peu diffusée localement, des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
@@ -262,7 +257,7 @@ Des conseils qui peuvent faire gagner des mois, parfois des années, et changer 
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Je vous aide à naviguer les deux défis majeurs des entrepreneur.e.s : optimiser votre fiscalité et accéder aux financements.
+            Je vous aide à naviguer les deux défis majeurs des entrepreneur.e.s : optimiser votre fiscalité en Martinique, Guadeloupe et Guyane, et accéder aux financements privés. Maîtrisez votre structure juridique, vos charges et votre rémunération.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -322,8 +317,7 @@ Des conseils qui peuvent faire gagner des mois, parfois des années, et changer 
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
-Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider. Apprenez l'éducation business, l'optimisation fiscale, la gestion de trésorerie et le financement privé pour entrepreneurs DOM. Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
@@ -399,7 +393,7 @@ Chaque masterclass est indépendante et coûte 49 € HT.
             <div>
               <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
-                Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale et la transition de statut.
+                Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale, la gestion de trésorerie et la transition de statut entreprise (EI/EURL/SARL) pour entrepreneurs DOM.
               </p>
               <button
                 onClick={() => setShowEbookModal(true)}
@@ -412,7 +406,7 @@ Chaque masterclass est indépendante et coûte 49 € HT.
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
               <p className="text-gray-600 mb-6">
-                Un guide complet pour comprendre les différences entre les statuts et faire le bon choix pour votre entreprise.
+                Un guide complet pour comprendre les différences entre les statuts entreprise (EI/EURL/SARL/SASU), optimiser votre fiscalité et faire le bon choix pour votre rémunération et votre trésorerie.
               </p>
               <ul className="space-y-3 text-gray-700">
                 <li className="flex items-center gap-2">
@@ -436,9 +430,9 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       {/* CTA Section */}
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Prêt à optimiser votre situation ?</h2>
+          <h2 className="text-4xl font-bold text-white mb-6">Prêt à optimiser votre situation fiscale et votre rémunération ?</h2>
           <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            Prenez un rendez-vous privé pour discuter de votre situation spécifique et découvrir comment je peux vous aider.
+            Prenez un rendez-vous privé pour discuter de votre statut entreprise, de votre fiscalité en Martinique, Guadeloupe ou Guyane, et découvrir comment je peux vous aider à optimiser votre trésorerie et votre financement.
           </p>
           <Button
             onClick={() => setShowAppointmentModal(true)}
