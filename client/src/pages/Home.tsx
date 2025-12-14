@@ -278,9 +278,15 @@ Des conseils qui peuvent faire gagner des mois, parfois des années, et changer 
                 <p className="text-gray-600 mb-4">
                   Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
-                <p className="text-gray-600">
+                <p className="text-gray-600 mb-6">
                   Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération (parfois sans salaire), à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
+                <Button
+                  onClick={() => setShowAppointmentPaymentModal(true)}
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
+                >
+                  Prendre rendez-vous
+                </Button>
               </CardContent>
             </Card>
 
@@ -296,9 +302,15 @@ Des conseils qui peuvent faire gagner des mois, parfois des années, et changer 
                 <p className="text-gray-600 mb-4">
                   Vous souhaitez comprendre comment fonctionnent réellement les levées de fonds et le financement privé ?
                 </p>
-                <p className="text-gray-600">
+                <p className="text-gray-600 mb-6">
                   Je vous explique les rôles des business angels et des fonds, les règles du jeu, et surtout quand lever des fonds… ou ne pas le faire.
                 </p>
+                <Button
+                  onClick={() => setShowAppointmentPaymentModal(true)}
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
+                >
+                  Prendre rendez-vous
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -456,13 +468,14 @@ Chaque masterclass est indépendante et coûte 49 € HT.
             <div>
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
               <p className="text-blue-100">
-                Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s.
+                Prendre le temps d’optimiser son business peut changer toute une trajectoire.
               </p>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-blue-100">
                 <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
+                <li><button onClick={() => setShowAppointmentPaymentModal(true)} className="hover:text-white cursor-pointer">Prendre rendez-vous</button></li>
                 <li>Tél: <a href="tel:+33749028341" className="hover:text-white">+33 7 49 02 83 41</a></li>
               </ul>
             </div>
