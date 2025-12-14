@@ -202,11 +202,11 @@ J'ai construit des projets, traversé différentes phases de développement et a
           <div className="grid grid-cols-1 gap-8">
             {masterclasses.map((masterclass: any) => (
               <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
+                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-10">
                   <div className="flex justify-between items-start gap-8">
                     <div className="flex-1">
-                      <CardTitle className="text-2xl text-white mb-4">{masterclass.title}</CardTitle>
-                      <div className="flex items-center gap-4 text-blue-100">
+                      <CardTitle className="text-2xl text-white mb-2">{masterclass.title}</CardTitle>
+                      <div className="flex items-center gap-4 text-blue-100 text-sm">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4" />
                           <span>{new Date(masterclass.date).toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
