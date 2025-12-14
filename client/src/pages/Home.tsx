@@ -148,7 +148,8 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Entrepreneurs DOM : maîtrisez statut, charges, rémunération et financement de votre entreprise
+                Votre entreprise gagne de l'argent.
+Mais est-ce qu'elle travaille vraiment pour vous ?
               </h1>
               <p className="text-xl mb-8 text-blue-100">
                 J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir. Optimisez votre fiscalité en Martinique, Guadeloupe et Guyane.
