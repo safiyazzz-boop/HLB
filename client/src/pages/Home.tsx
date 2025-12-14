@@ -2,12 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import MasterclassModal from "@/components/MasterclassModal";
 import AppointmentModal from "@/components/AppointmentModal";
 import { trpc } from "@/lib/trpc";
 import MasterclassPaymentModal from "@/components/MasterclassPaymentModal";
 
 export default function Home() {
+  const [, setLocation] = useLocation();
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
@@ -71,6 +73,7 @@ export default function Home() {
         setTimeout(() => {
           setEbookSubmitted(false);
           setShowEbookModal(false);
+          setLocation("/ebook-thank-you");
         }, 2000);
       } catch (error) {
         console.error("Ebook error:", error);
