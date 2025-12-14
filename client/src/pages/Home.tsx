@@ -328,8 +328,7 @@ J'ai construit des projets, traversé différentes phases de développement et a
           <div className="flex items-start justify-center gap-6">
             <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
             <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              J'aide les entrepreneur.e.s à créer plus de valeur<br />
-              en utilisant leur argent de façon stratégique.
+              J'aide les entrepreneur.e.s à créer plus de valeur en utilisant leur argent de façon stratégique.
             </p>
           </div>
         </div>
