@@ -30,26 +30,40 @@ export default function Home() {
     setShowPaymentModal(true);
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const newsletterMutation = trpc.email.sendNewsletter.useMutation();
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newsletterEmail.trim()) {
-      console.log("Newsletter signup:", newsletterEmail);
-      setNewsletterSubmitted(true);
-      setNewsletterEmail("");
-      setTimeout(() => setNewsletterSubmitted(false), 3000);
+      try {
+        await newsletterMutation.mutateAsync({ email: newsletterEmail });
+        setNewsletterSubmitted(true);
+        setNewsletterEmail("");
+        setTimeout(() => setNewsletterSubmitted(false), 3000);
+      } catch (error) {
+        console.error("Newsletter error:", error);
+        alert("Erreur lors de l'inscription. Veuillez réessayer.");
+      }
     }
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const contactMutation = trpc.email.sendContact.useMutation();
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (contactForm.fullName.trim() && contactForm.email.trim() && contactForm.message.trim()) {
-      console.log("Contact form:", contactForm);
-      setContactSubmitted(true);
-      setContactForm({ fullName: "", phone: "", email: "", message: "" });
-      setTimeout(() => {
-        setContactSubmitted(false);
-        setShowContactModal(false);
-      }, 2000);
+      try {
+        await contactMutation.mutateAsync(contactForm);
+        setContactSubmitted(true);
+        setContactForm({ fullName: "", phone: "", email: "", message: "" });
+        setTimeout(() => {
+          setContactSubmitted(false);
+          setShowContactModal(false);
+        }, 2000);
+      } catch (error) {
+        console.error("Contact error:", error);
+        alert("Erreur lors de l'envoi du message. Veuillez réessayer.");
+      }
     }
   };
 

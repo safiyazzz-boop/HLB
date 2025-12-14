@@ -1,11 +1,12 @@
-import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import Stripe from "stripe";
+import sgMail from "@sendgrid/mail";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -52,15 +53,15 @@ export const appRouter = router({
       }),
 
     list: publicProcedure.query(async () => {
-      const masterclasses = await getAllMasterclasses();
-      return masterclasses || [];
+      return await getAllMasterclasses();
     }),
 
     getById: publicProcedure
-      .input(z.object({ id: z.number() }))
+      .input(z.object({
+        id: z.number(),
+      }))
       .query(async ({ input }) => {
-        const masterclass = await getMasterclassById(input.id);
-        return masterclass;
+        return await getMasterclassById(input.id);
       }),
 
     createCheckoutSession: publicProcedure
@@ -74,27 +75,26 @@ export const appRouter = router({
         companyType: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
+        const stripeClient = getStripe();
+        if (!stripeClient) {
+          throw new Error("Stripe not configured");
+        }
+
         const masterclass = await getMasterclassById(input.masterclassId);
         if (!masterclass) {
           throw new Error("Masterclass not found");
         }
 
-        const stripeInstance = getStripe();
-        if (!stripeInstance) {
-          throw new Error("Stripe is not configured");
-        }
-
-        const session = await stripeInstance.checkout.sessions.create({
-          payment_method_types: ["card"],
+        const session = await stripeClient.checkout.sessions.create({
           line_items: [
             {
               price_data: {
                 currency: "eur",
                 product_data: {
                   name: masterclass.title,
-                  description: masterclass.description || undefined,
+                  description: masterclass.description,
                 },
-                unit_amount: masterclass.price,
+                unit_amount: Math.round(masterclass.price * 100),
               },
               quantity: 1,
             },
@@ -113,7 +113,6 @@ export const appRouter = router({
           },
         });
 
-        // Store payment record
         await createMasterclassPayment({
           masterclassId: input.masterclassId,
           firstName: input.firstName,
@@ -153,6 +152,77 @@ export const appRouter = router({
           content: `${input.firstName} ${input.lastName} (${input.email}) a demande un rendez-vous prive. Sujet: ${input.subject}`,
         });
         return { success: true };
+      }),
+  }),
+
+  email: router({
+    sendNewsletter: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          await sgMail.send({
+            to: "direction@highlevel.business",
+            from: "noreply@highlevel.business",
+            subject: "Nouvelle inscription newsletter",
+            html: `<p>Un nouveau visiteur s'est inscrit a la newsletter:</p><p><strong>${input.email}</strong></p>`,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: "Bienvenue dans notre newsletter",
+            html: `<p>Merci de votre inscription a notre newsletter!</p><p>Vous recevrez nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.</p>`,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("SendGrid error:", error);
+          throw new Error("Failed to send newsletter email");
+        }
+      }),
+
+    sendContact: publicProcedure
+      .input(z.object({
+        fullName: z.string().min(1),
+        phone: z.string().optional(),
+        email: z.string().email(),
+        message: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          await sgMail.send({
+            to: "direction@highlevel.business",
+            from: "noreply@highlevel.business",
+            subject: `Nouveau message de contact de ${input.fullName}`,
+            html: `<p><strong>Nom:</strong> ${input.fullName}</p><p><strong>Email:</strong> ${input.email}</p>${input.phone ? `<p><strong>Telephone:</strong> ${input.phone}</p>` : ""}<p><strong>Message:</strong></p><p>${input.message.replace(/\n/g, "<br>")}</p>`,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: "Nous avons recu votre message",
+            html: `<p>Bonjour ${input.fullName},</p><p>Merci de nous avoir contacte. Nous vous recontacterons tres bientot.</p>`,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("SendGrid error:", error);
+          throw new Error("Failed to send contact email");
+        }
       }),
   }),
 });
