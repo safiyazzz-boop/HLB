@@ -23,7 +23,7 @@ export default function Home() {
   const faqItems = [
     {
       question: "Qui suis-je et quelle est mon expérience ?",
-      answer: "Je suis entrepreneur depuis 2008. J'ai connu des faillites comme des succès, ce qui m'a permis d'acquérir une expérience unique. J'ai expérimenté tous les types de financement : subventions et levées de fonds. Je suis graduée du Founder Institute, du VC Lab, et d'un executive MBA. J'ai accompagné une trentaine d'entreprises martiniquaises à changer d'échelle.",
+      answer: "Je suis entrepreneure depuis 2008. J'ai connu des faillites comme des succès, ce qui m'a permis d'acquérir une expérience unique. J'ai expérimenté tous les types de financement : subventions et levées de fonds. Je suis graduée du Founder Institute, du VC Lab, et d'un executive MBA. J'ai accompagné une trentaine d'entreprises martiniquaises à changer d'échelle.",
     },
     {
       question: "Pourquoi changer de statut fiscal ?",
@@ -66,10 +66,10 @@ export default function Home() {
         <div className="container">
           <div className="max-w-3xl">
             <h1 className="text-6xl font-bold mb-6 leading-tight">
-              Vous êtes entrepreneur et vous payez trop d’impôts sans vraiment vous payer ?
+              Vous êtes entrepreneur.e et vous payez trop d'impôts sans vraiment vous payer ?
             </h1>
             <p className="text-xl mb-8 text-blue-100">
-              J’aide les entrepreneurs en entreprise individuelle, EURL ou SARL
+              J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL
 à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
             </p>
             <div className="flex gap-4">
@@ -107,7 +107,7 @@ J’ai construit des projets, traversé différentes phases de développement et
                 J'ai expérimenté les subventions, le financement privé et les levées de fonds, en complétant cette expérience de terrain par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                Aujourd'hui, je partage l'essentiel de ces apprentissages pour aider les entrepreneurs martiniquais à démarrer avec le bon statut, à préserver leur trésorerie dès le départ et à mieux comprendre les mécanismes du financement privé.
+                Aujourd'hui, je partage l'essentiel de ces apprentissages pour aider les entrepreneur.e.s à démarrer avec le bon statut, à préserver leur trésorerie dès le départ et à mieux comprendre les mécanismes du financement privé.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
@@ -124,7 +124,7 @@ J’ai construit des projets, traversé différentes phases de développement et
                 </div>
                 <div>
                   <div className="text-4xl font-bold mb-2">30+</div>
-                  <p className="text-blue-100">Entreprises martiniquaises accompagnées</p>
+                  <p className="text-blue-100">Entreprises accompagnées</p>
                 </div>
                 <div>
                   <div className="text-4xl font-bold mb-2">3</div>
@@ -141,7 +141,7 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Je vous aide à naviguer les deux défis majeurs des entrepreneurs : optimiser votre fiscalité et accéder aux financements.
+            Je vous aide à naviguer les deux défis majeurs des entrepreneur.e.s : optimiser votre fiscalité et accéder aux financements.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -155,7 +155,7 @@ J’ai construit des projets, traversé différentes phases de développement et
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 mb-4">
-                  Vous êtes entrepreneur individuel, en EURL ou SARL et vous payez trop d'impôts ? Vous vous posez des questions sur votre statut ?
+                  Vous êtes entrepreneur.e individuel.le, en EURL ou SARL et vous payez trop d'impôts ? Vous vous posez des questions sur votre statut ?
                 </p>
                 <p className="text-gray-600">
                   Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération et vos charges, et à planifier votre succession.
