@@ -12,12 +12,45 @@ export default function Home() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [contactForm, setContactForm] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+  const [contactSubmitted, setContactSubmitted] = useState(false);
 
   const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
 
   const handleMasterclassClick = (masterclass: any) => {
     setSelectedMasterclass(masterclass);
     setShowPaymentModal(true);
+  };
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newsletterEmail.trim()) {
+      console.log("Newsletter signup:", newsletterEmail);
+      setNewsletterSubmitted(true);
+      setNewsletterEmail("");
+      setTimeout(() => setNewsletterSubmitted(false), 3000);
+    }
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (contactForm.fullName.trim() && contactForm.email.trim() && contactForm.message.trim()) {
+      console.log("Contact form:", contactForm);
+      setContactSubmitted(true);
+      setContactForm({ fullName: "", phone: "", email: "", message: "" });
+      setTimeout(() => {
+        setContactSubmitted(false);
+        setShowContactModal(false);
+      }, 2000);
+    }
   };
 
   const faqItems = [
@@ -56,6 +89,7 @@ export default function Home() {
             <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Masterclass</a>
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">À propos</a>
             <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">FAQ</a>
+            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium cursor-pointer">Contact</button>
             <a href="tel:+33749028341" className="text-[#004c85] font-semibold text-sm">+33 7 49 02 83 41</a>
           </div>
         </div>
@@ -94,6 +128,35 @@ export default function Home() {
           <div className="w-1/3 h-screen hidden md:block">
             <img src="/hero-entrepreneur.jpg" alt="Entrepreneur stresse" className="w-full h-full object-cover" />
           </div>
+        </div>
+      </section>
+
+      {/* Newsletter Section */}
+      <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-16">
+        <div className="container max-w-2xl">
+          <h2 className="text-3xl font-bold mb-4 text-center">Restez informé.e</h2>
+          <p className="text-blue-100 text-center mb-8">
+            Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
+          </p>
+          <form onSubmit={handleNewsletterSubmit} className="flex gap-3">
+            <input
+              type="email"
+              placeholder="Votre adresse email"
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              className="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+              required
+            />
+            <Button
+              type="submit"
+              className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap"
+            >
+              S'inscrire
+            </Button>
+          </form>
+          {newsletterSubmitted && (
+            <p className="text-center text-blue-100 mt-4">Merci ! Verifiez votre email pour confirmer votre inscription.</p>
+          )}
         </div>
       </section>
 
@@ -347,7 +410,7 @@ J'ai construit des projets, traversé différentes phases de développement et a
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-blue-100">
-                <li>Email: <a href="mailto:info@highlevel.business" className="hover:text-white">info@highlevel.business</a></li>
+                <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
                 <li>Tél: <a href="tel:+33749028341" className="hover:text-white">+33 7 49 02 83 41</a></li>
               </ul>
             </div>
@@ -374,6 +437,86 @@ J'ai construit des projets, traversé différentes phases de développement et a
           onOpenChange={setShowPaymentModal}
           masterclass={selectedMasterclass}
         />
+      )}
+
+      {/* Contact Modal */}
+      {showContactModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md mx-4 border-0 shadow-2xl">
+            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-t-lg">
+              <CardTitle>Envoyer un message</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              {contactSubmitted ? (
+                <div className="text-center py-8">
+                  <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
+                  <p className="text-gray-600 text-sm">Nous vous recontacterons très bientôt.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleContactSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+                    <input
+                      type="text"
+                      value={contactForm.fullName}
+                      onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                      placeholder="Votre nom"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+                    <input
+                      type="tel"
+                      value={contactForm.phone}
+                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                      placeholder="Votre téléphone"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                    <input
+                      type="email"
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                      placeholder="Votre email"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Message *</label>
+                    <textarea
+                      value={contactForm.message}
+                      onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea] resize-none"
+                      placeholder="Votre message"
+                      rows={4}
+                      required
+                    />
+                  </div>
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white"
+                    >
+                      Envoyer
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => setShowContactModal(false)}
+                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800"
+                    >
+                      Fermer
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );
