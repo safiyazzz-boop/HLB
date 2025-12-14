@@ -202,7 +202,7 @@ J'ai construit des projets, traversé différentes phases de développement et a
           <div className="grid grid-cols-1 gap-8">
             {masterclasses.map((masterclass: any) => (
               <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-10">
+                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-6">
                   <div className="flex justify-between items-start gap-8">
                     <div className="flex-1">
                       <CardTitle className="text-2xl text-white mb-2">{masterclass.title}</CardTitle>
