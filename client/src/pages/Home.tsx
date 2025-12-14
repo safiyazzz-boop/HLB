@@ -269,9 +269,9 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-6 text-white">Ressources Gratuites</h2>
+              <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
-                Téléchargez notre ebook gratuit pour approfondir vos connaissances sur l'optimisation fiscale et la transition de statut.
+                Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale et la transition de statut.
               </p>
               <a
                 href="mailto:info@highlevel.business?subject=Demande%20d'ebook%20-%20D'entrepreneur%20individuel%20à%20EARL%20ou%20SASU"
