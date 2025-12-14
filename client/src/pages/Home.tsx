@@ -64,27 +64,32 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white py-24">
         <div className="container">
-          <div className="max-w-3xl">
-            <h1 className="text-6xl font-bold mb-6 leading-tight">
-              Vous êtes entrepreneur.e et vous payez trop d'impôts sans vraiment vous payer ?
-            </h1>
-            <p className="text-xl mb-8 text-blue-100">
-              J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h1 className="text-6xl font-bold mb-6 leading-tight">
+                Vous êtes entrepreneur.e et vous payez trop d'impôts sans vraiment vous payer ?
+              </h1>
+              <p className="text-xl mb-8 text-blue-100">
+                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL
 à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
-            </p>
-            <div className="flex gap-4">
-              <Button
-                onClick={() => document.getElementById("masterclass")?.scrollIntoView({ behavior: "smooth" })}
-                className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 rounded-lg font-semibold text-lg"
-              >
-                Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-              <Button
-                onClick={() => setShowAppointmentModal(true)}
-                className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
-              >
-                Prendre rendez-vous
-              </Button>
+              </p>
+              <div className="flex gap-4">
+                <Button
+                  onClick={() => document.getElementById("masterclass")?.scrollIntoView({ behavior: "smooth" })}
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 rounded-lg font-semibold text-lg"
+                >
+                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+                <Button
+                  onClick={() => setShowAppointmentModal(true)}
+                  className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
+                >
+                  Prendre rendez-vous
+                </Button>
+              </div>
+            </div>
+            <div className="hidden md:block">
+              <img src="/hero-entrepreneur.jpg" alt="Entrepreneur stresse" className="rounded-2xl shadow-2xl w-full object-cover h-96" />
             </div>
           </div>
         </div>
@@ -318,10 +323,12 @@ J’ai construit des projets, traversé différentes phases de développement et
       {/* Signature Section */}
       <section className="py-20 bg-white text-center">
         <div className="container max-w-3xl">
-          <p className="text-3xl font-bold text-[#004c85] leading-relaxed">
-            J'aide les entrepreneurs à créer plus de valeur<br />
-            en utilisant leur argent de façon stratégique.
-          </p>
+          <div className="border-l-4 border-[#004c85] pl-8 py-8">
+            <p className="text-4xl font-bold text-[#004c85] leading-relaxed italic">
+              « J'aide les entrepreneurs à créer plus de valeur<br />
+              en utilisant leur argent de façon stratégique. »
+            </p>
+          </div>
         </div>
       </section>
 
@@ -330,7 +337,7 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <img src="/logo.png" alt="High Level Business" className="h-12 w-auto mb-4" />
+              <img src="/logo.png" alt="High Level Business" className="h-20 w-auto mb-4" />
               <p className="text-blue-100">
                 Conseil en optimisation fiscale et financement d'entreprise pour entrepreneurs.
               </p>
