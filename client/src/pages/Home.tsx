@@ -66,7 +66,7 @@ export default function Home() {
         <div className="flex h-screen">
           <div className="w-3/4 py-24 flex items-center">
             <div className="container">
-              <h1 className="text-6xl font-bold mb-6 leading-tight">
+              <h1 className="text-4xl font-bold mb-6 leading-tight">
                 Votre entreprise gagne de l'argent.
 Mais est-ce qu'elle travaille vraiment pour vous ?
               </h1>
@@ -324,9 +324,9 @@ J’ai construit des projets, traversé différentes phases de développement et
       {/* Signature Section */}
       <section className="py-20 bg-white text-center">
         <div className="container max-w-3xl">
-          <div className="flex flex-col items-center">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-24 w-auto mb-8" />
-            <p className="text-5xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+          <div className="flex items-start justify-center gap-6">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
+            <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
               J'aide les entrepreneur.e.s à créer plus de valeur<br />
               en utilisant leur argent de façon stratégique.
             </p>
