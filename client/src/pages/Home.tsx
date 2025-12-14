@@ -128,7 +128,7 @@ J’ai construit des projets, traversé différentes phases de développement et
                 </div>
                 <div>
                   <div className="text-4xl font-bold mb-2">3</div>
-                  <p className="text-blue-100">Certifications majeures (Founder Institute, VC Lab, MBA)</p>
+                  <p className="text-blue-100">Certifications majeures (Founder Institute, VC Lab, Executive MBA)</p>
                 </div>
               </div>
             </div>
