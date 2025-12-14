@@ -210,6 +210,9 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
+              <p className="text-gray-700 text-lg mb-4 italic text-[#004c85] font-semibold">
+                Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, pas une source de pression.
+              </p>
               <p className="text-gray-700 text-lg mb-4">
                 Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008.
 J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
