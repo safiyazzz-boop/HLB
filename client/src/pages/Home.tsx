@@ -52,10 +52,10 @@ export default function Home() {
             <img src="/logo.png" alt="High Level Business" className="h-20 w-auto" />
           </div>
           <div className="flex gap-8 items-center">
-            <a href="#services" className="text-gray-700 hover:text-[#004c85] transition text-sm font-medium">Services</a>
-            <a href="#masterclass" className="text-gray-700 hover:text-[#004c85] transition text-sm font-medium">Masterclass</a>
-            <a href="#about" className="text-gray-700 hover:text-[#004c85] transition text-sm font-medium">À propos</a>
-            <a href="#faq" className="text-gray-700 hover:text-[#004c85] transition text-sm font-medium">FAQ</a>
+            <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Services</a>
+            <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Masterclass</a>
+            <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">À propos</a>
+            <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">FAQ</a>
             <a href="tel:+33749028341" className="text-[#004c85] font-semibold text-sm">+33 7 49 02 83 41</a>
           </div>
         </div>
