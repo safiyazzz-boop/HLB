@@ -49,7 +49,7 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="High Level Business" className="h-12 w-auto" />
+            <img src="/logo.png" alt="High Level Business" className="h-20 w-auto" />
           </div>
           <div className="flex gap-8 items-center">
             <a href="#services" className="text-gray-700 hover:text-[#004c85] transition text-sm font-medium">Services</a>
@@ -66,10 +66,11 @@ export default function Home() {
         <div className="container">
           <div className="max-w-3xl">
             <h1 className="text-6xl font-bold mb-6 leading-tight">
-              Optimisez votre fiscalité et financez votre croissance
+              Vous êtes entrepreneur et vous payez trop d’impôts sans vraiment vous payer ?
             </h1>
             <p className="text-xl mb-8 text-blue-100">
-              Conseil expert en optimisation fiscale, financement privé et levée de fonds pour entrepreneurs en entreprises individuelles, EURL et SARL.
+              J’aide les entrepreneurs en entreprise individuelle, EURL ou SARL
+à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
             </p>
             <div className="flex gap-4">
               <Button
@@ -82,7 +83,7 @@ export default function Home() {
                 onClick={() => setShowAppointmentModal(true)}
                 className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
               >
-                Rendez-vous privé
+                Prendre rendez-vous
               </Button>
             </div>
           </div>
@@ -96,13 +97,17 @@ export default function Home() {
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
               <p className="text-gray-700 text-lg mb-4">
-                Je suis entrepreneur depuis 2008. J'ai connu des faillites comme des succès, ce qui m'a permis d'acquérir une expérience unique et authentique du monde entrepreneurial.
+                Je suis entrepreneure depuis 2008.
+J’ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
               </p>
               <p className="text-gray-700 text-lg mb-4">
-                J'ai expérimenté tous les types de financement : subventions et levées de fonds. Je suis graduée du Founder Institute, du VC Lab, et d'un executive MBA.
+                Chaque étape m’a permis d’affiner ma compréhension des mécanismes clés d’une entreprise : structure juridique, trésorerie, rémunération et financement.
+              </p>
+              <p className="text-gray-700 text-lg mb-4">
+                J'ai expérimenté les subventions, le financement privé et les levées de fonds, en complétant cette expérience de terrain par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                J'ai accompagné une trentaine d'entreprises martiniquaises à changer d'échelle. Cette expérience me permet de vous offrir un conseil pragmatique et basé sur la réalité du terrain.
+                Aujourd'hui, je partage l'essentiel de ces apprentissages pour aider les entrepreneurs martiniquais à démarrer avec le bon statut, à préserver leur trésorerie dès le départ et à mieux comprendre les mécanismes du financement privé.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
