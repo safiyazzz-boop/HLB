@@ -35,7 +35,7 @@ export default function Home() {
     },
     {
       question: "Comment fonctionne le paiement des masterclass ?",
-      answer: "Les masterclass coûtent 49€ chacune. Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
+      answer: "Les masterclass coûtent 49€ HT chacune. Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
     },
     {
       question: "Puis-je assister à plusieurs masterclass ?",
@@ -189,16 +189,16 @@ J’ai construit des projets, traversé différentes phases de développement et
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Participez à nos masterclass exclusives en visio (Teams) pour approfondir vos connaissances. Chaque masterclass coûte 49€.
+            Participez à nos masterclass exclusives en visio (Teams) pour approfondir vos connaissances. Chaque masterclass coûte 49€ HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
             {masterclasses.map((masterclass: any) => (
               <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
                 <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-2xl text-white mb-2">{masterclass.title}</CardTitle>
+                  <div className="flex justify-between items-start gap-8">
+                    <div className="flex-1">
+                      <CardTitle className="text-2xl text-white mb-4">{masterclass.title}</CardTitle>
                       <div className="flex items-center gap-4 text-blue-100">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4" />
@@ -211,7 +211,7 @@ J’ai construit des projets, traversé différentes phases de développement et
                     </div>
                     <div className="text-right">
                       <div className="text-4xl font-bold">{(masterclass.price / 100).toFixed(2)}€</div>
-                      <div className="text-blue-100 text-sm">TTC</div>
+                      <div className="text-blue-100 text-sm">HT</div>
                     </div>
                   </div>
                 </CardHeader>
