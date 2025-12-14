@@ -1,0 +1,225 @@
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { AlertCircle, CheckCircle } from "lucide-react";
+
+interface AppointmentPaymentModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const APPOINTMENT_PRICE = 39; // €HT
+
+export default function AppointmentPaymentModal({ open, onOpenChange }: AppointmentPaymentModalProps) {
+  const [step, setStep] = useState<"description" | "payment">("description");
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handleContinueToPayment = () => {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
+      alert("Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
+    setStep("payment");
+  };
+
+  const handlePayment = async () => {
+    setIsProcessing(true);
+    try {
+      // Create a Stripe checkout session
+      const response = await fetch("/api/trpc/appointment.createCheckout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          phone: formData.phone,
+          amount: APPOINTMENT_PRICE * 100, // Stripe expects cents
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert("Erreur lors de la création de la session de paiement.");
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert("Erreur lors du paiement. Veuillez réessayer.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        {step === "description" ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Rendez-vous Exploratoire</DialogTitle>
+              <DialogDescription>
+                Découvrez comment nous pouvons vous aider à optimiser votre situation
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-6">
+              {/* Description Section */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <h3 className="font-bold text-[#004c85] mb-4 text-lg">Rendez-vous exploratoire (20 min)</h3>
+                <p className="text-gray-700 mb-4">
+                  Un échange structuré pour faire le point sur votre situation, identifier les leviers prioritaires (statut, rémunération, trésorerie, financement) et déterminer les prochaines étapes pertinentes.
+                </p>
+                <div className="bg-white border-l-4 border-[#fc8200] p-4 rounded">
+                  <p className="text-sm text-gray-600 font-medium">
+                    <strong>À NOTER :</strong> Ce rendez-vous n'est pas un accompagnement, mais un temps de clarté et d'orientation.
+                  </p>
+                </div>
+              </div>
+
+              {/* Price Section */}
+              <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-lg p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-90">Prix du rendez-vous</p>
+                    <p className="text-3xl font-bold">{APPOINTMENT_PRICE}€ HT</p>
+                  </div>
+                  <CheckCircle className="w-12 h-12 opacity-80" />
+                </div>
+              </div>
+
+              {/* Contact Form */}
+              <div className="space-y-4">
+                <h4 className="font-bold text-[#004c85]">Vos informations</h4>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Prénom *</label>
+                    <Input
+                      type="text"
+                      placeholder="Votre prénom"
+                      value={formData.firstName}
+                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+                    <Input
+                      type="text"
+                      placeholder="Votre nom"
+                      value={formData.lastName}
+                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                    <Input
+                      type="email"
+                      placeholder="votre@email.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone *</label>
+                    <Input
+                      type="tel"
+                      placeholder="+33 6 XX XX XX XX"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-[#fc8200] hover:bg-[#fdb800] text-white"
+                  onClick={handleContinueToPayment}
+                >
+                  Continuer vers le paiement
+                </Button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Paiement Sécurisé</DialogTitle>
+              <DialogDescription>
+                Finalisez votre paiement pour réserver votre rendez-vous
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-6">
+              {/* Summary */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <div className="flex justify-between items-center mb-3">
+                  <span className="text-gray-600">Rendez-vous exploratoire (20 min)</span>
+                  <span className="font-bold text-[#004c85]">{APPOINTMENT_PRICE}€ HT</span>
+                </div>
+                <div className="border-t pt-3 flex justify-between items-center">
+                  <span className="font-bold">Total TTC (20%)</span>
+                  <span className="font-bold text-lg text-[#004c85]">{(APPOINTMENT_PRICE * 1.2).toFixed(2)}€</span>
+                </div>
+              </div>
+
+              {/* Info */}
+              <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700">
+                  Vous allez être redirigé vers Stripe pour effectuer le paiement de manière sécurisée. Un email de confirmation vous sera envoyé à <strong>{formData.email}</strong>.
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStep("description")}
+                >
+                  Retour
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white"
+                  onClick={handlePayment}
+                  disabled={isProcessing}
+                >
+                  {isProcessing ? "Traitement..." : `Payer ${(APPOINTMENT_PRICE * 1.2).toFixed(2)}€`}
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -4,13 +4,13 @@ import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } f
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import MasterclassModal from "@/components/MasterclassModal";
-import AppointmentModal from "@/components/AppointmentModal";
+import AppointmentPaymentModal from "@/components/AppointmentPaymentModal";
 import { trpc } from "@/lib/trpc";
 import MasterclassPaymentModal from "@/components/MasterclassPaymentModal";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [showAppointmentModal, setShowAppointmentModal] = useState(false);
+  const [showAppointmentPaymentModal, setShowAppointmentPaymentModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
@@ -164,7 +164,7 @@ export default function Home() {
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 <Button
-                  onClick={() => setShowAppointmentModal(true)}
+                  onClick={() => setShowAppointmentPaymentModal(true)}
                   className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
                 >
                   Prendre rendez-vous
@@ -482,7 +482,7 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       </footer>
 
       {/* Modals */}
-      <AppointmentModal open={showAppointmentModal} onOpenChange={setShowAppointmentModal} />
+      <AppointmentPaymentModal open={showAppointmentPaymentModal} onOpenChange={setShowAppointmentPaymentModal} />
       {selectedMasterclass && (
         <MasterclassPaymentModal
           open={showPaymentModal}
