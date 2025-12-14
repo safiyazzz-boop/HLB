@@ -202,13 +202,14 @@ export default function Home() {
 J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
               </p>
               <p className="text-gray-700 text-lg mb-4">
-                Chaque étape m’a permis d’affiner ma compréhension des mécanismes clés d’une entreprise : structure juridique, trésorerie, rémunération et financement.
+                J’ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m’a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
               </p>
               <p className="text-gray-700 text-lg mb-4">
-                J'ai expérimenté les subventions, le financement privé et les levées de fonds, en complétant cette expérience de terrain par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
+                J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
               </p>
               <p className="text-gray-700 text-lg mb-6">
-                Aujourd'hui, je partage l'essentiel de ces apprentissages pour aider les entrepreneur.e.s à démarrer avec le bon statut, à préserver leur trésorerie dès le départ et à mieux comprendre les mécanismes du financement privé.
+                Aujourd’hui, je transmets l’essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
+Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
               </p>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
