@@ -91,11 +91,11 @@ export default function Home() {
     },
     {
       question: "Pourquoi changer de statut fiscal ?",
-      answer: "Le changement de statut peut vous permettre de réduire significativement vos impôts, d'améliorer votre image auprès des investisseurs et des partenaires, de mieux protéger votre patrimoine personnel, et de préparer votre succession. Chaque situation est unique, c'est pourquoi une analyse personnalisée est essentielle.",
+      answer: "Parce qu'un statut mal adapté peut vous coûter des dizaines de milliers d'euros sur quelques années, sans que vous en ayez conscience. Changer de statut permet de réduire la pression fiscale, de mieux protéger votre patrimoine, d'améliorer votre crédibilité bancaire et de préparer sereinement l'avenir. Chaque situation étant différente, une analyse personnalisée est indispensable.",
     },
     {
       question: "Qu'est-ce qu'une levée de fonds ?",
-      answer: "Une levée de fonds est un processus par lequel une entreprise collecte des capitaux auprès d'investisseurs externes (business angels, fonds d'investissement, etc.). Cela permet de financer la croissance, l'innovation ou l'expansion, en échange d'une participation au capital de l'entreprise.",
+      answer: "Une levée de fonds consiste à faire entrer des investisseurs au capital de votre entreprise pour financer sa croissance. Ce n'est ni automatique, ni adapté à tous les projets. L'enjeu est de comprendre les règles du jeu avant de jouer, pour éviter les erreurs irréversibles.",
     },
     {
       question: "Comment fonctionne le paiement des masterclass ?",
