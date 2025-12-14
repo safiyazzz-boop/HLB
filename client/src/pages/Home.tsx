@@ -64,11 +64,12 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex h-screen">
-          <div className="w-3/4 py-24 flex items-center">
+          <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-4xl font-bold mb-6 leading-tight">
                 Votre entreprise gagne de l'argent.
-Mais est-ce qu'elle travaille vraiment pour vous ?
+                <br />
+                Mais est-ce qu'elle travaille vraiment pour vous ?
               </h1>
               <p className="text-xl mb-8 text-blue-100">
                 J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL
@@ -90,7 +91,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
               </div>
             </div>
           </div>
-          <div className="w-1/4 h-screen hidden md:block">
+          <div className="w-1/3 h-screen hidden md:block">
             <img src="/hero-entrepreneur.jpg" alt="Entrepreneur stresse" className="w-full h-full object-cover" />
           </div>
         </div>
