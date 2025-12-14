@@ -442,8 +442,8 @@ J'ai construit des projets, traversé différentes phases de développement et a
       {/* Contact Modal */}
       {showContactModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="w-full max-w-md mx-4 border-0 shadow-2xl">
-            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-t-lg">
+          <Card className="w-full max-w-md mx-4 border-0 shadow-2xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
               <CardTitle>Envoyer un message</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
