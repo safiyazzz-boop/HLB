@@ -171,7 +171,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             </div>
           </div>
           <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.jpg" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+            <img src="/hero-entrepreneur-woman-centered.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
