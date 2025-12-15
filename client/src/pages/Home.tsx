@@ -394,7 +394,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             <div>
               <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
-                Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale, la gestion de trésorerie et la transition de statut entreprise (EI/EURL/SARL) pour entrepreneurs DOM.
+                Ces ressources sont là pour une raison simple : vous permettre de prendre de meilleures décisions, plus tôt.<br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des règles du jeu rarement expliquées clairement.<br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
               </p>
               <button
                 onClick={() => setShowEbookModal(true)}
@@ -407,22 +407,27 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
               <p className="text-gray-600 mb-6">
-                Un guide complet pour comprendre les différences entre les statuts entreprise (EI/EURL/SARL/SASU), optimiser votre fiscalité et faire le bon choix pour votre rémunération et votre trésorerie.
+                Le statut que vous choisissez détermine bien plus que vos impôts.<br/>Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.<br/><br/>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.<br/><br/>Vous y trouverez une lecture claire et concrète des différences entre les principales structures juridiques — sans jargon inutile, sans discours théorique — pour faire des choix alignés avec votre réalité terrain.
               </p>
+              <p className="text-gray-600 font-semibold mb-4">Dans cet ebook, vous allez comprendre :</p>
               <ul className="space-y-3 text-gray-700">
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Comparaison des régimes fiscaux
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Comment fonctionnent réellement les régimes fiscaux et sociaux selon les statuts</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Implications sociales
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Pourquoi "responsabilité limitée" ne veut pas toujours dire ce que l'on croit</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Protection du patrimoine
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Les leviers de rémunération possibles (et ceux qui n'existent pas selon votre structure)</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Cas pratiques
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>L'impact du statut sur votre trésorerie, votre protection et votre patrimoine</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Des cas pratiques inspirés de situations réelles d'entrepreneurs</span>
                 </li>
               </ul>
+              <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
             </div>
           </div>
         </div>
@@ -431,9 +436,9 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
       {/* CTA Section */}
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Prêt à optimiser votre situation fiscale et votre rémunération ?</h2>
+          <h2 className="text-4xl font-bold text-white mb-6">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
           <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            Prenez un rendez-vous privé pour discuter de votre statut entreprise, de votre fiscalité en Martinique, Guadeloupe ou Guyane, et découvrir comment je peux vous aider à optimiser votre trésorerie et votre financement.
+            Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.<br/><br/>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.
           </p>
           <Button
             onClick={() => setShowAppointmentModal(true)}
@@ -450,7 +455,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
           <div className="flex items-start justify-center gap-6">
             <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
             <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              J'aide les entrepreneur.e.s à créer plus de valeur en utilisant leur argent de façon stratégique.
+              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
             </p>
           </div>
         </div>
