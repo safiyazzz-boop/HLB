@@ -465,7 +465,7 @@ export default function Home() {
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
-              <img src="/logo-colored.png" alt="High Level Business" className="h-12 w-auto mb-4" />
+              <img src="/logo-colored.png" alt="High Level Business" className="h-16 w-auto mb-4" style={{ maxWidth: '200px' }} />
               <p className="text-gray-400 text-sm max-w-xs">
                 Prendre le temps d'optimiser son business peut changer toute une trajectoire.
               </p>

@@ -109,3 +109,7 @@
 
 ## Phase 13 - Accordion Ebook
 - [x] Ajouter un système de dépliage pour le texte de l'ebook
+
+
+## Phase 14 - Correction Logo Footer
+- [x] Remplacer et corriger le logo du footer
