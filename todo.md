@@ -93,3 +93,7 @@
 
 ## Phase 9 - Ajustement Photo HERO
 - [x] Améliorer le centrage de la photo de la femme (décaler vers le haut, élargir vers la gauche)
+
+
+## Phase 10 - Rééquilibrage "Qui suis-je"
+- [x] Agrandir l'espace du texte et diminuer celui de l'encart bleu
