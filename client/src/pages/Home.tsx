@@ -54,7 +54,7 @@ export default function Home() {
   };
 
   const contactMutation = trpc.email.sendContact.useMutation();
-  const ebookMutation = trpc.email.sendNewsletter.useMutation();
+  const ebookMutation = trpc.email.sendEbook.useMutation();
 
   const handleEbookSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +121,10 @@ export default function Home() {
       question: "Puis-je assister à plusieurs masterclass ?",
       answer: "Absolument ! Vous pouvez vous inscrire à autant de masterclass que vous le souhaitez. Chacune aborde un sujet spécifique et peut être suivie indépendamment des autres.",
     },
+    {
+      question: "Puis-je imprimer l'ebook ?",
+      answer: "Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.",
+    },
   ];
 
   return (
@@ -129,15 +133,15 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="High Level Business" className="h-20 w-auto" />
+            <img src="/logo-long.png" alt="High Level Business" className="h-16 w-auto" />
           </div>
           <div className="flex gap-8 items-center">
-            <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Services</a>
-            <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Masterclass</a>
-            <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">À propos</a>
-            <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">FAQ</a>
-            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium cursor-pointer">Contact</button>
-            <a href="tel:+33749028341" className="text-[#004c85] font-semibold text-sm">+33 7 49 02 83 41</a>
+            <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Services</a>
+            <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Masterclass</a>
+            <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
+            <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
+            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
+            <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
       </nav>
@@ -171,7 +175,7 @@ export default function Home() {
             </div>
           </div>
           <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman-centered.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
@@ -474,7 +478,7 @@ Chaque masterclass est indépendante et coûte 49 € HT.
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <img src="/logo-long.png" alt="High Level Business" className="h-32 w-auto mb-4" />
               <p className="text-blue-100">
                 Prendre le temps d’optimiser son business peut changer toute une trajectoire.
               </p>

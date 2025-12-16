@@ -19,3 +19,33 @@
 - [x] Donnees des 3 masterclass inserees en base de donnees
 - [x] Section FAQ avec questions/reponses
 - [x] Section Ressources avec lien vers ebook
+
+
+## Bugs et corrections à faire
+- [ ] Copier le nouveau logo long dans public/
+- [ ] Copier le favicon dans public/
+- [ ] Mettre à jour le logo dans le header du site
+- [ ] Augmenter la taille du texte du menu
+- [ ] Remplacer la photo de la femme par la nouvelle image
+- [ ] Ajouter le favicon au fichier index.html
+- [x] Corriger le flux ebook (inscription newsletter → page de remerciement)
+- [ ] Intégrer Calendly pour les rendez-vous (remplacer le modal de paiement)
+- [ ] Fixer le popup "Prendre rendez-vous" (scroll/hauteur)
+- [ ] Implémenter le flux Calendly → Paiement Stripe → Confirmation email
+- [ ] Ajouter la réponse FAQ "Puis-je imprimer l'ebook ?"
+- [ ] Corriger l'ancre "Découvrir les masterclass" → section Masterclass
+- [ ] Rendre le site responsive design (mobile)
+- [ ] Ajouter le téléphone dans un encadré avec lien WhatsApp
+- [ ] Augmenter la taille du téléphone dans le menu
+- [ ] Restructurer "Qui suis-je" : 2/3 texte + 1/3 encadré bleu
+- [ ] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
+- [ ] Restructurer le footer avec logo + sous-titre
+- [ ] Augmenter la taille des titres "Contact" et "Navigation" dans le footer
+- [ ] Ajouter "Mentions légales" dans la section Navigation du footer
+- [ ] Réduire la taille du texte "Ce que nous acceptons..." en plus petit
+- [ ] Changer la TVA de 20% à 8,5%
+- [ ] Améliorer la mise en forme du message de confirmation "Contact"
+- [ ] Tester sur mobile (responsive)
+- [ ] Tester le flux Calendly + Paiement
+- [ ] Tester le flux ebook
+- [ ] Tester tous les liens et ancres

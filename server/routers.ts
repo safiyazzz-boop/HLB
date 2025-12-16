@@ -189,6 +189,39 @@ export const appRouter = router({
         }
       }),
 
+    sendEbook: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          await sgMail.send({
+            to: "direction@highlevel.business",
+            from: "noreply@highlevel.business",
+            subject: "Nouvelle demande d'ebook",
+            html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: "Voici votre ebook gratuit",
+            html: `<p>Merci de votre interet pour notre ebook!</p><p>Vous pouvez le telecharger en cliquant sur le lien ci-dessous.</p><p><a href="https://highlevel.business/ebook">Telecharger l'ebook</a></p>`,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("SendGrid error:", error);
+          throw new Error("Failed to send ebook email");
+        }
+      }),
+
     sendContact: publicProcedure
       .input(z.object({
         fullName: z.string().min(1),
