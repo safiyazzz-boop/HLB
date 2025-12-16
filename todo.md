@@ -113,3 +113,9 @@
 
 ## Phase 14 - Correction Logo Footer
 - [x] Remplacer et corriger le logo du footer
+
+
+## Phase 15 - Chat Flottant
+- [x] Créer le composant de chat flottant
+- [x] Intégrer le chat dans la page Home
+- [x] Ajouter l'endpoint tRPC pour les messages de chat

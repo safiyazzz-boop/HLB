@@ -6,6 +6,7 @@ import MasterclassModal from "@/components/MasterclassModal";
 import AppointmentPaymentModal from "@/components/AppointmentPaymentModal";
 import { trpc } from "@/lib/trpc";
 import MasterclassPaymentModal from "@/components/MasterclassPaymentModal";
+import FloatingChat from "@/components/FloatingChat";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -595,6 +596,9 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Floating Chat */}
+      <FloatingChat />
     </div>
   );
 }

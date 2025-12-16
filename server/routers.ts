@@ -6,6 +6,7 @@ import { createMasterclassRegistration, createPrivateAppointment, getAllMastercl
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
+import { invokeLLM } from "./_core/llm";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 
@@ -379,6 +380,39 @@ export const appRouter = router({
         } catch (error) {
           console.error("SendGrid error:", error);
           throw new Error("Failed to send appointment confirmation email");
+        }
+      }),
+  }),
+
+  chat: router({
+    sendMessage: publicProcedure
+      .input(z.object({
+        message: z.string().min(1),
+        conversationHistory: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string(),
+        })).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const systemPrompt = `You are a helpful assistant for High Level Business, a consulting firm specializing in business optimization for entrepreneurs. You help answer questions about business structure, tax optimization, financing, and cash flow management. Always respond in French. Be concise and professional.`;
+
+          const messages = [
+            { role: "system" as const, content: systemPrompt },
+            ...(input.conversationHistory || []),
+            { role: "user" as const, content: input.message },
+          ];
+
+          const response = await invokeLLM({
+            messages: messages as any,
+          });
+
+          const reply = response.choices[0]?.message?.content || "Désolé, je n'ai pas pu traiter votre question.";
+
+          return { reply };
+        } catch (error) {
+          console.error("Chat error:", error);
+          throw new Error("Failed to process chat message");
         }
       }),
   }),
