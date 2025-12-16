@@ -85,6 +85,9 @@ export const appRouter = router({
           throw new Error("Masterclass not found");
         }
 
+        const VAT_RATE = 0.085; // 8.5%
+        const priceWithVAT = Math.round(masterclass.price * (1 + VAT_RATE) * 100);
+
         const session = await stripeClient.checkout.sessions.create({
           line_items: [
             {
@@ -94,7 +97,7 @@ export const appRouter = router({
                   name: masterclass.title,
                   description: masterclass.description || undefined,
                 },
-                unit_amount: Math.round(masterclass.price * 100),
+                unit_amount: priceWithVAT,
               },
               quantity: 1,
             },
@@ -132,6 +135,50 @@ export const appRouter = router({
   }),
 
   appointment: router({
+    createCheckout: publicProcedure
+      .input(z.object({
+        firstName: z.string().min(1),
+        lastName: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().min(1),
+        amount: z.number().min(1),
+        calendlySlot: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const stripeClient = getStripe();
+        if (!stripeClient) {
+          throw new Error("Stripe not configured");
+        }
+
+        const session = await stripeClient.checkout.sessions.create({
+          line_items: [
+            {
+              price_data: {
+                currency: "eur",
+                product_data: {
+                  name: "Rendez-vous exploratoire",
+                  description: "Rendez-vous exploratoire de 20 minutes avec Samantha PIERRE-LEANDRE",
+                },
+                unit_amount: input.amount,
+              },
+              quantity: 1,
+            },
+          ],
+          mode: "payment",
+          success_url: `${process.env.VITE_APP_URL || "https://highlevel.business"}/appointment-thank-you?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${process.env.VITE_APP_URL || "https://highlevel.business"}`,
+          customer_email: input.email,
+          metadata: {
+            firstName: input.firstName,
+            lastName: input.lastName,
+            phone: input.phone,
+            calendlySlot: input.calendlySlot || "",
+          },
+        });
+
+        return { url: session.url };
+      }),
+
     book: publicProcedure
       .input(z.object({
         firstName: z.string().min(1),
@@ -257,7 +304,96 @@ export const appRouter = router({
           throw new Error("Failed to send contact email");
         }
       }),
+
+    sendAppointmentConfirmation: publicProcedure
+      .input(z.object({
+        firstName: z.string().min(1),
+        lastName: z.string().min(1),
+        email: z.string().email(),
+        teamsLink: z.string().min(1),
+        appointmentDate: z.string().min(1),
+        appointmentTime: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          // Generate .ics file content
+          const icsContent = generateIcsFile({
+            firstName: input.firstName,
+            lastName: input.lastName,
+            email: input.email,
+            teamsLink: input.teamsLink,
+            date: input.appointmentDate,
+            time: input.appointmentTime,
+          });
+
+          // Send confirmation email to user
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: "Confirmation de votre rendez-vous exploratoire",
+            html: `<p>Bonjour ${input.firstName} ${input.lastName},</p><p>Merci pour votre paiement! Voici les details de votre rendez-vous exploratoire:</p><p><strong>Date:</strong> ${input.appointmentDate}</p><p><strong>Heure:</strong> ${input.appointmentTime}</p><p><strong>Lien Teams:</strong> <a href="${input.teamsLink}">${input.teamsLink}</a></p><p>Vous trouverez ci-joint un fichier calendrier (.ics) que vous pouvez importer dans votre calendrier.</p><p>A bientot!</p>`,
+            attachments: [
+              {
+                content: Buffer.from(icsContent).toString("base64"),
+                filename: "rendez-vous.ics",
+                type: "text/calendar",
+                disposition: "attachment",
+              },
+            ],
+          });
+
+          // Notify owner
+          await notifyOwner({
+            title: "Rendez-vous exploratoire paye",
+            content: `${input.firstName} ${input.lastName} (${input.email}) a confirme son rendez-vous pour ${input.appointmentDate} a ${input.appointmentTime}`,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("SendGrid error:", error);
+          throw new Error("Failed to send appointment confirmation email");
+        }
+      }),
   }),
 });
+
+function generateIcsFile(data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  teamsLink: string;
+  date: string;
+  time: string;
+}): string {
+  const startDateTime = `${data.date.replace(/-/g, "")}T${data.time.replace(/:/g, "")}00`;
+  const endDateTime = `${data.date.replace(/-/g, "")}T${String(parseInt(data.time.split(":")[0]) + 1).padStart(2, "0")}${data.time.split(":")[1]}00`;
+
+  return `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//High Level Business//Rendez-vous Exploratoire//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:${Date.now()}@highlevel.business
+DTSTART:${startDateTime}
+DTEND:${endDateTime}
+DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
+CREATED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
+DESCRIPTION:Rendez-vous exploratoire avec Samantha PIERRE-LEANDRE\\n\\nLien Teams: ${data.teamsLink}
+LAST-MODIFIED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
+LOCATION:${data.teamsLink}
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Rendez-vous exploratoire - High Level Business
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR`;
+}
 
 export type AppRouter = typeof appRouter;

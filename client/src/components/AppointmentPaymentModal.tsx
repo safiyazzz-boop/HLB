@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AlertCircle, CheckCircle } from "lucide-react";
 
 interface AppointmentPaymentModalProps {
@@ -10,22 +10,39 @@ interface AppointmentPaymentModalProps {
 }
 
 const APPOINTMENT_PRICE = 39; // €HT
+const VAT_RATE = 0.085; // 8.5%
 
 export default function AppointmentPaymentModal({ open, onOpenChange }: AppointmentPaymentModalProps) {
-  const [step, setStep] = useState<"description" | "payment">("description");
+  const [step, setStep] = useState<"form" | "calendly" | "payment">("form");
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
   });
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleContinueToPayment = () => {
+  // Reset form when modal opens/closes
+  useEffect(() => {
+    if (!open) {
+      setStep("form");
+      setFormData({ firstName: "", lastName: "", email: "", phone: "" });
+      setSelectedSlot(null);
+    }
+  }, [open]);
+
+  const handleContinueToCalendly = () => {
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
       alert("Veuillez remplir tous les champs obligatoires.");
       return;
     }
+    setStep("calendly");
+  };
+
+  const handleCalendlySelect = (slotData: any) => {
+    // Calendly sends event data when a slot is selected
+    setSelectedSlot(JSON.stringify(slotData));
     setStep("payment");
   };
 
@@ -43,7 +60,8 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
           lastName: formData.lastName,
           email: formData.email,
           phone: formData.phone,
-          amount: APPOINTMENT_PRICE * 100, // Stripe expects cents
+          amount: Math.round(APPOINTMENT_PRICE * (1 + VAT_RATE) * 100), // Stripe expects cents
+          calendlySlot: selectedSlot,
         }),
       });
 
@@ -61,10 +79,12 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
     }
   };
 
+  const totalTTC = (APPOINTMENT_PRICE * (1 + VAT_RATE)).toFixed(2);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        {step === "description" ? (
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        {step === "form" ? (
           <>
             <DialogHeader>
               <DialogTitle className="text-[#004c85]">Rendez-vous Exploratoire</DialogTitle>
@@ -93,6 +113,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                   <div>
                     <p className="text-sm opacity-90">Prix du rendez-vous</p>
                     <p className="text-3xl font-bold">{APPOINTMENT_PRICE}€ HT</p>
+                    <p className="text-sm opacity-75 mt-1">TTC: {totalTTC}€ (TVA 8.5%)</p>
                   </div>
                   <CheckCircle className="w-12 h-12 opacity-80" />
                 </div>
@@ -161,9 +182,51 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                 <Button
                   type="button"
                   className="bg-[#fc8200] hover:bg-[#fdb800] text-white"
-                  onClick={handleContinueToPayment}
+                  onClick={handleContinueToCalendly}
                 >
-                  Continuer vers le paiement
+                  Continuer vers la réservation
+                </Button>
+              </div>
+            </div>
+          </>
+        ) : step === "calendly" ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Choisir un créneau</DialogTitle>
+              <DialogDescription>
+                Sélectionnez un créneau disponible pour votre rendez-vous
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              {/* Calendly Embed */}
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <iframe
+                  src="https://calendly.com/samantha-pierre-leandre/rendez-vous-exploratoire?embed_domain=highlevel.business&embed_type=Inline"
+                  width="100%"
+                  height="600"
+                  frameBorder="0"
+                  title="Calendly Appointment Booking"
+                  style={{ borderRadius: "8px" }}
+                ></iframe>
+              </div>
+
+              {/* Info */}
+              <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700">
+                  Après avoir sélectionné un créneau, vous pourrez procéder au paiement de {totalTTC}€ TTC.
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStep("form")}
+                >
+                  Retour
                 </Button>
               </div>
             </div>
@@ -173,7 +236,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
             <DialogHeader>
               <DialogTitle className="text-[#004c85]">Paiement Sécurisé</DialogTitle>
               <DialogDescription>
-                Finalisez votre paiement pour réserver votre rendez-vous
+                Finalisez votre paiement pour confirmer votre rendez-vous
               </DialogDescription>
             </DialogHeader>
 
@@ -184,9 +247,13 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                   <span className="text-gray-600">Rendez-vous exploratoire (20 min)</span>
                   <span className="font-bold text-[#004c85]">{APPOINTMENT_PRICE}€ HT</span>
                 </div>
+                <div className="flex justify-between items-center mb-3 text-sm text-gray-600">
+                  <span>TVA (8.5%)</span>
+                  <span>{(APPOINTMENT_PRICE * VAT_RATE).toFixed(2)}€</span>
+                </div>
                 <div className="border-t pt-3 flex justify-between items-center">
-                  <span className="font-bold">Total TTC (20%)</span>
-                  <span className="font-bold text-lg text-[#004c85]">{(APPOINTMENT_PRICE * 1.2).toFixed(2)}€</span>
+                  <span className="font-bold">Total TTC</span>
+                  <span className="font-bold text-lg text-[#004c85]">{totalTTC}€</span>
                 </div>
               </div>
 
@@ -194,7 +261,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
               <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-gray-700">
-                  Vous allez être redirigé vers Stripe pour effectuer le paiement de manière sécurisée. Un email de confirmation vous sera envoyé à <strong>{formData.email}</strong>.
+                  Vous allez être redirigé vers Stripe pour effectuer le paiement de manière sécurisée. Un email de confirmation avec le lien Teams et le fichier calendrier vous sera envoyé à <strong>{formData.email}</strong>.
                 </p>
               </div>
 
@@ -203,7 +270,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setStep("description")}
+                  onClick={() => setStep("calendly")}
                 >
                   Retour
                 </Button>
@@ -213,7 +280,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                   onClick={handlePayment}
                   disabled={isProcessing}
                 >
-                  {isProcessing ? "Traitement..." : `Payer ${(APPOINTMENT_PRICE * 1.2).toFixed(2)}€`}
+                  {isProcessing ? "Traitement..." : `Payer ${totalTTC}€`}
                 </Button>
               </div>
             </div>

@@ -49,3 +49,11 @@
 - [ ] Tester le flux Calendly + Paiement
 - [ ] Tester le flux ebook
 - [ ] Tester tous les liens et ancres
+
+## Phase 2 - Intégration Calendly et flux complet
+- [x] Intégrer Calendly en iframe dans la modal de réservation
+- [x] Implémenter le flux Calendly → Paiement Stripe avec gestion d'état
+- [x] Créer endpoint de confirmation email avec Teams + .ics
+- [x] Intégrer mise à jour Calendly avec lien Teams après paiement
+- [x] Corriger la TVA à 8,5% dans tous les calculs de prix
+- [x] Tester le flux complet Calendly → Paiement → Confirmation

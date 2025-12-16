@@ -7,6 +7,8 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
+const VAT_RATE = 0.085; // 8.5%
+
 interface MasterclassPaymentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -133,6 +135,21 @@ export default function MasterclassPaymentModal({ open, onOpenChange, masterclas
             </div>
           </div>
 
+          <div className="bg-gray-50 rounded-lg p-4 mb-4">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-gray-600">Prix HT</span>
+              <span className="font-bold text-[#004c85]">{(masterclass.price / 100).toFixed(2)}€</span>
+            </div>
+            <div className="flex justify-between items-center mb-2 text-sm text-gray-600">
+              <span>TVA (8.5%)</span>
+              <span>{((masterclass.price / 100) * VAT_RATE).toFixed(2)}€</span>
+            </div>
+            <div className="border-t pt-2 flex justify-between items-center">
+              <span className="font-bold">Total TTC</span>
+              <span className="font-bold text-lg text-[#004c85]">{((masterclass.price / 100) * (1 + VAT_RATE)).toFixed(2)}€</span>
+            </div>
+          </div>
+
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <p className="text-sm text-gray-700">
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
@@ -158,7 +175,7 @@ export default function MasterclassPaymentModal({ open, onOpenChange, masterclas
                   Redirection vers le paiement...
                 </>
               ) : (
-                `Payer ${(masterclass.price / 100).toFixed(2)}€`
+                `Payer ${((masterclass.price / 100) * (1 + VAT_RATE)).toFixed(2)}€`
               )}
             </Button>
           </div>
