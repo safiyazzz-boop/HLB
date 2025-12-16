@@ -148,11 +148,11 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Votre entreprise gagne de l'argent.
-Mais est-ce qu'elle travaille vraiment pour vous ?
+                Votre entreprise gagne de l'argent.<br />
+                Mais est-ce qu'elle travaille vraiment pour vous ?
               </h1>
               <p className="text-xl mb-8 text-blue-100">
-                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir. Optimisez votre fiscalité en Martinique, Guadeloupe et Guyane.
+                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
               </p>
               <div className="flex gap-4">
                 <Button
@@ -211,21 +211,28 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
-              <p className="text-gray-700 text-lg mb-4 italic text-[#004c85] font-semibold">
-                Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, pas une source de pression.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008. Spécialiste en optimisation fiscale, structure juridique d'entreprise et financement privé pour les entrepreneur.e.s afro-cariibéens et les femmes entrepreneurs. J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                J’ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m’a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
-              </p>
-              <p className="text-gray-700 text-lg mb-6">
-                Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s en Martinique, Guadeloupe et Guyane à maîttriser leur statut entreprise (EI/EURL/SARL), optimiser leur fiscalité outre-mer, gérer leur trésorerie et accéder au financement privé. Une éducation business encore peu diffusée localement, des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
-              </p>
+              <div className="space-y-4 text-gray-700 text-lg">
+                <p className="italic text-[#004c85] font-semibold">
+                  <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
+                </p>
+                <p>
+                  Je suis Samantha Pierre-Léandre, entrepreneure depuis 2008. Mon parcours s'est construit dans l'action, avec ses élans, ses ajustements et ses remises en question.
+                </p>
+                <p>
+                  J'ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m'a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
+                </p>
+                <p>
+                  J'ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
+                </p>
+                <p>
+                  Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
+                </p>
+                <div className="bg-[#004c85] text-white p-6 rounded-lg mt-6">
+                  <p className="font-semibold text-lg">
+                    Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                  </p>
+                </div>
+              </div>
               <Button
                 onClick={() => setShowAppointmentModal(true)}
                 className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold"
@@ -258,7 +265,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Je vous aide à naviguer les deux défis majeurs des entrepreneur.e.s : optimiser votre fiscalité en Martinique, Guadeloupe et Guyane, et accéder aux financements privés. Maîtrisez votre structure juridique, vos charges et votre rémunération.
+            Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -275,7 +282,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
                   Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
                 <p className="text-gray-600 mb-6">
-                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération (parfois sans salaire), à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
+                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération, à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
@@ -318,7 +325,8 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider. Apprenez l'éducation business, l'optimisation fiscale, la gestion de trésorerie et le financement privé pour entrepreneurs DOM. Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
+Chaque masterclass est indépendante Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
