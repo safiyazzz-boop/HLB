@@ -189,14 +189,16 @@ export default function Home() {
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
           <form onSubmit={handleNewsletterSubmit} className="flex gap-3">
-            <input
-              type="email"
-              placeholder="Votre adresse email"
-              value={newsletterEmail}
-              onChange={(e) => setNewsletterEmail(e.target.value)}
-              className="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-              required
-            />
+            <div className="flex-1 bg-white rounded-lg">
+              <input
+                type="email"
+                placeholder="Votre adresse email"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea] bg-white"
+                required
+              />
+            </div>
             <Button
               type="submit"
               className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap"
