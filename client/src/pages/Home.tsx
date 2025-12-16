@@ -215,8 +215,8 @@ export default function Home() {
       {/* À propos Section */}
       <section id="about" className="py-20 bg-white">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
+            <div className="md:col-span-2">
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
               <div className="space-y-4 text-gray-700 text-base">
                 <p className="italic text-[#004c85] font-semibold">
@@ -247,7 +247,7 @@ export default function Home() {
                 Prendre rendez-vous
               </Button>
             </div>
-            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white h-fit">
+            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white h-fit md:col-span-1">
               <div className="space-y-6">
                 <div>
                   <div className="text-4xl font-bold mb-2">2008</div>
