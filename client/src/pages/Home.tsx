@@ -268,12 +268,12 @@ export default function Home() {
       </section>
 
       {/* Services Section */}
-      <section id="services" className="py-20">
+      <section className="py-20 bg-gray-50">
         <div className="container">
-          <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
-          <p className="text-gray-600 mb-12 max-w-2xl">
-            Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.
-          </p>
+          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Mes Services</h2>
+        </div>
+        <p className="text-gray-600 mb-12 w-full px-4">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
+        <div className="container">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Service 1 */}
@@ -328,13 +328,12 @@ export default function Home() {
       </section>
 
       {/* Masterclass Section */}
-      <section id="masterclass" className="py-20 bg-gray-50">
+      <section className="py-20 bg-white">
         <div className="container">
-          <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
-          <p className="text-gray-600 mb-12 max-w-2xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br/>
-Chaque masterclass est indépendante et coûte 49 € HT.
-          </p>
+          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Masterclass à venir</h2>
+        </div>
+        <p className="text-gray-600 mb-12 w-full px-4">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
+        <div className="container">
 
           <div className="grid grid-cols-1 gap-8">
             {masterclasses.map((masterclass: any) => (
