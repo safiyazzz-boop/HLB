@@ -462,13 +462,18 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       </section>
 
       {/* Signature Section */}
-      <section className="py-20 bg-white text-center">
-        <div className="container max-w-3xl">
-          <div className="flex items-start justify-center gap-6">
+      <section className="bg-white py-16">
+        <div className="container">
+          <div className="flex items-start justify-center gap-6 max-w-4xl mx-auto">
             <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
-            <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
-            </p>
+            <div className="flex-1">
+              <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+                Ce que nous acceptons par habitude façonne nos limites.
+              </p>
+              <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic mt-4" style={{ fontFamily: 'Playfair Display, serif' }}>
+                Ce que nous décidons consciemment dessine notre avenir.
+              </p>
+            </div>
           </div>
         </div>
       </section>

@@ -81,3 +81,7 @@
 ## Phase 6 - Corrections Logo et Favicon
 - [x] Restaurer l'ancien logo du footer
 - [x] Remplacer le favicon avec le nouveau
+
+
+## Phase 7 - Ajustement Citation
+- [x] Ajuster la citation pour qu'elle prenne toute la largeur avec deux lignes
