@@ -68,7 +68,7 @@ export const masterclasses = mysqlTable("masterclasses", {
   timeHour: varchar("timeHour", { length: 10 }).notNull(),
   timeMinute: varchar("timeMinute", { length: 10 }).notNull(),
   timezone: varchar("timezone", { length: 50 }).default("America/Martinique").notNull(),
-  price: int("price").default(3900).notNull(),
+  price: int("price").default(4900).notNull(),
   maxParticipants: int("maxParticipants"),
   teamsLink: text("teamsLink"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
