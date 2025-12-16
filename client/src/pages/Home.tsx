@@ -211,12 +211,12 @@ export default function Home() {
       </section>
 
       {/* À propos Section */}
-      <section id="about" className="py-20 bg-gray-50">
+      <section id="about" className="py-20 bg-white">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
-              <div className="space-y-4 text-gray-700 text-lg">
+              <div className="space-y-4 text-gray-700 text-base">
                 <p className="italic text-[#004c85] font-semibold">
                   <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
                 </p>
@@ -233,7 +233,7 @@ export default function Home() {
                   Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
                 </p>
                 <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2">
-                  <p className="font-semibold text-lg text-gray-700">
+                  <p className="font-semibold text-gray-700">
                     Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
                   </p>
                 </div>
@@ -245,7 +245,7 @@ export default function Home() {
                 Prendre rendez-vous
               </Button>
             </div>
-            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white">
+            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white h-fit">
               <div className="space-y-6">
                 <div>
                   <div className="text-4xl font-bold mb-2">2008</div>
@@ -477,13 +477,18 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       </section>
 
       {/* Signature Section */}
-      <section className="py-20 bg-white text-center">
-        <div className="container max-w-3xl">
-          <div className="flex items-start justify-center gap-6">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
-            <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
-            </p>
+      <section className="py-20 bg-white">
+        <div className="container">
+          <div className="flex items-center gap-8 max-w-4xl mx-auto">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
+            <div>
+              <p className="text-2xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+                Ce que nous acceptons par habitude façonne nos limites.
+              </p>
+              <p className="text-2xl font-bold text-[#004c85] leading-relaxed italic mt-2" style={{ fontFamily: 'Playfair Display, serif' }}>
+                Ce que nous décidons consciemment dessine notre avenir.
+              </p>
+            </div>
           </div>
         </div>
       </section>
