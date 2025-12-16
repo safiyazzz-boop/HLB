@@ -105,3 +105,7 @@
 
 ## Phase 12 - Décalage Citation
 - [x] Ajouter un décalage entre les guillemets et la citation
+
+
+## Phase 13 - Accordion Ebook
+- [x] Ajouter un système de dépliage pour le texte de l'ebook
