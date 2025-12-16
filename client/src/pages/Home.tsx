@@ -153,7 +153,8 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Travailler dur est essentiel... et parfois insuffisant.<br />
+                Travailler dur est essentiel...<br />
+                et parfois insuffisant.<br />
                 Comprendre les règles change tout.
               </h1>
               <p className="text-xl mb-8 text-blue-100">
