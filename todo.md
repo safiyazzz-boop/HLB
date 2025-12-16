@@ -85,3 +85,7 @@
 
 ## Phase 7 - Ajustement Citation
 - [x] Ajuster la citation pour qu'elle prenne toute la largeur avec deux lignes
+
+
+## Phase 8 - Ajustement Footer
+- [x] Repositionner le sous-titre du footer sous le logo

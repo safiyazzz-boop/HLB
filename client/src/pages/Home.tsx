@@ -482,11 +482,13 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       <footer className="bg-[#004c85] text-white py-12">
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            <div>
-              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
-              <p className="text-blue-100">
-                Prendre le temps d’optimiser son business peut changer toute une trajectoire.
-              </p>
+            <div className="flex flex-col items-start">
+              <div className="w-32">
+                <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+                <p className="text-blue-100 text-sm leading-tight">
+                  Prendre le temps d'optimiser son business peut changer toute une trajectoire.
+                </p>
+              </div>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
