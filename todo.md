@@ -101,3 +101,7 @@
 
 ## Phase 11 - Remplacement Favicon
 - [x] Remplacer le favicon avec le nouveau
+
+
+## Phase 12 - Décalage Citation
+- [x] Ajouter un décalage entre les guillemets et la citation
