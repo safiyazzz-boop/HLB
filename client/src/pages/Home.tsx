@@ -595,6 +595,19 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Chat Button */}
+      <a
+        href="https://wa.me/33749028341"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 bg-[#004c85] hover:bg-[#0087b2] text-white rounded-full p-4 shadow-lg transition z-40 flex items-center justify-center"
+        aria-label="Chat with us"
+      >
+        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+      </a>
     </div>
   );
 }
