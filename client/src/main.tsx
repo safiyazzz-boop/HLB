@@ -15,12 +15,13 @@ if (import.meta.env.VITE_GOOGLE_ANALYTICS_ID) {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env.VITE_GOOGLE_ANALYTICS_ID}`;
   document.head.appendChild(script);
 
-  (window as any).dataLayer = (window as any).dataLayer || [];
-  (window as any).gtag = function(...args: any[]) {
-    (window as any).dataLayer.push(arguments);
-  };
-  (window as any).gtag('js', new Date());
-  (window as any).gtag('config', import.meta.env.VITE_GOOGLE_ANALYTICS_ID);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(...args: any[]) {
+    window.dataLayer.push(arguments);
+  }
+  (window as any).gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', import.meta.env.VITE_GOOGLE_ANALYTICS_ID);
 }
 
 const queryClient = new QueryClient();
