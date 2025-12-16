@@ -64,3 +64,10 @@
 - [x] Créer l'endpoint pour mettre à jour les événements Calendly
 - [x] Intégrer la mise à jour Calendly dans le flux de confirmation email
 - [x] Tester l'intégration Calendly
+
+
+## Phase 4 - Webhook Stripe, Emails HTML, Rappels et Annulations
+- [x] Créer les templates d'emails HTML harmonisés au design
+- [x] Configurer le webhook Stripe et l'endpoint /api/webhooks/stripe
+- [x] Implémenter le système de rappel email 24h avant le rendez-vous
+- [x] Implémenter la gestion des annulations avec synchronisation Calendly

@@ -2,7 +2,17 @@ import Stripe from "stripe";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./calendly";
 import sgMail from "@sendgrid/mail";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "");
+let stripe: Stripe | null = null;
+
+function getStripe(): Stripe {
+  if (!stripe && process.env.STRIPE_SECRET_KEY) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  }
+  if (!stripe) {
+    throw new Error("STRIPE_SECRET_KEY not configured");
+  }
+  return stripe;
+}
 
 export async function handleStripeWebhook(
   body: string,
@@ -16,7 +26,8 @@ export async function handleStripeWebhook(
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+    const stripeClient = getStripe();
+    event = stripeClient.webhooks.constructEvent(body, signature, webhookSecret);
   } catch (error) {
     console.error("Webhook signature verification failed:", error);
     throw error;
