@@ -227,8 +227,8 @@ export default function Home() {
                 <p>
                   Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
                 </p>
-                <div className="bg-[#004c85] text-white p-6 rounded-lg mt-6">
-                  <p className="font-semibold text-lg">
+                <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2">
+                  <p className="font-semibold text-lg text-gray-700">
                     Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
                   </p>
                 </div>
@@ -325,8 +325,8 @@ export default function Home() {
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
-Chaque masterclass est indépendante Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br/>
+Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
