@@ -76,3 +76,8 @@
 ## Phase 5 - Mise à jour du HERO
 - [x] Mettre à jour le texte H1 du HERO
 - [x] Mettre à jour le sous-titre du HERO
+
+
+## Phase 6 - Corrections Logo et Favicon
+- [x] Restaurer l'ancien logo du footer
+- [x] Remplacer le favicon avec le nouveau
