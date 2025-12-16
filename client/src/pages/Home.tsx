@@ -277,23 +277,23 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Service 1 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition">
+            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
               <CardHeader>
                 <div className="w-12 h-12 bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-lg flex items-center justify-center mb-4">
                   <DollarSign className="w-6 h-6 text-white" />
                 </div>
                 <CardTitle className="text-[#004c85]">Optimisation Fiscale & Successorale</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 flex flex-col">
                 <p className="text-gray-600 mb-4">
                   Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 mb-6 flex-1">
                   Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération, à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
                 >
                   Prendre rendez-vous
                 </Button>
@@ -301,23 +301,23 @@ export default function Home() {
             </Card>
 
             {/* Service 2 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition">
+            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
               <CardHeader>
                 <div className="w-12 h-12 bg-gradient-to-br from-[#fc8200] to-[#fdb800] rounded-lg flex items-center justify-center mb-4">
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
                 <CardTitle className="text-[#004c85]">Éducation au Financement Privé</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 flex flex-col">
                 <p className="text-gray-600 mb-4">
                   Vous souhaitez comprendre comment fonctionnent réellement les levées de fonds et le financement privé ?
                 </p>
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 mb-6 flex-1">
                   Je vous explique les rôles des business angels et des fonds, les règles du jeu, et surtout quand lever des fonds… ou ne pas le faire.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
                 >
                   Prendre rendez-vous
                 </Button>
