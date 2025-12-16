@@ -6,7 +6,6 @@ import MasterclassModal from "@/components/MasterclassModal";
 import AppointmentPaymentModal from "@/components/AppointmentPaymentModal";
 import { trpc } from "@/lib/trpc";
 import MasterclassPaymentModal from "@/components/MasterclassPaymentModal";
-import FloatingChat from "@/components/FloatingChat";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -466,7 +465,7 @@ export default function Home() {
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
-              <img src="/logo-colored.png" alt="High Level Business" className="h-16 w-auto mb-4" style={{ maxWidth: '200px' }} />
+              <img src="/logo-colored.png" alt="High Level Business" className="h-12 w-auto mb-4" />
               <p className="text-gray-400 text-sm max-w-xs">
                 Prendre le temps d'optimiser son business peut changer toute une trajectoire.
               </p>
@@ -596,9 +595,6 @@ export default function Home() {
           </div>
         </div>
       )}
-
-      {/* Floating Chat */}
-      <FloatingChat />
     </div>
   );
 }
