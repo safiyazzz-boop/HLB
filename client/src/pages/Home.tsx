@@ -481,14 +481,14 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       {/* Signature Section */}
       <section className="py-20 bg-white">
         <div className="container">
-          <div className="flex items-center gap-8 max-w-4xl mx-auto">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
+          <div className="flex items-start gap-12 max-w-4xl mx-auto">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-28 w-auto flex-shrink-0 mt-4" />
             <div>
-              <p className="text-2xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+              <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
                 Ce que nous acceptons par habitude façonne nos limites.
               </p>
-              <p className="text-2xl font-bold text-[#004c85] leading-relaxed italic mt-2" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous décidons consciemment dessine notre avenir.
+              <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic mt-3" style={{ fontFamily: 'Playfair Display, serif' }}>
+                Ce que nous comprenons élargit nos choix.
               </p>
             </div>
           </div>
@@ -500,8 +500,8 @@ Chaque masterclass est indépendante et coûte 49 € HT.
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
             <div className="md:col-span-1">
-              <img src="/logo-footer.png" alt="High Level Business" className="h-24 w-auto mb-6" />
-              <p className="text-blue-100 text-xs leading-relaxed">
+              <img src="/logo-footer.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <p className="text-blue-100 text-sm leading-relaxed">
                 Prendre le temps d'optimiser son business peut changer toute une trajectoire.
               </p>
             </div>
