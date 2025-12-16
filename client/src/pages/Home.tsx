@@ -235,7 +235,7 @@ export default function Home() {
               </div>
               <Button
                 onClick={() => setShowAppointmentPaymentModal(true)}
-                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold"
+                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8"
               >
                 Prendre rendez-vous
               </Button>
