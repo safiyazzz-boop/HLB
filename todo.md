@@ -97,3 +97,7 @@
 
 ## Phase 10 - Rééquilibrage "Qui suis-je"
 - [x] Agrandir l'espace du texte et diminuer celui de l'encart bleu
+
+
+## Phase 11 - Remplacement Favicon
+- [x] Remplacer le favicon avec le nouveau
