@@ -89,3 +89,7 @@
 
 ## Phase 8 - Ajustement Footer
 - [x] Repositionner le sous-titre du footer sous le logo
+
+
+## Phase 9 - Ajustement Photo HERO
+- [x] Améliorer le centrage de la photo de la femme (décaler vers le haut, élargir vers la gauche)

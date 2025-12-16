@@ -174,8 +174,8 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+          <div className="w-1/3 h-screen hidden md:block overflow-hidden">
+            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" style={{ objectPosition: 'left 20%' }} />
           </div>
         </div>
       </section>
