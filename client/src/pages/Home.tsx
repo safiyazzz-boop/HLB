@@ -402,15 +402,8 @@ Chaque masterclass est indépendante et coûte 49 € HT.
             <div>
               <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
-                Ces ressources sont là pour une raison simple : vous permettre de prendre de meilleures décisions, plus tôt.<br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des règles du jeu rarement expliquées clairement.<br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
+                Ces ressources sont là pour une raison simple : <strong>vous permettre de prendre de meilleures décisions, plus tôt.</strong><br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des <strong>règles du jeu rarement expliquées clairement.</strong><br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
               </p>
-              <button
-                onClick={() => setShowEbookModal(true)}
-                className="inline-flex items-center gap-2 bg-white text-[#379a00] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition"
-              >
-                <BookOpen className="w-5 h-5" />
-                Télécharger l'ebook
-              </button>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
@@ -436,6 +429,13 @@ Chaque masterclass est indépendante et coûte 49 € HT.
                 </li>
               </ul>
               <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
+              <button
+                onClick={() => setShowEbookModal(true)}
+                className="inline-flex items-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6"
+              >
+                <BookOpen className="w-5 h-5" />
+                Télécharger l'ebook
+              </button>
             </div>
           </div>
         </div>
