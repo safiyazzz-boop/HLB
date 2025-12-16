@@ -71,3 +71,8 @@
 - [x] Configurer le webhook Stripe et l'endpoint /api/webhooks/stripe
 - [x] Implémenter le système de rappel email 24h avant le rendez-vous
 - [x] Implémenter la gestion des annulations avec synchronisation Calendly
+
+
+## Phase 5 - Mise à jour du HERO
+- [x] Mettre à jour le texte H1 du HERO
+- [x] Mettre à jour le sous-titre du HERO
