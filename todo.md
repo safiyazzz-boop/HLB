@@ -57,3 +57,10 @@
 - [x] Intégrer mise à jour Calendly avec lien Teams après paiement
 - [x] Corriger la TVA à 8,5% dans tous les calculs de prix
 - [x] Tester le flux complet Calendly → Paiement → Confirmation
+
+
+## Phase 3 - Intégration API Calendly
+- [x] Demander et configurer la clé API Calendly
+- [x] Créer l'endpoint pour mettre à jour les événements Calendly
+- [x] Intégrer la mise à jour Calendly dans le flux de confirmation email
+- [x] Tester l'intégration Calendly
