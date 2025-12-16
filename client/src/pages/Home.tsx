@@ -54,7 +54,7 @@ export default function Home() {
   };
 
   const contactMutation = trpc.email.sendContact.useMutation();
-  const ebookMutation = trpc.email.sendNewsletter.useMutation();
+  const ebookMutation = trpc.email.sendEbook.useMutation();
 
   const handleEbookSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +121,10 @@ export default function Home() {
       question: "Puis-je assister à plusieurs masterclass ?",
       answer: "Absolument ! Vous pouvez vous inscrire à autant de masterclass que vous le souhaitez. Chacune aborde un sujet spécifique et peut être suivie indépendamment des autres.",
     },
+    {
+      question: "Puis-je imprimer l'ebook ?",
+      answer: "Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.",
+    },
   ];
 
   return (
@@ -129,15 +133,15 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="High Level Business" className="h-20 w-auto" />
+            <img src="/logo-long.png" alt="High Level Business" className="h-16 w-auto" />
           </div>
           <div className="flex gap-8 items-center">
-            <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Services</a>
-            <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">Masterclass</a>
-            <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">À propos</a>
-            <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium">FAQ</a>
-            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-sm font-medium cursor-pointer">Contact</button>
-            <a href="tel:+33749028341" className="text-[#004c85] font-semibold text-sm">+33 7 49 02 83 41</a>
+            <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Services</a>
+            <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Masterclass</a>
+            <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
+            <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
+            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
+            <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
       </nav>
@@ -148,11 +152,11 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Votre entreprise gagne de l'argent.
-Mais est-ce qu'elle travaille vraiment pour vous ?
+                Travailler dur est essentiel... et parfois insuffisant.<br />
+                Comprendre les règles change tout.
               </h1>
               <p className="text-xl mb-8 text-blue-100">
-                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir. Optimisez votre fiscalité en Martinique, Guadeloupe et Guyane.
+                Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
               <div className="flex gap-4">
                 <Button
@@ -171,7 +175,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             </div>
           </div>
           <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.jpg" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
@@ -211,24 +215,31 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
-              <p className="text-gray-700 text-lg mb-4 italic text-[#004c85] font-semibold">
-                Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, pas une source de pression.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                Je suis Samantha PIERRE-LEANDRE, entrepreneure depuis 2008. Spécialiste en optimisation fiscale, structure juridique d'entreprise et financement privé pour les entrepreneur.e.s afro-cariibéens et les femmes entrepreneurs. J'ai construit des projets, traversé différentes phases de développement et accumulé une expérience concrète du monde entrepreneurial.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                J’ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m’a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
-              </p>
-              <p className="text-gray-700 text-lg mb-4">
-                J’ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
-              </p>
-              <p className="text-gray-700 text-lg mb-6">
-                Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s en Martinique, Guadeloupe et Guyane à maîttriser leur statut entreprise (EI/EURL/SARL), optimiser leur fiscalité outre-mer, gérer leur trésorerie et accéder au financement privé. Une éducation business encore peu diffusée localement, des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
-              </p>
+              <div className="space-y-4 text-gray-700 text-lg">
+                <p className="italic text-[#004c85] font-semibold">
+                  <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
+                </p>
+                <p>
+                  Je suis Samantha Pierre-Léandre, entrepreneure depuis 2008. Mon parcours s'est construit dans l'action, avec ses élans, ses ajustements et ses remises en question.
+                </p>
+                <p>
+                  J'ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m'a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
+                </p>
+                <p>
+                  J'ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
+                </p>
+                <p>
+                  Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
+                </p>
+                <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2">
+                  <p className="font-semibold text-lg text-gray-700">
+                    Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                  </p>
+                </div>
+              </div>
               <Button
-                onClick={() => setShowAppointmentModal(true)}
-                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold"
+                onClick={() => setShowAppointmentPaymentModal(true)}
+                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8"
               >
                 Prendre rendez-vous
               </Button>
@@ -258,7 +269,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Je vous aide à naviguer les deux défis majeurs des entrepreneur.e.s : optimiser votre fiscalité en Martinique, Guadeloupe et Guyane, et accéder aux financements privés. Maîtrisez votre structure juridique, vos charges et votre rémunération.
+            Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -275,7 +286,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
                   Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
                 <p className="text-gray-600 mb-6">
-                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération (parfois sans salaire), à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
+                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération, à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
@@ -318,7 +329,8 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
         <div className="container">
           <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
           <p className="text-gray-600 mb-12 max-w-2xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider. Apprenez l'éducation business, l'optimisation fiscale, la gestion de trésorerie et le financement privé pour entrepreneurs DOM. Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br/>
+Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
 
           <div className="grid grid-cols-1 gap-8">
@@ -394,35 +406,40 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
             <div>
               <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
-                Téléchargez notre ebook exclusif pour approfondir vos connaissances sur l'optimisation fiscale, la gestion de trésorerie et la transition de statut entreprise (EI/EURL/SARL) pour entrepreneurs DOM.
+                Ces ressources sont là pour une raison simple : <strong>vous permettre de prendre de meilleures décisions, plus tôt.</strong><br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des <strong>règles du jeu rarement expliquées clairement.</strong><br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
               </p>
-              <button
-                onClick={() => setShowEbookModal(true)}
-                className="inline-flex items-center gap-2 bg-white text-[#379a00] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition"
-              >
-                <BookOpen className="w-5 h-5" />
-                Télécharger l'ebook
-              </button>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
               <p className="text-gray-600 mb-6">
-                Un guide complet pour comprendre les différences entre les statuts entreprise (EI/EURL/SARL/SASU), optimiser votre fiscalité et faire le bon choix pour votre rémunération et votre trésorerie.
+                Le statut que vous choisissez détermine bien plus que vos impôts.<br/>Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.<br/><br/>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.<br/><br/>Vous y trouverez une lecture claire et concrète des différences entre les principales structures juridiques — sans jargon inutile, sans discours théorique — pour faire des choix alignés avec votre réalité terrain.
               </p>
+              <p className="text-gray-600 font-semibold mb-4">Dans cet ebook, vous allez comprendre :</p>
               <ul className="space-y-3 text-gray-700">
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Comparaison des régimes fiscaux
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Comment fonctionnent réellement les régimes fiscaux et sociaux selon les statuts</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Implications sociales
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Pourquoi "responsabilité limitée" ne veut pas toujours dire ce que l'on croit</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Protection du patrimoine
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Les leviers de rémunération possibles (et ceux qui n'existent pas selon votre structure)</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-[#379a00] font-bold">✓</span> Cas pratiques
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>L'impact du statut sur votre trésorerie, votre protection et votre patrimoine</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Des cas pratiques inspirés de situations réelles d'entrepreneurs</span>
                 </li>
               </ul>
+              <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
+              <button
+                onClick={() => setShowEbookModal(true)}
+                className="inline-flex items-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6"
+              >
+                <BookOpen className="w-5 h-5" />
+                Télécharger l'ebook
+              </button>
             </div>
           </div>
         </div>
@@ -431,12 +448,12 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
       {/* CTA Section */}
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Prêt à optimiser votre situation fiscale et votre rémunération ?</h2>
+          <h2 className="text-4xl font-bold text-white mb-6">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
           <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            Prenez un rendez-vous privé pour discuter de votre statut entreprise, de votre fiscalité en Martinique, Guadeloupe ou Guyane, et découvrir comment je peux vous aider à optimiser votre trésorerie et votre financement.
+            Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.<br/><br/>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.
           </p>
           <Button
-            onClick={() => setShowAppointmentModal(true)}
+            onClick={() => setShowAppointmentPaymentModal(true)}
             className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
           >
             Prendre rendez-vous maintenant
@@ -450,7 +467,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
           <div className="flex items-start justify-center gap-6">
             <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
             <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              J'aide les entrepreneur.e.s à créer plus de valeur en utilisant leur argent de façon stratégique.
+              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
             </p>
           </div>
         </div>
@@ -461,7 +478,7 @@ Mais est-ce qu'elle travaille vraiment pour vous ?
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <img src="/logo-long.png" alt="High Level Business" className="h-32 w-auto mb-4" />
               <p className="text-blue-100">
                 Prendre le temps d’optimiser son business peut changer toute une trajectoire.
               </p>
