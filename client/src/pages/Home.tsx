@@ -234,7 +234,7 @@ export default function Home() {
                 </div>
               </div>
               <Button
-                onClick={() => setShowAppointmentModal(true)}
+                onClick={() => setShowAppointmentPaymentModal(true)}
                 className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold"
               >
                 Prendre rendez-vous
@@ -449,7 +449,7 @@ Chaque masterclass est indépendante Chaque masterclass est indépendante et co�
             Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.<br/><br/>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.
           </p>
           <Button
-            onClick={() => setShowAppointmentModal(true)}
+            onClick={() => setShowAppointmentPaymentModal(true)}
             className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
           >
             Prendre rendez-vous maintenant

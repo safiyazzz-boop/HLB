@@ -92,7 +92,7 @@ export const appRouter = router({
                 currency: "eur",
                 product_data: {
                   name: masterclass.title,
-                  description: masterclass.description,
+                  description: masterclass.description || undefined,
                 },
                 unit_amount: Math.round(masterclass.price * 100),
               },
@@ -102,7 +102,7 @@ export const appRouter = router({
           mode: "payment",
           success_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/success?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/cancel`,
-          customer_email: input.email,
+          customer_email: input.email || undefined,
           metadata: {
             masterclassId: input.masterclassId.toString(),
             firstName: input.firstName,
@@ -111,7 +111,7 @@ export const appRouter = router({
             companyName: input.companyName || "",
             companyType: input.companyType || "",
           },
-        });
+        } as any);
 
         await createMasterclassPayment({
           masterclassId: input.masterclassId,
