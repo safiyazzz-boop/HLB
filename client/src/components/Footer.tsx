@@ -9,19 +9,16 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
   return (
     <footer className="bg-[#004c85] text-white py-12 md:py-16">
       <div className="container">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 mb-8">
-          {/* Logo Section - Left, Centered in column */}
+        <div className="flex flex-col md:flex-row justify-around items-start mb-8">
+          {/* Logo Section */}
           <div className="flex flex-col items-center">
             <div className="flex flex-col items-center gap-3">
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-5xs italic leading-tight text-center">
-                Optimiser son<br />business change
+              <p className="text-blue-100 text-sm italic leading-tight text-center">
+                Prendre le temps d'optimiser son<br />business peut changer une trajectoire
               </p>
             </div>
           </div>
-
-          {/* Spacer */}
-          <div></div>
 
           {/* Contact Section */}
           <div>
