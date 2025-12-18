@@ -13,7 +13,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           {/* Logo Section - Centered on Mobile */}
           <div className="w-full md:w-auto flex-shrink-0 flex flex-col items-center md:items-start">
             <div className="flex flex-col items-center md:items-start gap-3">
-              <img src="/logoHighLeveleBusiness-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto flex-shrink-0" />
+              <img src="/logo-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto flex-shrink-0" />
               <p className="text-blue-100 text-xs italic leading-tight text-center md:text-left max-w-xs">
                 Prendre le temps d'optimiser son business peut changer toute une trajectoire.
               </p>
