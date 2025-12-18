@@ -203,6 +203,43 @@ export const appRouter = router({
         });
         return { success: true };
       }),
+
+    scheduleReminder: publicProcedure
+      .input(z.object({
+        firstName: z.string().min(1),
+        lastName: z.string().min(1),
+        email: z.string().email(),
+        appointmentDateTime: z.string(),
+        teamsLink: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const appointmentDate = new Date(input.appointmentDateTime);
+        const reminderTime = new Date(appointmentDate.getTime() - 24 * 60 * 60 * 1000);
+        const now = new Date();
+        const delayMs = reminderTime.getTime() - now.getTime();
+
+        if (delayMs > 0) {
+          setTimeout(async () => {
+            try {
+              sgMail.setApiKey(process.env.SENDGRID_API_KEY || "");
+              const formattedDate = appointmentDate.toLocaleDateString("fr-FR");
+              const formattedTime = appointmentDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+              
+              await sgMail.send({
+                to: input.email,
+                from: "noreply@highlevel.business",
+                subject: `Rappel: Votre rendez-vous demain a ${formattedTime}`,
+                html: `<p>Bonjour ${input.firstName},</p><p>Rappel: Votre rendez-vous exploratoire avec Samantha PIERRE-LEANDRE est prevu demain a ${formattedTime}.</p>`,
+              });
+              console.log(`[Appointment] Reminder email sent to ${input.email}`);
+            } catch (error) {
+              console.error("[Appointment] Failed to send reminder:", error);
+            }
+          }, delayMs);
+        }
+
+        return { success: true };
+      }),
   }),
 
   email: router({

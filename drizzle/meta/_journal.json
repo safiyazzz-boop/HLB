@@ -57,6 +57,13 @@
       "when": 1766076261975,
       "tag": "0007_wonderful_celestials",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1766082986900,
+      "tag": "0008_yellow_mac_gargan",
+      "breakpoints": true
     }
   ]
 }

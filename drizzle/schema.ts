@@ -152,4 +152,28 @@ export const adminUsers = mysqlTable("admin_users", {
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type InsertAdminUser = typeof adminUsers.$inferInsert;
 
+export const appointmentPayments = mysqlTable("appointment_payments", {
+  id: int("id").autoincrement().primaryKey(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  stripePaymentId: varchar("stripePaymentId", { length: 255 }).notNull(),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }).notNull().unique(),
+  amount: int("amount").notNull(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(),
+  calendlySlot: text("calendlySlot"),
+  appointmentDateTime: timestamp("appointmentDateTime"),
+  teamsLink: text("teamsLink"),
+  confirmationEmailSent: tinyint("confirmationEmailSent").default(0).notNull(),
+  confirmationEmailSentAt: timestamp("confirmationEmailSentAt"),
+  reminderEmailSent: tinyint("reminderEmailSent").default(0).notNull(),
+  reminderEmailSentAt: timestamp("reminderEmailSentAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  paidAt: timestamp("paidAt"),
+});
+
+export type AppointmentPayment = typeof appointmentPayments.$inferSelect;
+export type InsertAppointmentPayment = typeof appointmentPayments.$inferInsert;
+
 
