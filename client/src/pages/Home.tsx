@@ -356,7 +356,11 @@ export default function Home() {
                   </div>
                 </CardHeader>
                 <CardContent className="pt-6">
-                  <p className="text-gray-700 whitespace-pre-line mb-6">{masterclass.description}</p>
+                  <div className="space-y-2 text-gray-700 mb-6">
+                    {masterclass.description.split('\n\n').map((para, idx) => (
+                      <p key={idx} className="whitespace-pre-line">{para}</p>
+                    ))}
+                  </div>
                   <Button
                     onClick={() => handleMasterclassClick(masterclass)}
                     className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-2 rounded-lg font-semibold"
@@ -408,9 +412,12 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources offertes</h2>
-              <p className="text-green-100 text-lg mb-8">
-                Ces ressources sont là pour une raison simple : <strong>vous permettre de prendre de meilleures décisions, plus tôt.</strong><br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des <strong>règles du jeu rarement expliquées clairement.</strong><br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
-              </p>
+              <div className="space-y-2 text-green-100 text-lg mb-8">
+                <p>Ces ressources sont là pour une raison simple : <strong>vous permettre de prendre de meilleures décisions, plus tôt.</strong></p>
+                <p>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des <strong>règles du jeu rarement expliquées clairement.</strong></p>
+                <p>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.</p>
+                <p>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.</p>
+              </div>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
@@ -466,9 +473,10 @@ export default function Home() {
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
           <h2 className="text-4xl font-bold text-white mb-2 md:mb-4">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.<br/><br/>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.
-          </p>
+          <div className="space-y-2 text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+            <p>Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.</p>
+            <p>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.</p>
+          </div>
           <Button
             onClick={() => setShowAppointmentPaymentModal(true)}
             className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
