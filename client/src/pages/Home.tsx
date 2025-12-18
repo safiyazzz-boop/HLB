@@ -376,7 +376,11 @@ export default function Home() {
                 </button>
                 {expandedFaq === index && (
                   <div className="px-6 py-4 bg-white border-t border-gray-200">
-                    <p className="text-gray-700">{item.answer}</p>
+                    <div className="text-gray-700 space-y-3">
+                      {item.answer.split('\n\n').map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
