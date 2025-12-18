@@ -102,3 +102,15 @@
 - [ ] Tester le dashboard complet
 - [ ] Vérifier la sécurité (login/authentification)
 - [ ] Tester les graphiques et rapports PDF
+
+
+## Phase 8 - Optimisation Mobile (375px)
+- [x] Adapter le header mobile : logo + menu hamburger + téléphone
+- [x] Créer le hero section mobile avec gradient bleu
+- [x] Ajouter les 2 boutons (Masterclass + Rendez-vous) en mobile
+- [x] Intégrer la photo de profil dans le hero mobile
+- [x] Adapter les sections Services pour mobile
+- [x] Adapter les Masterclass cards pour mobile
+- [x] Adapter la section FAQ pour mobile
+- [x] Adapter le footer pour mobile
+- [ ] Tester sur tous les breakpoints (375px, 768px, 1024px)

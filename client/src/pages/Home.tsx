@@ -133,11 +133,17 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       {/* Navigation */}
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-        <div className="container flex items-center justify-between py-4">
+        <div className="container flex items-center justify-between py-3 px-4 md:px-0">
           <div className="flex items-center gap-3">
-            <img src="/logo-long.png" alt="High Level Business" className="h-16 w-auto" />
+            <img src="/logo-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto" />
           </div>
-          <div className="flex gap-8 items-center">
+          {/* Mobile menu button */}
+          <div className="md:hidden flex items-center gap-3">
+            <a href="https://wa.me/33749028341" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
+            <button className="text-gray-700 text-2xl">☰</button>
+          </div>
+          {/* Desktop menu */}
+          <div className="hidden md:flex gap-8 items-center">
             <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Services</a>
             <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Masterclass</a>
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
@@ -150,54 +156,54 @@ export default function Home() {
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
-        <div className="flex" style={{ height: "88vh" }}>
-          <div className="w-2/3 py-12 flex items-center">
-            <div className="container">
-              <h1 className="text-5xl font-bold mb-6 leading-tight">
+        <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
+          <div className="w-full md:w-2/3 py-8 md:py-12 flex items-center">
+            <div className="container px-4 md:px-0">
+              <h1 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight">
                 Travailler dur est essentiel...<br />
                 et parfois insuffisant.<br />
                 Comprendre les règles change tout.
               </h1>
-              <p className="text-xl mb-8 text-blue-100">
+              <p className="text-base md:text-xl mb-6 md:mb-8 text-blue-100">
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
-              <div className="flex gap-4">
+              <div className="flex flex-col md:flex-row gap-3 md:gap-4">
                 <Button
                   onClick={() => document.getElementById("masterclass")?.scrollIntoView({ behavior: "smooth" })}
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 rounded-lg font-semibold text-lg"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
-                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
+                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </Button>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
+                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
                   Prendre rendez-vous
                 </Button>
               </div>
             </div>
           </div>
-          <div className="w-1/3 hidden md:block" style={{ height: "88vh" }}>
+          <div className="w-full md:w-1/3 hidden md:block" style={{ minHeight: "88vh" }}>
             <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
 
       {/* Newsletter Section */}
-      <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-16">
-        <div className="container max-w-2xl">
-          <h2 className="text-3xl font-bold mb-4 text-center">Restez informé.e</h2>
-          <p className="text-blue-100 text-center mb-8">
+      <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-12 md:py-16">
+        <div className="container max-w-2xl px-4 md:px-0">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-center">Restez informé.e</h2>
+          <p className="text-sm md:text-base text-blue-100 text-center mb-6 md:mb-8">
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
-          <form onSubmit={handleNewsletterSubmit} className="flex gap-3">
+          <form onSubmit={handleNewsletterSubmit} className="flex flex-col md:flex-row gap-3">
             <div className="flex-1 bg-white rounded-lg">
               <input
                 type="email"
                 placeholder="Votre adresse email"
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea] bg-white"
+                className="w-full px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea] bg-white text-sm md:text-base"
                 required
               />
             </div>
@@ -215,12 +221,12 @@ export default function Home() {
       </section>
 
       {/* À propos Section */}
-      <section id="about" className="py-20 bg-white">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
+      <section id="about" className="py-12 md:py-20 bg-white">
+        <div className="container px-4 md:px-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-start">
             <div className="md:col-span-2">
-              <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
-              <div className="space-y-4 text-gray-700 text-base">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-[#004c85]">Qui suis-je ?</h2>
+              <div className="space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base">
                 <p className="italic text-[#004c85] font-semibold">
                   <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
                 </p>
@@ -249,19 +255,19 @@ export default function Home() {
                 Prendre rendez-vous
               </Button>
             </div>
-            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white h-fit md:col-span-1">
-              <div className="space-y-6">
+            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-6 md:p-8 text-white h-fit md:col-span-1">
+              <div className="space-y-4 md:space-y-6">
                 <div>
-                  <div className="text-4xl font-bold mb-2">2008</div>
-                  <p className="text-blue-100">Début de mon aventure entrepreneuriale</p>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">2008</div>
+                  <p className="text-sm md:text-base text-blue-100">Début de mon aventure entrepreneuriale</p>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold mb-2">30+</div>
-                  <p className="text-blue-100">Entreprises accompagnées</p>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">30+</div>
+                  <p className="text-sm md:text-base text-blue-100">Entreprises accompagnées</p>
                 </div>
                 <div>
-                  <div className="text-4xl font-bold mb-2">3</div>
-                  <p className="text-blue-100">Certifications majeures (Founder Institute, VC Lab, Executive MBA)</p>
+                  <div className="text-3xl md:text-4xl font-bold mb-2">3</div>
+                  <p className="text-sm md:text-base text-blue-100">Certifications majeures (Founder Institute, VC Lab, Executive MBA)</p>
                 </div>
               </div>
             </div>
@@ -270,14 +276,14 @@ export default function Home() {
       </section>
 
       {/* Services Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="container">
-          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Mes Services</h2>
-          <p className="text-gray-600 mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
+      <section className="py-12 md:py-20 bg-gray-50">
+        <div className="container px-4 md:px-0">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Mes Services</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
         </div>
-        <div className="container">
+        <div className="container px-4 md:px-0">
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {/* Service 1 */}
             <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
               <CardHeader>
@@ -330,14 +336,14 @@ export default function Home() {
       </section>
 
       {/* Masterclass Section */}
-      <section className="py-20 bg-white">
-        <div className="container">
-          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Masterclass à venir</h2>
-          <p className="text-gray-600 mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
+      <section className="py-12 md:py-20 bg-white">
+        <div className="container px-4 md:px-0">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Masterclass à venir</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         </div>
-        <div className="container">
+        <div className="container px-4 md:px-0">
 
-          <div className="grid grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 gap-6 md:gap-8">
             {masterclasses.map((masterclass: any) => (
               <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
                 <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-6">
@@ -376,11 +382,11 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-20">
-        <div className="container max-w-3xl">
-          <h2 className="text-4xl font-bold mb-12 text-[#004c85]">Questions Fréquentes</h2>
+      <section id="faq" className="py-12 md:py-20">
+        <div className="container max-w-3xl px-4 md:px-0">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8 md:mb-12 text-[#004c85]">Questions Fréquentes</h2>
 
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {faqItems.map((item, index) => (
               <div key={index} className="border border-gray-200 rounded-lg overflow-hidden">
                 <button
