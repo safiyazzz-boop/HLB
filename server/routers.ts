@@ -9,6 +9,7 @@ import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } fro
 import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
+import { getMasterclassConfirmationEmail, getAppointmentConfirmationEmail, getEbookConfirmationEmail } from "./emailTemplates";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -33,6 +34,46 @@ export const appRouter = router({
   }),
 
   masterclass: router({
+    sendConfirmationEmail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        firstName: z.string().min(1),
+        masterclassTitle: z.string().min(1),
+        masterclassDate: z.string().min(1),
+        masterclassTime: z.string().min(1),
+        zoomLink: z.string().url(),
+        sessionId: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          const htmlContent = getMasterclassConfirmationEmail({
+            recipientName: input.firstName,
+            masterclassTitle: input.masterclassTitle,
+            masterclassDate: input.masterclassDate,
+            masterclassTime: input.masterclassTime,
+            zoomLink: input.zoomLink,
+            sessionId: input.sessionId,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: `Confirmation: ${input.masterclassTitle}`,
+            html: htmlContent,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("[Masterclass] Failed to send confirmation email:", error);
+          throw error;
+        }
+      }),
     register: publicProcedure
       .input(z.object({
         firstName: z.string().min(1),
@@ -138,6 +179,44 @@ export const appRouter = router({
   }),
 
   appointment: router({
+    sendConfirmationEmail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        firstName: z.string().min(1),
+        appointmentDate: z.string().min(1),
+        appointmentTime: z.string().min(1),
+        teamsLink: z.string().url(),
+        sessionId: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          const htmlContent = getAppointmentConfirmationEmail({
+            recipientName: input.firstName,
+            appointmentDate: input.appointmentDate,
+            appointmentTime: input.appointmentTime,
+            teamsLink: input.teamsLink,
+            sessionId: input.sessionId,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: "Confirmation: Votre rendez-vous exploratoire",
+            html: htmlContent,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("[Appointment] Failed to send confirmation email:", error);
+          throw error;
+        }
+      }),
     createCheckout: publicProcedure
       .input(z.object({
         firstName: z.string().min(1),
@@ -243,6 +322,40 @@ export const appRouter = router({
   }),
 
   email: router({
+    sendEbookConfirmationEmail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        firstName: z.string().min(1),
+        ebookTitle: z.string().min(1),
+        downloadLink: z.string().url(),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          const htmlContent = getEbookConfirmationEmail({
+            recipientName: input.firstName,
+            ebookTitle: input.ebookTitle,
+            downloadLink: input.downloadLink,
+          });
+
+          await sgMail.send({
+            to: input.email,
+            from: "noreply@highlevel.business",
+            subject: `Voici votre ebook: ${input.ebookTitle}`,
+            html: htmlContent,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("[Email] Failed to send ebook confirmation email:", error);
+          throw error;
+        }
+      }),
     sendNewsletter: publicProcedure
       .input(z.object({
         email: z.string().email(),
