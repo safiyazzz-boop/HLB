@@ -149,8 +149,8 @@ export default function Home() {
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
-        <div className="flex h-screen">
-          <div className="w-2/3 py-24 flex items-center">
+        <div className="flex" style={{ height: "88vh" }}>
+          <div className="w-2/3 py-12 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
                 Travailler dur est essentiel...<br />
@@ -176,7 +176,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="w-1/3 h-screen hidden md:block">
+          <div className="w-1/3 hidden md:block" style={{ height: "88vh" }}>
             <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
