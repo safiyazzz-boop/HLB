@@ -490,16 +490,18 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
-            <div className="md:col-span-1">
-              <div className="flex flex-col items-center md:items-start">
-                <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0 mb-4" />
-                <p className="text-blue-100 text-xs italic leading-relaxed text-center md:text-left">
-                  Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
-                </p>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            {/* Logo Section - Centered */}
+            <div className="md:col-span-1 flex flex-col items-center justify-start">
+              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0 mb-4" />
+              <p className="text-blue-100 text-xs italic leading-relaxed text-center">
+                Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
+              </p>
             </div>
-            <div className="md:col-start-2">
+            {/* Spacer */}
+            <div className="hidden md:block"></div>
+            {/* Contact Section */}
+            <div>
               <h4 className="font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-blue-100 text-sm">
                 <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
@@ -515,6 +517,7 @@ export default function Home() {
                 </li>
               </ul>
             </div>
+            {/* Navigation Section */}
             <div>
               <h4 className="font-semibold mb-4">Navigation</h4>
               <ul className="space-y-2 text-blue-100">
