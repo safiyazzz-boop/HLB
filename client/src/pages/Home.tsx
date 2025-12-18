@@ -486,18 +486,14 @@ export default function Home() {
       </section>
 
       {/* Signature Section */}
-      <section className="py-16 bg-white">
+      <section className="py-20 bg-white">
         <div className="container">
-          <div className="flex items-start gap-6 max-w-full mx-auto">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-14 w-auto flex-shrink-0 mt-1" />
-            <div className="flex-1">
-              <p className="text-3xl font-bold text-[#004c85] leading-tight italic mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous acceptons par habitude façonne nos limites.
-              </p>
-              <p className="text-3xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous comprenons élargit nos choix.
-              </p>
-            </div>
+          <div className="flex items-center justify-center gap-8">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
+            <p className="text-4xl font-bold text-[#004c85] leading-tight italic text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous acceptons par habitude façonne nos limites.<br />
+              Ce que nous comprenons élargit nos choix.
+            </p>
           </div>
         </div>
       </section>

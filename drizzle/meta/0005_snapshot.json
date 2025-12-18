@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "bbcbf5da-2289-4bd9-bcec-8437d45c9d2a",
-  "prevId": "55a5dbd8-8a90-4fa8-8fc5-11eaa90bba9b",
+  "id": "b68284aa-1d59-4aae-af32-e8dfcbd0c258",
+  "prevId": "e1ec7ba5-f994-4456-acb8-7253329c80a1",
   "tables": {
     "masterclass_payments": {
       "name": "masterclass_payments",
@@ -319,134 +319,6 @@
         }
       },
       "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
-    "newsletter_subscriptions": {
-      "name": "newsletter_subscriptions",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "email": {
-          "name": "email",
-          "type": "varchar(320)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "trackingId": {
-          "name": "trackingId",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ebookSent": {
-          "name": "ebookSent",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "ebookOpened": {
-          "name": "ebookOpened",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "openedAt": {
-          "name": "openedAt",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "followupEmail1Sent": {
-          "name": "followupEmail1Sent",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "followupEmail1SentAt": {
-          "name": "followupEmail1SentAt",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "followupEmail1Opened": {
-          "name": "followupEmail1Opened",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "followupEmail2Sent": {
-          "name": "followupEmail2Sent",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "followupEmail2SentAt": {
-          "name": "followupEmail2SentAt",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "followupEmail2Opened": {
-          "name": "followupEmail2Opened",
-          "type": "tinyint",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(now())"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "newsletter_subscriptions_id": {
-          "name": "newsletter_subscriptions_id",
-          "columns": [
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {
-        "newsletter_subscriptions_email_unique": {
-          "name": "newsletter_subscriptions_email_unique",
-          "columns": [
-            "email"
-          ]
-        },
-        "newsletter_subscriptions_trackingId_unique": {
-          "name": "newsletter_subscriptions_trackingId_unique",
-          "columns": [
-            "trackingId"
-          ]
-        }
-      },
       "checkConstraint": {}
     },
     "private_appointments": {
