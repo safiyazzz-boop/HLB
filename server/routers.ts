@@ -2,19 +2,18 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2 } from "./db";
+import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
-import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
 function getStripe() {
-  if (!stripe && ENV.stripeSecretKey) {
-    stripe = new Stripe(ENV.stripeSecretKey);
+  if (!stripe && process.env.STRIPE_SECRET_KEY) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   }
   return stripe;
 }
@@ -90,7 +89,6 @@ export const appRouter = router({
         const VAT_RATE = 0.085; // 8.5%
         const priceWithVAT = Math.round(masterclass.price * (1 + VAT_RATE) * 100);
 
-        const baseUrl = process.env.VITE_APP_URL || process.env.VITE_FRONTEND_FORGE_API_URL?.replace('/api', '') || "https://highlevel.business";
         const session = await stripeClient.checkout.sessions.create({
           line_items: [
             {
@@ -106,9 +104,9 @@ export const appRouter = router({
             },
           ],
           mode: "payment",
-          success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${baseUrl}/cancel`,
-          customer_email: input.email,
+          success_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/cancel`,
+          customer_email: input.email || undefined,
           metadata: {
             masterclassId: input.masterclassId.toString(),
             firstName: input.firstName,
@@ -218,20 +216,6 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
-          const trackingId = `nl-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-          let subscription = await getNewsletterSubscriptionByEmail(input.email);
-          if (!subscription) {
-            await createNewsletterSubscription({
-              email: input.email,
-              trackingId,
-            });
-          } else {
-            await updateNewsletterSubscription(subscription.id, { trackingId });
-          }
-
-          const baseUrl = process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business';
-          const trackingPixelUrl = `${baseUrl}/api/trpc/email.trackNewsletterOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
-
           await sgMail.send({
             to: "direction@highlevel.business",
             from: "noreply@highlevel.business",
@@ -239,56 +223,11 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur s'est inscrit a la newsletter:</p><p><strong>${input.email}</strong></p>`,
           });
 
-          const newsletterHtml = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
-    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
-    .content { background-color: white; padding: 40px 30px; }
-    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
-    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
-    .highlight { background-color: #f5f5f5; padding: 20px; border-left: 4px solid #379a00; border-radius: 4px; margin: 20px 0; }
-    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
-    .footer a { color: #00c4ea; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Bienvenue dans notre newsletter ! 📧</h2>
-    </div>
-    <div class="content">
-      <h1>Merci de votre inscription</h1>
-      <p>Vous recevrez désormais nos conseils exclusifs sur :</p>
-      <div class="highlight">
-        <ul style="margin: 0; padding-left: 20px;">
-          <li>✓ L'optimisation fiscale pour entrepreneurs</li>
-          <li>✓ Les stratégies de financement d'entreprise</li>
-          <li>✓ Les meilleures pratiques en gestion d'entreprise</li>
-          <li>✓ Les actualités du monde entrepreneurial</li>
-        </ul>
-      </div>
-      <p>Notre objectif : vous aider à prendre les meilleures décisions pour votre entreprise et maximiser votre rentabilité.</p>
-    </div>
-    <div class="footer">
-      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
-      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
-      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
-    </div>
-  </div>
-  <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
-</body>
-</html>`;
-
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Bienvenue dans notre newsletter",
-            html: newsletterHtml,
+            html: `<p>Merci de votre inscription a notre newsletter!</p><p>Vous recevrez nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.</p>`,
           });
 
           return { success: true };
@@ -303,40 +242,13 @@ export const appRouter = router({
         email: z.string().email(),
       }))
       .mutation(async ({ input }) => {
-        console.log("[sendEbook] Starting for email:", input.email);
-        
         if (!process.env.SENDGRID_API_KEY) {
-          console.error("[sendEbook] SENDGRID_API_KEY not configured");
           throw new Error("SENDGRID_API_KEY not configured");
         }
 
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
-          // Generate unique tracking ID
-          const trackingId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-          
-          // Check if email already exists
-          let subscription = await getNewsletterSubscriptionByEmail(input.email);
-          
-          if (!subscription) {
-            // Create new subscription
-            await createNewsletterSubscription({
-              email: input.email,
-              trackingId,
-              ebookSent: 1,
-            });
-          } else {
-            // Update existing subscription
-            await updateNewsletterSubscription(subscription.id, {
-              trackingId,
-              ebookSent: 1,
-            });
-          }
-
-          // Create tracking pixel URL
-          const trackingPixelUrl = `${process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business'}/api/trpc/email.trackEbookOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
-
           await sgMail.send({
             to: "direction@highlevel.business",
             from: "noreply@highlevel.business",
@@ -344,108 +256,17 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
           });
 
-          const ebookHtml = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
-    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
-    .content { background-color: white; padding: 40px 30px; }
-    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
-    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
-    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 30px 0; }
-    .features { background-color: #f5f5f5; padding: 20px; border-radius: 6px; margin: 20px 0; }
-    .features ul { margin: 10px 0; padding-left: 20px; }
-    .features li { margin: 8px 0; color: #555; }
-    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
-    .footer a { color: #00c4ea; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Bienvenue ! 🎉</h2>
-    </div>
-    <div class="content">
-      <h1>Votre ebook est prêt !</h1>
-      <p>Merci de votre intérêt pour notre guide complet sur les statuts juridiques et l'optimisation fiscale.</p>
-      <p>Nous avons le plaisir de vous envoyer l'ebook <strong>"D'entrepreneur individuel à EARL ou SASU"</strong>, un guide pratique pour comprendre :</p>
-      <div class="features">
-        <ul>
-          <li>✓ Les différences entre EI, EURL, SARL et SASU</li>
-          <li>✓ Comment choisir le bon statut pour votre situation</li>
-          <li>✓ Les implications fiscales et sociales de chaque statut</li>
-          <li>✓ Les étapes pour changer de statut si nécessaire</li>
-        </ul>
-      </div>
-      <p style="text-align: center;"><a href="https://highlevel.business/ebook-entreprise-individuelle-sasu.pdf" class="cta-button">📥 Télécharger l'ebook</a></p>
-      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;"><strong>Besoin d'aller plus loin ?</strong><br>Rejoignez nos masterclass en direct pour approfondir vos connaissances avec nos experts. Chaque session coûte 49€ HT et dure environ 2 heures.</p>
-    </div>
-    <div class="footer">
-      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
-      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
-      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
-    </div>
-  </div>
-  <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
-</body>
-</html>`;
-
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
-            html: ebookHtml,
+            html: `<p>Merci de votre interet pour notre ebook!</p><p>Vous pouvez le telecharger en cliquant sur le lien ci-dessous.</p><p><a href="https://highlevel.business/ebook">Telecharger l'ebook</a></p>`,
           });
 
           return { success: true };
         } catch (error) {
-          console.error("[sendEbook] Error:", error);
-          if (error instanceof Error) {
-            console.error("[sendEbook] Error message:", error.message);
-            console.error("[sendEbook] Error stack:", error.stack);
-          }
-          throw error;
-        }
-      }),
-
-    trackEbookOpen: publicProcedure
-      .input(z.object({
-        trackingId: z.string(),
-      }))
-      .query(async ({ input }) => {
-        try {
-          const subscription = await getNewsletterSubscriptionByTrackingId(input.trackingId);
-          if (subscription && !subscription.ebookOpened) {
-            await updateNewsletterSubscription(subscription.id, {
-              ebookOpened: 1,
-              openedAt: new Date(),
-            });
-          }
-          // Return a 1x1 transparent GIF pixel
-          return { pixel: true };
-        } catch (error) {
-          console.error("Tracking error:", error);
-          return { pixel: true };
-        }
-      }),
-    trackNewsletterOpen: publicProcedure
-      .input(z.object({
-        trackingId: z.string(),
-      }))
-      .query(async ({ input }) => {
-        try {
-          const subscription = await getNewsletterSubscriptionByTrackingId(input.trackingId);
-          if (subscription) {
-            console.log(`Newsletter opened by ${subscription.email}`);
-          }
-          return { pixel: true };
-        } catch (error) {
-          console.error("Tracking error:", error);
-          return { pixel: true };
+          console.error("SendGrid error:", error);
+          throw new Error("Failed to send ebook email");
         }
       }),
 
@@ -560,107 +381,6 @@ export const appRouter = router({
           throw new Error("Failed to send appointment confirmation email");
         }
       }),
-
-    sendFollowupEmail1: publicProcedure
-      .mutation(async () => {
-        if (!process.env.SENDGRID_API_KEY) {
-          throw new Error("SENDGRID_API_KEY not configured");
-        }
-
-        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-
-        try {
-          const subscriptions = await getEbookSubscriptionsForFollowup1();
-          console.log(`[followup1] Found ${subscriptions.length} subscriptions to send`);
-
-          for (const subscription of subscriptions) {
-            try {
-              const trackingId = `followup1-${subscription.id}-${Date.now()}`;
-              
-              const followupHtml = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
-    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
-    .content { background-color: white; padding: 40px 30px; }
-    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
-    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
-    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 20px 0; }
-    .benefit-box { background-color: #f5f5f5; padding: 20px; border-left: 4px solid #00c4ea; border-radius: 4px; margin: 20px 0; }
-    .benefit-box h3 { color: #004c85; margin-top: 0; }
-    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
-    .footer a { color: #00c4ea; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Avez-vous des questions ? 💡</h2>
-    </div>
-    <div class="content">
-      <h1>Parlons de votre situation</h1>
-      <p>Vous avez téléchargé notre ebook sur les statuts juridiques. Nous espérons qu'il vous a été utile !</p>
-      <p>Cependant, chaque situation entrepreneuriale est unique. Vos enjeux de fiscalité, de financement et de structure d'entreprise méritent une analyse personnalisée.</p>
-      <div class="benefit-box">
-        <h3>Pourquoi une consultation privée ?</h3>
-        <ul style="margin: 0; padding-left: 20px;">
-          <li>✓ Analyse complète de votre situation spécifique</li>
-          <li>✓ Recommandations adaptées à vos objectifs</li>
-          <li>✓ Plan d'action concret et réalisable</li>
-          <li>✓ Réponses à toutes vos questions</li>
-        </ul>
-      </div>
-      <p><strong>Durée :</strong> 30 minutes en visio</p>
-      <p><strong>Tarif :</strong> Consultation gratuite pour les téléchargeurs d'ebook</p>
-      <p style="text-align: center;"><a href="https://calendly.com/highlevel-business/consultation-privee" class="cta-button">📅 Réserver une consultation</a></p>
-      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">Pas encore prêt ? Pas de problème ! Vous pouvez aussi rejoindre nos masterclass en direct pour approfondir vos connaissances avec d'autres entrepreneurs.</p>
-    </div>
-    <div class="footer">
-      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
-      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
-      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
-    </div>
-  </div>
-  <img src="https://highlevel.business/api/trpc/email.trackFollowup1Open?input=\${encodeURIComponent(JSON.stringify({ trackingId }))}" width="1" height="1" alt="" style="display:none;" />
-</body>
-</html>`;
-
-              await sgMail.send({
-                to: subscription.email,
-                from: "noreply@highlevel.business",
-                subject: "Parlons de votre situation 💡",
-                html: followupHtml,
-              });
-
-              await updateNewsletterSubscription(subscription.id, {
-                followupEmail1Sent: 1,
-                followupEmail1SentAt: new Date(),
-              });
-              console.log(`[followup1] Sent to ${subscription.email}`);
-            } catch (error) {
-              console.error(`[followup1] Error sending to ${subscription.email}:`, error);
-            }
-          }
-
-          return { success: true, sent: subscriptions.length };
-        } catch (error) {
-          console.error("[followup1] Error:", error);
-          throw error;
-        }
-      }),
-
-    trackFollowup1Open: publicProcedure
-      .input(z.object({
-        trackingId: z.string(),
-      }))
-      .query(async ({ input }) => {
-        console.log(`[tracking] Followup1 opened with trackingId: ${input.trackingId}`);
-        return { pixel: true };
-      }),
   }),
 });
 
@@ -686,7 +406,7 @@ DTSTART:${startDateTime}
 DTEND:${endDateTime}
 DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
 CREATED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
-DESCRIPTION:Rendez-vous exploratoire avec Samantha PIERRE-LEANDRE\\\\n\\\\nLien Teams: ${data.teamsLink}
+DESCRIPTION:Rendez-vous exploratoire avec Samantha PIERRE-LEANDRE\\n\\nLien Teams: ${data.teamsLink}
 LAST-MODIFIED:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z
 LOCATION:${data.teamsLink}
 SEQUENCE:0

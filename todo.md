@@ -38,8 +38,7 @@
 - [ ] Ajouter le téléphone dans un encadré avec lien WhatsApp
 - [ ] Augmenter la taille du téléphone dans le menu
 - [ ] Restructurer "Qui suis-je" : 2/3 texte + 1/3 encadré bleu
-- [x] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
-- [x] Centrer la citation au milieu
+- [ ] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
 - [ ] Restructurer le footer avec logo + sous-titre
 - [ ] Augmenter la taille des titres "Contact" et "Navigation" dans le footer
 - [ ] Ajouter "Mentions légales" dans la section Navigation du footer
@@ -78,39 +77,32 @@
 - [x] Mettre à jour le texte H1 du HERO
 - [x] Mettre à jour le sous-titre du HERO
 
-## Phase 6 - Corrections Desktop et Mobile
-- [ ] Corriger les sous-titres "Mes Services" et "Masterclass à venir" pour qu'ils prennent toute la largeur
-- [ ] Implémenter le responsive design complet (mobile 375px)
-- [ ] Navigation hamburger pour mobile
-- [ ] HERO adapté au mobile
-- [ ] Sections responsive (Services, Masterclasses, Qui suis-je, FAQ, etc.)
 
+## Phase 9 - Corrections Mobile et Ebook-Thank-You
+- [x] Centrer tous les boutons sur mobile
+- [x] Restaurer le footer avec logo centré sur mobile
+- [x] Corriger la page ebook-thank-you avec le même logo que le header
+- [x] Appliquer le même footer sur la page ebook-thank-you
 
-## Phase 7 - Dashboard Admin Complet
-- [x] Configurer la table admin_users dans la base de données
-- [x] Ajouter les tables pour tracker les page views et analytics
-- [ ] Créer les procédures tRPC pour les analytics
-- [ ] Créer la page Admin avec login (Admin_HLB)
-- [ ] Ajouter la gestion des admins (ajouter/supprimer)
-- [ ] Implémenter les graphiques interactifs (3/6/12 mois)
-- [ ] Créer la génération de rapports PDF mensuels
-- [ ] Ajouter la possibilité de générer des rapports sur période personnalisée
-- [ ] Ajouter le formulaire de feedback sur la page ebook-thank-you
-- [ ] Implémenter le système d'étoiles (1-5) pour le feedback
-- [ ] Ajouter le champ de commentaire texte pour le feedback
-- [ ] Tester le stockage des feedbacks en base de données
-- [ ] Tester le dashboard complet
-- [ ] Vérifier la sécurité (login/authentification)
-- [ ] Tester les graphiques et rapports PDF
+## Phase 10 - Dashboard Admin Complet
+- [x] Ajouter toutes les métriques (ebook downloads/opens, masterclass registrations, conversion rates, revenue, appointments, newsletter subscriptions, time on site)
+- [x] Créer les graphiques pour chaque métrique
+- [x] Ajouter les rapports PDF mensuels
+- [x] Ajouter les rapports personnalisés avec graphiques d'évolution
 
+## Phase 11 - Page de Login Admin
+- [x] Créer la page d'authentification avec formulaire de connexion
+- [x] Intégrer le système de login avec Admin_HLB
+- [x] Ajouter la sécurité et la gestion des sessions
 
-## Phase 8 - Optimisation Mobile (375px)
-- [x] Adapter le header mobile : logo + menu hamburger + téléphone
-- [x] Créer le hero section mobile avec gradient bleu
-- [x] Ajouter les 2 boutons (Masterclass + Rendez-vous) en mobile
-- [x] Intégrer la photo de profil dans le hero mobile
-- [x] Adapter les sections Services pour mobile
-- [x] Adapter les Masterclass cards pour mobile
-- [x] Adapter la section FAQ pour mobile
-- [x] Adapter le footer pour mobile
-- [ ] Tester sur tous les breakpoints (375px, 768px, 1024px)
+## Phase 12 - Systeme de Feedback
+- [x] Ajouter le systeme de notation par etoiles (1-5) sur ebook-thank-you
+- [x] Ajouter le champ de commentaire
+- [ ] Enregistrer les feedbacks en base de donnees
+- [ ] Afficher les feedbacks dans le dashboard admin
+
+## Phase 13 - Optimisation Core Web Vitals
+- [x] Analyser les Core Web Vitals du site
+- [x] Optimiser les images (compression, format WebP)
+- [x] Proposer des optimisations concretes
+- [ ] Implémenter les optimisations (compression, WebP, lazy loading)
