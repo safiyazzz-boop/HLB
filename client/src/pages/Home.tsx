@@ -369,7 +369,7 @@ export default function Home() {
                   onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
                   className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
                 >
-                  <h3 className="font-semibold text-gray-900 text-left">{item.question}</h3>
+                  <h3 className="font-semibold text-[#004c85] text-left">{item.question}</h3>
                   <ChevronDown
                     className={`w-5 h-5 text-gray-600 transition-transform ${expandedFaq === index ? "rotate-180" : ""}`}
                   />
@@ -381,106 +381,6 @@ export default function Home() {
                 )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section id="faq" className="py-12 md:py-20 bg-white">
-        <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Questions Fréquentes</h2>
-          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12">Trouvez les réponses aux questions les plus courantes sur mes services et mes masterclass.</p>
-          
-          <div className="space-y-4 max-w-3xl">
-            {/* FAQ Item 1 */}
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setExpandedFaq(expandedFaq === 0 ? null : 0)}
-                className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
-              >
-                <span className="font-semibold text-[#004c85] text-left">Qui suis-je et quelle est mon expérience ?</span>
-                <ChevronDown className={`w-5 h-5 text-[#004c85] transition-transform flex-shrink-0 ${expandedFaq === 0 ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedFaq === 0 && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200 text-gray-700 space-y-3">
-                  <p>Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.</p>
-                  <p>J'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.</p>
-                  <p>Aujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.</p>
-                  <p>Les conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.</p>
-                </div>
-              )}
-            </div>
-
-            {/* FAQ Item 2 */}
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setExpandedFaq(expandedFaq === 1 ? null : 1)}
-                className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
-              >
-                <span className="font-semibold text-[#004c85] text-left">Pourquoi changer de statut fiscal ?</span>
-                <ChevronDown className={`w-5 h-5 text-[#004c85] transition-transform flex-shrink-0 ${expandedFaq === 1 ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedFaq === 1 && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200 text-gray-700 space-y-3">
-                  <p>Parce qu'un statut mal adapté peut vous coûter des dizaines de milliers d'euros sur quelques années, sans que vous en ayez conscience.</p>
-                  <p>Changer de statut permet de réduire la pression fiscale, de mieux protéger votre patrimoine, d'améliorer votre crédibilité bancaire et de préparer sereinement l'avenir.</p>
-                  <p>Chaque situation étant différente, une analyse personnalisée est indispensable.</p>
-                </div>
-              )}
-            </div>
-
-            {/* FAQ Item 3 */}
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setExpandedFaq(expandedFaq === 2 ? null : 2)}
-                className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
-              >
-                <span className="font-semibold text-[#004c85] text-left">Qu'est-ce qu'une levée de fonds ?</span>
-                <ChevronDown className={`w-5 h-5 text-[#004c85] transition-transform flex-shrink-0 ${expandedFaq === 2 ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedFaq === 2 && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200 text-gray-700 space-y-3">
-                  <p>Une levée de fonds consiste à faire entrer des investisseurs au capital de votre entreprise pour financer sa croissance.</p>
-                  <p>Ce n'est ni automatique, ni adapté à tous les projets.</p>
-                  <p>L'enjeu est de comprendre les règles du jeu avant de jouer, pour éviter les erreurs irréversibles.</p>
-                </div>
-              )}
-            </div>
-
-            {/* FAQ Item 4 */}
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setExpandedFaq(expandedFaq === 3 ? null : 3)}
-                className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
-              >
-                <span className="font-semibold text-[#004c85] text-left">Comment fonctionne le paiement des masterclass ?</span>
-                <ChevronDown className={`w-5 h-5 text-[#004c85] transition-transform flex-shrink-0 ${expandedFaq === 3 ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedFaq === 3 && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200 text-gray-700 space-y-3">
-                  <p>Les masterclass coûtent 49€ HT chacune.</p>
-                  <p>Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe.</p>
-                  <p>Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).</p>
-                </div>
-              )}
-            </div>
-
-            {/* FAQ Item 5 */}
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setExpandedFaq(expandedFaq === 4 ? null : 4)}
-                className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
-              >
-                <span className="font-semibold text-[#004c85] text-left">Puis-je assister à plusieurs masterclass ?</span>
-                <ChevronDown className={`w-5 h-5 text-[#004c85] transition-transform flex-shrink-0 ${expandedFaq === 4 ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedFaq === 4 && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200 text-gray-700 space-y-3">
-                  <p>Absolument ! Vous pouvez vous inscrire à autant de masterclass que vous le souhaitez.</p>
-                  <p>Chacune aborde un sujet spécifique et peut être suivie indépendamment des autres.</p>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </section>
