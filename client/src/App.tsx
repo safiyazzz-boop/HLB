@@ -7,6 +7,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import FAQ from "./pages/FAQ";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminMasterclasses from "./pages/AdminMasterclasses";
+import AdminEbooks from "./pages/AdminEbooks";
 import EbookThankYou from "./pages/EbookThankYou";
 import AppointmentThankYou from "./pages/AppointmentThankYou";
 import MasterclassThankYou from "./pages/MasterclassThankYou";
@@ -18,6 +20,8 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/faq"} component={FAQ} />
       <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/admin/masterclasses"} component={AdminMasterclasses} />
+      <Route path={"/admin/ebooks"} component={AdminEbooks} />
       <Route path={"/ebook-thank-you"} component={EbookThankYou} />
       <Route path={"/appointment-thank-you"} component={AppointmentThankYou} />
       <Route path={"/masterclass-thank-you"} component={MasterclassThankYou} />
