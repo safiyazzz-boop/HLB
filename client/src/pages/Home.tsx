@@ -160,7 +160,7 @@ export default function Home() {
                 et parfois insuffisant.<br />
                 Comprendre les règles change tout.
               </h1>
-              <p className="text-base md:text-xl mb-6 md:mb-8 text-blue-100">
+              <p className="text-sm md:text-base mb-6 md:mb-8 text-blue-100">
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
@@ -189,7 +189,7 @@ export default function Home() {
       <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-12 md:py-16">
         <div className="container max-w-2xl px-4 md:px-0">
           <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-center">Restez informé.e</h2>
-          <p className="text-sm md:text-base text-blue-100 text-center mb-6 md:mb-8">
+          <p className="text-xs md:text-sm text-blue-100 text-center mb-6 md:mb-8">
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
           <form onSubmit={handleNewsletterSubmit} className="flex flex-col md:flex-row gap-3">
@@ -277,29 +277,29 @@ export default function Home() {
           <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-8 md:mb-12">Comprendre. Décider. Structurer.</h2>
           
           {/* Main Service Description */}
-          <div className="space-y-3 mb-12">
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+          <div className="space-y-2 mb-12">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Le cœur de mon activité consiste à transmettre un savoir pragmatique et structurant aux dirigeants, afin de leur permettre de mieux comprendre les règles qui encadrent leur entreprise — et de faire des choix plus éclairés.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Ces enseignements s'appuient à la fois sur des formations de haut niveau, une expérience entrepreneuriale concrète, et de nombreux cas rencontrés en création, structuration, développement et financement d'entreprises.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Ils prennent principalement la forme de masterclass et de contenus pédagogiques, conçus pour rendre accessibles des mécanismes souvent perçus comme complexes : statut, rémunération, trésorerie, financement, structuration.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Lorsque cela est utile, je peux également apporter un regard extérieur et structurant à travers un temps d'échange dédié.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed font-semibold mt-4">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed font-semibold mt-3">
               Le point d'entrée est alors un rendez-vous exploratoire de 20 minutes.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Un échange structuré pour faire le point sur votre situation, clarifier vos enjeux et identifier les leviers prioritaires : statut, rémunération, trésorerie, financement.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Ce temps permet déjà d'apporter des premières pistes de réflexion, de mettre en perspective vos options et de déterminer les prochaines étapes pertinentes.
             </p>
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
               Dans certains cas, et uniquement lorsque cela fait sens, cet échange peut ouvrir sur la mise en place d'un accompagnement sur-mesure, construit au cas par cas et sur un nombre de places volontairement limité.
             </p>
             {/* À Noter Box */}
@@ -330,7 +330,7 @@ export default function Home() {
       <section className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Masterclass à venir</h2>
-          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
+          <p className="text-xs md:text-sm text-gray-600 mb-8 md:mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         </div>
         <div className="container px-4 md:px-0">
 
