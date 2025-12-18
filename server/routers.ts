@@ -2,7 +2,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus } from "./db";
+import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createFeedback, getAllFeedbacks } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
@@ -381,6 +381,37 @@ export const appRouter = router({
           throw new Error("Failed to send appointment confirmation email");
         }
       }),
+  }),
+
+  feedback: router({
+    submit: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        rating: z.number().min(1).max(5),
+        comment: z.string().optional(),
+        ebookTitle: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await createFeedback({
+          email: input.email,
+          rating: input.rating,
+          comment: input.comment || null,
+          ebookTitle: input.ebookTitle || "D'entrepreneur individuel a EARL ou SASU",
+        });
+
+        if (input.rating < 3) {
+          await notifyOwner({
+            title: `Feedback negatif recu (${input.rating}/5)`,
+            content: `${input.email} a donne une note de ${input.rating}/5.\nCommentaire: ${input.comment || "Aucun commentaire"}`,
+          });
+        }
+
+        return { success: true };
+      }),
+
+    list: publicProcedure.query(async () => {
+      return await getAllFeedbacks();
+    }),
   }),
 });
 

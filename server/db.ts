@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, feedbacks, InsertFeedback } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -167,4 +167,29 @@ export async function updateMasterclassPaymentStatus(id: number, status: string,
     updateData.paidAt = paidAt;
   }
   await db.update(masterclassPayments).set(updateData).where(eq(masterclassPayments.id, id));
+}
+
+export async function createFeedback(data: InsertFeedback) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const result = await db.insert(feedbacks).values(data);
+  return result;
+}
+
+export async function getAllFeedbacks() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(feedbacks);
+}
+
+export async function getFeedbacksByRating(minRating: number) {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(feedbacks).where(eq(feedbacks.rating, minRating));
 }
