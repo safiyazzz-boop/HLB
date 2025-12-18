@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AlertCircle, CheckCircle } from "lucide-react";
 
 interface AppointmentPaymentModalProps {
@@ -22,6 +22,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
   });
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const calendlyListenerRef = useRef<((event: MessageEvent) => void) | null>(null);
 
   // Reset form when modal opens/closes
   useEffect(() => {
@@ -29,8 +30,38 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
       setStep("form");
       setFormData({ firstName: "", lastName: "", email: "", phone: "" });
       setSelectedSlot(null);
+      // Clean up event listener
+      if (calendlyListenerRef.current) {
+        window.removeEventListener('message', calendlyListenerRef.current);
+      }
     }
   }, [open]);
+
+  // Set up Calendly event listener when step changes to calendly
+  useEffect(() => {
+    if (step === "calendly") {
+      const handleCalendlyEvent = (event: MessageEvent) => {
+        if (event.data && event.data.event && typeof event.data.event === 'string') {
+          if (event.data.event.indexOf('calendly') === 0) {
+            if (event.data.event === 'calendly.event_scheduled') {
+              setSelectedSlot(JSON.stringify(event.data));
+              // Delay to ensure Calendly finishes its processing
+              setTimeout(() => {
+                setStep('payment');
+              }, 500);
+            }
+          }
+        }
+      };
+      
+      calendlyListenerRef.current = handleCalendlyEvent;
+      window.addEventListener('message', handleCalendlyEvent);
+      
+      return () => {
+        window.removeEventListener('message', handleCalendlyEvent);
+      };
+    }
+  }, [step]);
 
   const handleContinueToCalendly = () => {
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
@@ -38,12 +69,6 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
       return;
     }
     setStep("calendly");
-  };
-
-  const handleCalendlySelect = (slotData: any) => {
-    // Calendly sends event data when a slot is selected
-    setSelectedSlot(JSON.stringify(slotData));
-    setStep("payment");
   };
 
   const handlePayment = async () => {
@@ -208,17 +233,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                   frameBorder="0"
                   title="Calendly Appointment Booking"
                   style={{ borderRadius: "8px" }}
-                  onLoad={() => {
-                    // Listen for Calendly events
-                    window.addEventListener('message', (event) => {
-                      if (event.data.event && event.data.event.indexOf('calendly') === 0) {
-                        if (event.data.event === 'calendly.event_scheduled') {
-                          setSelectedSlot(JSON.stringify(event.data));
-                          setStep('payment');
-                        }
-                      }
-                    });
-                  }}
+                  allow="payment"
                 ></iframe>
               </div>
 
