@@ -105,6 +105,12 @@ export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
   ebookSent: tinyint("ebookSent").default(0).notNull(),
   ebookOpened: tinyint("ebookOpened").default(0).notNull(),
   openedAt: timestamp("openedAt"),
+  followupEmail1Sent: tinyint("followupEmail1Sent").default(0).notNull(),
+  followupEmail1SentAt: timestamp("followupEmail1SentAt"),
+  followupEmail1Opened: tinyint("followupEmail1Opened").default(0).notNull(),
+  followupEmail2Sent: tinyint("followupEmail2Sent").default(0).notNull(),
+  followupEmail2SentAt: timestamp("followupEmail2SentAt"),
+  followupEmail2Opened: tinyint("followupEmail2Opened").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

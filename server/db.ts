@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription } from "../drizzle/schema";
+import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -210,4 +210,46 @@ export async function getAllNewsletterSubscriptions() {
     return [];
   }
   return db.select().from(newsletterSubscriptions);
+}
+
+export async function getEbookSubscriptionsForFollowup1() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  // Get subscriptions where ebook was sent but followup1 hasn't been sent yet
+  // and it's been at least 7 days since ebook was sent
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const result = await db
+    .select()
+    .from(newsletterSubscriptions)
+    .where(
+      and(
+        eq(newsletterSubscriptions.ebookSent, 1),
+        eq(newsletterSubscriptions.followupEmail1Sent, 0),
+        lt(newsletterSubscriptions.createdAt, sevenDaysAgo)
+      )
+    );
+  return result;
+}
+
+export async function getEbookSubscriptionsForFollowup2() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  // Get subscriptions where ebook was sent but followup2 hasn't been sent yet
+  // and it's been at least 30 days since ebook was sent
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const result = await db
+    .select()
+    .from(newsletterSubscriptions)
+    .where(
+      and(
+        eq(newsletterSubscriptions.ebookSent, 1),
+        eq(newsletterSubscriptions.followupEmail2Sent, 0),
+        lt(newsletterSubscriptions.createdAt, thirtyDaysAgo)
+      )
+    );
+  return result;
 }
