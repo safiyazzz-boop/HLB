@@ -322,7 +322,7 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-6 md:gap-8">
             {masterclasses.map((masterclass: any) => (
               <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-6">
+                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-6 rounded-t-lg">
                   <div className="flex justify-between items-start gap-8">
                     <div className="flex-1">
                       <CardTitle className="text-2xl text-white mb-2">{masterclass.title}</CardTitle>
@@ -494,7 +494,7 @@ export default function Home() {
       {showEbookModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="w-full max-w-md mx-4 border-0 shadow-2xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#379a00] to-[#5ac900] text-white">
+            <CardHeader className="bg-gradient-to-r from-[#379a00] to-[#5ac900] text-white rounded-t-lg">
               <CardTitle>Télécharger l'ebook</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
@@ -543,7 +543,7 @@ export default function Home() {
       {showContactModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="w-full max-w-md mx-4 border-0 shadow-2xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
+            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-t-lg">
               <CardTitle>Envoyer un message</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
