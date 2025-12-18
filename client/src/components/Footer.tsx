@@ -9,7 +9,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
   return (
     <footer className="bg-[#004c85] text-white py-12 md:py-16">
       <div className="container">
-        <div className="flex flex-col md:flex-row justify-around items-start mb-8 md:items-start">
+        <div className="flex flex-col md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
           <div className="flex flex-col items-center md:items-start">
             <div className="flex flex-col items-center md:items-start gap-3">
