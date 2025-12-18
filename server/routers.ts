@@ -216,6 +216,20 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
+          const trackingId = `nl-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+          let subscription = await getNewsletterSubscriptionByEmail(input.email);
+          if (!subscription) {
+            await createNewsletterSubscription({
+              email: input.email,
+              trackingId,
+            });
+          } else {
+            await updateNewsletterSubscription(subscription.id, { trackingId });
+          }
+
+          const baseUrl = process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business';
+          const trackingPixelUrl = `${baseUrl}/api/trpc/email.trackNewsletterOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
+
           await sgMail.send({
             to: "direction@highlevel.business",
             from: "noreply@highlevel.business",
@@ -227,7 +241,7 @@ export const appRouter = router({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Bienvenue dans notre newsletter",
-            html: `<p>Merci de votre inscription a notre newsletter!</p><p>Vous recevrez nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.</p>`,
+            html: `<p>Merci de votre inscription a notre newsletter!</p><p>Vous recevrez nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.</p><img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />`,
           });
 
           return { success: true };
@@ -308,6 +322,22 @@ export const appRouter = router({
             });
           }
           // Return a 1x1 transparent GIF pixel
+          return { pixel: true };
+        } catch (error) {
+          console.error("Tracking error:", error);
+          return { pixel: true };
+        }
+      }),
+    trackNewsletterOpen: publicProcedure
+      .input(z.object({
+        trackingId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const subscription = await getNewsletterSubscriptionByTrackingId(input.trackingId);
+          if (subscription) {
+            console.log(`Newsletter opened by ${subscription.email}`);
+          }
           return { pixel: true };
         } catch (error) {
           console.error("Tracking error:", error);
