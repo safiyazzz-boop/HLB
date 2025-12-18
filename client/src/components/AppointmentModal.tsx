@@ -68,15 +68,15 @@ export default function AppointmentModal({ open, onOpenChange }: AppointmentModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader className="-mx-6 -mt-6 bg-[#379a00] px-6 pt-6 pb-4">
+      <DialogContent className="max-w-2xl p-0 flex flex-col">
+        <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-lg">
           <DialogTitle className="text-white font-semibold">Prendre un rendez-vous privé</DialogTitle>
           <DialogDescription>
             Remplissez le formulaire ci-dessous pour demander un rendez-vous privé avec notre équipe.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6 p-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Prénom *</label>
