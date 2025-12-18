@@ -5,6 +5,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import FAQ from "./pages/FAQ";
+import AdminDashboard from "./pages/AdminDashboard";
 import EbookThankYou from "./pages/EbookThankYou";
 import AppointmentThankYou from "./pages/AppointmentThankYou";
 import MasterclassThankYou from "./pages/MasterclassThankYou";
@@ -14,6 +16,8 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/faq"} component={FAQ} />
+      <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/ebook-thank-you"} component={EbookThankYou} />
       <Route path={"/appointment-thank-you"} component={AppointmentThankYou} />
       <Route path={"/masterclass-thank-you"} component={MasterclassThankYou} />
