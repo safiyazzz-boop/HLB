@@ -89,6 +89,7 @@ export const appRouter = router({
         const VAT_RATE = 0.085; // 8.5%
         const priceWithVAT = Math.round(masterclass.price * (1 + VAT_RATE) * 100);
 
+        const baseUrl = process.env.VITE_APP_URL || process.env.VITE_FRONTEND_FORGE_API_URL?.replace('/api', '') || "https://highlevel.business";
         const session = await stripeClient.checkout.sessions.create({
           line_items: [
             {
@@ -104,9 +105,9 @@ export const appRouter = router({
             },
           ],
           mode: "payment",
-          success_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${process.env.VITE_FRONTEND_URL || "http://localhost:3000"}/cancel`,
-          customer_email: input.email || undefined,
+          success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${baseUrl}/cancel`,
+          customer_email: input.email,
           metadata: {
             masterclassId: input.masterclassId.toString(),
             firstName: input.firstName,
