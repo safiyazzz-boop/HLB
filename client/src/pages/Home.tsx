@@ -277,41 +277,33 @@ export default function Home() {
           <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-8 md:mb-12">Comprendre. Décider. Structurer.</h2>
           
           {/* Main Service Description */}
-          <div className="space-y-6 mb-12">
+          <div className="space-y-3 mb-12">
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Le cœur de mon activité consiste à transmettre un savoir pragmatique et structurant aux dirigeants, afin de leur permettre de mieux comprendre les règles qui encadrent leur entreprise — et de faire des choix plus éclairés.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Ces enseignements s'appuient à la fois sur des formations de haut niveau, une expérience entrepreneuriale concrète, et de nombreux cas rencontrés en création, structuration, développement et financement d'entreprises.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Ils prennent principalement la forme de masterclass et de contenus pédagogiques, conçus pour rendre accessibles des mécanismes souvent perçus comme complexes : statut, rémunération, trésorerie, financement, structuration.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Lorsque cela est utile, je peux également apporter un regard extérieur et structurant à travers un temps d'échange dédié.
             </p>
-            
-            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+            <p className="text-base md:text-lg text-gray-700 leading-relaxed font-semibold mt-4">
               Le point d'entrée est alors un rendez-vous exploratoire de 20 minutes.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Un échange structuré pour faire le point sur votre situation, clarifier vos enjeux et identifier les leviers prioritaires : statut, rémunération, trésorerie, financement.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Ce temps permet déjà d'apporter des premières pistes de réflexion, de mettre en perspective vos options et de déterminer les prochaines étapes pertinentes.
             </p>
-            
             <p className="text-base md:text-lg text-gray-700 leading-relaxed">
               Dans certains cas, et uniquement lorsque cela fait sens, cet échange peut ouvrir sur la mise en place d'un accompagnement sur-mesure, construit au cas par cas et sur un nombre de places volontairement limité.
             </p>
-            
             {/* À Noter Box */}
-            <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-8">
+            <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
               <p className="text-gray-800 font-semibold mb-2">À noter :</p>
               <p className="text-gray-700">
                 Ce rendez-vous n'est ni une consultation, ni un accompagnement.
