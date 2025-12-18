@@ -9,35 +9,14 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
   return (
     <footer className="bg-[#004c85] text-white py-12 md:py-16">
       <div className="container">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
-          {/* Logo Section - Centered */}
-          <div className="flex flex-col items-center md:items-start">
-            <div className="flex flex-col items-center md:items-start gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-16 mb-8">
+          {/* Logo Section - Centered in column */}
+          <div className="flex flex-col items-center">
+            <div className="flex flex-col items-center gap-3">
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-xs italic leading-tight text-center md:text-left">
-                Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
+              <p className="text-blue-100 text-xs italic leading-tight text-center">
+                Prendre le temps d'optimiser son<br />business<br />peut changer toute une trajectoire.
               </p>
-              {/* Social Media Icons */}
-              <div className="flex gap-4 mt-4">
-                <a
-                  href="https://www.linkedin.com/in/samantha-pierre-leandre/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-100 hover:text-[#00c4ea] transition"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://www.instagram.com/highlevel.business"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-100 hover:text-[#00c4ea] transition"
-                  aria-label="Instagram"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a>
-              </div>
             </div>
           </div>
 
@@ -59,6 +38,26 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                 Tél:{" "}
                 <a href="tel:+33749028341" className="hover:text-white transition">
                   +33 7 49 02 83 41
+                </a>
+              </li>
+              <li className="pt-3 flex gap-4">
+                <a
+                  href="https://www.linkedin.com/in/samantha-pierre-leandre/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-100 hover:text-[#00c4ea] transition"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-5 h-5" />
+                </a>
+                <a
+                  href="https://www.instagram.com/highlevel.business"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-100 hover:text-[#00c4ea] transition"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-5 h-5" />
                 </a>
               </li>
             </ul>
