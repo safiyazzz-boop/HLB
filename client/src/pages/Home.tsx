@@ -134,7 +134,10 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo-long.png" alt="High Level Business" className="h-16 w-auto" />
+            <picture>
+              <source srcSet="/logo-long.webp" type="image/webp" />
+              <img src="/logo-long.png" alt="High Level Business" className="h-16 w-auto" width="200" height="64" />
+            </picture>
           </div>
           <div className="flex gap-8 items-center">
             <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Services</a>
@@ -177,7 +180,10 @@ export default function Home() {
             </div>
           </div>
           <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+            <picture>
+              <source srcSet="/hero-entrepreneur-woman.webp" type="image/webp" />
+              <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" width="600" height="800" loading="lazy" />
+            </picture>
           </div>
         </div>
       </section>
@@ -482,7 +488,10 @@ export default function Home() {
       <section className="py-20 bg-white">
         <div className="container">
           <div className="flex items-center gap-8 max-w-full mx-auto">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0" />
+            <picture>
+              <source srcSet="/quotes-orange.webp" type="image/webp" />
+              <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0" width="64" height="64" />
+            </picture>
             <div className="flex-1">
               <p className="text-4xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
                 Ce que nous acceptons par habitude façonne nos limites. Ce que nous comprenons élargit nos choix.
@@ -498,7 +507,10 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
             <div className="md:col-span-1">
               <div className="flex items-start gap-4 mb-4">
-                <img src="/logo-footer.png" alt="High Level Business" className="h-20 w-auto flex-shrink-0" />
+                <picture>
+                  <source srcSet="/logo-footer.webp" type="image/webp" />
+                  <img src="/logo-footer.png" alt="High Level Business" className="h-20 w-auto flex-shrink-0" width="80" height="80" />
+                </picture>
                 <div>
                   <h3 className="text-xl font-semibold text-white">High<span className="text-cyan-300">Level</span></h3>
                   <p className="text-sm text-gray-400">BUSINESS</p>
