@@ -97,3 +97,16 @@ export const masterclassPayments = mysqlTable("masterclass_payments", {
 
 export type MasterclassPayment = typeof masterclassPayments.$inferSelect;
 export type InsertMasterclassPayment = typeof masterclassPayments.$inferInsert;
+
+export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  trackingId: varchar("trackingId", { length: 64 }).notNull().unique(),
+  ebookSent: tinyint("ebookSent").default(0).notNull(),
+  ebookOpened: tinyint("ebookOpened").default(0).notNull(),
+  openedAt: timestamp("openedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type NewsletterSubscription = typeof newsletterSubscriptions.$inferSelect;
+export type InsertNewsletterSubscription = typeof newsletterSubscriptions.$inferInsert;

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -167,4 +167,47 @@ export async function updateMasterclassPaymentStatus(id: number, status: string,
     updateData.paidAt = paidAt;
   }
   await db.update(masterclassPayments).set(updateData).where(eq(masterclassPayments.id, id));
+}
+
+export async function createNewsletterSubscription(data: InsertNewsletterSubscription) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const result = await db.insert(newsletterSubscriptions).values(data);
+  return result;
+}
+
+export async function getNewsletterSubscriptionByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+  const result = await db.select().from(newsletterSubscriptions).where(eq(newsletterSubscriptions.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getNewsletterSubscriptionByTrackingId(trackingId: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+  const result = await db.select().from(newsletterSubscriptions).where(eq(newsletterSubscriptions.trackingId, trackingId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateNewsletterSubscription(id: number, data: Partial<InsertNewsletterSubscription>) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  await db.update(newsletterSubscriptions).set(data).where(eq(newsletterSubscriptions.id, id));
+}
+
+export async function getAllNewsletterSubscriptions() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(newsletterSubscriptions);
 }

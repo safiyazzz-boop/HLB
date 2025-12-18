@@ -2,7 +2,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus } from "./db";
+import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
@@ -249,6 +249,30 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
+          // Generate unique tracking ID
+          const trackingId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
+          
+          // Check if email already exists
+          let subscription = await getNewsletterSubscriptionByEmail(input.email);
+          
+          if (!subscription) {
+            // Create new subscription
+            await createNewsletterSubscription({
+              email: input.email,
+              trackingId,
+              ebookSent: 1,
+            });
+          } else {
+            // Update existing subscription
+            await updateNewsletterSubscription(subscription.id, {
+              trackingId,
+              ebookSent: 1,
+            });
+          }
+
+          // Create tracking pixel URL
+          const trackingPixelUrl = `${process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business'}/api/trpc/email.trackEbookOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
+
           await sgMail.send({
             to: "direction@highlevel.business",
             from: "noreply@highlevel.business",
@@ -260,13 +284,34 @@ export const appRouter = router({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
-            html: `<p>Merci de votre interet pour notre ebook!</p><p>Vous pouvez le telecharger en cliquant sur le lien ci-dessous.</p><p><a href="https://highlevel.business/ebook">Telecharger l'ebook</a></p>`,
+            html: `<p>Merci de votre interet pour notre ebook!</p><p>Vous pouvez le telecharger en cliquant sur le lien ci-dessous.</p><p><a href="https://highlevel.business/ebook-entreprise-individuelle-sasu.pdf">Telecharger l'ebook</a></p><img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />`,
           });
 
           return { success: true };
         } catch (error) {
           console.error("SendGrid error:", error);
           throw new Error("Failed to send ebook email");
+        }
+      }),
+
+    trackEbookOpen: publicProcedure
+      .input(z.object({
+        trackingId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const subscription = await getNewsletterSubscriptionByTrackingId(input.trackingId);
+          if (subscription && !subscription.ebookOpened) {
+            await updateNewsletterSubscription(subscription.id, {
+              ebookOpened: 1,
+              openedAt: new Date(),
+            });
+          }
+          // Return a 1x1 transparent GIF pixel
+          return { pixel: true };
+        } catch (error) {
+          console.error("Tracking error:", error);
+          return { pixel: true };
         }
       }),
 
