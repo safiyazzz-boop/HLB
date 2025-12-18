@@ -11,7 +11,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
       <div className="container">
         <div className="flex flex-col md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
-          <div className="flex flex-col items-center md:items-start -mt-10">
+          <div className="flex flex-col items-center md:items-start -mt-5">
             <div className="flex flex-col items-center md:items-start gap-3">
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0" />
               <p className="text-blue-100 text-sm italic leading-tight text-center md:text-left">
