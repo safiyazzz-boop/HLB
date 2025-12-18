@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle, Calendar, BookOpen, MessageSquare } from "luci
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function AppointmentThankYou() {
   const [, setLocation] = useLocation();
@@ -30,6 +31,13 @@ export default function AppointmentThankYou() {
           </button>
         </div>
       </nav>
+
+      {/* Breadcrumb */}
+      <Breadcrumb items={[
+        { label: "Accueil", href: "/" },
+        { label: "Prendre rendez-vous", href: "/" },
+        { label: "Confirmation" }
+      ]} />
 
       {/* Hero Section - Thank You */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white py-20">

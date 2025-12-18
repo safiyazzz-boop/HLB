@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, BookOpen, Calendar, MessageSquare } from "lucide-react";
 import { useLocation } from "wouter";
 import Footer from "@/components/Footer";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function EbookThankYou() {
   const [, setLocation] = useLocation();
@@ -22,6 +23,13 @@ export default function EbookThankYou() {
           </button>
         </div>
       </nav>
+
+      {/* Breadcrumb */}
+      <Breadcrumb items={[
+        { label: "Accueil", href: "/" },
+        { label: "Télécharger l'ebook", href: "/" },
+        { label: "Confirmation" }
+      ]} />
 
       {/* Hero Section - Thank You */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white py-20">
