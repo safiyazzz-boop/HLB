@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, LogOut, TrendingUp, Users, BookOpen, Calendar, DollarSign, Eye, Star } from "lucide-react";
+import { Download, LogOut, TrendingUp, Users, BookOpen, Calendar, DollarSign, Eye } from "lucide-react";
 import { useLocation } from "wouter";
-import { trpc } from "@/lib/trpc";
 
 interface MetricsData {
   ebookDownloads: number;

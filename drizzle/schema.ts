@@ -97,14 +97,3 @@ export const masterclassPayments = mysqlTable("masterclass_payments", {
 
 export type MasterclassPayment = typeof masterclassPayments.$inferSelect;
 export type InsertMasterclassPayment = typeof masterclassPayments.$inferInsert;
-export const feedbacks = mysqlTable("feedbacks", {
-  id: int("id").autoincrement().primaryKey(),
-  email: varchar("email", { length: 320 }).notNull(),
-  rating: tinyint("rating").notNull(), // 1-5 stars
-  comment: text("comment"),
-  ebookTitle: varchar("ebookTitle", { length: 255 }).default("D'entrepreneur individuel a EARL ou SASU").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
-
-export type Feedback = typeof feedbacks.$inferSelect;
-export type InsertFeedback = typeof feedbacks.$inferInsert;

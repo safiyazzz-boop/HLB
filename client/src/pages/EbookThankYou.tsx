@@ -3,41 +3,23 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, BookOpen, Calendar, MessageSquare, Star } from "lucide-react";
 import { useLocation } from "wouter";
 import Footer from "@/components/Footer";
-import { trpc } from "@/lib/trpc";
 
 export default function EbookThankYou() {
   const [, setLocation] = useLocation();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [comment, setComment] = useState("");
-  const [email, setEmail] = useState("");
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const feedbackMutation = trpc.feedback.submit.useMutation();
-
-  const handleSubmitFeedback = async () => {
-    if (rating > 0 && email.trim()) {
-      setIsSubmitting(true);
-      try {
-        await feedbackMutation.mutateAsync({
-          email,
-          rating,
-          comment: comment || undefined,
-        });
-        setFeedbackSubmitted(true);
-        setTimeout(() => {
-          setRating(0);
-          setComment("");
-          setEmail("");
-          setFeedbackSubmitted(false);
-        }, 3000);
-      } catch (error) {
-        console.error("Feedback error:", error);
-        alert("Erreur lors de l'envoi du feedback. Veuillez réessayer.");
-      } finally {
-        setIsSubmitting(false);
-      }
+  const handleSubmitFeedback = () => {
+    if (rating > 0) {
+      console.log("Feedback submitted:", { rating, comment });
+      setFeedbackSubmitted(true);
+      setTimeout(() => {
+        setRating(0);
+        setComment("");
+        setFeedbackSubmitted(false);
+      }, 3000);
     }
   };
 
@@ -47,10 +29,7 @@ export default function EbookThankYou() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-3 px-4 md:px-0">
           <div className="flex items-center gap-3">
-            <picture>
-              <source srcSet="/logo-long.webp" type="image/webp" />
-              <img src="/logo-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto" width="200" height="64" />
-            </picture>
+            <img src="/logo-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto" />
           </div>
           <button
             onClick={() => setLocation("/")}
@@ -92,21 +71,6 @@ export default function EbookThankYou() {
             </div>
           ) : (
             <div className="bg-white rounded-lg shadow-lg p-6 md:p-8">
-              {/* Email Field */}
-              <div className="mb-6">
-                <label htmlFor="email" className="block text-gray-700 font-semibold mb-3">
-                  Votre Email *
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="votre@email.com"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#004c85] focus:border-transparent"
-                />
-              </div>
-
               {/* Rating Stars */}
               <div className="mb-8">
                 <p className="text-gray-700 font-semibold mb-4 text-center">Comment evaluez-vous cet ebook ?</p>
@@ -158,10 +122,10 @@ export default function EbookThankYou() {
               {/* Submit Button */}
               <Button
                 onClick={handleSubmitFeedback}
-                disabled={rating === 0 || !email.trim() || isSubmitting}
+                disabled={rating === 0}
                 className="w-full bg-[#004c85] hover:bg-[#0087b2] text-white py-3 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
-                {isSubmitting ? "Envoi en cours..." : "Envoyer mon Avis"}
+                Envoyer mon Avis
               </Button>
             </div>
           )}

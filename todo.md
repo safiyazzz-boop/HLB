@@ -105,7 +105,4 @@
 - [x] Analyser les Core Web Vitals du site
 - [x] Optimiser les images (compression, format WebP)
 - [x] Proposer des optimisations concretes
-- [x] Implémenter les optimisations (conversion WebP, width/height, lazy loading)
-- [x] Créer les images WebP (89% réduction globale)
-- [x] Ajouter les attributs width/height pour éviter CLS
-- [x] Implémenter les fallbacks PNG avec <picture>
+- [ ] Implémenter les optimisations (compression, WebP, lazy loading)
