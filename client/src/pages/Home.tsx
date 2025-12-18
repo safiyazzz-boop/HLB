@@ -476,9 +476,9 @@ export default function Home() {
 
       {/* Signature Section */}
       <section className="py-20 bg-white">
-        <div className="container flex flex-col items-center justify-center">
-          <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto" />
+        <div className="container">
+          <div className="flex items-start gap-8 max-w-4xl">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0 mt-2" />
             <p className="text-4xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
               Ce que nous acceptons par habitude façonne nos limites.<br />
               Ce que nous comprenons élargit nos choix.

@@ -12,7 +12,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-8">
           {/* Logo Section */}
           <div className="flex flex-col items-center md:items-start">
-            <img src="/logo-colored.png" alt="High Level Business" className="h-20 w-auto mb-3 flex-shrink-0" />
+            <img src="/logo-colored.png" alt="High Level Business" className="h-24 w-auto mb-4 flex-shrink-0" />
             <p className="text-blue-100 text-xs italic leading-tight text-center md:text-left">
               Prendre le temps d'optimiser son business peut changer toute une trajectoire.
             </p>
