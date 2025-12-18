@@ -477,9 +477,9 @@ export default function Home() {
       {/* Signature Section */}
       <section className="py-20 bg-white">
         <div className="container">
-          <div className="flex items-start gap-8 max-w-4xl">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0 mt-2" />
-            <p className="text-4xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+          <div className="flex items-center justify-center gap-8">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
+            <p className="text-4xl font-bold text-[#004c85] leading-tight italic text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
               Ce que nous acceptons par habitude façonne nos limites.<br />
               Ce que nous comprenons élargit nos choix.
             </p>
@@ -490,7 +490,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
             {/* Logo Section - Centered */}
             <div className="md:col-span-1 flex flex-col items-center justify-start">
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0 mb-4" />
@@ -498,8 +498,6 @@ export default function Home() {
                 Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
               </p>
             </div>
-            {/* Spacer */}
-            <div className="hidden md:block"></div>
             {/* Contact Section */}
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
