@@ -114,3 +114,12 @@
 - [x] Adapter la section FAQ pour mobile
 - [x] Adapter le footer pour mobile
 - [ ] Tester sur tous les breakpoints (375px, 768px, 1024px)
+
+
+## Phase 9 - Interface Admin Ebooks et Envoi par Email
+- [x] Implémenter l'upload de fichiers PDF pour les ebooks
+- [x] Modifier l'envoi d'email SendGrid pour inclure l'ebook en pièce jointe
+- [x] Tester l'envoi d'ebook par email avec pièce jointe (6 tests vitest passent)
+- [x] Intégrer le PDF fourni (Ebook-entreprise-individuelle-SASU.pdf)
+- [ ] Créer l'interface admin pour ajouter/modifier les ebooks
+- [ ] Créer l'interface admin pour créer/modifier les masterclass

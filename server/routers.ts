@@ -467,6 +467,10 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
+          // Import fs module for reading the PDF file
+          const fs = require('fs');
+          const path = require('path');
+          
           // Generate unique tracking ID
           const trackingId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
           
@@ -498,7 +502,7 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
           });
 
-          const ebookHtml = `<!DOCTYPE html>
+          const ebookHtml = `<!DOCTYPE html
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -535,7 +539,6 @@ export const appRouter = router({
           <li>✓ Les étapes pour changer de statut si nécessaire</li>
         </ul>
       </div>
-      <p style="text-align: center;"><a href="https://highlevel.business/ebook-entreprise-individuelle-sasu.pdf" class="cta-button">📥 Télécharger l'ebook</a></p>
       <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;"><strong>Besoin d'aller plus loin ?</strong><br>Rejoignez nos masterclass en direct pour approfondir vos connaissances avec nos experts. Chaque session coûte 49€ HT et dure environ 2 heures.</p>
     </div>
     <div class="footer">
@@ -548,11 +551,25 @@ export const appRouter = router({
 </body>
 </html>`;
 
+          // Read the PDF file
+          const ebookPath = path.join(process.cwd(), 'client', 'public', 'ebooks', 'Ebook-entreprise-individuelle-SASU.pdf');
+          const ebookBuffer = fs.readFileSync(ebookPath);
+          const ebookBase64 = ebookBuffer.toString('base64');
+
+          // Send email with PDF attachment
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
             html: ebookHtml,
+            attachments: [
+              {
+                content: ebookBase64,
+                filename: "Ebook-entreprise-individuelle-SASU.pdf",
+                type: "application/pdf",
+                disposition: "attachment",
+              },
+            ],
           });
 
           return { success: true };
