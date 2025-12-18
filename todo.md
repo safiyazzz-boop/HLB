@@ -76,3 +76,10 @@
 ## Phase 5 - Mise à jour du HERO
 - [x] Mettre à jour le texte H1 du HERO
 - [x] Mettre à jour le sous-titre du HERO
+
+## Phase 6 - Corrections Desktop et Mobile
+- [ ] Corriger les sous-titres "Mes Services" et "Masterclass à venir" pour qu'ils prennent toute la largeur
+- [ ] Implémenter le responsive design complet (mobile 375px)
+- [ ] Navigation hamburger pour mobile
+- [ ] HERO adapté au mobile
+- [ ] Sections responsive (Services, Masterclasses, Qui suis-je, FAQ, etc.)
