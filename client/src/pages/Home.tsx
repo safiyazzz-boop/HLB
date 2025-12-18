@@ -236,9 +236,9 @@ export default function Home() {
                 <p>
                   Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
                 </p>
-                <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2">
-                  <p className="font-semibold text-gray-700">
-                    Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
+                <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2 text-center">
+                  <p className="font-semibold text-gray-700 italic">
+                    « Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale. »
                   </p>
                 </div>
               </div>

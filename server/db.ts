@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView } from "../drizzle/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
@@ -252,4 +252,84 @@ export async function getEbookSubscriptionsForFollowup2() {
       )
     );
   return result;
+}
+
+
+export async function createEbookFeedback(feedback: InsertEbookFeedback): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create feedback: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(ebookFeedback).values(feedback);
+    console.log(`[Database] Feedback created for ${feedback.email}`);
+  } catch (error) {
+    console.error("[Database] Failed to create feedback:", error);
+    throw error;
+  }
+}
+
+export async function getEbookFeedback(): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get feedback: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db.select().from(ebookFeedback);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get feedback:", error);
+    return [];
+  }
+}
+
+export async function createPageView(pageView: InsertPageView): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create page view: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(pageViews).values(pageView);
+  } catch (error) {
+    console.error("[Database] Failed to create page view:", error);
+  }
+}
+
+export async function getAnalytics(): Promise<any> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get analytics: database not available");
+    return null;
+  }
+
+  try {
+    const ebooksDownloaded = await db.select().from(newsletterSubscriptions);
+    const ebooksOpened = await db.select().from(newsletterSubscriptions).where(eq(newsletterSubscriptions.ebookOpened, 1));
+    const masterclassRegistered = await db.select().from(masterclassPayments).where(eq(masterclassPayments.status, 'succeeded'));
+    const appointmentsBooked = await db.select().from(privateAppointments);
+    const newsletterSubscribers = await db.select().from(newsletterSubscriptions);
+    const feedback = await db.select().from(ebookFeedback);
+
+    return {
+      ebooksDownloaded: ebooksDownloaded.length,
+      ebooksOpened: ebooksOpened.length,
+      ebookOpenRate: ebooksDownloaded.length > 0 ? ((ebooksOpened.length / ebooksDownloaded.length) * 100).toFixed(2) : 0,
+      masterclassRegistered: masterclassRegistered.length,
+      conversionRate: ebooksDownloaded.length > 0 ? ((masterclassRegistered.length / ebooksDownloaded.length) * 100).toFixed(2) : 0,
+      appointmentsBooked: appointmentsBooked.length,
+      newsletterSubscribers: newsletterSubscribers.length,
+      feedback: feedback,
+      averageRating: feedback.length > 0 ? (feedback.reduce((sum, f) => sum + f.rating, 0) / feedback.length).toFixed(2) : 0,
+      totalRevenue: masterclassRegistered.reduce((sum, p) => sum + (p.amount || 0), 0) / 100, // Convert cents to euros
+    };
+  } catch (error) {
+    console.error("[Database] Failed to get analytics:", error);
+    return null;
+  }
 }

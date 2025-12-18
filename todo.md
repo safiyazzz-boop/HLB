@@ -38,7 +38,8 @@
 - [ ] Ajouter le téléphone dans un encadré avec lien WhatsApp
 - [ ] Augmenter la taille du téléphone dans le menu
 - [ ] Restructurer "Qui suis-je" : 2/3 texte + 1/3 encadré bleu
-- [ ] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
+- [x] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
+- [x] Centrer la citation au milieu
 - [ ] Restructurer le footer avec logo + sous-titre
 - [ ] Augmenter la taille des titres "Contact" et "Navigation" dans le footer
 - [ ] Ajouter "Mentions légales" dans la section Navigation du footer
@@ -83,3 +84,21 @@
 - [ ] Navigation hamburger pour mobile
 - [ ] HERO adapté au mobile
 - [ ] Sections responsive (Services, Masterclasses, Qui suis-je, FAQ, etc.)
+
+
+## Phase 7 - Dashboard Admin Complet
+- [x] Configurer la table admin_users dans la base de données
+- [x] Ajouter les tables pour tracker les page views et analytics
+- [ ] Créer les procédures tRPC pour les analytics
+- [ ] Créer la page Admin avec login (Admin_HLB)
+- [ ] Ajouter la gestion des admins (ajouter/supprimer)
+- [ ] Implémenter les graphiques interactifs (3/6/12 mois)
+- [ ] Créer la génération de rapports PDF mensuels
+- [ ] Ajouter la possibilité de générer des rapports sur période personnalisée
+- [ ] Ajouter le formulaire de feedback sur la page ebook-thank-you
+- [ ] Implémenter le système d'étoiles (1-5) pour le feedback
+- [ ] Ajouter le champ de commentaire texte pour le feedback
+- [ ] Tester le stockage des feedbacks en base de données
+- [ ] Tester le dashboard complet
+- [ ] Vérifier la sécurité (login/authentification)
+- [ ] Tester les graphiques et rapports PDF
