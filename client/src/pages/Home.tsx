@@ -412,7 +412,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources pour décider avec lucidité</h2>
-              <div className="space-y-2 text-green-100 text-lg mb-8">
+              <div className="space-y-2 text-green-100 text-sm md:text-base mb-8">
                 <p>Ces ressources ont un objectif simple : vous aider à prendre de meilleures décisions, plus tôt.</p>
                 <p>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chacun de ces sujets, il existe des règles du jeu rarement expliquées clairement, et pourtant déterminantes.</p>
                 <p>Ces ebooks ont été conçus pour rendre ces mécanismes lisibles, poser les bases, comparer les options possibles et questionner les choix dits « évidents ».</p>
