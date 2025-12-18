@@ -88,7 +88,7 @@ export const appRouter = router({
         }
 
         const VAT_RATE = 0.085; // 8.5%
-        const priceWithVAT = Math.round(masterclass.price * (1 + VAT_RATE) * 100);
+        const priceWithVAT = Math.round(masterclass.price * (1 + VAT_RATE));
 
         const baseUrl = process.env.VITE_APP_URL || process.env.VITE_FRONTEND_FORGE_API_URL?.replace('/api', '') || "https://highlevel.business";
         const session = await stripeClient.checkout.sessions.create({
