@@ -188,7 +188,7 @@ export default function Home() {
       {/* Newsletter Section */}
       <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-12 md:py-16">
         <div className="container max-w-2xl px-4 md:px-0">
-          <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4 text-center">Restez informé.e</h2>
+          <h2 className="text-2xl md:text-3xl font-bold mb-2 md:mb-4 text-center">Restez informé.e</h2>
           <p className="text-xs md:text-sm text-blue-100 text-center mb-6 md:mb-8">
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
@@ -221,7 +221,7 @@ export default function Home() {
         <div className="container px-4 md:px-0">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-start">
             <div className="md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6 text-[#004c85]">Qui suis-je ?</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Qui suis-je ?</h2>
               <div className="space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base">
                 <p className="italic text-[#004c85] font-semibold">
                   <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
@@ -274,7 +274,7 @@ export default function Home() {
       {/* Services Section */}
       <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-8 md:mb-12">Comprendre. Décider. Structurer.</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Comprendre. Décider. Structurer.</h2>
           
           {/* Main Service Description */}
           <div className="space-y-2 mb-12">
@@ -373,7 +373,7 @@ export default function Home() {
       {/* FAQ Section */}
       <section id="faq" className="py-12 md:py-20">
         <div className="container max-w-3xl px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8 md:mb-12 text-[#004c85]">Questions Fréquentes</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Questions Fréquentes</h2>
 
           <div className="space-y-3 md:space-y-4">
             {faqItems.map((item, index) => (
@@ -407,7 +407,7 @@ export default function Home() {
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-6 text-white">Ressources offertes</h2>
+              <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources offertes</h2>
               <p className="text-green-100 text-lg mb-8">
                 Ces ressources sont là pour une raison simple : <strong>vous permettre de prendre de meilleures décisions, plus tôt.</strong><br/><br/>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chaque sujet, il y a des <strong>règles du jeu rarement expliquées clairement.</strong><br/><br/>Ces ebooks posent les bases : pour comprendre, comparer, questionner — et ne plus avancer à l'aveugle ou par défaut.<br/><br/>D'autres ressources viendront enrichir cette bibliothèque, pour vous aider à élargir vos options et construire avec plus de lucidité.
               </p>
@@ -465,7 +465,7 @@ export default function Home() {
       {/* CTA Section */}
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
+          <h2 className="text-4xl font-bold text-white mb-2 md:mb-4">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
           <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
             Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.<br/><br/>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.
           </p>
