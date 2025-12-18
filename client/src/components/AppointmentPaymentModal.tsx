@@ -202,7 +202,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
               {/* Calendly Embed */}
               <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <iframe
-                  src="https://calendly.com/samantha-pierre-leandre/rendez-vous-exploratoire?embed_domain=highlevel.business&embed_type=Inline"
+                  src="https://calendly.com/samanthapl?embed_domain=highlevel.business&embed_type=Inline"
                   width="100%"
                   height="600"
                   frameBorder="0"

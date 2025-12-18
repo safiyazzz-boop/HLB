@@ -499,8 +499,15 @@ export default function Home() {
       <footer className="bg-[#004c85] text-white py-16">
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-center gap-12 mb-8">
-            <div className="flex gap-3 items-start flex-shrink-0">
-              <img src="/logo-footer.png" alt="High Level Business" className="h-20 w-auto flex-shrink-0" />
+            <div className="flex gap-4 items-center flex-shrink-0">
+              <img src="/logo-footer.png" alt="High Level Business" className="h-24 w-auto flex-shrink-0" />
+              <div className="flex-shrink-0">
+                <h3 className="text-sm font-semibold text-white whitespace-nowrap">High<span className="text-cyan-300">Level</span></h3>
+                <p className="text-xs text-gray-400 whitespace-nowrap">BUSINESS</p>
+                <p className="text-blue-100 text-xs italic leading-tight max-w-xs mt-1">
+                  Prendre le temps d'optimiser son business peut changer toute une trajectoire.
+                </p>
+              </div>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
