@@ -71,6 +71,13 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
     setStep("calendly");
   };
 
+  // Auto-trigger payment when step changes to payment
+  useEffect(() => {
+    if (step === "payment" && selectedSlot && !isProcessing) {
+      handlePayment();
+    }
+  }, [step, selectedSlot, isProcessing]);
+
   const handlePayment = async () => {
     setIsProcessing(true);
     try {
@@ -291,23 +298,35 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                 </p>
               </div>
 
+              {/* Loading State */}
+              {isProcessing && (
+                <div className="flex gap-3 bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-green-600 border-t-transparent flex-shrink-0"></div>
+                  <p className="text-sm text-gray-700">
+                    Redirection vers Stripe en cours... Veuillez ne pas fermer cette fenêtre.
+                  </p>
+                </div>
+              )}
+
               {/* Action Buttons */}
               <div className="flex gap-4 justify-end">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setStep("calendly")}
+                  disabled={isProcessing}
                 >
                   Retour
                 </Button>
-                <Button
-                  type="button"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white"
-                  onClick={handlePayment}
-                  disabled={isProcessing}
-                >
-                  {isProcessing ? "Traitement..." : `Payer ${totalTTC}€`}
-                </Button>
+                {!isProcessing && (
+                  <Button
+                    type="button"
+                    className="bg-[#379a00] hover:bg-[#5ac900] text-white"
+                    onClick={handlePayment}
+                  >
+                    {`Payer ${totalTTC}€`}
+                  </Button>
+                )}
               </div>
             </div>
           </>
