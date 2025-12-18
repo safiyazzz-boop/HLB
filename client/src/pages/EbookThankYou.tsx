@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, BookOpen, Calendar, MessageSquare } from "lucide-react";
 import { useLocation } from "wouter";
+import Footer from "@/components/Footer";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function EbookThankYou() {
   const [, setLocation] = useLocation();
@@ -11,7 +13,7 @@ export default function EbookThankYou() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo-colored.png" alt="High Level Business" className="h-20 w-auto" />
+            <img src="/logo-full.png" alt="High Level Business" className="h-20 w-auto" />
           </div>
           <button
             onClick={() => setLocation("/")}
@@ -21,6 +23,13 @@ export default function EbookThankYou() {
           </button>
         </div>
       </nav>
+
+      {/* Breadcrumb */}
+      <Breadcrumb items={[
+        { label: "Accueil", href: "/" },
+        { label: "Télécharger l'ebook", href: "/" },
+        { label: "Confirmation" }
+      ]} />
 
       {/* Hero Section - Thank You */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white py-20">
@@ -158,54 +167,14 @@ export default function EbookThankYou() {
                 Puis-je imprimer l'ebook ?
               </h3>
               <p className="text-gray-600">
-                Oui, vous pouvez imprimer l'ebook pour votre usage personnel. C'est parfois plus agréable de lire sur papier !
+                Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#004c85] text-white py-16">
-        <div className="container grid grid-cols-1 md:grid-cols-3 gap-12">
-          {/* Logo & Subtitle */}
-          <div className="flex flex-col items-start">
-            <img src="/logo-colored.png" alt="High Level Business" className="h-16 w-auto mb-4" />
-            <p className="text-blue-100 text-sm">
-              Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s
-            </p>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-bold mb-4 text-white">Contact</h4>
-            <a href="mailto:direction@highlevel.business" className="text-blue-100 hover:text-[#00c4ea] transition text-sm block mb-2">
-              direction@highlevel.business
-            </a>
-            <a href="tel:+33749028341" className="text-blue-100 hover:text-[#00c4ea] transition text-sm block">
-              +33 7 49 02 83 41
-            </a>
-          </div>
-
-          {/* Navigation */}
-          <div>
-            <h4 className="font-bold mb-4 text-white">Navigation</h4>
-            <button onClick={() => setLocation("/#services")} className="text-blue-100 hover:text-[#00c4ea] transition text-sm block mb-2">
-              Services
-            </button>
-            <button onClick={() => setLocation("/#masterclass")} className="text-blue-100 hover:text-[#00c4ea] transition text-sm block mb-2">
-              Masterclass
-            </button>
-            <button onClick={() => setLocation("/#faq")} className="text-blue-100 hover:text-[#00c4ea] transition text-sm block">
-              FAQ
-            </button>
-          </div>
-        </div>
-
-        <div className="container border-t border-blue-400 mt-12 pt-8 text-center text-blue-100 text-sm">
-          <p>© 2025 High Level Business. Tous droits réservés.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -38,7 +38,8 @@
 - [ ] Ajouter le téléphone dans un encadré avec lien WhatsApp
 - [ ] Augmenter la taille du téléphone dans le menu
 - [ ] Restructurer "Qui suis-je" : 2/3 texte + 1/3 encadré bleu
-- [ ] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
+- [x] Centrer les sous-titres "Mes services" et "Masterclass à venir" en pleine largeur
+- [x] Centrer la citation au milieu
 - [ ] Restructurer le footer avec logo + sous-titre
 - [ ] Augmenter la taille des titres "Contact" et "Navigation" dans le footer
 - [ ] Ajouter "Mentions légales" dans la section Navigation du footer
@@ -71,3 +72,45 @@
 - [x] Configurer le webhook Stripe et l'endpoint /api/webhooks/stripe
 - [x] Implémenter le système de rappel email 24h avant le rendez-vous
 - [x] Implémenter la gestion des annulations avec synchronisation Calendly
+
+
+## Phase 5 - Mise à jour du HERO
+- [x] Mettre à jour le texte H1 du HERO
+- [x] Mettre à jour le sous-titre du HERO
+
+## Phase 6 - Corrections Desktop et Mobile
+- [ ] Corriger les sous-titres "Mes Services" et "Masterclass à venir" pour qu'ils prennent toute la largeur
+- [ ] Implémenter le responsive design complet (mobile 375px)
+- [ ] Navigation hamburger pour mobile
+- [ ] HERO adapté au mobile
+- [ ] Sections responsive (Services, Masterclasses, Qui suis-je, FAQ, etc.)
+
+
+## Phase 7 - Dashboard Admin Complet
+- [x] Configurer la table admin_users dans la base de données
+- [x] Ajouter les tables pour tracker les page views et analytics
+- [ ] Créer les procédures tRPC pour les analytics
+- [ ] Créer la page Admin avec login (Admin_HLB)
+- [ ] Ajouter la gestion des admins (ajouter/supprimer)
+- [ ] Implémenter les graphiques interactifs (3/6/12 mois)
+- [ ] Créer la génération de rapports PDF mensuels
+- [ ] Ajouter la possibilité de générer des rapports sur période personnalisée
+- [ ] Ajouter le formulaire de feedback sur la page ebook-thank-you
+- [ ] Implémenter le système d'étoiles (1-5) pour le feedback
+- [ ] Ajouter le champ de commentaire texte pour le feedback
+- [ ] Tester le stockage des feedbacks en base de données
+- [ ] Tester le dashboard complet
+- [ ] Vérifier la sécurité (login/authentification)
+- [ ] Tester les graphiques et rapports PDF
+
+
+## Phase 8 - Optimisation Mobile (375px)
+- [x] Adapter le header mobile : logo + menu hamburger + téléphone
+- [x] Créer le hero section mobile avec gradient bleu
+- [x] Ajouter les 2 boutons (Masterclass + Rendez-vous) en mobile
+- [x] Intégrer la photo de profil dans le hero mobile
+- [x] Adapter les sections Services pour mobile
+- [x] Adapter les Masterclass cards pour mobile
+- [x] Adapter la section FAQ pour mobile
+- [x] Adapter le footer pour mobile
+- [ ] Tester sur tous les breakpoints (375px, 768px, 1024px)

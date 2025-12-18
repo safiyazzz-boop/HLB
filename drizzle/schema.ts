@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -68,7 +68,7 @@ export const masterclasses = mysqlTable("masterclasses", {
   timeHour: varchar("timeHour", { length: 10 }).notNull(),
   timeMinute: varchar("timeMinute", { length: 10 }).notNull(),
   timezone: varchar("timezone", { length: 50 }).default("America/Martinique").notNull(),
-  price: int("price").default(3900).notNull(),
+  price: int("price").default(4900).notNull(),
   maxParticipants: int("maxParticipants"),
   teamsLink: text("teamsLink"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -97,3 +97,59 @@ export const masterclassPayments = mysqlTable("masterclass_payments", {
 
 export type MasterclassPayment = typeof masterclassPayments.$inferSelect;
 export type InsertMasterclassPayment = typeof masterclassPayments.$inferInsert;
+
+export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  trackingId: varchar("trackingId", { length: 64 }).notNull().unique(),
+  ebookSent: tinyint("ebookSent").default(0).notNull(),
+  ebookOpened: tinyint("ebookOpened").default(0).notNull(),
+  openedAt: timestamp("openedAt"),
+  followupEmail1Sent: tinyint("followupEmail1Sent").default(0).notNull(),
+  followupEmail1SentAt: timestamp("followupEmail1SentAt"),
+  followupEmail1Opened: tinyint("followupEmail1Opened").default(0).notNull(),
+  followupEmail2Sent: tinyint("followupEmail2Sent").default(0).notNull(),
+  followupEmail2SentAt: timestamp("followupEmail2SentAt"),
+  followupEmail2Opened: tinyint("followupEmail2Opened").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type NewsletterSubscription = typeof newsletterSubscriptions.$inferSelect;
+export type InsertNewsletterSubscription = typeof newsletterSubscriptions.$inferInsert;
+export const ebookFeedback = mysqlTable("ebook_feedback", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull(),
+  rating: int("rating").notNull(), // 1-5 stars
+  comment: text("comment"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type EbookFeedback = typeof ebookFeedback.$inferSelect;
+export type InsertEbookFeedback = typeof ebookFeedback.$inferInsert;
+
+export const pageViews = mysqlTable("page_views", {
+  id: int("id").autoincrement().primaryKey(),
+  sessionId: varchar("sessionId", { length: 64 }).notNull(),
+  page: varchar("page", { length: 255 }).notNull(),
+  enteredAt: timestamp("enteredAt").defaultNow().notNull(),
+  exitedAt: timestamp("exitedAt"),
+  duration: int("duration"), // in seconds
+});
+
+export type PageView = typeof pageViews.$inferSelect;
+export type InsertPageView = typeof pageViews.$inferInsert;
+
+export const adminUsers = mysqlTable("admin_users", {
+  id: int("id").autoincrement().primaryKey(),
+  username: varchar("username", { length: 100 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = typeof adminUsers.$inferInsert;
+
+
