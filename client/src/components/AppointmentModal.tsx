@@ -68,8 +68,8 @@ export default function AppointmentModal({ open, onOpenChange }: AppointmentModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 flex flex-col">
-        <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-lg">
+      <DialogContent className="max-w-2xl p-0 flex flex-col overflow-hidden rounded-b-lg">
+        <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-lg -m-6 mb-0">
           <DialogTitle className="text-white font-semibold">Prendre un rendez-vous privé</DialogTitle>
           <DialogDescription>
             Remplissez le formulaire ci-dessous pour demander un rendez-vous privé avec notre équipe.
