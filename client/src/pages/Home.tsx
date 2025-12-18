@@ -122,10 +122,6 @@ export default function Home() {
       question: "Puis-je assister à plusieurs masterclass ?",
       answer: "Absolument ! Vous pouvez vous inscrire à autant de masterclass que vous le souhaitez. Chacune aborde un sujet spécifique et peut être suivie indépendamment des autres.",
     },
-    {
-      question: "Puis-je imprimer l'ebook ?",
-      answer: "Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.",
-    },
   ];
 
   return (
@@ -176,8 +172,8 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="w-1/3 h-screen hidden md:block">
-            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
+          <div className="w-1/3 h-screen hidden md:block overflow-hidden">
+            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" style={{objectPosition: '0% 12%'}} />
           </div>
         </div>
       </section>
@@ -272,8 +268,8 @@ export default function Home() {
       <section className="py-20 bg-gray-50">
         <div className="container">
           <h2 className="text-4xl font-bold text-[#004c85] mb-4">Mes Services</h2>
+          <p className="text-gray-600 mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
         </div>
-        <p className="text-gray-600 mb-12 w-screen px-4">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
         <div className="container">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -332,8 +328,8 @@ export default function Home() {
       <section className="py-20 bg-white">
         <div className="container">
           <h2 className="text-4xl font-bold text-[#004c85] mb-4">Masterclass à venir</h2>
+          <p className="text-gray-600 mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         </div>
-        <p className="text-gray-600 mb-12 w-screen px-4">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         <div className="container">
 
           <div className="grid grid-cols-1 gap-8">
@@ -480,14 +476,13 @@ export default function Home() {
 
       {/* Signature Section */}
       <section className="py-20 bg-white">
-        <div className="container">
-          <div className="flex items-center gap-8 max-w-full mx-auto">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-4xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous acceptons par habitude façonne nos limites. Ce que nous comprenons élargit nos choix.
-              </p>
-            </div>
+        <div className="container flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center gap-6 text-center max-w-2xl">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto" />
+            <p className="text-4xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous acceptons par habitude façonne nos limites.<br />
+              Ce que nous comprenons élargit nos choix.
+            </p>
           </div>
         </div>
       </section>

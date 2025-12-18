@@ -8,29 +8,27 @@ interface FooterProps {
 export default function Footer({ onContactClick, onAppointmentClick }: FooterProps) {
   return (
     <footer className="bg-[#004c85] text-white py-8 md:py-16">
-      <div className="container px-4 md:px-0">
-        <div className="flex flex-col md:flex-row justify-between items-start gap-8 md:gap-12 mb-8">
-          {/* Logo Section - Centered on Mobile */}
-          <div className="w-full md:w-auto flex-shrink-0 flex flex-col items-center md:items-start">
-            <div className="flex flex-col items-center md:items-start gap-3">
-              <img src="/logoHighLeveleBusiness-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-xs italic leading-tight text-center md:text-left max-w-xs">
-                Prendre le temps d'optimiser son business peut changer toute une trajectoire.
-              </p>
-            </div>
+      <div className="container">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-8">
+          {/* Logo Section */}
+          <div className="flex flex-col items-center md:items-start">
+            <img src="/logo-colored.png" alt="High Level Business" className="h-20 w-auto mb-3 flex-shrink-0" />
+            <p className="text-blue-100 text-xs italic leading-tight text-center md:text-left">
+              Prendre le temps d'optimiser son business peut changer toute une trajectoire.
+            </p>
           </div>
 
           {/* Contact Section */}
-          <div className="w-full md:w-auto">
+          <div className="flex flex-col items-center md:items-start">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Contact</h4>
-            <ul className="space-y-2 text-blue-100 text-xs md:text-sm">
+            <ul className="space-y-2 text-blue-100 text-xs md:text-sm text-center md:text-left">
               <li>
-                <button onClick={onContactClick} className="hover:text-white cursor-pointer transition text-left">
+                <button onClick={onContactClick} className="hover:text-white cursor-pointer transition">
                   Envoyer un message
                 </button>
               </li>
               <li>
-                <button onClick={onAppointmentClick} className="hover:text-white cursor-pointer transition text-left">
+                <button onClick={onAppointmentClick} className="hover:text-white cursor-pointer transition">
                   Prendre rendez-vous
                 </button>
               </li>
@@ -41,7 +39,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                 </a>
               </li>
               {/* Social Media Icons */}
-              <li className="pt-3 flex gap-4">
+              <li className="pt-3 flex gap-4 justify-center md:justify-start">
                 <a
                   href="https://www.linkedin.com/in/samantha-pierre-leandre/"
                   target="_blank"
@@ -65,9 +63,9 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           </div>
 
           {/* Navigation Section */}
-          <div className="w-full md:w-auto">
+          <div className="flex flex-col items-center md:items-start">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Navigation</h4>
-            <ul className="space-y-2 text-blue-100 text-xs md:text-sm">
+            <ul className="space-y-2 text-blue-100 text-xs md:text-sm text-center md:text-left">
               <li>
                 <a href="/#services" className="hover:text-white transition">
                   Services
