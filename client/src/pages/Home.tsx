@@ -239,11 +239,11 @@ export default function Home() {
                 <p>
                   J'ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
                 </p>
-                <div className="border-l-4 border-[#004c85] bg-blue-50 p-6 rounded-r-lg mt-4">
-                  <p className="text-gray-700 leading-relaxed">
-                    Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
-                  </p>
-                  <p className="font-semibold text-gray-800 italic mt-4">
+                <p>
+                  Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
+                </p>
+                <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
+                  <p className="font-semibold text-gray-800 italic">
                     « Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale. »
                   </p>
                 </div>
