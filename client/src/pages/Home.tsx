@@ -276,61 +276,37 @@ export default function Home() {
       </section>
 
       {/* Services Section */}
-      <section className="py-12 md:py-20 bg-gray-50">
+      <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Mes Services</h2>
-          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
-        </div>
-        <div className="container px-4 md:px-0">
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {/* Service 1 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
-              <CardHeader>
-                <div className="w-12 h-12 bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-lg flex items-center justify-center mb-4">
-                  <DollarSign className="w-6 h-6 text-white" />
-                </div>
-                <CardTitle className="text-[#004c85]">Optimisation Fiscale & Successorale</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-1 flex flex-col">
-                <p className="text-gray-600 mb-4">
-                  Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
-                </p>
-                <p className="text-gray-600 mb-6 flex-1">
-                  Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération, à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
-                </p>
-                <Button
-                  onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
-                >
-                  Prendre rendez-vous
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Service 2 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
-              <CardHeader>
-                <div className="w-12 h-12 bg-gradient-to-br from-[#fc8200] to-[#fdb800] rounded-lg flex items-center justify-center mb-4">
-                  <TrendingUp className="w-6 h-6 text-white" />
-                </div>
-                <CardTitle className="text-[#004c85]">Éducation au Financement Privé</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-1 flex flex-col">
-                <p className="text-gray-600 mb-4">
-                  Vous souhaitez comprendre comment fonctionnent réellement les levées de fonds et le financement privé ?
-                </p>
-                <p className="text-gray-600 mb-6 flex-1">
-                  Je vous explique les rôles des business angels et des fonds, les règles du jeu, et surtout quand lever des fonds… ou ne pas le faire.
-                </p>
-                <Button
-                  onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
-                >
-                  Prendre rendez-vous
-                </Button>
-              </CardContent>
-            </Card>
+          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-8 md:mb-12">Mes Services</h2>
+          
+          {/* Main Service Description */}
+          <div className="space-y-6 mb-12">
+            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+              Un échange structuré de 20 minutes pour prendre de la hauteur sur votre situation, clarifier les enjeux clés de votre entreprise et identifier les leviers prioritaires : statut, rémunération, trésorerie, financement.
+            </p>
+            
+            <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+              Ce rendez-vous vise à apporter de la clarté et de la lisibilité sur vos options, afin de déterminer les prochaines étapes pertinentes en fonction de vos objectifs.
+            </p>
+            
+            {/* À Noter Box */}
+            <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg">
+              <p className="text-gray-800 font-semibold mb-2">À NOTER :</p>
+              <p className="text-gray-700">
+                Ce temps d'échange n'est pas un accompagnement. Il s'agit d'un moment d'orientation et de compréhension, pour décider avec plus de discernement.
+              </p>
+            </div>
+          </div>
+          
+          {/* CTA Button */}
+          <div className="flex justify-center">
+            <Button
+              onClick={() => setShowAppointmentPaymentModal(true)}
+              className="bg-[#004c85] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold text-lg"
+            >
+              Prendre rendez-vous exploratoire
+            </Button>
           </div>
         </div>
       </section>
