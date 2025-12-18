@@ -10,6 +10,9 @@ import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 import { getMasterclassConfirmationEmail, getAppointmentConfirmationEmail, getEbookConfirmationEmail } from "./emailTemplates";
+import { scheduleReminder } from "./reminderService";
+import { handleStripeWebhook, verifyStripeWebhookSignature } from "./stripeWebhooks";
+import { remindersRouter } from "./remindersRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -22,6 +25,7 @@ function getStripe() {
 
 export const appRouter = router({
   system: systemRouter,
+  reminders: remindersRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
