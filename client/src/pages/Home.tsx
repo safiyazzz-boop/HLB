@@ -273,9 +273,7 @@ export default function Home() {
         <div className="container">
           <h2 className="text-4xl font-bold text-[#004c85] mb-4">Mes Services</h2>
         </div>
-        <div className="container">
-          <p className="text-gray-600 mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
-        </div>
+        <p className="text-gray-600 mb-12 w-screen px-4">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
         <div className="container">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -335,9 +333,7 @@ export default function Home() {
         <div className="container">
           <h2 className="text-4xl font-bold text-[#004c85] mb-4">Masterclass à venir</h2>
         </div>
-        <div className="container">
-          <p className="text-gray-600 mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
-        </div>
+        <p className="text-gray-600 mb-12 w-screen px-4">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         <div className="container">
 
           <div className="grid grid-cols-1 gap-8">
