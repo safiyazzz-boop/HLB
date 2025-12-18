@@ -118,9 +118,9 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         {step === "form" ? (
           <>
-            <DialogHeader className="px-6 py-4">
+            <DialogHeader className="bg-[#379a00] px-6 py-4">
           <DialogTitle className="text-white font-semibold">Rendez-vous Exploratoire</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-white/80">
                 Découvrez comment nous pouvons vous aider à optimiser votre situation
               </DialogDescription>
             </DialogHeader>
@@ -223,9 +223,9 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
           </>
         ) : step === "calendly" ? (
           <>
-            <DialogHeader className="px-6 py-4">
+            <DialogHeader className="bg-[#379a00] px-6 py-4">
           <DialogTitle className="text-white font-semibold">Choisir un créneau</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-white/80">
                 Sélectionnez un créneau disponible pour votre rendez-vous
               </DialogDescription>
             </DialogHeader>
@@ -266,9 +266,9 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
           </>
         ) : (
           <>
-            <DialogHeader className="px-6 py-4">
+            <DialogHeader className="bg-[#379a00] px-6 py-4">
           <DialogTitle className="text-white font-semibold">Paiement Sécurisé</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-white/80">
                 Finalisez votre paiement pour confirmer votre rendez-vous
               </DialogDescription>
             </DialogHeader>

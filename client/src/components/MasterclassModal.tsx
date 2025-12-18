@@ -63,15 +63,16 @@ export default function MasterclassModal({ open, onOpenChange }: MasterclassModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 flex flex-col overflow-hidden rounded-lg bg-[#379a00]">
-        <DialogHeader className="px-6 py-4">
+      <DialogContent className="max-w-2xl !p-0 !border-0">
+        <div className="flex flex-col">
+        <DialogHeader className="bg-[#379a00] px-6 py-4">
           <DialogTitle className="text-white font-semibold">S'inscrire à une masterclass</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-white/80">
             Remplissez le formulaire ci-dessous pour vous inscrire à l'une de nos masterclass.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+        <form onSubmit={handleSubmit} className="space-y-6 p-6 bg-white">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Prénom *</label>
@@ -199,6 +200,7 @@ export default function MasterclassModal({ open, onOpenChange }: MasterclassModa
             </Button>
           </div>
         </form>
+        </div>
       </DialogContent>
     </Dialog>
   );
