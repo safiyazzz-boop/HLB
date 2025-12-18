@@ -158,7 +158,7 @@ export default function Home() {
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
           <div className="w-full md:w-2/3 py-8 md:py-12 flex items-center">
-            <div className="container px-4 md:px-0">
+            <div className="container">
               <h1 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight">
                 Travailler dur est essentiel...<br />
                 et parfois insuffisant.<br />
@@ -488,16 +488,13 @@ export default function Home() {
       {/* Signature Section */}
       <section className="py-16 bg-white">
         <div className="container">
-          <div className="flex items-start gap-6 max-w-full mx-auto">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-14 w-auto flex-shrink-0 mt-1" />
-            <div className="flex-1">
-              <p className="text-3xl font-bold text-[#004c85] leading-tight italic mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous acceptons par habitude façonne nos limites.
-              </p>
-              <p className="text-3xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-                Ce que nous comprenons élargit nos choix.
-              </p>
-            </div>
+          <div className="flex flex-col items-center justify-center text-center">
+            <p className="text-3xl font-bold text-[#004c85] leading-tight italic mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous acceptons par habitude façonne nos limites.
+            </p>
+            <p className="text-3xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous comprenons élargit nos choix.
+            </p>
           </div>
         </div>
       </section>
