@@ -330,7 +330,9 @@ export default function Home() {
       <section className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Masterclass à venir</h2>
-          <p className="text-xs md:text-sm text-gray-600 mb-8 md:mb-12 w-full">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
+        </div>
+        <div className="container px-4 md:px-0">
+          <p className="text-xs md:text-sm text-gray-600 mb-8 md:mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
         </div>
         <div className="container px-4 md:px-0">
 
