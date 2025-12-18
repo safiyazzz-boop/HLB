@@ -22,7 +22,6 @@ export default function Home() {
   const [showEbookModal, setShowEbookModal] = useState(false);
   const [ebookEmail, setEbookEmail] = useState("");
   const [ebookSubmitted, setEbookSubmitted] = useState(false);
-  const [expandedEbook, setExpandedEbook] = useState(false);
 
   const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
 
@@ -122,6 +121,10 @@ export default function Home() {
       question: "Puis-je assister à plusieurs masterclass ?",
       answer: "Absolument ! Vous pouvez vous inscrire à autant de masterclass que vous le souhaitez. Chacune aborde un sujet spécifique et peut être suivie indépendamment des autres.",
     },
+    {
+      question: "Puis-je imprimer l'ebook ?",
+      answer: "Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.",
+    },
   ];
 
   return (
@@ -149,12 +152,11 @@ export default function Home() {
           <div className="w-2/3 py-24 flex items-center">
             <div className="container">
               <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Travailler dur est essentiel...<br />
-                et parfois insuffisant.<br />
-                Comprendre les règles change tout.
+                Votre entreprise gagne de l'argent.<br />
+                Mais est-ce qu'elle travaille vraiment pour vous ?
               </h1>
               <p className="text-xl mb-8 text-blue-100">
-                Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
+                J'aide les entrepreneur.e.s en entreprise individuelle, EURL ou SARL à reprendre le contrôle de leur rémunération, de leur trésorerie et de leur avenir.
               </p>
               <div className="flex gap-4">
                 <Button
@@ -172,8 +174,8 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="w-1/3 h-screen hidden md:block overflow-hidden">
-            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" style={{objectPosition: '0% 12%'}} />
+          <div className="w-1/3 h-screen hidden md:block">
+            <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
@@ -186,16 +188,14 @@ export default function Home() {
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
           <form onSubmit={handleNewsletterSubmit} className="flex gap-3">
-            <div className="flex-1 bg-white rounded-lg">
-              <input
-                type="email"
-                placeholder="Votre adresse email"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea] bg-white"
-                required
-              />
-            </div>
+            <input
+              type="email"
+              placeholder="Votre adresse email"
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              className="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+              required
+            />
             <Button
               type="submit"
               className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap"
@@ -210,12 +210,12 @@ export default function Home() {
       </section>
 
       {/* À propos Section */}
-      <section id="about" className="py-20 bg-white">
+      <section id="about" className="py-20 bg-gray-50">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
               <h2 className="text-4xl font-bold mb-6 text-[#004c85]">Qui suis-je ?</h2>
-              <div className="space-y-4 text-gray-700 text-base">
+              <div className="space-y-4 text-gray-700 text-lg">
                 <p className="italic text-[#004c85] font-semibold">
                   <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
                 </p>
@@ -232,7 +232,7 @@ export default function Home() {
                   Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
                 </p>
                 <div className="border-l-4 border-[#004c85] pl-6 mt-6 py-2">
-                  <p className="font-semibold text-gray-700">
+                  <p className="font-semibold text-lg text-gray-700">
                     Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
                   </p>
                 </div>
@@ -244,7 +244,7 @@ export default function Home() {
                 Prendre rendez-vous
               </Button>
             </div>
-            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white h-fit md:col-span-1">
+            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-8 text-white">
               <div className="space-y-6">
                 <div>
                   <div className="text-4xl font-bold mb-2">2008</div>
@@ -265,32 +265,32 @@ export default function Home() {
       </section>
 
       {/* Services Section */}
-      <section className="py-20 bg-gray-50">
+      <section id="services" className="py-20">
         <div className="container">
-          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Mes Services</h2>
-          <p className="text-gray-600 mb-12">Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.</p>
-        </div>
-        <div className="container">
+          <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Mes Services</h2>
+          <p className="text-gray-600 mb-12 max-w-2xl">
+            Je vous aide à faire les bons choix dès le départ pour préserver votre trésorerie et votre rémunération.
+          </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Service 1 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
+            <Card className="border-0 shadow-lg hover:shadow-xl transition">
               <CardHeader>
                 <div className="w-12 h-12 bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-lg flex items-center justify-center mb-4">
                   <DollarSign className="w-6 h-6 text-white" />
                 </div>
                 <CardTitle className="text-[#004c85]">Optimisation Fiscale & Successorale</CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 flex flex-col">
+              <CardContent>
                 <p className="text-gray-600 mb-4">
                   Vous êtes entrepreneur individuel, en EURL ou en SARL et vous avez le sentiment de payer beaucoup… sans vraiment vous rémunérer ?
                 </p>
-                <p className="text-gray-600 mb-6 flex-1">
+                <p className="text-gray-600 mb-6">
                   Je vous aide à comprendre les différences entre les statuts, à optimiser votre rémunération, à préserver votre trésorerie et à structurer votre entreprise pour le long terme.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
                 >
                   Prendre rendez-vous
                 </Button>
@@ -298,23 +298,23 @@ export default function Home() {
             </Card>
 
             {/* Service 2 */}
-            <Card className="border-0 shadow-lg hover:shadow-xl transition flex flex-col">
+            <Card className="border-0 shadow-lg hover:shadow-xl transition">
               <CardHeader>
                 <div className="w-12 h-12 bg-gradient-to-br from-[#fc8200] to-[#fdb800] rounded-lg flex items-center justify-center mb-4">
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
                 <CardTitle className="text-[#004c85]">Éducation au Financement Privé</CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 flex flex-col">
+              <CardContent>
                 <p className="text-gray-600 mb-4">
                   Vous souhaitez comprendre comment fonctionnent réellement les levées de fonds et le financement privé ?
                 </p>
-                <p className="text-gray-600 mb-6 flex-1">
+                <p className="text-gray-600 mb-6">
                   Je vous explique les rôles des business angels et des fonds, les règles du jeu, et surtout quand lever des fonds… ou ne pas le faire.
                 </p>
                 <Button
                   onClick={() => setShowAppointmentPaymentModal(true)}
-                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full mt-auto"
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold w-full"
                 >
                   Prendre rendez-vous
                 </Button>
@@ -325,12 +325,13 @@ export default function Home() {
       </section>
 
       {/* Masterclass Section */}
-      <section className="py-20 bg-white">
+      <section id="masterclass" className="py-20 bg-gray-50">
         <div className="container">
-          <h2 className="text-4xl font-bold text-[#004c85] mb-4">Masterclass à venir</h2>
-          <p className="text-gray-600 mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
-        </div>
-        <div className="container">
+          <h2 className="text-4xl font-bold mb-4 text-[#004c85]">Masterclass à Venir</h2>
+          <p className="text-gray-600 mb-12 max-w-2xl">
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br/>
+Chaque masterclass est indépendante et coûte 49 € HT.
+          </p>
 
           <div className="grid grid-cols-1 gap-8">
             {masterclasses.map((masterclass: any) => (
@@ -411,41 +412,27 @@ export default function Home() {
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
               <p className="text-gray-600 mb-6">
-                Le statut que vous choisissez détermine bien plus que vos impôts.<br/>Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.<br/><br/>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.
+                Le statut que vous choisissez détermine bien plus que vos impôts.<br/>Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.<br/><br/>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.<br/><br/>Vous y trouverez une lecture claire et concrète des différences entre les principales structures juridiques — sans jargon inutile, sans discours théorique — pour faire des choix alignés avec votre réalité terrain.
               </p>
-              <button
-                onClick={() => setExpandedEbook(!expandedEbook)}
-                className="inline-flex items-center gap-2 text-[#004c85] hover:text-[#0087b2] font-semibold mb-4 transition"
-              >
-                <span>Lire la suite</span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${expandedEbook ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedEbook && (
-                <>
-                  <p className="text-gray-600 mb-6">
-                    Vous y trouverez une lecture claire et concrète des différences entre les principales structures juridiques — sans jargon inutile, sans discours théorique — pour faire des choix alignés avec votre réalité terrain.
-                  </p>
-                  <p className="text-gray-600 font-semibold mb-4">Dans cet ebook, vous allez comprendre :</p>
-                  <ul className="space-y-3 text-gray-700">
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Comment fonctionnent réellement les régimes fiscaux et sociaux selon les statuts</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Pourquoi "responsabilité limitée" ne veut pas toujours dire ce que l'on croit</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Les leviers de rémunération possibles (et ceux qui n'existent pas selon votre structure)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>L'impact du statut sur votre trésorerie, votre protection et votre patrimoine</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Des cas pratiques inspirés de situations réelles d'entrepreneurs</span>
-                    </li>
-                  </ul>
-                  <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
-                </>
-              )}
+              <p className="text-gray-600 font-semibold mb-4">Dans cet ebook, vous allez comprendre :</p>
+              <ul className="space-y-3 text-gray-700">
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Comment fonctionnent réellement les régimes fiscaux et sociaux selon les statuts</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Pourquoi "responsabilité limitée" ne veut pas toujours dire ce que l'on croit</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Les leviers de rémunération possibles (et ceux qui n'existent pas selon votre structure)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>L'impact du statut sur votre trésorerie, votre protection et votre patrimoine</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Des cas pratiques inspirés de situations réelles d'entrepreneurs</span>
+                </li>
+              </ul>
+              <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
               <button
                 onClick={() => setShowEbookModal(true)}
                 className="inline-flex items-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6"
@@ -475,47 +462,35 @@ export default function Home() {
       </section>
 
       {/* Signature Section */}
-      <section className="py-20 bg-white">
-        <div className="container">
-          <div className="flex items-center justify-center gap-8">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
-            <p className="text-4xl font-bold text-[#004c85] leading-tight italic text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Ce que nous acceptons par habitude façonne nos limites.<br />
-              Ce que nous comprenons élargit nos choix.
+      <section className="py-20 bg-white text-center">
+        <div className="container max-w-3xl">
+          <div className="flex items-start justify-center gap-6">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
+            <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
             </p>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#004c85] text-white py-16">
+      <footer className="bg-[#004c85] text-white py-12">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
-            {/* Logo Section - Centered */}
-            <div className="md:col-span-1 flex flex-col items-center justify-start">
-              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0 mb-4" />
-              <p className="text-blue-100 text-xs italic leading-relaxed text-center">
-                Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+              <img src="/logo-long.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <p className="text-blue-100">
+                Prendre le temps d’optimiser son business peut changer toute une trajectoire.
               </p>
             </div>
-            {/* Contact Section */}
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-blue-100 text-sm">
+              <ul className="space-y-2 text-blue-100">
                 <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
                 <li><button onClick={() => setShowAppointmentPaymentModal(true)} className="hover:text-white cursor-pointer">Prendre rendez-vous</button></li>
                 <li>Tél: <a href="tel:+33749028341" className="hover:text-white">+33 7 49 02 83 41</a></li>
-                <li className="pt-3 flex gap-4">
-                  <a href="https://www.linkedin.com/in/samantha-pierre-leandre/" target="_blank" rel="noopener noreferrer" className="text-blue-100 hover:text-[#00c4ea] transition" aria-label="LinkedIn">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                  </a>
-                  <a href="https://www.instagram.com/highlevel.business" target="_blank" rel="noopener noreferrer" className="text-blue-100 hover:text-[#00c4ea] transition" aria-label="Instagram">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/></svg>
-                  </a>
-                </li>
               </ul>
             </div>
-            {/* Navigation Section */}
             <div>
               <h4 className="font-semibold mb-4">Navigation</h4>
               <ul className="space-y-2 text-blue-100">
