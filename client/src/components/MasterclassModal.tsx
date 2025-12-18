@@ -64,8 +64,8 @@ export default function MasterclassModal({ open, onOpenChange }: MasterclassModa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-[#004c85]">S'inscrire à une masterclass</DialogTitle>
+        <DialogHeader className="-mx-6 -mt-6 bg-[#379a00] px-6 pt-6 pb-4">
+          <DialogTitle className="text-white font-semibold">S'inscrire à une masterclass</DialogTitle>
           <DialogDescription>
             Remplissez le formulaire ci-dessous pour vous inscrire à l'une de nos masterclass.
           </DialogDescription>

@@ -52,8 +52,8 @@ export default function MasterclassPaymentModal({ open, onOpenChange, masterclas
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-[#004c85]">S'inscrire et payer</DialogTitle>
+        <DialogHeader className="-mx-6 -mt-6 bg-[#379a00] px-6 pt-6 pb-4">
+          <DialogTitle className="text-white font-semibold">S'inscrire et payer</DialogTitle>
           <DialogDescription>
             {masterclass.title} - {(masterclass.price / 100).toFixed(2)}€
           </DialogDescription>
