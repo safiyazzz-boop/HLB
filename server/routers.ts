@@ -6,14 +6,15 @@ import { createMasterclassRegistration, createPrivateAppointment, getAllMastercl
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
+import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
 function getStripe() {
-  if (!stripe && process.env.STRIPE_SECRET_KEY) {
-    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  if (!stripe && ENV.stripeSecretKey) {
+    stripe = new Stripe(ENV.stripeSecretKey);
   }
   return stripe;
 }
