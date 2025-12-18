@@ -239,11 +239,56 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur s'est inscrit a la newsletter:</p><p><strong>${input.email}</strong></p>`,
           });
 
+          const newsletterHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
+    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
+    .content { background-color: white; padding: 40px 30px; }
+    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
+    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
+    .highlight { background-color: #f5f5f5; padding: 20px; border-left: 4px solid #379a00; border-radius: 4px; margin: 20px 0; }
+    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
+    .footer a { color: #00c4ea; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Bienvenue dans notre newsletter ! 📧</h2>
+    </div>
+    <div class="content">
+      <h1>Merci de votre inscription</h1>
+      <p>Vous recevrez désormais nos conseils exclusifs sur :</p>
+      <div class="highlight">
+        <ul style="margin: 0; padding-left: 20px;">
+          <li>✓ L'optimisation fiscale pour entrepreneurs</li>
+          <li>✓ Les stratégies de financement d'entreprise</li>
+          <li>✓ Les meilleures pratiques en gestion d'entreprise</li>
+          <li>✓ Les actualités du monde entrepreneurial</li>
+        </ul>
+      </div>
+      <p>Notre objectif : vous aider à prendre les meilleures décisions pour votre entreprise et maximiser votre rentabilité.</p>
+    </div>
+    <div class="footer">
+      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
+      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
+      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
+    </div>
+  </div>
+  <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
+</body>
+</html>`;
+
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Bienvenue dans notre newsletter",
-            html: `<p>Merci de votre inscription a notre newsletter!</p><p>Vous recevrez nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.</p><img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />`,
+            html: newsletterHtml,
           });
 
           return { success: true };
@@ -258,7 +303,10 @@ export const appRouter = router({
         email: z.string().email(),
       }))
       .mutation(async ({ input }) => {
+        console.log("[sendEbook] Starting for email:", input.email);
+        
         if (!process.env.SENDGRID_API_KEY) {
+          console.error("[sendEbook] SENDGRID_API_KEY not configured");
           throw new Error("SENDGRID_API_KEY not configured");
         }
 
@@ -296,17 +344,71 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
           });
 
+          const ebookHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
+    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
+    .content { background-color: white; padding: 40px 30px; }
+    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
+    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
+    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 30px 0; }
+    .features { background-color: #f5f5f5; padding: 20px; border-radius: 6px; margin: 20px 0; }
+    .features ul { margin: 10px 0; padding-left: 20px; }
+    .features li { margin: 8px 0; color: #555; }
+    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
+    .footer a { color: #00c4ea; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Bienvenue ! 🎉</h2>
+    </div>
+    <div class="content">
+      <h1>Votre ebook est prêt !</h1>
+      <p>Merci de votre intérêt pour notre guide complet sur les statuts juridiques et l'optimisation fiscale.</p>
+      <p>Nous avons le plaisir de vous envoyer l'ebook <strong>"D'entrepreneur individuel à EARL ou SASU"</strong>, un guide pratique pour comprendre :</p>
+      <div class="features">
+        <ul>
+          <li>✓ Les différences entre EI, EURL, SARL et SASU</li>
+          <li>✓ Comment choisir le bon statut pour votre situation</li>
+          <li>✓ Les implications fiscales et sociales de chaque statut</li>
+          <li>✓ Les étapes pour changer de statut si nécessaire</li>
+        </ul>
+      </div>
+      <p style="text-align: center;"><a href="https://highlevel.business/ebook-entreprise-individuelle-sasu.pdf" class="cta-button">📥 Télécharger l'ebook</a></p>
+      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;"><strong>Besoin d'aller plus loin ?</strong><br>Rejoignez nos masterclass en direct pour approfondir vos connaissances avec nos experts. Chaque session coûte 49€ HT et dure environ 2 heures.</p>
+    </div>
+    <div class="footer">
+      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
+      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
+      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
+    </div>
+  </div>
+  <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
+</body>
+</html>`;
+
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
-            html: `<p>Merci de votre interet pour notre ebook!</p><p>Vous pouvez le telecharger en cliquant sur le lien ci-dessous.</p><p><a href="https://highlevel.business/ebook-entreprise-individuelle-sasu.pdf">Telecharger l'ebook</a></p><img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />`,
+            html: ebookHtml,
           });
 
           return { success: true };
         } catch (error) {
-          console.error("SendGrid error:", error);
-          throw new Error("Failed to send ebook email");
+          console.error("[sendEbook] Error:", error);
+          if (error instanceof Error) {
+            console.error("[sendEbook] Error message:", error.message);
+            console.error("[sendEbook] Error stack:", error.stack);
+          }
+          throw error;
         }
       }),
 

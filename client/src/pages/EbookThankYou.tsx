@@ -11,7 +11,7 @@ export default function EbookThankYou() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo-colored.png" alt="High Level Business" className="h-20 w-auto" />
+            <img src="/logo-full.png" alt="High Level Business" className="h-20 w-auto" />
           </div>
           <button
             onClick={() => setLocation("/")}
@@ -158,7 +158,7 @@ export default function EbookThankYou() {
                 Puis-je imprimer l'ebook ?
               </h3>
               <p className="text-gray-600">
-                Oui, vous pouvez imprimer l'ebook pour votre usage personnel. C'est parfois plus agréable de lire sur papier !
+                Oui, vous pouvez imprimer l'ebook pour votre usage personnel. Toutefois, pour préserver la planète, nous vous encourageons à privilégier la lecture numérique lorsque cela est possible.
               </p>
             </div>
           </div>
@@ -170,7 +170,7 @@ export default function EbookThankYou() {
         <div className="container grid grid-cols-1 md:grid-cols-3 gap-12">
           {/* Logo & Subtitle */}
           <div className="flex flex-col items-start">
-            <img src="/logo-colored.png" alt="High Level Business" className="h-16 w-auto mb-4" />
+            <img src="/logo-full.png" alt="High Level Business" className="h-16 w-auto mb-4" />
             <p className="text-blue-100 text-sm">
               Conseil en optimisation fiscale et financement d'entreprise pour entrepreneur.e.s
             </p>
