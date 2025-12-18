@@ -123,3 +123,11 @@
 - [x] Intégrer le PDF fourni (Ebook-entreprise-individuelle-SASU.pdf)
 - [ ] Créer l'interface admin pour ajouter/modifier les ebooks
 - [ ] Créer l'interface admin pour créer/modifier les masterclass
+
+
+## Phase 10 - Admin Ebooks Upload, Masterclass Management et Tracking
+- [x] Créer la table de base de données pour tracker les téléchargements d'ebook (ebooks, ebookDownloads)
+- [x] Implémenter l'interface admin pour uploader des ebooks (AdminEbooks.tsx avec tRPC)
+- [x] Implémenter l'interface admin pour créer/modifier les masterclass (AdminMasterclass.tsx)
+- [x] Ajouter le système de suivi des téléchargements d'ebook (trackEbookDownload, getEbookDownloads)
+- [x] Tester les trois fonctionnalités (8 tests vitest pour le tracking, 42 tests totaux passent)

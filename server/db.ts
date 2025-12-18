@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, ebooks, InsertEbook, ebookDownloads, InsertEbookDownload } from "../drizzle/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
@@ -334,3 +334,72 @@ export async function getAnalytics(): Promise<any> {
   }
 }
 
+
+// Ebook management functions
+export async function createEbook(ebook: InsertEbook): Promise<any> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const result = await db.insert(ebooks).values(ebook);
+  return result;
+}
+
+export async function getAllEbooks(): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(ebooks);
+}
+
+export async function getEbookById(id: number): Promise<any> {
+  const db = await getDb();
+  if (!db) {
+    return null;
+  }
+  const result = await db.select().from(ebooks).where(eq(ebooks.id, id));
+  return result[0] || null;
+}
+
+export async function updateEbook(id: number, data: Partial<InsertEbook>): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  await db.update(ebooks).set(data).where(eq(ebooks.id, id));
+}
+
+export async function deleteEbook(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  await db.delete(ebooks).where(eq(ebooks.id, id));
+}
+
+// Ebook download tracking
+export async function trackEbookDownload(download: InsertEbookDownload): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot track download: database not available");
+    return;
+  }
+  await db.insert(ebookDownloads).values(download);
+}
+
+export async function getEbookDownloads(ebookId: number): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(ebookDownloads).where(eq(ebookDownloads.ebookId, ebookId));
+}
+
+export async function getAllEbookDownloads(): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  return db.select().from(ebookDownloads);
+}

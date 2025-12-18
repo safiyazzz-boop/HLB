@@ -2,7 +2,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2 } from "./db";
+import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2, createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
@@ -13,6 +13,8 @@ import { getMasterclassConfirmationEmail, getAppointmentConfirmationEmail, getEb
 import { scheduleReminder } from "./reminderService";
 import { handleStripeWebhook, verifyStripeWebhookSignature } from "./stripeWebhooks";
 import { remindersRouter } from "./remindersRouter";
+import { ebookRouter } from "./ebookRouter";
+import { masterclassRouter } from "./masterclassRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -26,6 +28,8 @@ function getStripe() {
 export const appRouter = router({
   system: systemRouter,
   reminders: remindersRouter,
+  ebook: ebookRouter,
+  masterclass: masterclassRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -869,3 +873,7 @@ END:VCALENDAR`;
 }
 
 export type AppRouter = typeof appRouter;
+
+
+// Ebook management router - will be added before the closing of appRouter
+// This is a placeholder - the actual implementation will be in the main router
