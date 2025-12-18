@@ -500,14 +500,7 @@ export default function Home() {
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-center gap-12 mb-8">
             <div className="flex gap-3 items-start flex-shrink-0">
-              <img src="/logo-footer.png" alt="High Level Business" className="h-16 w-auto flex-shrink-0 mt-1" />
-              <div className="flex-shrink-0">
-                <h3 className="text-sm font-semibold text-white whitespace-nowrap">High<span className="text-cyan-300">Level</span></h3>
-                <p className="text-xs text-gray-400 mb-2 whitespace-nowrap">BUSINESS</p>
-                <p className="text-blue-100 text-xs italic leading-tight max-w-xs">
-                  Prendre le temps d'optimiser son business peut changer toute une trajectoire.
-                </p>
-              </div>
+              <img src="/logo-footer.png" alt="High Level Business" className="h-20 w-auto flex-shrink-0" />
             </div>
             <div>
               <h4 className="font-semibold mb-4">Contact</h4>
