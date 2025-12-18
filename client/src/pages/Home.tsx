@@ -479,14 +479,12 @@ export default function Home() {
       </section>
 
       {/* Signature Section */}
-      <section className="py-20 bg-white">
+      <section className="py-16 bg-white">
         <div className="container">
-          <div className="flex items-center gap-8 max-w-full mx-auto">
-            <div className="border-4 border-pink-400 rounded-lg p-4 flex-shrink-0">
-              <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto" />
-            </div>
+          <div className="flex items-start gap-6 max-w-full mx-auto">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-14 w-auto flex-shrink-0 mt-1" />
             <div className="flex-1">
-              <p className="text-3xl font-bold text-[#004c85] leading-tight italic mb-3" style={{ fontFamily: 'Playfair Display, serif' }}>
+              <p className="text-3xl font-bold text-[#004c85] leading-tight italic mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>
                 Ce que nous acceptons par habitude façonne nos limites.
               </p>
               <p className="text-3xl font-bold text-[#004c85] leading-tight italic" style={{ fontFamily: 'Playfair Display, serif' }}>
@@ -501,17 +499,17 @@ export default function Home() {
       <footer className="bg-[#004c85] text-white py-16">
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-start gap-12 mb-8">
-            <div className="flex-1 flex flex-col items-center text-center">
-              <img src="/logo-footer.png" alt="High Level Business" className="h-20 w-auto flex-shrink-0 mb-4" />
+            <div className="flex gap-4 items-start">
+              <img src="/logo-footer.png" alt="High Level Business" className="h-24 w-auto flex-shrink-0" />
               <div>
                 <h3 className="text-lg font-semibold text-white">High<span className="text-cyan-300">Level</span></h3>
-                <p className="text-xs text-gray-400">BUSINESS</p>
+                <p className="text-xs text-gray-400 mb-3">BUSINESS</p>
+                <p className="text-blue-100 text-xs italic leading-relaxed">
+                  Prendre le temps d'optimiser son business peut changer toute une trajectoire.
+                </p>
               </div>
-              <p className="text-blue-100 text-xs italic leading-relaxed mt-4">
-                Prendre le temps d'optimiser son business peut changer toute une trajectoire.
-              </p>
             </div>
-            <div className="flex-1">
+            <div>
               <h4 className="font-semibold mb-4">Contact</h4>
               <ul className="space-y-2 text-blue-100">
                 <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
@@ -519,7 +517,7 @@ export default function Home() {
                 <li>Tél: <a href="tel:+33749028341" className="hover:text-white">+33 7 49 02 83 41</a></li>
               </ul>
             </div>
-            <div className="flex-1">
+            <div>
               <h4 className="font-semibold mb-4">Navigation</h4>
               <ul className="space-y-2 text-blue-100">
                 <li><a href="#services" className="hover:text-white">Services</a></li>
