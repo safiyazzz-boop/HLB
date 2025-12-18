@@ -14,8 +14,8 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           <div className="flex flex-col items-center">
             <div className="flex flex-col items-center gap-3">
               <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-xs italic leading-tight text-center">
-                Prendre le temps d'optimiser son<br />business<br />peut changer toute une trajectoire.
+              <p className="text-blue-100 text-2xs italic leading-tight text-center">
+                Prendre le temps d'optimiser son business<br />peut changer toute une trajectoire.
               </p>
             </div>
           </div>
