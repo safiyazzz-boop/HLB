@@ -462,25 +462,26 @@ Chaque masterclass est indépendante et coûte 49 € HT.
       </section>
 
       {/* Signature Section */}
-      <section className="py-20 bg-white text-center">
-        <div className="container max-w-3xl">
-          <div className="flex items-start justify-center gap-6">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-16 w-auto flex-shrink-0 mt-2" />
-            <p className="text-3xl font-bold text-[#004c85] leading-relaxed italic" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Ce que nous acceptons par habitude façonne nos limites.<br/>Ce que nous décidons consciemment dessine notre avenir.
+      <section className="py-20 bg-white">
+        <div className="container">
+          <div className="flex items-center justify-center gap-8">
+            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
+            <p className="text-4xl font-bold text-[#004c85] leading-tight italic text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
+              Ce que nous acceptons par habitude façonne nos limites.<br />
+              Ce que nous comprenons élargit nos choix.
             </p>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#004c85] text-white py-12">
+      <footer className="bg-[#004c85] text-white py-16">
         <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            <div>
-              <img src="/logo-long.png" alt="High Level Business" className="h-32 w-auto mb-4" />
-              <p className="text-blue-100">
-                Prendre le temps d’optimiser son business peut changer toute une trajectoire.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
+            <div className="flex flex-col items-center md:items-start">
+              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto mb-4" />
+              <p className="text-blue-100 text-xs italic leading-relaxed text-center md:text-left">
+                Prendre le temps d'optimiser son<br />business peut changer toute une trajectoire.
               </p>
             </div>
             <div>
@@ -489,6 +490,14 @@ Chaque masterclass est indépendante et coûte 49 € HT.
                 <li><button onClick={() => setShowContactModal(true)} className="hover:text-white cursor-pointer">Envoyer un message</button></li>
                 <li><button onClick={() => setShowAppointmentPaymentModal(true)} className="hover:text-white cursor-pointer">Prendre rendez-vous</button></li>
                 <li>Tél: <a href="tel:+33749028341" className="hover:text-white">+33 7 49 02 83 41</a></li>
+                <li className="pt-3 flex gap-4">
+                  <a href="https://www.linkedin.com/in/samantha-pierre-leandre/" target="_blank" rel="noopener noreferrer" className="text-blue-100 hover:text-cyan-300 transition" aria-label="LinkedIn">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                  </a>
+                  <a href="https://www.instagram.com/highlevel.business" target="_blank" rel="noopener noreferrer" className="text-blue-100 hover:text-cyan-300 transition" aria-label="Instagram">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/></svg>
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
