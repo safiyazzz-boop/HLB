@@ -1,11 +1,34 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, BookOpen, Calendar, MessageSquare } from "lucide-react";
+import { ArrowRight, CheckCircle, BookOpen, Calendar, MessageSquare, Star } from "lucide-react";
 import { useLocation } from "wouter";
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/Breadcrumb";
 
 export default function EbookThankYou() {
   const [, setLocation] = useLocation();
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const feedbackMutation = trpc.email.sendEbookFeedback.useMutation();
+
+  const handleSubmitFeedback = async () => {
+    if (rating === 0) {
+      alert("Veuillez sélectionner une note");
+      return;
+    }
+    try {
+      await feedbackMutation.mutateAsync({ rating, comment });
+      setSubmitted(true);
+      setRating(0);
+      setComment("");
+      setTimeout(() => setSubmitted(false), 3000);
+    } catch (error) {
+      console.error("Feedback error:", error);
+      alert("Erreur lors de l'envoi du feedback");
+    }
+  };
 
   return (
     <div className="min-height-screen bg-white">
@@ -123,6 +146,72 @@ export default function EbookThankYou() {
             >
               Prendre un Rendez-vous <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Feedback Section */}
+      <section className="py-20">
+        <div className="container max-w-3xl">
+          <h2 className="text-4xl font-bold mb-12 text-center text-[#004c85]">
+            Votre Avis Nous Intéresse
+          </h2>
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <p className="text-gray-600 mb-6 text-center">
+              Aidez-nous à améliorer cet ebook en partageant votre avis. Votre feedback nous est précieux !
+            </p>
+            
+            {submitted ? (
+              <div className="text-center py-8">
+                <CheckCircle className="w-16 h-16 text-[#379a00] mx-auto mb-4" />
+                <p className="text-green-600 font-semibold">Merci pour votre feedback !</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Rating */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-3">Note de l'ebook *</label>
+                  <div className="flex gap-3 justify-center">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setRating(star)}
+                        className="transition-transform hover:scale-110"
+                      >
+                        <Star
+                          className={`w-8 h-8 ${
+                            star <= rating
+                              ? "fill-[#fdb800] text-[#fdb800]"
+                              : "text-gray-300"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Comment */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-3">Commentaire (optionnel)</label>
+                  <textarea
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="Partagez vos impressions, suggestions ou points à améliorer..."
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#004c85] resize-none"
+                    rows={4}
+                  />
+                </div>
+                
+                {/* Submit Button */}
+                <button
+                  onClick={handleSubmitFeedback}
+                  disabled={feedbackMutation.isPending}
+                  className="w-full bg-[#379a00] hover:bg-[#5ac900] text-white font-semibold py-3 rounded-lg transition disabled:opacity-50"
+                >
+                  {feedbackMutation.isPending ? "Envoi en cours..." : "Envoyer mon avis"}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>

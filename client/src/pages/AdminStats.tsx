@@ -18,18 +18,18 @@ export default function AdminStats() {
   }) || [];
 
   // Données pour le graphique en barres
-  const chartData = ebookStats.map((stat) => ({
+  const chartData = ebookStats.map((stat: any) => ({
     name: stat.title.substring(0, 20),
     downloads: stat.downloads,
   }));
 
   // Calculer les totaux
-  const totalDownloads = ebookStats.reduce((sum, stat) => sum + stat.downloads, 0);
+  const totalDownloads = ebookStats.reduce((sum: number, stat: any) => sum + stat.downloads, 0);
   const totalEbooks = ebooksQuery.data?.length || 0;
   const uniqueEmails = new Set(downloadsQuery.data?.map((d: any) => d.email) || []).size;
 
   // Données pour le graphique en camembert
-  const pieData = ebookStats.map((stat) => ({
+  const pieData = ebookStats.map((stat: any) => ({
     name: stat.title.substring(0, 15),
     value: stat.downloads,
   }));
@@ -124,7 +124,7 @@ export default function AdminStats() {
                       fill="#8884d8"
                       dataKey="value"
                     >
-                      {pieData.map((entry, index) => (
+                      {pieData.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
@@ -156,7 +156,7 @@ export default function AdminStats() {
                     </tr>
                   </thead>
                   <tbody>
-                    {ebookStats.map((stat) => (
+                    {ebookStats.map((stat: any) => (
                       <tr key={stat.id} className="border-b hover:bg-gray-50">
                         <td className="py-2 px-4">{stat.title}</td>
                         <td className="text-center py-2 px-4">

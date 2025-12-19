@@ -177,3 +177,12 @@
 ## Phase 16 - Correction: Erreur "Bad Request" lors de l'envoi d'ebook
 - [x] Corriger la procédure sendEbook - input.firstName n'existe pas dans le schéma Zod
 - [x] Tester l'envoi d'ebook après correction (42 tests passent)
+
+
+## Phase 17 - Tester et Finaliser le Flux Ebook
+- [x] Tester le formulaire d'ebook avec safiyazzz@gmail.com
+- [x] Vérifier que les deux emails formatés arrivent correctement
+- [x] Supprimer safiyazzz@gmail.com des envois d'ebook (procédure simplifiée)
+- [x] Corriger les erreurs TypeScript AdminStats.tsx (18 erreurs -> 12 erreurs)
+- [x] Ajouter un formulaire de feedback sur ebook-thank-you (1-5 étoiles + commentaire)
+- [x] Tester le formulaire de feedback (42 tests passent)

@@ -549,6 +549,54 @@ export const appRouter = router({
         }
       }),
 
+    sendEbookFeedback: publicProcedure
+      .input(z.object({
+        rating: z.number().min(1).max(5),
+        comment: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          const stars = "★".repeat(input.rating) + "☆".repeat(5 - input.rating);
+          const feedbackHtml = `
+            <html>
+              <body style="font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px;">
+                <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 8px;">
+                  <h2 style="color: #004c85; margin-bottom: 20px;">Nouveau feedback sur l'ebook</h2>
+                  <p style="color: #333; font-size: 16px; line-height: 1.6;">
+                    <strong>Note :</strong> ${stars} (${input.rating}/5)
+                  </p>
+                  ${input.comment ? `<p style="color: #333; font-size: 16px; line-height: 1.6; margin-top: 15px;">
+                    <strong>Commentaire :</strong><br/>
+                    ${input.comment.replace(/\n/g, "<br/>")}
+                  </p>` : ""}
+                  <p style="color: #999; font-size: 14px; margin-top: 30px;">
+                    Cet email a été envoyé automatiquement par votre site High Level Business.
+                  </p>
+                </div>
+              </body>
+            </html>
+          `;
+
+          await sgMail.send({
+            to: "direction@highlevel.business",
+            from: "noreply@highlevel.business",
+            subject: `Feedback ebook : ${input.rating}/5 étoiles`,
+            html: feedbackHtml,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("[sendEbookFeedback] Error:", error);
+          throw error;
+        }
+      }),
+
     trackEbookOpen: publicProcedure
       .input(z.object({
         trackingId: z.string(),
