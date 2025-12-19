@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { Router } from 'express';
 import sgMail from '@sendgrid/mail';
 import { scheduleReminder } from '../reminderService';
+import { scheduleFeedbackReminder } from '../feedbackReminderService';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
   apiVersion: '2025-11-17.clover' as any,
@@ -136,7 +137,18 @@ stripeRouter.post('/webhook', async (req, res) => {
             scheduledFor: scheduledFor,
           });
           
+          // Planifier l'email de feedback 24h apres la masterclass
+          await scheduleFeedbackReminder({
+            email: session.customer_email,
+            firstName: customerName?.split(' ')[0] || 'Participant',
+            masterclassId: parseInt(masterclassId) || 1,
+            masterclassTitle: masterclassTitle || '',
+            masterclassDate: masterclassDate.toISOString().split('T')[0],
+            masterclassTime: '10:00',
+          });
+          
           console.log(`✓ Rappel planifié pour ${session.customer_email}`);
+          console.log(`✓ Email de feedback planifié pour ${session.customer_email}`);
         } catch (emailError) {
           console.error('Erreur lors de l\'envoi de l\'email ou la planification du rappel:', emailError);
         }

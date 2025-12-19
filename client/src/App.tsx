@@ -14,6 +14,8 @@ import AppointmentThankYou from "./pages/AppointmentThankYou";
 import MasterclassThankYou from "./pages/MasterclassThankYou";
 import MasterclassSuccess from "./pages/MasterclassSuccess";
 import MasterclassCancel from "./pages/MasterclassCancel";
+import MasterclassFeedback from "./pages/MasterclassFeedback";
+import AdminFeedback from "./pages/AdminFeedback";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -29,6 +31,8 @@ function Router() {
       <Route path={"/masterclass-thank-you"} component={MasterclassThankYou} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/masterclass-cancel"} component={MasterclassCancel} />
+      <Route path={"/masterclass-feedback"} component={MasterclassFeedback} />
+      <Route path={"/admin/feedback"} component={AdminFeedback} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

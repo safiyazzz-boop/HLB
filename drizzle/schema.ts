@@ -205,3 +205,24 @@ export const ebookDownloads = mysqlTable("ebook_downloads", {
 
 export type EbookDownload = typeof ebookDownloads.$inferSelect;
 export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;
+
+export const masterclassFeedback = mysqlTable("masterclass_feedback", {
+  id: int("id").autoincrement().primaryKey(),
+  masterclassId: int("masterclassId").notNull(),
+  masterclassTitle: varchar("masterclassTitle", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  firstName: varchar("firstName", { length: 100 }),
+  lastName: varchar("lastName", { length: 100 }),
+  rating: int("rating").notNull(), // 1-5 stars
+  contentQuality: int("contentQuality"), // 1-5 stars
+  presenterQuality: int("presenterQuality"), // 1-5 stars
+  pacing: int("pacing"), // 1-5 stars
+  interactivity: int("interactivity"), // 1-5 stars
+  wouldRecommend: boolean("wouldRecommend"),
+  comment: text("comment"),
+  suggestedTopics: text("suggestedTopics"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type MasterclassFeedback = typeof masterclassFeedback.$inferSelect;
+export type InsertMasterclassFeedback = typeof masterclassFeedback.$inferInsert;

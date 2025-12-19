@@ -2,7 +2,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2, createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads } from "./db";
+import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2, createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads, createMasterclassFeedback, getMasterclassFeedback, getMasterclassFeedbackStats } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
 import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
@@ -40,6 +40,61 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+
+  masterclassFeedback: router({
+    submit: publicProcedure
+      .input(z.object({
+        masterclassId: z.number(),
+        masterclassTitle: z.string(),
+        email: z.string().email(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        rating: z.number().min(1).max(5),
+        contentQuality: z.number().min(1).max(5).optional(),
+        presenterQuality: z.number().min(1).max(5).optional(),
+        pacing: z.number().min(1).max(5).optional(),
+        interactivity: z.number().min(1).max(5).optional(),
+        wouldRecommend: z.boolean().optional(),
+        comment: z.string().optional(),
+        suggestedTopics: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await createMasterclassFeedback({
+          masterclassId: input.masterclassId,
+          masterclassTitle: input.masterclassTitle,
+          email: input.email,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          rating: input.rating,
+          contentQuality: input.contentQuality,
+          presenterQuality: input.presenterQuality,
+          pacing: input.pacing,
+          interactivity: input.interactivity,
+          wouldRecommend: input.wouldRecommend,
+          comment: input.comment,
+          suggestedTopics: input.suggestedTopics,
+        });
+
+        await notifyOwner({
+          title: `Nouveau feedback pour ${input.masterclassTitle}`,
+          content: `${input.firstName} ${input.lastName} (${input.email}) a laissé un feedback. Note: ${input.rating}/5. Commentaire: ${input.comment || 'Aucun'}`,
+        });
+
+        return { success: true };
+      }),
+
+    getStats: publicProcedure
+      .input(z.object({ masterclassId: z.number() }))
+      .query(async ({ input }) => {
+        return await getMasterclassFeedbackStats(input.masterclassId);
+      }),
+
+    getAll: publicProcedure
+      .input(z.object({ masterclassId: z.number().optional() }))
+      .query(async ({ input }) => {
+        return await getMasterclassFeedback(input.masterclassId);
+      }),
   }),
 
   masterclassEmail: router({

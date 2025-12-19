@@ -71,6 +71,13 @@
       "when": 1766101283263,
       "tag": "0009_common_miracleman",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1766142182899,
+      "tag": "0010_neat_scorpion",
+      "breakpoints": true
     }
   ]
 }
