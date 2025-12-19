@@ -24,12 +24,16 @@ export default function BaseModal({
       <DialogContent className="max-w-2xl !p-0 !border-0 rounded-3xl overflow-visible">
         {/* Main container with relative positioning */}
         <div className="relative">
-          {/* White background container - rounded bottom corners only */}
-          <div className="bg-white rounded-b-3xl px-8 pb-8 pt-32">
+          {/* White background container */}
+          <div className="bg-white rounded-3xl px-8 pb-8 pt-32">
             {/* Blue/Green header overlay - positioned absolutely at top, overlapping white */}
             <div
-              className={`${headerBgColor} rounded-t-3xl px-8 py-6 flex items-center justify-between absolute top-0 left-0 right-0 z-20`}
-              style={{ borderRadius: "24px 24px 0 0" }}
+              className={`${headerBgColor} rounded-3xl px-8 py-6 flex items-center justify-between absolute left-1/2 transform -translate-x-1/2 z-20`}
+              style={{
+                top: "-35px",
+                width: "calc(100% - 32px)",
+                borderRadius: "24px",
+              }}
             >
               <h2 className="text-2xl font-bold text-white">{title}</h2>
               <button
