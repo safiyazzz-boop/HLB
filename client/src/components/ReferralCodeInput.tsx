@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { CheckCircle, AlertCircle, Loader } from "lucide-react";
+import { Confetti } from "./Confetti";
 
 interface ReferralCodeInputProps {
   onCodeApplied?: (discount: number) => void;
@@ -15,6 +16,7 @@ export function ReferralCodeInput({ onCodeApplied, onCodeCleared }: ReferralCode
   const [discount, setDiscount] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const handleApplyCode = async () => {
     if (!referralCode.trim()) {
@@ -33,6 +35,7 @@ export function ReferralCodeInput({ onCodeApplied, onCodeCleared }: ReferralCode
         const discountAmount = 500; // 5€ en centimes
         setAppliedCode(referralCode);
         setDiscount(discountAmount);
+        setShowConfetti(true);
         if (onCodeApplied) {
           onCodeApplied(discountAmount);
         }
@@ -58,23 +61,26 @@ export function ReferralCodeInput({ onCodeApplied, onCodeCleared }: ReferralCode
 
   if (appliedCode) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-          <div className="flex-1">
-            <p className="font-semibold text-green-900">Code appliqué avec succès</p>
-            <p className="text-sm text-green-700">
-              Réduction de <strong>5,00€</strong> appliquée à votre achat
-            </p>
+      <>
+        {showConfetti && <Confetti />}
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="font-semibold text-green-900">Code appliqué avec succès</p>
+              <p className="text-sm text-green-700">
+                Réduction de <strong>5,00€</strong> appliquée à votre achat
+              </p>
+            </div>
+            <button
+              onClick={handleClearCode}
+              className="text-sm text-green-600 hover:text-green-900 underline"
+            >
+              Modifier
+            </button>
           </div>
-          <button
-            onClick={handleClearCode}
-            className="text-sm text-green-600 hover:text-green-900 underline"
-          >
-            Modifier
-          </button>
         </div>
-      </div>
+      </>
     );
   }
 

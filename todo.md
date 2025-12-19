@@ -195,3 +195,10 @@
 - [x] Tester le workflow complet de paiement avec réduction appliquée (11 tests vitest passent)
 - [x] Vérifier que Stripe reçoit le prix correct avec la réduction
 - [x] Tester l'email de confirmation avec la réduction appliquée
+
+
+## Phase 19 - Animation de Confettis pour Codes de Parrainage
+- [x] Créer le composant Confetti avec animation CSS
+- [x] Intégrer les confettis au composant ReferralCodeInput
+- [x] Tester l'animation lors de l'application d'un code
+- [x] Vérifier que l'animation fonctionne sur mobile et desktop
