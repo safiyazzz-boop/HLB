@@ -3,12 +3,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2, Edit2, Plus } from "lucide-react";
+import { Trash2, Edit2, Plus, Upload } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
 export default function AdminEbooks() {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -21,11 +22,46 @@ export default function AdminEbooks() {
   const createEbookMutation = trpc.ebook.create.useMutation();
   const updateEbookMutation = trpc.ebook.update.useMutation();
   const deleteEbookMutation = trpc.ebook.delete.useMutation();
+  const uploadEbookMutation = trpc.ebook.uploadToS3.useMutation();
   const downloadsQuery = trpc.ebook.getAllDownloads.useQuery();
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.endsWith(".pdf")) {
+      alert("Veuillez sélectionner un fichier PDF");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      
+      const result = await uploadEbookMutation.mutateAsync({
+        fileName: file.name,
+        fileSize: file.size,
+        fileBuffer: Array.from(new Uint8Array(arrayBuffer)),
+      });
+
+      setFormData({
+        ...formData,
+        fileUrl: result.url,
+        fileName: file.name,
+        fileSize: file.size,
+      });
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      alert("Erreur lors de l'upload du fichier");
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleAdd = async () => {
     if (!formData.title || !formData.fileUrl) {
-      alert("Veuillez remplir le titre et l'URL du fichier");
+      alert("Veuillez remplir le titre et uploader un fichier");
       return;
     }
 
@@ -139,37 +175,28 @@ export default function AdminEbooks() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">URL du Fichier *</label>
-                  <Input
-                    value={formData.fileUrl}
-                    onChange={(e) => setFormData({ ...formData, fileUrl: e.target.value })}
-                    placeholder="/ebooks/mon-ebook.pdf"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">Nom du Fichier</label>
-                  <Input
-                    value={formData.fileName}
-                    onChange={(e) => setFormData({ ...formData, fileName: e.target.value })}
-                    placeholder="mon-ebook.pdf"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">Taille du Fichier (bytes)</label>
-                  <Input
-                    type="number"
-                    value={formData.fileSize}
-                    onChange={(e) => setFormData({ ...formData, fileSize: parseInt(e.target.value) || 0 })}
-                    placeholder="1024000"
-                  />
+                  <label className="block text-sm font-medium mb-1">Fichier PDF *</label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="file"
+                      accept=".pdf"
+                      onChange={handleFileUpload}
+                      disabled={isUploading}
+                      className="flex-1"
+                    />
+                    {isUploading && <span className="text-sm text-gray-500">Upload en cours...</span>}
+                  </div>
+                  {formData.fileName && (
+                    <p className="text-sm text-gray-600 mt-2">
+                      Fichier: {formData.fileName} ({(formData.fileSize / 1024).toFixed(2)} KB)
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex gap-2 pt-4">
                   <Button
                     onClick={editingId ? handleSaveEdit : handleAdd}
-                    disabled={createEbookMutation.isPending || updateEbookMutation.isPending}
+                    disabled={createEbookMutation.isPending || updateEbookMutation.isPending || isUploading}
                     className="bg-[#0087B2] hover:bg-[#006b8f]"
                   >
                     {editingId ? "Enregistrer" : "Ajouter"}
@@ -219,7 +246,7 @@ export default function AdminEbooks() {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <p className="text-sm text-muted-foreground">
-                      {ebook.fileUrl || "Pas de fichier"}
+                      {ebook.fileName || "Pas de fichier"}
                     </p>
                     <div className="flex gap-2">
                       <Button

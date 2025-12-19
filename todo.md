@@ -131,3 +131,11 @@
 - [x] Implémenter l'interface admin pour créer/modifier les masterclass (AdminMasterclass.tsx)
 - [x] Ajouter le système de suivi des téléchargements d'ebook (trackEbookDownload, getEbookDownloads)
 - [x] Tester les trois fonctionnalités (8 tests vitest pour le tracking, 42 tests totaux passent)
+
+
+## Phase 11 - Corrections et Améliorations Ebooks
+- [x] Corriger l'erreur "Erreur lors de la demande d'ebook" (ajout des imports fs et path)
+- [x] Intégrer S3 pour l'upload de PDFs des ebooks (storagePut dans ebookRouter)
+- [x] Corriger les erreurs TypeScript dans AdminMasterclass (gestion des champs nullable)
+- [x] Créer la page de statistiques admin (AdminStats.tsx avec graphiques Recharts)
+- [x] Tester le flux complet (42 tests vitest passent)

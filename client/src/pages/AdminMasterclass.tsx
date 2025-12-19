@@ -6,19 +6,31 @@ import { Textarea } from "@/components/ui/textarea";
 import { Trash2, Edit2, Plus } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
+interface MasterclassForm {
+  title: string;
+  description: string | null;
+  date: string;
+  timeHour: string;
+  timeMinute: string;
+  timezone: string;
+  price: number;
+  maxParticipants: number | null;
+  teamsLink: string | null;
+}
+
 export default function AdminMasterclass() {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<MasterclassForm>({
     title: "",
-    description: "",
+    description: null,
     date: "",
     timeHour: "",
     timeMinute: "",
     timezone: "America/Martinique",
     price: 4900,
-    maxParticipants: 0,
-    teamsLink: "",
+    maxParticipants: null,
+    teamsLink: null,
   });
 
   const masterclassesQuery = trpc.masterclass.list.useQuery();
@@ -33,17 +45,27 @@ export default function AdminMasterclass() {
     }
 
     try {
-      await createMasterclassMutation.mutateAsync(formData);
+      await createMasterclassMutation.mutateAsync({
+        title: formData.title,
+        description: formData.description || "",
+        date: formData.date,
+        timeHour: formData.timeHour,
+        timeMinute: formData.timeMinute,
+        timezone: formData.timezone,
+        price: formData.price,
+        maxParticipants: formData.maxParticipants || 0,
+        teamsLink: formData.teamsLink || "",
+      });
       setFormData({
         title: "",
-        description: "",
+        description: null,
         date: "",
         timeHour: "",
         timeMinute: "",
         timezone: "America/Martinique",
         price: 4900,
-        maxParticipants: 0,
-        teamsLink: "",
+        maxParticipants: null,
+        teamsLink: null,
       });
       setIsAddingNew(false);
       masterclassesQuery.refetch();
@@ -56,7 +78,17 @@ export default function AdminMasterclass() {
   const handleEdit = (id: number) => {
     const masterclass = masterclassesQuery.data?.find((m: any) => m.id === id);
     if (masterclass) {
-      setFormData(masterclass);
+      setFormData({
+        title: masterclass.title,
+        description: masterclass.description,
+        date: masterclass.date,
+        timeHour: masterclass.timeHour,
+        timeMinute: masterclass.timeMinute,
+        timezone: masterclass.timezone,
+        price: masterclass.price,
+        maxParticipants: masterclass.maxParticipants,
+        teamsLink: masterclass.teamsLink,
+      });
       setEditingId(id);
     }
   };
@@ -70,19 +102,27 @@ export default function AdminMasterclass() {
     try {
       await updateMasterclassMutation.mutateAsync({
         id: editingId!,
-        ...formData,
+        title: formData.title,
+        description: formData.description || "",
+        date: formData.date,
+        timeHour: formData.timeHour,
+        timeMinute: formData.timeMinute,
+        timezone: formData.timezone,
+        price: formData.price,
+        maxParticipants: formData.maxParticipants || 0,
+        teamsLink: formData.teamsLink || "",
       });
       setEditingId(null);
       setFormData({
         title: "",
-        description: "",
+        description: null,
         date: "",
         timeHour: "",
         timeMinute: "",
         timezone: "America/Martinique",
         price: 4900,
-        maxParticipants: 0,
-        teamsLink: "",
+        maxParticipants: null,
+        teamsLink: null,
       });
       masterclassesQuery.refetch();
     } catch (error) {
@@ -142,8 +182,8 @@ export default function AdminMasterclass() {
                 <div>
                   <label className="block text-sm font-medium mb-1">Description</label>
                   <Textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    value={formData.description || ""}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value || null })}
                     placeholder="Description de la masterclass"
                     rows={3}
                   />
@@ -200,8 +240,8 @@ export default function AdminMasterclass() {
                     <label className="block text-sm font-medium mb-1">Participants max</label>
                     <Input
                       type="number"
-                      value={formData.maxParticipants}
-                      onChange={(e) => setFormData({ ...formData, maxParticipants: parseInt(e.target.value) || 0 })}
+                      value={formData.maxParticipants || ""}
+                      onChange={(e) => setFormData({ ...formData, maxParticipants: e.target.value ? parseInt(e.target.value) : null })}
                       placeholder="0 (illimité)"
                     />
                   </div>
@@ -209,8 +249,8 @@ export default function AdminMasterclass() {
                     <label className="block text-sm font-medium mb-1">Lien Teams</label>
                     <Input
                       type="url"
-                      value={formData.teamsLink}
-                      onChange={(e) => setFormData({ ...formData, teamsLink: e.target.value })}
+                      value={formData.teamsLink || ""}
+                      onChange={(e) => setFormData({ ...formData, teamsLink: e.target.value || null })}
                       placeholder="https://teams.microsoft.com/..."
                     />
                   </div>
@@ -231,14 +271,14 @@ export default function AdminMasterclass() {
                       setEditingId(null);
                       setFormData({
                         title: "",
-                        description: "",
+                        description: null,
                         date: "",
                         timeHour: "",
                         timeMinute: "",
                         timezone: "America/Martinique",
                         price: 4900,
-                        maxParticipants: 0,
-                        teamsLink: "",
+                        maxParticipants: null,
+                        teamsLink: null,
                       });
                     }}
                   >
@@ -273,7 +313,7 @@ export default function AdminMasterclass() {
                 <CardContent>
                   <div className="flex justify-between items-center">
                     <p className="text-sm text-muted-foreground">
-                      {masterclass.registrationCount} inscrits
+                      {masterclass.registrationCount || 0} inscrits
                     </p>
                     <div className="flex gap-2">
                       <Button

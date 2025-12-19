@@ -1,5 +1,6 @@
 import { publicProcedure, router } from "./_core/trpc";
 import { createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads } from "./db";
+import { storagePut } from "./storage";
 import { z } from "zod";
 
 export const ebookRouter = router({
@@ -44,6 +45,29 @@ export const ebookRouter = router({
     .mutation(async ({ input }) => {
       await deleteEbook(input.id);
       return { success: true };
+    }),
+
+  uploadToS3: publicProcedure
+    .input(z.object({
+      fileName: z.string().min(1),
+      fileSize: z.number(),
+      fileBuffer: z.array(z.number()),
+    }))
+    .mutation(async ({ input }) => {
+      try {
+        const buffer = Buffer.from(input.fileBuffer);
+        const fileKey = `ebooks/${Date.now()}-${input.fileName}`;
+        
+        const result = await storagePut(fileKey, buffer, "application/pdf");
+        
+        return {
+          url: result.url,
+          key: result.key,
+        };
+      } catch (error) {
+        console.error("S3 upload error:", error);
+        throw new Error("Failed to upload file to S3");
+      }
     }),
 
   trackDownload: publicProcedure

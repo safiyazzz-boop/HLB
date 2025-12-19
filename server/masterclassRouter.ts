@@ -1,6 +1,7 @@
 import { publicProcedure, router } from "./_core/trpc";
-import { getAllMasterclasses, getMasterclassById } from "./db";
+import { getAllMasterclasses, getMasterclassById, createMasterclassRegistration } from "./db";
 import { z } from "zod";
+import { notifyOwner } from "./_core/notification";
 
 export const masterclassRouter = router({
   list: publicProcedure.query(async () => {
@@ -50,6 +51,27 @@ export const masterclassRouter = router({
   delete: publicProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
+      return { success: true };
+    }),
+
+  register: publicProcedure
+    .input(z.object({
+      firstName: z.string().min(1),
+      lastName: z.string().min(1),
+      email: z.string().email(),
+      phone: z.string().min(1),
+      masterclassTitle: z.string().min(1),
+      masterclassDate: z.string().min(1),
+      companyName: z.string().optional(),
+      companyType: z.string().optional(),
+      message: z.string().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      await createMasterclassRegistration(input);
+      await notifyOwner({
+        title: "Nouvelle inscription masterclass",
+        content: `${input.firstName} ${input.lastName} (${input.email}) s'est inscrit a la masterclass: ${input.masterclassTitle}`,
+      });
       return { success: true };
     }),
 });
