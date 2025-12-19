@@ -4,8 +4,9 @@ import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } f
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
-import { MasterclassPaymentModal } from "@/components/MasterclassPaymentModal";
-import { MasterclassModal } from "@/components/MasterclassModal";
+import { MasterclassModal1 } from "@/components/MasterclassModal1";
+import { MasterclassModal2 } from "@/components/MasterclassModal2";
+import { MasterclassModal3 } from "@/components/MasterclassModal3";
 import { trpc } from "@/lib/trpc";
 import Footer from "@/components/Footer";
 
@@ -504,11 +505,22 @@ export default function Home() {
 
       {/* Modals */}
       <AppointmentPaymentModal open={showAppointmentPaymentModal} onOpenChange={setShowAppointmentPaymentModal} />
-      {selectedMasterclass && (
-        <MasterclassPaymentModal
+      {selectedMasterclass?.id === '1' && (
+        <MasterclassModal1
           open={showPaymentModal}
           onOpenChange={setShowPaymentModal}
-          masterclass={selectedMasterclass}
+        />
+      )}
+      {selectedMasterclass?.id === '2' && (
+        <MasterclassModal2
+          open={showPaymentModal}
+          onOpenChange={setShowPaymentModal}
+        />
+      )}
+      {selectedMasterclass?.id === '3' && (
+        <MasterclassModal3
+          open={showPaymentModal}
+          onOpenChange={setShowPaymentModal}
         />
       )}
 
