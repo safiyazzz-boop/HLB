@@ -36,7 +36,7 @@ export default function EbookThankYou() {
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="container flex items-center justify-between py-4">
           <div className="flex items-center gap-3">
-            <img src="/logo-full.png" alt="High Level Business" className="h-20 w-auto" />
+            <img src="/logo-transparent.png" alt="High Level Business" className="h-20 w-auto" />
           </div>
           <button
             onClick={() => setLocation("/")}
