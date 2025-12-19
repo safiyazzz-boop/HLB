@@ -9,19 +9,19 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
   return (
     <footer className="bg-[#004c85] text-white py-12 md:py-16">
       <div className="container">
-        <div className="flex flex-col md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
+        <div className="flex flex-col items-center md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
           <div className="flex flex-col items-center md:items-start -mt-5">
             <div className="flex flex-col items-center md:items-start gap-3">
-              <img src="/logo-colored.png" alt="High Level Business" className="h-32 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-sm italic leading-tight text-center md:text-left">
+              <img src="/logo-long.png" alt="High Level Business" className="h-20 md:h-32 w-auto flex-shrink-0" />
+              <p className="text-blue-100 text-xs md:text-sm italic leading-tight text-center md:text-left">
                 Prendre le temps d'optimiser son<br />business peut changer une trajectoire
               </p>
             </div>
           </div>
 
           {/* Contact Section */}
-          <div>
+          <div className="text-center md:text-left">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Contact</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>
@@ -64,7 +64,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           </div>
 
           {/* Navigation Section */}
-          <div>
+          <div className="text-center md:text-left">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Navigation</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>

@@ -247,7 +247,7 @@ export default function Home() {
               </div>
               <Button
                 onClick={() => setShowAppointmentPaymentModal(true)}
-                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8"
+                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8 w-full md:w-auto"
               >
                 Prendre rendez-vous
               </Button>
@@ -364,7 +364,7 @@ export default function Home() {
                   </div>
                   <Button
                     onClick={() => handleMasterclassClick(masterclass)}
-                    className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-2 rounded-lg font-semibold"
+                    className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-2 rounded-lg font-semibold w-full md:w-auto"
                   >
                     S'inscrire et payer
                   </Button>
@@ -461,7 +461,7 @@ export default function Home() {
               )}
               <button
                 onClick={() => setShowEbookModal(true)}
-                className="inline-flex items-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6"
+                className="flex items-center justify-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6 w-full md:w-auto"
               >
                 <BookOpen className="w-5 h-5" />
                 Télécharger l'ebook
@@ -481,7 +481,7 @@ export default function Home() {
           </div>
           <Button
             onClick={() => setShowAppointmentPaymentModal(true)}
-            className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg"
+            className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg w-full md:w-auto"
           >
             Prendre rendez-vous maintenant
           </Button>
