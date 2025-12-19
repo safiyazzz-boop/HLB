@@ -173,3 +173,7 @@
 - [x] Modifier les confirmations rendez-vous pour envoyer aussi à safiyazzz@gmail.com
 - [x] Modifier les confirmations newsletter pour envoyer aussi à safiyazzz@gmail.com
 - [x] Tester les modifications (42 tests passent)
+
+## Phase 16 - Correction: Erreur "Bad Request" lors de l'envoi d'ebook
+- [x] Corriger la procédure sendEbook - input.firstName n'existe pas dans le schéma Zod
+- [x] Tester l'envoi d'ebook après correction (42 tests passent)

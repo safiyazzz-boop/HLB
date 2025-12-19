@@ -523,7 +523,7 @@ export const appRouter = router({
           const baseUrl = 'https://highlevel.business';
           
           let ebookHtml = getNewsletterWelcomeEmail(
-            input.firstName || 'Visiteur',
+            'Visiteur',
             `D'entrepreneur individuel à EARL ou SASU`
           );
           
