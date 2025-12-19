@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -48,6 +49,55 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
+  useEffect(() => {
+    // Handle anchor scroll offset
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'A' && target.getAttribute('href')?.startsWith('#')) {
+        const hash = target.getAttribute('href');
+        if (hash) {
+          e.preventDefault();
+          const element = document.querySelector(hash);
+          if (element) {
+            const offset = 120; // Offset en pixels pour laisser de l'espace au-dessus
+            const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+              top: elementPosition - offset,
+              behavior: 'smooth',
+            });
+          }
+        }
+      }
+    };
+
+    // Handle hash on page load
+    const handleHashOnLoad = () => {
+      const hash = window.location.hash;
+      if (hash) {
+        setTimeout(() => {
+          const element = document.querySelector(hash);
+          if (element) {
+            const offset = 120;
+            const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+              top: elementPosition - offset,
+              behavior: 'smooth',
+            });
+          }
+        }, 100);
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    window.addEventListener('load', handleHashOnLoad);
+    handleHashOnLoad();
+
+    return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      window.removeEventListener('load', handleHashOnLoad);
+    };
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider

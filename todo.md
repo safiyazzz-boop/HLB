@@ -209,3 +209,9 @@
 - [x] Remonter le bloc logo + sous-titre de -5 pixels supplémentaires (-mt-2.5, total -10px)
 - [x] Ajouter documentation complète des spécifications du footer
 - [x] Fixer la version du footer une fois pour toutes avec avertissement DO NOT MODIFY
+
+
+## Phase 21 - Scroll Offset pour les Ancres
+- [x] Localiser les ancres dans le projet (Services, Masterclass, FAQ, etc.)
+- [x] Implémenter le scroll offset pour laisser de l'espace au-dessus des titres (120px offset)
+- [x] Tester la navigation par ancres sur mobile et desktop
