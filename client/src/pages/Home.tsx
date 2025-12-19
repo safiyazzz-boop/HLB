@@ -539,26 +539,11 @@ export default function Home() {
       {/* Contact Modal */}
       {showContactModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="w-full max-w-md mx-4">
-            {/* Rectangle bleu superposé */}
-            <div className="absolute top-0 left-0 right-0 h-24 bg-[#004c85] rounded-t-xl" style={{marginLeft: 'auto', marginRight: 'auto', width: 'calc(100% - 32px)'}} />
-            
-            <Card className="w-full border-0 shadow-2xl overflow-hidden relative">
-              {/* Header avec titre blanc sur fond bleu */}
-              <div className="relative h-24 bg-[#004c85] rounded-t-xl flex items-center justify-between px-6 z-10">
-                <CardTitle className="text-white text-2xl">Envoyer un message</CardTitle>
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="text-white hover:text-gray-200 transition-colors"
-                  aria-label="Fermer"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-              
-              <CardContent className="pt-6">
+          <Card className="w-full max-w-md mx-4 border-0 shadow-2xl overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-t-xl">
+              <CardTitle>Envoyer un message</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
               {contactSubmitted ? (
                 <div className="text-center py-8">
                   <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
@@ -626,9 +611,8 @@ export default function Home() {
                   </div>
                 </form>
               )}
-              </CardContent>
-            </Card>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

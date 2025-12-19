@@ -85,20 +85,6 @@
       "when": 1766147260023,
       "tag": "0011_icy_penance",
       "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "5",
-      "when": 1766183387308,
-      "tag": "0012_exotic_archangel",
-      "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "5",
-      "when": 1766183435417,
-      "tag": "0013_loose_lord_tyger",
-      "breakpoints": true
     }
   ]
 }

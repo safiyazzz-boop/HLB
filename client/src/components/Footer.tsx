@@ -1,5 +1,4 @@
 import { Linkedin, Instagram } from "lucide-react";
-import { NewsletterSignup } from "./NewsletterSignup";
 
 /**
  * FOOTER FINAL - VERSION FIXE
@@ -112,11 +111,6 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                 </a>
               </li>
             </ul>
-          </div>
-
-          {/* Newsletter Section */}
-          <div className="w-full md:w-auto">
-            <NewsletterSignup />
           </div>
         </div>
 
