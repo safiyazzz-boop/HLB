@@ -139,3 +139,15 @@
 - [x] Corriger les erreurs TypeScript dans AdminMasterclass (gestion des champs nullable)
 - [x] Créer la page de statistiques admin (AdminStats.tsx avec graphiques Recharts)
 - [x] Tester le flux complet (42 tests vitest passent)
+
+
+## Phase 12 - Nouvelle Maquette Email Newsletter
+- [x] Créer la nouvelle maquette email avec design dynamique et coloré (newsletterWelcome.ts)
+- [x] Intégrer le logo High Level Business en haut du mail (SVG)
+- [x] Ajouter CTA pour télécharger l'ebook (section verte)
+- [x] Afficher les prochaines masterclass avec dates et prix (getMasterclassCardHTML)
+- [x] Ajouter lien vers FAQ
+- [x] Ajouter CTAs : Découvrir les masterclass + Prendre rendez-vous
+- [x] Ajouter footer avec téléphone, email, réseaux sociaux
+- [x] Intégrer la nouvelle maquette dans la procédure sendEbook
+- [x] Tester le nouvel email (42 tests vitest passent)

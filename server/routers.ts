@@ -12,6 +12,7 @@ import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 import { getMasterclassConfirmationEmail, getAppointmentConfirmationEmail, getEbookConfirmationEmail } from "./emailTemplates";
+import { getNewsletterWelcomeEmail, getMasterclassCardHTML } from "./emailTemplates/newsletterWelcome";
 import { scheduleReminder } from "./reminderService";
 import { handleStripeWebhook, verifyStripeWebhookSignature } from "./stripeWebhooks";
 import { remindersRouter } from "./remindersRouter";
@@ -508,54 +509,34 @@ export const appRouter = router({
             html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
           });
 
-          const ebookHtml = `<!DOCTYPE html
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
-    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
-    .content { background-color: white; padding: 40px 30px; }
-    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
-    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
-    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 30px 0; }
-    .features { background-color: #f5f5f5; padding: 20px; border-radius: 6px; margin: 20px 0; }
-    .features ul { margin: 10px 0; padding-left: 20px; }
-    .features li { margin: 8px 0; color: #555; }
-    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
-    .footer a { color: #00c4ea; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Bienvenue ! 🎉</h2>
-    </div>
-    <div class="content">
-      <h1>Votre ebook est prêt !</h1>
-      <p>Merci de votre intérêt pour notre guide complet sur les statuts juridiques et l'optimisation fiscale.</p>
-      <p>Nous avons le plaisir de vous envoyer l'ebook <strong>"D'entrepreneur individuel à EARL ou SASU"</strong>, un guide pratique pour comprendre :</p>
-      <div class="features">
-        <ul>
-          <li>✓ Les différences entre EI, EURL, SARL et SASU</li>
-          <li>✓ Comment choisir le bon statut pour votre situation</li>
-          <li>✓ Les implications fiscales et sociales de chaque statut</li>
-          <li>✓ Les étapes pour changer de statut si nécessaire</li>
-        </ul>
-      </div>
-      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;"><strong>Besoin d'aller plus loin ?</strong><br>Rejoignez nos masterclass en direct pour approfondir vos connaissances avec nos experts. Chaque session coûte 49€ HT et dure environ 2 heures.</p>
-    </div>
-    <div class="footer">
-      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
-      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
-      <p style="margin: 0;"><a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | <a href="tel:+33749028341">+33 7 49 02 83 41</a></p>
-    </div>
-  </div>
-  <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
-</body>
-</html>`;
+          // Récupérer les prochaines masterclass
+          const masterclasses = await getAllMasterclasses();
+          const upcomingMasterclasses = masterclasses.slice(0, 2);
+          
+          const masterclassCards = upcomingMasterclasses.map((mc: any) => 
+            getMasterclassCardHTML(
+              mc.title,
+              new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+              `${mc.timeHour}:${mc.timeMinute}`,
+              (mc.price / 100).toFixed(2)
+            )
+          ).join('');
+          
+          const baseUrl = 'https://highlevel.business';
+          
+          let ebookHtml = getNewsletterWelcomeEmail(
+            input.firstName || 'Visiteur',
+            `D'entrepreneur individuel à EARL ou SASU`
+          );
+          
+          ebookHtml = ebookHtml
+            .replace('{EBOOK_DOWNLOAD_LINK}', `${baseUrl}/ebook-thank-you`)
+            .replace('{MASTERCLASS_CARDS}', masterclassCards)
+            .replace('{MASTERCLASS_LINK}', `${baseUrl}/#masterclass`)
+            .replace('{FAQ_LINK}', `${baseUrl}/#faq`)
+            .replace('{CONTACT_LINK}', `${baseUrl}/#contact`)
+            .replace('{SERVICES_LINK}', `${baseUrl}/#services`)
+            .replace('{APPOINTMENT_LINK}', `${baseUrl}/#appointment`);
 
           // Read the PDF file
           const ebookPath = path.join(process.cwd(), 'client', 'public', 'ebooks', 'Ebook-entreprise-individuelle-SASU.pdf');
