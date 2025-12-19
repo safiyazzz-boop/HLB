@@ -539,95 +539,93 @@ export default function Home() {
       {/* Contact Modal */}
       {showContactModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="w-full max-w-sm mx-auto relative h-[90vh] max-h-[600px] flex flex-col">
-            <Card className="w-full border-0 shadow-2xl overflow-hidden relative flex flex-col h-full">
-              {/* Header avec titre blanc sur fond bleu */}
-              <div className="relative h-16 bg-[#004c85] rounded-t-xl flex items-center justify-between px-6 flex-shrink-0 z-20">
-                <CardTitle className="text-white text-xl font-bold">Envoyer un message</CardTitle>
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="text-white hover:text-gray-200 transition-colors flex-shrink-0"
-                  aria-label="Fermer"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            {/* Header bleu */}
+            <div className="bg-[#004c85] px-8 py-5 flex items-center justify-between flex-shrink-0">
+              <h2 className="text-white text-2xl font-bold">Envoyer un message</h2>
+              <button
+                onClick={() => setShowContactModal(false)}
+                className="text-white hover:text-gray-200 transition-colors"
+                aria-label="Fermer"
+              >
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            {/* Contenu scrollable */}
+            <div className="flex-1 overflow-y-auto">
+              <div className="px-8 py-6">
+                {contactSubmitted ? (
+                  <div className="text-center py-8">
+                    <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
+                    <p className="text-gray-600 text-sm">Nous vous recontacterons très bientôt.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleContactSubmit} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-800 mb-2">Nom complet *</label>
+                      <input
+                        type="text"
+                        value={contactForm.fullName}
+                        onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                        placeholder="Votre nom"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-800 mb-2">Téléphone</label>
+                      <input
+                        type="tel"
+                        value={contactForm.phone}
+                        onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                        placeholder="Votre téléphone"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-800 mb-2">Email *</label>
+                      <input
+                        type="email"
+                        value={contactForm.email}
+                        onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                        placeholder="Votre email"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-800 mb-2">Message *</label>
+                      <textarea
+                        value={contactForm.message}
+                        onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea] resize-none"
+                        placeholder="Votre message"
+                        rows={5}
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-3 pt-2">
+                      <Button
+                        type="submit"
+                        className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white font-semibold py-3 rounded-xl"
+                      >
+                        Envoyer
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setShowContactModal(false)}
+                        className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-xl"
+                      >
+                        Fermer
+                      </Button>
+                    </div>
+                  </form>
+                )}
               </div>
-              
-              {/* Contenu scrollable */}
-              <div className="flex-1 overflow-y-auto">
-                <CardContent className="pt-4 pb-4">
-              {contactSubmitted ? (
-                <div className="text-center py-8">
-                  <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
-                  <p className="text-gray-600 text-sm">Nous vous recontacterons très bientôt.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
-                    <input
-                      type="text"
-                      value={contactForm.fullName}
-                      onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                      placeholder="Votre nom"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-                    <input
-                      type="tel"
-                      value={contactForm.phone}
-                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                      placeholder="Votre téléphone"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
-                    <input
-                      type="email"
-                      value={contactForm.email}
-                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                      placeholder="Votre email"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Message *</label>
-                    <textarea
-                      value={contactForm.message}
-                      onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00c4ea] resize-none"
-                      placeholder="Votre message"
-                      rows={4}
-                      required
-                    />
-                  </div>
-                  <div className="flex gap-3 pt-4">
-                    <Button
-                      type="submit"
-                      className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white"
-                    >
-                      Envoyer
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setShowContactModal(false)}
-                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800"
-                    >
-                      Fermer
-                    </Button>
-                  </div>
-                </form>
-              )}
-                </CardContent>
-              </div>
-            </Card>
+            </div>
           </div>
         </div>
       )}
