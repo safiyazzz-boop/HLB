@@ -202,3 +202,9 @@
 - [x] Intégrer les confettis au composant ReferralCodeInput
 - [x] Tester l'animation lors de l'application d'un code
 - [x] Vérifier que l'animation fonctionne sur mobile et desktop
+
+
+## Phase 20 - Footer Finalisé
+- [x] Remonter le bloc logo + sous-titre de -5 pixels (-mt-1.25)
+- [x] Ajouter documentation complète des spécifications du footer
+- [x] Fixer la version du footer une fois pour toutes avec avertissement DO NOT MODIFY

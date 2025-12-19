@@ -1,5 +1,35 @@
 import { Linkedin, Instagram } from "lucide-react";
 
+/**
+ * FOOTER FINAL - VERSION FIXE
+ * ============================
+ * Ce composant Footer a été finalisé avec les spécifications suivantes:
+ * 
+ * LOGO SECTION:
+ * - Logo height: h-20 (mobile) / h-32 (desktop)
+ * - Logo + subtitle spacing: gap-4 (mobile) / gap-5 (desktop)
+ * - Logo block offset: -mt-1.25 (-5px) - FIXED POSITION, DO NOT MODIFY
+ * - Subtitle text: italic, centered, max-width xs
+ * 
+ * LAYOUT:
+ * - Desktop: flex-row with justify-around, items-start
+ * - Mobile: flex-col with items-center
+ * - Gap between sections: gap-8 (mobile) / gap-0 (desktop)
+ * 
+ * COLORS:
+ * - Background: #004c85 (dark blue)
+ * - Text: white
+ * - Secondary text: blue-100
+ * - Hover: white / #00c4ea
+ * 
+ * SPACING:
+ * - Padding: py-12 (mobile) / py-16 (desktop)
+ * - Divider padding: pt-6 (mobile) / pt-8 (desktop)
+ * 
+ * ⚠️ DO NOT MODIFY THESE SPECIFICATIONS WITHOUT EXPLICIT REQUEST
+ * Any changes to this footer must be documented and approved.
+ */
+
 interface FooterProps {
   onContactClick?: () => void;
   onAppointmentClick?: () => void;
@@ -11,7 +41,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
       <div className="container">
         <div className="flex flex-col items-center md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
-          <div className="flex flex-col items-center gap-4 md:gap-5">
+          <div className="flex flex-col items-center gap-4 md:gap-5 -mt-1.25">
             <img src="/logo-colored.png" alt="High Level Business" className="h-20 md:h-32 w-auto flex-shrink-0" />
             <p className="text-blue-100 text-sm md:text-base italic leading-tight text-center max-w-xs">
               Prendre le temps d'optimiser son<br />business peut changer une trajectoire
