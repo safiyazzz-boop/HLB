@@ -215,3 +215,10 @@
 - [x] Localiser les ancres dans le projet (Services, Masterclass, FAQ, etc.)
 - [x] Implémenter le scroll offset pour laisser de l'espace au-dessus des titres (80px offset)
 - [x] Tester la navigation par ancres sur mobile et desktop
+
+
+## Phase 22 - Section Newsletter dans le Footer
+- [x] Créer un composant NewsletterSignup avec validation email
+- [x] Ajouter la section newsletter au footer
+- [x] Intégrer la procédure tRPC pour sauvegarder les emails
+- [x] Tester le formulaire et la validation
