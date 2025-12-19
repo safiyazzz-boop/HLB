@@ -8,7 +8,7 @@ import { Linkedin, Instagram } from "lucide-react";
  * LOGO SECTION:
  * - Logo height: h-20 (mobile) / h-32 (desktop)
  * - Logo + subtitle spacing: gap-4 (mobile) / gap-5 (desktop)
- * - Logo block offset: -mt-1.25 (-5px) - FIXED POSITION, DO NOT MODIFY
+ * - Logo block offset: -mt-2.5 (-10px) - FIXED POSITION, DO NOT MODIFY
  * - Subtitle text: italic, centered, max-width xs
  * 
  * LAYOUT:
@@ -41,7 +41,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
       <div className="container">
         <div className="flex flex-col items-center md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
-          <div className="flex flex-col items-center gap-4 md:gap-5 -mt-1.25">
+          <div className="flex flex-col items-center gap-4 md:gap-5 -mt-2.5">
             <img src="/logo-colored.png" alt="High Level Business" className="h-20 md:h-32 w-auto flex-shrink-0" />
             <p className="text-blue-100 text-sm md:text-base italic leading-tight text-center max-w-xs">
               Prendre le temps d'optimiser son<br />business peut changer une trajectoire

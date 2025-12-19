@@ -206,5 +206,6 @@
 
 ## Phase 20 - Footer Finalisé
 - [x] Remonter le bloc logo + sous-titre de -5 pixels (-mt-1.25)
+- [x] Remonter le bloc logo + sous-titre de -5 pixels supplémentaires (-mt-2.5, total -10px)
 - [x] Ajouter documentation complète des spécifications du footer
 - [x] Fixer la version du footer une fois pour toutes avec avertissement DO NOT MODIFY
