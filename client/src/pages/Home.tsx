@@ -359,7 +359,7 @@ export default function Home() {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="space-y-2 text-gray-700 mb-6">
-                    {masterclass.description.split('\n\n').map((para, idx) => (
+                    {masterclass.description.split('\n\n').map((para: string, idx: number) => (
                       <p key={idx} className="whitespace-pre-line">{para}</p>
                     ))}
                   </div>

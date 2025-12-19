@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 
@@ -24,6 +24,8 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -35,34 +37,22 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
     setError('');
 
     try {
-      // Créer une session Stripe
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          masterclassId: '1',
-          masterclassTitle: 'Entrepreneur individuel, EURL ou SASU',
-          price: 4900, // 49€ en centimes
-          customerEmail: formData.email,
-          customerName: `${formData.firstName} ${formData.lastName}`,
-          customerPhone: formData.phone,
-          customerCompany: formData.company,
-          customerType: formData.type,
-        }),
+      // Créer l'enregistrement et la session Stripe via tRPC
+      const result = await createCheckoutMutation.mutateAsync({
+        masterclassId: 1,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        companyName: formData.company,
+        companyType: formData.type,
       });
 
-      if (!response.ok) {
-        throw new Error('Erreur lors de la création de la session de paiement');
-      }
-
-      const { sessionId } = await response.json();
-      
-      // Rediriger vers Stripe Checkout
-      const stripe = (window as any).Stripe;
-      if (stripe) {
-        await stripe.redirectToCheckout({ sessionId });
+      if (result.url) {
+        // Rediriger vers Stripe Checkout
+        window.location.href = result.url;
       } else {
-        throw new Error('Stripe n\'est pas chargé');
+        throw new Error('URL de paiement non disponible');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue');

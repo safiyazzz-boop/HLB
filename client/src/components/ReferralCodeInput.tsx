@@ -16,8 +16,6 @@ export function ReferralCodeInput({ onCodeApplied, onCodeCleared }: ReferralCode
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const validateCodeMutation = trpc.referral.getCode.useMutation();
-
   const handleApplyCode = async () => {
     if (!referralCode.trim()) {
       setError("Veuillez entrer un code de parrainage");
@@ -28,10 +26,10 @@ export function ReferralCodeInput({ onCodeApplied, onCodeCleared }: ReferralCode
     setError("");
 
     try {
-      const result = await validateCodeMutation.mutateAsync({ code: referralCode });
-
+      // Utiliser useQuery avec enabled: false pour avoir accès à refetch
+      const { data: result } = await trpc.referral.getCode.useQuery({ code: referralCode }, { enabled: false });
+      
       if (result && result.isActive) {
-        // 5€ de réduction pour le parrainé qui utilise le code
         const discountAmount = 500; // 5€ en centimes
         setAppliedCode(referralCode);
         setDiscount(discountAmount);
