@@ -11,13 +11,11 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
       <div className="container">
         <div className="flex flex-col items-center md:flex-row md:justify-around md:items-start gap-8 md:gap-0 mb-8">
           {/* Logo Section */}
-          <div className="flex flex-col items-center md:items-start -mt-5">
-            <div className="flex flex-col items-center md:items-start gap-3">
-              <img src="/logo-long.png" alt="High Level Business" className="h-12 md:h-16 w-auto flex-shrink-0" />
-              <p className="text-blue-100 text-xs md:text-sm italic leading-tight text-center md:text-left">
-                Prendre le temps d'optimiser son<br />business peut changer une trajectoire
-              </p>
-            </div>
+          <div className="flex flex-col items-center gap-3">
+            <img src="/logo-colored.png" alt="High Level Business" className="h-12 md:h-16 w-auto flex-shrink-0" />
+            <p className="text-blue-100 text-xs md:text-sm italic leading-tight text-center">
+              Prendre le temps d'optimiser son<br />business peut changer une trajectoire
+            </p>
           </div>
 
           {/* Contact Section */}
