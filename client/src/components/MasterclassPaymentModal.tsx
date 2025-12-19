@@ -68,7 +68,7 @@ export default function MasterclassPaymentModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-2xl overflow-hidden relative">
+      <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden relative flex flex-col">
         {/* Header bleu qui chevauche */}
         <div
           className="bg-[#004c85] px-8 py-6 flex items-center justify-between rounded-3xl absolute left-1/2 transform -translate-x-1/2 z-20"
@@ -87,15 +87,15 @@ export default function MasterclassPaymentModal({
         </div>
 
         {/* Contenu blanc */}
-        <div className="px-8 pb-8 pt-32">
+        <div className="px-6 pb-6 pt-24 overflow-y-auto flex-1">
           {/* Description */}
-          <div className="mb-6">
+          <div className="mb-4">
             <h3 className="text-xl font-bold text-[#004c85] mb-3">{masterclass.title}</h3>
             <p className="text-gray-700 text-sm leading-relaxed">{masterclass.description}</p>
           </div>
 
           {/* Section prix */}
-          <div className="bg-[#0066a1] rounded-2xl px-6 py-5 mb-6 flex items-center justify-between">
+          <div className="bg-[#0066a1] rounded-2xl px-5 py-4 mb-4 flex items-center justify-between">
             <div>
               <p className="text-white text-sm mb-1">Prix HT</p>
               <p className="text-white text-4xl font-bold">{priceHT}€</p>
@@ -108,7 +108,7 @@ export default function MasterclassPaymentModal({
           </div>
 
           {/* Important note */}
-          <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded text-sm text-gray-700">
+          <div className="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded text-xs text-gray-700">
             <p>
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
@@ -116,10 +116,10 @@ export default function MasterclassPaymentModal({
 
           {/* Formulaire */}
           <form onSubmit={handleSubmit}>
-            <h4 className="text-lg font-bold text-[#004c85] mb-4">Vos informations</h4>
+            <h4 className="text-base font-bold text-[#004c85] mb-3">Vos informations</h4>
 
             {/* Grille 2 colonnes */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
                 <Label htmlFor="firstName" className="text-sm font-semibold text-gray-900 mb-2 block">
                   Prénom *
@@ -150,9 +150,9 @@ export default function MasterclassPaymentModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
-                <Label htmlFor="email" className="text-sm font-semibold text-gray-900 mb-2 block">
+                <Label htmlFor="email" className="text-xs font-semibold text-gray-900 mb-1 block">
                   Email *
                 </Label>
                 <Input
@@ -183,7 +183,7 @@ export default function MasterclassPaymentModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
                 <Label htmlFor="companyName" className="text-sm font-semibold text-gray-900 mb-2 block">
                   Nom de l'entreprise *
@@ -221,19 +221,19 @@ export default function MasterclassPaymentModal({
             </div>
 
             {/* Boutons */}
-            <div className="flex gap-4">
+            <div className="flex gap-3 mt-4">
               <Button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 variant="outline"
-                className="flex-1 border-[#004c85] text-[#004c85] hover:bg-blue-50 rounded-full h-12 font-semibold"
+                className="flex-1 border-[#004c85] text-[#004c85] hover:bg-blue-50 rounded-full h-10 font-semibold text-sm"
               >
                 Annuler
               </Button>
               <Button
                 type="submit"
                 disabled={registerMutation.isPending}
-                className="flex-1 bg-[#004c85] hover:bg-[#003d6b] text-white rounded-full h-12 font-semibold"
+                className="flex-1 bg-[#004c85] hover:bg-[#003d6b] text-white rounded-full h-10 font-semibold text-sm"
               >
                 {registerMutation.isPending ? "Paiement..." : `Payer ${priceTTC.toFixed(2)}€`}
               </Button>
