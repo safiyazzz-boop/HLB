@@ -235,3 +235,9 @@
 - [x] Intégrer les toasts au formulaire de contact
 - [ ] Intégrer les toasts aux autres formulaires (newsletter, masterclass, rendez-vous)
 - [x] Tester le fonctionnement sur desktop et mobile
+
+
+## Phase 25 - Modifications Textuelles
+- [x] Modifier le pavé "À noter..." dans la section "Comprendre. Décider. Structurer"
+- [x] Mettre à jour le texte de la section "Qui suis-je" avec le nouveau texte simple
+- [x] Tester et valider les modifications

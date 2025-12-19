@@ -246,7 +246,7 @@ export default function Home() {
                   Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à faire des choix plus clairs dès le départ, à structurer leur rémunération et leur trésorerie, et à accéder à une éducation business encore peu diffusée localement.
                 </p>
                 <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
-                  <p className="font-semibold text-gray-800 italic">
+                  <p className="text-gray-800">
                     Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
                   </p>
                 </div>
@@ -313,10 +313,10 @@ export default function Home() {
             <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
               <p className="text-gray-800 font-semibold mb-2">À noter :</p>
               <p className="text-gray-700">
-                Ce rendez-vous n'est ni une consultation, ni un accompagnement.
+                Ce rendez-vous est un temps de clarté et d'orientation.
               </p>
               <p className="text-gray-700">
-                Il s'agit d'un temps de clarté et d'orientation, pour décider avec plus de discernement.
+                Il éclaire votre situation, structure votre réflexion et met en lumière les prochaines étapes pertinentes.
               </p>
             </div>
           </div>
