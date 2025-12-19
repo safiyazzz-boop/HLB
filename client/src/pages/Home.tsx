@@ -506,19 +506,19 @@ export default function Home() {
 
       {/* Modals */}
       <AppointmentPaymentModal open={showAppointmentPaymentModal} onOpenChange={setShowAppointmentPaymentModal} />
-      {selectedMasterclass?.id === '1' && (
+      {selectedMasterclass?.id == 1 && (
         <MasterclassModal1
           open={showPaymentModal}
           onOpenChange={setShowPaymentModal}
         />
       )}
-      {selectedMasterclass?.id === '2' && (
+      {selectedMasterclass?.id == 2 && (
         <MasterclassModal2
           open={showPaymentModal}
           onOpenChange={setShowPaymentModal}
         />
       )}
-      {selectedMasterclass?.id === '3' && (
+      {selectedMasterclass?.id == 3 && (
         <MasterclassModal3
           open={showPaymentModal}
           onOpenChange={setShowPaymentModal}
