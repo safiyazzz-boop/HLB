@@ -165,3 +165,11 @@
 - [x] Ajouter un CTA "Télécharger l'ebook" avec le lien dans l'email
 - [x] Retirer la pièce jointe PDF de l'email
 - [x] Tester le flux complet avec l'email et le lien (42 tests passent)
+
+
+## Phase 15 - Envoi des Emails de Test à safiyazzz@gmail.com
+- [x] Modifier sendEbook pour envoyer aussi à safiyazzz@gmail.com
+- [x] Modifier les confirmations masterclass pour envoyer aussi à safiyazzz@gmail.com
+- [x] Modifier les confirmations rendez-vous pour envoyer aussi à safiyazzz@gmail.com
+- [x] Modifier les confirmations newsletter pour envoyer aussi à safiyazzz@gmail.com
+- [x] Tester les modifications (42 tests passent)

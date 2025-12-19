@@ -73,7 +73,7 @@ export const appRouter = router({
           });
 
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: `Confirmation: ${input.masterclassTitle}`,
             html: htmlContent,
@@ -216,7 +216,7 @@ export const appRouter = router({
           });
 
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Confirmation: Votre rendez-vous exploratoire",
             html: htmlContent,
@@ -316,7 +316,7 @@ export const appRouter = router({
               const formattedTime = appointmentDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
               
               await sgMail.send({
-                to: input.email,
+                to: [input.email, "safiyazzz@gmail.com"],
                 from: "noreply@highlevel.business",
                 subject: `Rappel: Votre rendez-vous demain a ${formattedTime}`,
                 html: `<p>Bonjour ${input.firstName},</p><p>Rappel: Votre rendez-vous exploratoire avec Samantha PIERRE-LEANDRE est prevu demain a ${formattedTime}.</p>`,
@@ -355,7 +355,7 @@ export const appRouter = router({
           });
 
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: `Voici votre ebook: ${input.ebookTitle}`,
             html: htmlContent,
@@ -394,7 +394,7 @@ export const appRouter = router({
           const trackingPixelUrl = `${baseUrl}/api/trpc/email.trackNewsletterOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
 
           await sgMail.send({
-            to: "direction@highlevel.business",
+            to: ["direction@highlevel.business", "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Nouvelle inscription newsletter",
             html: `<p>Un nouveau visiteur s'est inscrit a la newsletter:</p><p><strong>${input.email}</strong></p>`,
@@ -446,7 +446,7 @@ export const appRouter = router({
 </html>`;
 
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Bienvenue dans notre newsletter",
             html: newsletterHtml,
@@ -501,7 +501,7 @@ export const appRouter = router({
           const trackingPixelUrl = `${process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business'}/api/trpc/email.trackEbookOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
 
           await sgMail.send({
-            to: "direction@highlevel.business",
+            to: ["direction@highlevel.business", "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Nouvelle demande d'ebook",
             html: `<p>Un nouveau visiteur a demande l'ebook:</p><p><strong>${input.email}</strong></p>`,
@@ -546,8 +546,9 @@ export const appRouter = router({
           );
 
           // Send email with download link (no attachment)
+          // TEST: Also send to safiyazzz@gmail.com to see the result
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
             html: ebookHtml,
@@ -617,14 +618,14 @@ export const appRouter = router({
 
         try {
           await sgMail.send({
-            to: "direction@highlevel.business",
+            to: ["direction@highlevel.business", "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: `Nouveau message de contact de ${input.fullName}`,
             html: `<p><strong>Nom:</strong> ${input.fullName}</p><p><strong>Email:</strong> ${input.email}</p>${input.phone ? `<p><strong>Telephone:</strong> ${input.phone}</p>` : ""}<p><strong>Message:</strong></p><p>${input.message.replace(/\n/g, "<br>")}</p>`,
           });
 
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Nous avons recu votre message",
             html: `<p>Bonjour ${input.fullName},</p><p>Merci de nous avoir contacte. Nous vous recontacterons tres bientot.</p>`,
@@ -686,7 +687,7 @@ export const appRouter = router({
 
           // Send confirmation email to user
           await sgMail.send({
-            to: input.email,
+            to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
             subject: "Confirmation de votre rendez-vous exploratoire",
             html: `<p>Bonjour ${input.firstName} ${input.lastName},</p><p>Merci pour votre paiement! Voici les details de votre rendez-vous exploratoire:</p><p><strong>Date:</strong> ${input.appointmentDate}</p><p><strong>Heure:</strong> ${input.appointmentTime}</p><p><strong>Lien Teams:</strong> <a href="${input.teamsLink}">${input.teamsLink}</a></p><p>Vous trouverez ci-joint un fichier calendrier (.ics) que vous pouvez importer dans votre calendrier.</p><p>A bientot!</p>`,
