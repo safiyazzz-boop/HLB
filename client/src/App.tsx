@@ -12,6 +12,8 @@ import AdminEbooks from "./pages/AdminEbooks";
 import EbookThankYou from "./pages/EbookThankYou";
 import AppointmentThankYou from "./pages/AppointmentThankYou";
 import MasterclassThankYou from "./pages/MasterclassThankYou";
+import MasterclassSuccess from "./pages/MasterclassSuccess";
+import MasterclassCancel from "./pages/MasterclassCancel";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -25,6 +27,8 @@ function Router() {
       <Route path={"/ebook-thank-you"} component={EbookThankYou} />
       <Route path={"/appointment-thank-you"} component={AppointmentThankYou} />
       <Route path={"/masterclass-thank-you"} component={MasterclassThankYou} />
+      <Route path={"/masterclass-success"} component={MasterclassSuccess} />
+      <Route path={"/masterclass-cancel"} component={MasterclassCancel} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

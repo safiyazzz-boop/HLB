@@ -27,7 +27,7 @@ export default function AdminMasterclasses() {
       title: "Statuts Juridiques",
       description: "Comprendre les différents statuts juridiques pour votre entreprise",
       date: "2025-12-20",
-      timeHour: "14",
+      timeHour: "10",
       timeMinute: "00",
       price: 4900,
       maxParticipants: 20,
@@ -39,7 +39,7 @@ export default function AdminMasterclasses() {
     title: "",
     description: "",
     date: "",
-    timeHour: "14",
+    timeHour: "10",
     timeMinute: "00",
     price: 4900,
     maxParticipants: 20,
@@ -62,14 +62,14 @@ export default function AdminMasterclasses() {
       title: formData.title,
       description: formData.description,
       date: formData.date,
-      timeHour: formData.timeHour || "14",
+      timeHour: formData.timeHour || "10",
       timeMinute: formData.timeMinute || "00",
       price: formData.price || 4900,
       maxParticipants: formData.maxParticipants,
     };
 
     setMasterclasses([...masterclasses, newMasterclass]);
-    setFormData({ title: "", description: "", date: "", timeHour: "14", timeMinute: "00", price: 4900, maxParticipants: 20 });
+    setFormData({ title: "", description: "", date: "", timeHour: "10", timeMinute: "00", price: 4900, maxParticipants: 20 });
     setIsAddingNew(false);
   };
 
@@ -104,7 +104,7 @@ export default function AdminMasterclasses() {
       )
     );
     setEditingId(null);
-    setFormData({ title: "", description: "", date: "", timeHour: "14", timeMinute: "00", price: 4900, maxParticipants: 20 });
+    setFormData({ title: "", description: "", date: "", timeHour: "10", timeMinute: "00", price: 4900, maxParticipants: 20 });
   };
 
   const handleDelete = (id: number) => {
@@ -231,7 +231,7 @@ export default function AdminMasterclasses() {
                     onClick={() => {
                       setIsAddingNew(false);
                       setEditingId(null);
-                      setFormData({ title: "", description: "", date: "", timeHour: "14", timeMinute: "00", price: 4900, maxParticipants: 20 });
+                      setFormData({ title: "", description: "", date: "", timeHour: "10", timeMinute: "00", price: 4900, maxParticipants: 20 });
                     }}
                   >
                     Annuler

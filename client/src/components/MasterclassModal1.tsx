@@ -1,29 +1,19 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
 
 interface MasterclassModal1Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit?: (data: MasterclassFormData) => Promise<void>;
-  isLoading?: boolean;
-}
-
-export interface MasterclassFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  company: string;
-  type: string;
+  masterclass?: any;
 }
 
 export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
   open,
   onOpenChange,
-  onSubmit,
-  isLoading = false,
+  masterclass,
 }) => {
-  const [formData, setFormData] = useState<MasterclassFormData>({
+  const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
@@ -31,6 +21,8 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
     company: '',
     type: '',
   });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -39,16 +31,50 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSubmit) {
-      await onSubmit(formData);
+    setIsLoading(true);
+    setError('');
+
+    try {
+      // Créer une session Stripe
+      const response = await fetch('/api/stripe/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          masterclassId: '1',
+          masterclassTitle: 'Entrepreneur individuel, EURL ou SASU',
+          price: 4900, // 49€ en centimes
+          customerEmail: formData.email,
+          customerName: `${formData.firstName} ${formData.lastName}`,
+          customerPhone: formData.phone,
+          customerCompany: formData.company,
+          customerType: formData.type,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de la création de la session de paiement');
+      }
+
+      const { sessionId } = await response.json();
+      
+      // Rediriger vers Stripe Checkout
+      const stripe = (window as any).Stripe;
+      if (stripe) {
+        await stripe.redirectToCheckout({ sessionId });
+      } else {
+        throw new Error('Stripe n\'est pas chargé');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setIsLoading(false);
     }
   };
+
+  if (!open) return null;
 
   const price = 49;
   const tva = (price * 0.085).toFixed(2);
   const ttc = (price * 1.085).toFixed(2);
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
@@ -105,6 +131,13 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
           </div>
+
+          {/* Message d'erreur */}
+          {error && (
+            <div className="bg-red-50 border-l-4 border-red-400 px-3 md:px-4 py-3 mb-6 rounded-sm">
+              <p className="text-xs md:text-sm text-red-700">{error}</p>
+            </div>
+          )}
 
           {/* Formulaire */}
           <form onSubmit={handleSubmit}>
@@ -229,7 +262,7 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
                 disabled={isLoading}
                 className="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-full text-xs md:text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? 'Traitement...' : 'S\'inscrire et payer'}
+                {isLoading ? 'Redirection vers le paiement...' : 'S\'inscrire et payer'}
               </button>
             </div>
           </form>

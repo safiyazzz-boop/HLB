@@ -4,26 +4,15 @@ import { X } from 'lucide-react';
 interface MasterclassModal2Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit?: (data: MasterclassFormData) => Promise<void>;
-  isLoading?: boolean;
-}
-
-export interface MasterclassFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  company: string;
-  type: string;
+  masterclass?: any;
 }
 
 export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
   open,
   onOpenChange,
-  onSubmit,
-  isLoading = false,
+  masterclass,
 }) => {
-  const [formData, setFormData] = useState<MasterclassFormData>({
+  const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
@@ -31,6 +20,8 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
     company: '',
     type: '',
   });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -39,21 +30,52 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSubmit) {
-      await onSubmit(formData);
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/stripe/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          masterclassId: '2',
+          masterclassTitle: 'Comprendre les levées de fonds',
+          price: 4900,
+          customerEmail: formData.email,
+          customerName: `${formData.firstName} ${formData.lastName}`,
+          customerPhone: formData.phone,
+          customerCompany: formData.company,
+          customerType: formData.type,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de la création de la session de paiement');
+      }
+
+      const { sessionId } = await response.json();
+      
+      const stripe = (window as any).Stripe;
+      if (stripe) {
+        await stripe.redirectToCheckout({ sessionId });
+      } else {
+        throw new Error('Stripe n\'est pas chargé');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
+      setIsLoading(false);
     }
   };
+
+  if (!open) return null;
 
   const price = 49;
   const tva = (price * 0.085).toFixed(2);
   const ttc = (price * 1.085).toFixed(2);
 
-  if (!open) return null;
-
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
       <div className="bg-white w-full md:w-full md:max-w-[550px] md:rounded-[32px] rounded-t-[32px] max-h-[95vh] md:max-h-[90vh] overflow-y-auto flex flex-col shadow-lg">
-        {/* Header bleu */}
         <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-4 md:px-10 py-6 md:py-7 sticky top-0 flex items-center justify-between relative flex-shrink-0">
           <h2 className="text-lg md:text-2xl font-bold -tracking-[0.5px] leading-tight pr-10">
             Comprendre les levées de fonds pour élargir vos options de financement
@@ -67,14 +89,11 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
           </button>
         </div>
 
-        {/* Contenu scrollable */}
         <div className="flex-1 overflow-y-auto px-4 md:px-10 py-6 md:py-10">
-          {/* Intro */}
           <div className="mb-4 md:mb-5">
             <h3 className="text-base md:text-lg font-bold text-gray-900">S'inscrire et payer</h3>
           </div>
 
-          {/* Description avec sauts de paragraphe */}
           <div className="mb-6 md:mb-7 space-y-3">
             <p className="text-sm text-gray-600 leading-relaxed">
               Et s'il existait d'autres options de financement que les subventions et les prêts ?
@@ -84,7 +103,6 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
             </p>
           </div>
 
-          {/* Section prix */}
           <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-5 md:px-7 py-5 md:py-6 mb-6 md:mb-7 flex items-center justify-between text-white flex-shrink-0">
             <div>
               <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix HT</h4>
@@ -96,18 +114,21 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
             </div>
           </div>
 
-          {/* Note bleue */}
           <div className="bg-blue-50 border-l-4 border-blue-400 px-3 md:px-4 py-3 mb-6 md:mb-7 rounded-sm">
             <p className="text-xs md:text-sm text-gray-700">
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
           </div>
 
-          {/* Formulaire */}
+          {error && (
+            <div className="bg-red-50 border-l-4 border-red-400 px-3 md:px-4 py-3 mb-6 rounded-sm">
+              <p className="text-xs md:text-sm text-red-700">{error}</p>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit}>
             <h4 className="text-base md:text-lg font-bold text-gray-900 mb-4 md:mb-6">Vos informations</h4>
 
-            {/* Grille 2 colonnes */}
             <div className="grid grid-cols-2 gap-3 md:gap-5 mb-4 md:mb-5">
               <div className="flex flex-col">
                 <label htmlFor="firstName" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
@@ -141,7 +162,6 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
               </div>
             </div>
 
-            {/* Champs pleine largeur */}
             <div className="flex flex-col mb-4 md:mb-5">
               <label htmlFor="email" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Email
@@ -212,7 +232,6 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
               </select>
             </div>
 
-            {/* Boutons */}
             <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6 border-t border-gray-200">
               <button
                 type="button"
@@ -226,7 +245,7 @@ export const MasterclassModal2: React.FC<MasterclassModal2Props> = ({
                 disabled={isLoading}
                 className="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-full text-xs md:text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? 'Traitement...' : 'S\'inscrire et payer'}
+                {isLoading ? 'Redirection vers le paiement...' : 'S\'inscrire et payer'}
               </button>
             </div>
           </form>
