@@ -538,15 +538,12 @@ export default function Home() {
 
       {/* Contact Modal */}
       {showContactModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="w-full max-w-md mx-4 relative">
-            {/* Rectangle bleu superposé */}
-            <div className="absolute top-0 left-0 right-0 h-24 bg-[#004c85] rounded-t-xl z-10" />
-            
-            <Card className="w-full border-0 shadow-2xl overflow-hidden relative">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-sm mx-auto relative h-[90vh] max-h-[600px] flex flex-col">
+            <Card className="w-full border-0 shadow-2xl overflow-hidden relative flex flex-col h-full">
               {/* Header avec titre blanc sur fond bleu */}
-              <div className="relative h-24 bg-[#004c85] rounded-t-xl flex items-center justify-between px-6 z-20">
-                <CardTitle className="text-white text-2xl">Envoyer un message</CardTitle>
+              <div className="relative h-16 bg-[#004c85] rounded-t-xl flex items-center justify-between px-6 flex-shrink-0 z-20">
+                <CardTitle className="text-white text-xl font-bold">Envoyer un message</CardTitle>
                 <button
                   onClick={() => setShowContactModal(false)}
                   className="text-white hover:text-gray-200 transition-colors flex-shrink-0"
@@ -558,7 +555,9 @@ export default function Home() {
                 </button>
               </div>
               
-              <CardContent className="pt-6">
+              {/* Contenu scrollable */}
+              <div className="flex-1 overflow-y-auto">
+                <CardContent className="pt-4 pb-4">
               {contactSubmitted ? (
                 <div className="text-center py-8">
                   <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
@@ -626,7 +625,8 @@ export default function Home() {
                   </div>
                 </form>
               )}
-              </CardContent>
+                </CardContent>
+              </div>
             </Card>
           </div>
         </div>
