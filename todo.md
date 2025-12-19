@@ -222,3 +222,16 @@
 - [x] Ajouter la section newsletter au footer
 - [x] Intégrer la procédure tRPC pour sauvegarder les emails
 - [x] Tester le formulaire et la validation
+
+## Phase 23 - Correction du Modal Contact
+- [x] Appliquer le design du rectangle bleu superposé au modal Contact
+- [x] Vérifier que le rectangle bleu s'étend aux coins supérieurs arrondis
+- [x] Tester le modal sur desktop et mobile
+
+## Phase 24 - Système de Notifications (Toasts)
+- [x] Créer une maquette du système de toasts
+- [x] Valider le design avec l'utilisateur
+- [x] Implémenter le composant Toast réutilisable
+- [x] Intégrer les toasts au formulaire de contact
+- [ ] Intégrer les toasts aux autres formulaires (newsletter, masterclass, rendez-vous)
+- [x] Tester le fonctionnement sur desktop et mobile

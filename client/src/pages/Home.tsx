@@ -10,6 +10,7 @@ import { MasterclassModal3 } from "@/components/MasterclassModal3";
 import { EbookModal } from "@/components/EbookModal";
 import { trpc } from "@/lib/trpc";
 import Footer from "@/components/Footer";
+import { useToast } from "@/contexts/ToastContext";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -86,11 +87,15 @@ export default function Home() {
     }
   };
 
+  const { showToast } = useToast();
+
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (contactForm.fullName.trim() && contactForm.email.trim() && contactForm.message.trim()) {
       try {
+        showToast("Envoi en cours...", "loading");
         await contactMutation.mutateAsync(contactForm);
+        showToast("Message envoyé avec succès!", "success");
         setContactSubmitted(true);
         setContactForm({ fullName: "", phone: "", email: "", message: "" });
         setTimeout(() => {
@@ -99,7 +104,7 @@ export default function Home() {
         }, 2000);
       } catch (error) {
         console.error("Contact error:", error);
-        alert("Erreur lors de l'envoi du message. Veuillez réessayer.");
+        showToast("Une erreur est survenue. Veuillez réessayer.", "error");
       }
     }
   };
