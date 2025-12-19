@@ -3,10 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import MasterclassModal from "@/components/MasterclassModal";
-import AppointmentPaymentModal from "@/components/AppointmentPaymentModal";
+import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
+import { MasterclassPaymentModal } from "@/components/MasterclassPaymentModal";
+import { MasterclassModal } from "@/components/MasterclassModal";
 import { trpc } from "@/lib/trpc";
-import MasterclassPaymentModal from "@/components/MasterclassPaymentModal";
 import Footer from "@/components/Footer";
 
 export default function Home() {

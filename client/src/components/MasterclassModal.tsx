@@ -1,3 +1,1 @@
-export default function MasterclassModal() {
-  return null;
-}
+export const MasterclassModal = () => null;
