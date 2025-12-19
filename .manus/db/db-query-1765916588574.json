@@ -1,0 +1,26 @@
+{
+  "query": "SELECT id, title, description FROM masterclasses WHERE id = 1 LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, description FROM masterclasses WHERE id = 1 LIMIT 1;",
+  "rows": [
+    {
+      "id": "1",
+      "title": "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+      "description": "Beaucoup d'entrepreneurs démarrent avec un statut \"par défaut\"…"
+    }
+  ],
+  "messages": [
+    "et passent ensuite des années à subir leur rémunération, leur trésorerie et leurs charges.",
+    "Cette masterclass vous aide à comprendre ce que chaque statut permet vraiment — et surtout ce qu'il vous empêche de faire — pour reprendre le contrôle dès maintenant, sans attendre \"plus tard\".",
+    "Au programme :",
+    "• Panorama clair des statuts les plus utilisés : entreprise individuelle, EURL, SASU",
+    "• Ce que \"responsabilité limitée\" signifie concrètement… et ce que ça ne change pas dans la vraie vie",
+    "• Se rémunérer intelligemment : salaire, dividendes, indemnités, arbitrages possibles",
+    "• Comment les charges et la fiscalité s'articulent selon vos choix, pas seulement selon votre chiffre d'affaires",
+    "• Impact réel du statut sur la trésorerie, la crédibilité et les options futures",
+    "Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.",
+    "Parce qu'un bon départ peut faire gagner des mois — parfois des années."
+  ],
+  "stdout": "id\ttitle\tdescription\n1\tEntrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?\tBeaucoup d'entrepreneurs démarrent avec un statut \"par défaut\"…\net passent ensuite des années à subir leur rémunération, leur trésorerie et leurs charges.\n\nCette masterclass vous aide à comprendre ce que chaque statut permet vraiment — et surtout ce qu'il vous empêche de faire — pour reprendre le contrôle dès maintenant, sans attendre \"plus tard\".\n\nAu programme :\n\n• Panorama clair des statuts les plus utilisés : entreprise individuelle, EURL, SASU\n• Ce que \"responsabilité limitée\" signifie concrètement… et ce que ça ne change pas dans la vraie vie\n• Se rémunérer intelligemment : salaire, dividendes, indemnités, arbitrages possibles\n• Comment les charges et la fiscalité s'articulent selon vos choix, pas seulement selon votre chiffre d'affaires\n• Impact réel du statut sur la trésorerie, la crédibilité et les options futures\n\nUne masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.\nParce qu'un bon départ peut faire gagner des mois — parfois des années.\n",
+  "stderr": "",
+  "execution_time_ms": 162
+}

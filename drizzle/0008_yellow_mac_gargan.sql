@@ -1,0 +1,22 @@
+CREATE TABLE `appointment_payments` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`firstName` varchar(100) NOT NULL,
+	`lastName` varchar(100) NOT NULL,
+	`email` varchar(320) NOT NULL,
+	`phone` varchar(20) NOT NULL,
+	`stripePaymentId` varchar(255) NOT NULL,
+	`stripeSessionId` varchar(255) NOT NULL,
+	`amount` int NOT NULL,
+	`status` varchar(50) NOT NULL DEFAULT 'pending',
+	`calendlySlot` text,
+	`appointmentDateTime` timestamp,
+	`teamsLink` text,
+	`confirmationEmailSent` tinyint NOT NULL DEFAULT 0,
+	`confirmationEmailSentAt` timestamp,
+	`reminderEmailSent` tinyint NOT NULL DEFAULT 0,
+	`reminderEmailSentAt` timestamp,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`paidAt` timestamp,
+	CONSTRAINT `appointment_payments_id` PRIMARY KEY(`id`),
+	CONSTRAINT `appointment_payments_stripeSessionId_unique` UNIQUE(`stripeSessionId`)
+);

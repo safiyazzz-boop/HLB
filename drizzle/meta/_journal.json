@@ -1,5 +1,90 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1765244849535,
+      "tag": "0000_youthful_speedball",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1765244876010,
+      "tag": "0001_big_rictor",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1765284717961,
+      "tag": "0002_swift_rhodey",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1765905854485,
+      "tag": "0003_daffy_katie_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1766072953775,
+      "tag": "0004_loud_bucky",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1766073635409,
+      "tag": "0005_smart_viper",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1766075754601,
+      "tag": "0006_closed_the_anarchist",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1766076261975,
+      "tag": "0007_wonderful_celestials",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1766082986900,
+      "tag": "0008_yellow_mac_gargan",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1766101283263,
+      "tag": "0009_common_miracleman",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1766142182899,
+      "tag": "0010_neat_scorpion",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1766147260023,
+      "tag": "0011_icy_penance",
+      "breakpoints": true
+    }
+  ]
 }

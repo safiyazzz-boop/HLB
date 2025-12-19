@@ -1,0 +1,1 @@
+ALTER TABLE `masterclasses` MODIFY COLUMN `price` int NOT NULL DEFAULT 4900;
