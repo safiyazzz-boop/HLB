@@ -16,6 +16,7 @@ import { handleStripeWebhook, verifyStripeWebhookSignature } from "./stripeWebho
 import { remindersRouter } from "./remindersRouter";
 import { ebookRouter } from "./ebookRouter";
 import { masterclassRouter } from "./masterclassRouter";
+import { referralRouter } from "./referralRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -31,6 +32,7 @@ export const appRouter = router({
   reminders: remindersRouter,
   ebook: ebookRouter,
   masterclass: masterclassRouter,
+  referral: referralRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

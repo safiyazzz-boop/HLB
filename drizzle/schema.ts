@@ -226,3 +226,38 @@ export const masterclassFeedback = mysqlTable("masterclass_feedback", {
 
 export type MasterclassFeedback = typeof masterclassFeedback.$inferSelect;
 export type InsertMasterclassFeedback = typeof masterclassFeedback.$inferInsert;
+
+export const referralCodes = mysqlTable("referral_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 20 }).notNull().unique(),
+  email: varchar("email", { length: 320 }).notNull(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  discountAmount: int("discountAmount").notNull().default(500), // 5€ en centimes
+  usageCount: int("usageCount").notNull().default(0),
+  maxUsage: int("maxUsage"), // null = illimité
+  isActive: boolean("isActive").notNull().default(true),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  expiresAt: timestamp("expiresAt"),
+});
+
+export type ReferralCode = typeof referralCodes.$inferSelect;
+export type InsertReferralCode = typeof referralCodes.$inferInsert;
+
+export const referralUses = mysqlTable("referral_uses", {
+  id: int("id").autoincrement().primaryKey(),
+  referralCodeId: int("referralCodeId").notNull(),
+  referrerEmail: varchar("referrerEmail", { length: 320 }).notNull(),
+  referredEmail: varchar("referredEmail", { length: 320 }).notNull(),
+  referredFirstName: varchar("referredFirstName", { length: 100 }).notNull(),
+  referredLastName: varchar("referredLastName", { length: 100 }).notNull(),
+  paymentType: varchar("paymentType", { length: 50 }).notNull(), // "masterclass" ou "appointment"
+  paymentId: int("paymentId").notNull(),
+  discountApplied: int("discountApplied").notNull(), // 5€ en centimes
+  originalAmount: int("originalAmount").notNull(),
+  finalAmount: int("finalAmount").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ReferralUse = typeof referralUses.$inferSelect;
+export type InsertReferralUse = typeof referralUses.$inferInsert;
