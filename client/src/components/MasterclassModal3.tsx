@@ -51,31 +51,31 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-[32px] w-full max-w-[550px] max-h-[90vh] overflow-hidden flex flex-col shadow-lg">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+      <div className="bg-white w-full md:w-full md:max-w-[550px] md:rounded-[32px] rounded-t-[32px] max-h-[95vh] md:max-h-[90vh] overflow-y-auto flex flex-col shadow-lg">
         {/* Header bleu */}
-        <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-10 py-7 rounded-t-[32px] flex items-center justify-between relative flex-shrink-0">
-          <h2 className="text-2xl font-bold -tracking-[0.5px] leading-tight pr-12">
+        <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-4 md:px-10 py-6 md:py-7 sticky top-0 flex items-center justify-between relative flex-shrink-0">
+          <h2 className="text-lg md:text-2xl font-bold -tracking-[0.5px] leading-tight pr-10">
             Optimiser sa rémunération et préparer l'avenir avec une holding
           </h2>
           <button
             onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center hover:opacity-80 transition-opacity"
+            className="absolute top-4 right-4 w-8 h-8 md:w-10 md:h-10 flex items-center justify-center hover:opacity-80 transition-opacity flex-shrink-0"
             aria-label="Fermer"
           >
-            <X size={28} />
+            <X size={24} />
           </button>
         </div>
 
-        {/* Contenu blanc scrollable */}
-        <div className="flex-1 overflow-y-auto px-10 py-10">
+        {/* Contenu scrollable */}
+        <div className="flex-1 overflow-y-auto px-4 md:px-10 py-6 md:py-10">
           {/* Intro */}
-          <div className="mb-5">
-            <h3 className="text-lg font-bold text-gray-900">S'inscrire et payer</h3>
+          <div className="mb-4 md:mb-5">
+            <h3 className="text-base md:text-lg font-bold text-gray-900">S'inscrire et payer</h3>
           </div>
 
           {/* Description avec sauts de paragraphe */}
-          <div className="mb-7 space-y-3">
+          <div className="mb-6 md:mb-7 space-y-3">
             <p className="text-sm text-gray-600 leading-relaxed">
               Beaucoup d'entrepreneurs pensent d'abord "chiffre d'affaires".
             </p>
@@ -88,32 +88,32 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
           </div>
 
           {/* Section prix */}
-          <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-7 py-6 mb-7 flex items-center justify-between text-white flex-shrink-0">
+          <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-5 md:px-7 py-5 md:py-6 mb-6 md:mb-7 flex items-center justify-between text-white flex-shrink-0">
             <div>
               <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix HT</h4>
-              <div className="text-5xl font-bold mb-1 -tracking-[1px]">{price}€</div>
+              <div className="text-3xl md:text-5xl font-bold mb-1 -tracking-[1px]">{price}€</div>
               <p className="text-xs opacity-90">TVA (8.5%)<br/>{tva}€<br/><br/><strong>Total TTC<br/>{ttc}€</strong></p>
             </div>
-            <div className="w-14 h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-2xl">
+            <div className="w-12 h-12 md:w-14 md:h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-xl md:text-2xl">
               ✓
             </div>
           </div>
 
           {/* Note bleue */}
-          <div className="bg-blue-50 border-l-4 border-blue-400 px-4 py-3 mb-7 rounded-sm">
-            <p className="text-sm text-gray-700">
+          <div className="bg-blue-50 border-l-4 border-blue-400 px-3 md:px-4 py-3 mb-6 md:mb-7 rounded-sm">
+            <p className="text-xs md:text-sm text-gray-700">
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
           </div>
 
           {/* Formulaire */}
           <form onSubmit={handleSubmit}>
-            <h4 className="text-lg font-bold text-gray-900 mb-6">Vos informations</h4>
+            <h4 className="text-base md:text-lg font-bold text-gray-900 mb-4 md:mb-6">Vos informations</h4>
 
             {/* Grille 2 colonnes */}
-            <div className="grid grid-cols-2 gap-5 mb-5">
+            <div className="grid grid-cols-2 gap-3 md:gap-5 mb-4 md:mb-5">
               <div className="flex flex-col">
-                <label htmlFor="firstName" className="text-sm font-semibold text-gray-900 mb-2.5">
+                <label htmlFor="firstName" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                   Prénom
                 </label>
                 <input
@@ -123,12 +123,12 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                   value={formData.firstName}
                   onChange={handleChange}
                   required
-                  className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
-                  placeholder="Votre prénom"
+                  className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                  placeholder="Prénom"
                 />
               </div>
               <div className="flex flex-col">
-                <label htmlFor="lastName" className="text-sm font-semibold text-gray-900 mb-2.5">
+                <label htmlFor="lastName" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                   Nom
                 </label>
                 <input
@@ -138,15 +138,15 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                   value={formData.lastName}
                   onChange={handleChange}
                   required
-                  className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
-                  placeholder="Votre nom"
+                  className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                  placeholder="Nom"
                 />
               </div>
             </div>
 
             {/* Champs pleine largeur */}
-            <div className="flex flex-col mb-5">
-              <label htmlFor="email" className="text-sm font-semibold text-gray-900 mb-2.5">
+            <div className="flex flex-col mb-4 md:mb-5">
+              <label htmlFor="email" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Email
               </label>
               <input
@@ -156,13 +156,13 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
                 placeholder="votre@email.com"
               />
             </div>
 
-            <div className="flex flex-col mb-5">
-              <label htmlFor="phone" className="text-sm font-semibold text-gray-900 mb-2.5">
+            <div className="flex flex-col mb-4 md:mb-5">
+              <label htmlFor="phone" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Téléphone
               </label>
               <input
@@ -172,13 +172,13 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                 value={formData.phone}
                 onChange={handleChange}
                 required
-                className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
                 placeholder="+33 6 12 34 56 78"
               />
             </div>
 
-            <div className="flex flex-col mb-5">
-              <label htmlFor="company" className="text-sm font-semibold text-gray-900 mb-2.5">
+            <div className="flex flex-col mb-4 md:mb-5">
+              <label htmlFor="company" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Nom de votre entreprise
               </label>
               <input
@@ -188,13 +188,13 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                 value={formData.company}
                 onChange={handleChange}
                 required
-                className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
                 placeholder="Votre entreprise"
               />
             </div>
 
-            <div className="flex flex-col mb-6">
-              <label htmlFor="type" className="text-sm font-semibold text-gray-900 mb-2.5">
+            <div className="flex flex-col mb-5 md:mb-6">
+              <label htmlFor="type" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Type d'entreprise
               </label>
               <select
@@ -203,7 +203,7 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
                 value={formData.type}
                 onChange={handleChange}
                 required
-                className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
+                className="px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-[#004c85]"
               >
                 <option value="">Sélectionnez votre type</option>
                 <option value="EI">Entreprise Individuelle</option>
@@ -216,18 +216,18 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
             </div>
 
             {/* Boutons */}
-            <div className="flex gap-4 pt-6 border-t border-gray-200">
+            <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6 border-t border-gray-200">
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="flex-1 px-6 py-4 rounded-full text-sm font-semibold text-[#004c85] border-2 border-[#004c85] bg-white hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-full text-xs md:text-sm font-semibold text-[#004c85] border-2 border-[#004c85] bg-white hover:bg-gray-50 transition-colors"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 px-6 py-4 rounded-full text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-full text-xs md:text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? 'Traitement...' : 'S\'inscrire et payer'}
               </button>
