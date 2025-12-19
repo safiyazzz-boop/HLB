@@ -536,25 +536,21 @@ export const appRouter = router({
             .replace('{SERVICES_LINK}', `${baseUrl}/#services`)
             .replace('{APPOINTMENT_LINK}', `${baseUrl}/#appointment`);
 
-          // Read the PDF file
-          const ebookPath = path.join(process.cwd(), 'client', 'public', 'ebooks', 'Ebook-entreprise-individuelle-SASU.pdf');
-          const ebookBuffer = fs.readFileSync(ebookPath);
-          const ebookBase64 = ebookBuffer.toString('base64');
+          // Generate download link for the ebook
+          const ebookDownloadLink = `${baseUrl}/ebooks/Ebook-entreprise-individuelle-SASU.pdf`;
+          
+          // Update email HTML with download link
+          ebookHtml = ebookHtml.replace(
+            '{EBOOK_DOWNLOAD_LINK}',
+            ebookDownloadLink
+          );
 
-          // Send email with PDF attachment
+          // Send email with download link (no attachment)
           await sgMail.send({
             to: input.email,
             from: "noreply@highlevel.business",
             subject: "Voici votre ebook gratuit",
             html: ebookHtml,
-            attachments: [
-              {
-                content: ebookBase64,
-                filename: "Ebook-entreprise-individuelle-SASU.pdf",
-                type: "application/pdf",
-                disposition: "attachment",
-              },
-            ],
           });
 
           return { success: true };

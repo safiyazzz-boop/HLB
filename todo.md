@@ -157,3 +157,11 @@
 - [x] Corriger l'erreur "require is not defined" dans la procédure sendEbook
 - [x] Remplacer require('fs') et require('path') par des imports ES modules
 - [x] Tester la correction avec la demande d'ebook (42 tests passent)
+
+
+## Phase 14 - Modification: Email avec Lien S3 au lieu de PJ
+- [x] Uploader le PDF sur S3 et générer une URL publique (copie dans /public/ebooks)
+- [x] Modifier la procédure sendEbook pour inclure un lien de téléchargement
+- [x] Ajouter un CTA "Télécharger l'ebook" avec le lien dans l'email
+- [x] Retirer la pièce jointe PDF de l'email
+- [x] Tester le flux complet avec l'email et le lien (42 tests passent)
