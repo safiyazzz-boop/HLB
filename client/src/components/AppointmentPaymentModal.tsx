@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { ReferralCodeInput } from './ReferralCodeInput';
 
 interface AppointmentPaymentModalProps {
   open: boolean;
@@ -37,6 +38,7 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
     time: '',
     subject: '',
   });
+  const [referralDiscount, setReferralDiscount] = useState(0);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -51,6 +53,12 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
   };
 
   if (!open) return null;
+
+  const price = 39;
+  const discountEuros = referralDiscount / 100;
+  const priceAfterDiscount = Math.max(0, price - discountEuros);
+  const tva = (priceAfterDiscount * 0.085).toFixed(2);
+  const ttc = (priceAfterDiscount * 1.085).toFixed(2);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -91,12 +99,23 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
             </div>
           </div>
 
+          {/* Code de parrainage */}
+          <div className="mb-7">
+            <ReferralCodeInput
+              onCodeApplied={(discount) => setReferralDiscount(discount)}
+              onCodeCleared={() => setReferralDiscount(0)}
+            />
+          </div>
+
           {/* Section prix */}
           <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-7 py-6 mb-7 flex items-center justify-between text-white flex-shrink-0">
             <div>
               <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix du rendez-vous</h4>
-              <div className="text-5xl font-bold mb-1 -tracking-[1px]">39€ HT</div>
-              <p className="text-xs opacity-90">TTC: 42.31€ (TVA 8.5%)</p>
+              <div className="text-5xl font-bold mb-1 -tracking-[1px]">{priceAfterDiscount}€ HT</div>
+              {referralDiscount > 0 && (
+                <p className="text-xs opacity-90 line-through">Prix original: {price}€</p>
+              )}
+              <p className="text-xs opacity-90">TVA (8.5%): {tva}€<br/>TTC: {ttc}€</p>
             </div>
             <div className="w-14 h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-2xl">
               ✓

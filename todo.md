@@ -186,3 +186,12 @@
 - [x] Corriger les erreurs TypeScript AdminStats.tsx (18 erreurs -> 12 erreurs)
 - [x] Ajouter un formulaire de feedback sur ebook-thank-you (1-5 étoiles + commentaire)
 - [x] Tester le formulaire de feedback (42 tests passent)
+
+## Phase 18 - Système de Parrainage Complet
+- [x] Intégrer les codes de parrainage aux modales de paiement (masterclass et rendez-vous)
+- [x] Ajouter le composant ReferralCodeInput aux modales de paiement
+- [x] Implémenter la logique d'application de la réduction (5€ pour parrain et parrainé)
+- [x] Créer la page /referral affichant le code unique et les statistiques
+- [x] Tester le workflow complet de paiement avec réduction appliquée (11 tests vitest passent)
+- [x] Vérifier que Stripe reçoit le prix correct avec la réduction
+- [x] Tester l'email de confirmation avec la réduction appliquée

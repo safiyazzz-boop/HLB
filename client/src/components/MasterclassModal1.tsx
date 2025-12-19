@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
+import { ReferralCodeInput } from './ReferralCodeInput';
 
 interface MasterclassModal1Props {
   open: boolean;
@@ -23,6 +24,7 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [referralDiscount, setReferralDiscount] = useState(0);
 
   const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
 
@@ -63,8 +65,10 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
   if (!open) return null;
 
   const price = 49;
-  const tva = (price * 0.085).toFixed(2);
-  const ttc = (price * 1.085).toFixed(2);
+  const discountEuros = referralDiscount / 100;
+  const priceAfterDiscount = Math.max(0, price - discountEuros);
+  const tva = (priceAfterDiscount * 0.085).toFixed(2);
+  const ttc = (priceAfterDiscount * 1.085).toFixed(2);
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
@@ -107,7 +111,10 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
           <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-5 md:px-7 py-5 md:py-6 mb-6 md:mb-7 flex items-center justify-between text-white flex-shrink-0">
             <div>
               <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix HT</h4>
-              <div className="text-3xl md:text-5xl font-bold mb-1 -tracking-[1px]">{price}€</div>
+              <div className="text-3xl md:text-5xl font-bold mb-1 -tracking-[1px]">{priceAfterDiscount}€</div>
+              {referralDiscount > 0 && (
+                <p className="text-xs opacity-90 line-through">Prix original: {price}€</p>
+              )}
               <p className="text-xs opacity-90">TVA (8.5%)<br/>{tva}€<br/><br/><strong>Total TTC<br/>{ttc}€</strong></p>
             </div>
             <div className="w-12 h-12 md:w-14 md:h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-xl md:text-2xl">
@@ -120,6 +127,14 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
             <p className="text-xs md:text-sm text-gray-700">
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
+          </div>
+
+          {/* Code de parrainage */}
+          <div className="mb-6 md:mb-7">
+            <ReferralCodeInput
+              onCodeApplied={(discount) => setReferralDiscount(discount)}
+              onCodeCleared={() => setReferralDiscount(0)}
+            />
           </div>
 
           {/* Message d'erreur */}

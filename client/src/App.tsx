@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import FAQ from "./pages/FAQ";
+import { ReferralPage } from "./pages/Referral";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminMasterclasses from "./pages/AdminMasterclasses";
 import AdminEbooks from "./pages/AdminEbooks";
@@ -23,6 +24,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/faq"} component={FAQ} />
+      <Route path={"/referral"} component={ReferralPage} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin/masterclasses"} component={AdminMasterclasses} />
       <Route path={"/admin/ebooks"} component={AdminEbooks} />

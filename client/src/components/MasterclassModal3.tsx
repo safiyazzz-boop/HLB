@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
+import { ReferralCodeInput } from './ReferralCodeInput';
 
 interface MasterclassModal3Props {
   open: boolean;
@@ -22,6 +24,9 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [referralDiscount, setReferralDiscount] = useState(0);
+
+  const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -34,32 +39,22 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
     setError('');
 
     try {
-      const response = await fetch('/api/stripe/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          masterclassId: '3',
-          masterclassTitle: 'Optimiser sa rémunération avec une holding',
-          price: 4900,
-          customerEmail: formData.email,
-          customerName: `${formData.firstName} ${formData.lastName}`,
-          customerPhone: formData.phone,
-          customerCompany: formData.company,
-          customerType: formData.type,
-        }),
+      // Créer l'enregistrement et la session Stripe via tRPC
+      const result = await createCheckoutMutation.mutateAsync({
+        masterclassId: 3,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        companyName: formData.company,
+        companyType: formData.type,
       });
 
-      if (!response.ok) {
-        throw new Error('Erreur lors de la création de la session de paiement');
-      }
-
-      const { sessionId } = await response.json();
-      
-      const stripe = (window as any).Stripe;
-      if (stripe) {
-        await stripe.redirectToCheckout({ sessionId });
+      if (result.url) {
+        // Rediriger vers Stripe Checkout
+        window.location.href = result.url;
       } else {
-        throw new Error('Stripe n\'est pas chargé');
+        throw new Error('URL de paiement non disponible');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue');
@@ -70,12 +65,15 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
   if (!open) return null;
 
   const price = 49;
-  const tva = (price * 0.085).toFixed(2);
-  const ttc = (price * 1.085).toFixed(2);
+  const discountEuros = referralDiscount / 100;
+  const priceAfterDiscount = Math.max(0, price - discountEuros);
+  const tva = (priceAfterDiscount * 0.085).toFixed(2);
+  const ttc = (priceAfterDiscount * 1.085).toFixed(2);
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
       <div className="bg-white w-full md:w-full md:max-w-[550px] md:rounded-[32px] rounded-t-[32px] max-h-[95vh] md:max-h-[90vh] overflow-y-auto flex flex-col shadow-lg">
+        {/* Header bleu */}
         <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-4 md:px-10 py-6 md:py-7 sticky top-0 flex items-center justify-between relative flex-shrink-0">
           <h2 className="text-lg md:text-2xl font-bold -tracking-[0.5px] leading-tight pr-10">
             Optimiser sa rémunération et préparer l'avenir avec une holding
@@ -89,27 +87,34 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
           </button>
         </div>
 
+        {/* Contenu scrollable */}
         <div className="flex-1 overflow-y-auto px-4 md:px-10 py-6 md:py-10">
+          {/* Intro */}
           <div className="mb-4 md:mb-5">
             <h3 className="text-base md:text-lg font-bold text-gray-900">S'inscrire et payer</h3>
           </div>
 
+          {/* Description avec sauts de paragraphe */}
           <div className="mb-6 md:mb-7 space-y-3">
             <p className="text-sm text-gray-600 leading-relaxed">
-              Beaucoup d'entrepreneurs pensent d'abord "chiffre d'affaires".
+              Beaucoup d'entrepreneurs démarrent avec un statut « par défaut ».
             </p>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Peu pensent architecture.
+              Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges.
             </p>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Cette masterclass montre comment une holding peut devenir un levier puissant pour structurer sa rémunération, protéger ce que vous construisez et préparer la suite — avant même de vous sentir "assez grand".
+              Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ».
             </p>
           </div>
 
+          {/* Section prix */}
           <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-5 md:px-7 py-5 md:py-6 mb-6 md:mb-7 flex items-center justify-between text-white flex-shrink-0">
             <div>
               <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix HT</h4>
-              <div className="text-3xl md:text-5xl font-bold mb-1 -tracking-[1px]">{price}€</div>
+              <div className="text-3xl md:text-5xl font-bold mb-1 -tracking-[1px]">{priceAfterDiscount}€</div>
+              {referralDiscount > 0 && (
+                <p className="text-xs opacity-90 line-through">Prix original: {price}€</p>
+              )}
               <p className="text-xs opacity-90">TVA (8.5%)<br/>{tva}€<br/><br/><strong>Total TTC<br/>{ttc}€</strong></p>
             </div>
             <div className="w-12 h-12 md:w-14 md:h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-xl md:text-2xl">
@@ -117,21 +122,33 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
             </div>
           </div>
 
+          {/* Note bleue */}
           <div className="bg-blue-50 border-l-4 border-blue-400 px-3 md:px-4 py-3 mb-6 md:mb-7 rounded-sm">
             <p className="text-xs md:text-sm text-gray-700">
               <strong>Important :</strong> Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).
             </p>
           </div>
 
+          {/* Code de parrainage */}
+          <div className="mb-6 md:mb-7">
+            <ReferralCodeInput
+              onCodeApplied={(discount) => setReferralDiscount(discount)}
+              onCodeCleared={() => setReferralDiscount(0)}
+            />
+          </div>
+
+          {/* Message d'erreur */}
           {error && (
             <div className="bg-red-50 border-l-4 border-red-400 px-3 md:px-4 py-3 mb-6 rounded-sm">
               <p className="text-xs md:text-sm text-red-700">{error}</p>
             </div>
           )}
 
+          {/* Formulaire */}
           <form onSubmit={handleSubmit}>
             <h4 className="text-base md:text-lg font-bold text-gray-900 mb-4 md:mb-6">Vos informations</h4>
 
+            {/* Grille 2 colonnes */}
             <div className="grid grid-cols-2 gap-3 md:gap-5 mb-4 md:mb-5">
               <div className="flex flex-col">
                 <label htmlFor="firstName" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
@@ -165,6 +182,7 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
               </div>
             </div>
 
+            {/* Champs pleine largeur */}
             <div className="flex flex-col mb-4 md:mb-5">
               <label htmlFor="email" className="text-xs md:text-sm font-semibold text-gray-900 mb-2">
                 Email
@@ -235,6 +253,7 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
               </select>
             </div>
 
+            {/* Boutons */}
             <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6 border-t border-gray-200">
               <button
                 type="button"
