@@ -1,9 +1,0 @@
-{
-  "query": "UPDATE masterclasses SET \n  date = '2026-01-11', timeHour = '10', timeMinute = '00'\nWHERE title = 'Je suis entrepreneur individuel, en SARL / EURL : quel intérêt à changer de statut ?';\n\nUPDATE masterclasses SET \n  date = '2026-01-18', timeHour = '10', timeMinute = '00'\nWHERE title = 'Je voudrais comprendre comment fonctionne les levées de fonds';\n\nUPDATE masterclasses SET \n  date = '2026-01-25', timeHour = '10', timeMinute = '00'\nWHERE title = 'Optimisation de la rémunération et succession via une holding'",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute UPDATE masterclasses SET \n  date = '2026-01-11', timeHour = '10', timeMinute = '00'\nWHERE title = 'Je suis entrepreneur individuel, en SARL / EURL : quel intérêt à changer de statut ?';\n\nUPDATE masterclasses SET \n  date = '2026-01-18', timeHour = '10', timeMinute = '00'\nWHERE title = 'Je voudrais comprendre comment fonctionne les levées de fonds';\n\nUPDATE masterclasses SET \n  date = '2026-01-25', timeHour = '10', timeMinute = '00'\nWHERE title = 'Optimisation de la rémunération et succession via une holding'",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 90
-}
