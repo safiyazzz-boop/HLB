@@ -118,11 +118,8 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         {step === "form" ? (
           <>
-            <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-xl">
+            <DialogHeader className="bg-[#004c85] px-6 py-4 rounded-t-xl">
           <DialogTitle className="text-white font-semibold">Rendez-vous Exploratoire</DialogTitle>
-              <DialogDescription className="text-white/80">
-                Découvrez comment nous pouvons vous aider à optimiser votre situation
-              </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6">
@@ -213,7 +210,7 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
                 </Button>
                 <Button
                   type="button"
-                  className="bg-[#fc8200] hover:bg-[#fdb800] text-white"
+                  className="bg-[#004c85] hover:bg-[#0087b2] text-white"
                   onClick={handleContinueToCalendly}
                 >
                   Continuer vers la réservation
@@ -223,11 +220,8 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
           </>
         ) : step === "calendly" ? (
           <>
-            <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-xl">
+            <DialogHeader className="bg-[#004c85] px-6 py-4 rounded-t-xl">
           <DialogTitle className="text-white font-semibold">Choisir un créneau</DialogTitle>
-              <DialogDescription className="text-white/80">
-                Sélectionnez un créneau disponible pour votre rendez-vous
-              </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
@@ -266,11 +260,8 @@ export default function AppointmentPaymentModal({ open, onOpenChange }: Appointm
           </>
         ) : (
           <>
-            <DialogHeader className="bg-[#379a00] px-6 py-4 rounded-t-xl">
+            <DialogHeader className="bg-[#004c85] px-6 py-4 rounded-t-xl">
           <DialogTitle className="text-white font-semibold">Paiement Sécurisé</DialogTitle>
-              <DialogDescription className="text-white/80">
-                Finalisez votre paiement pour confirmer votre rendez-vous
-              </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6">

@@ -21,15 +21,15 @@ export default function BaseModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl !p-0 !border-0 rounded-2xl overflow-visible">
+      <DialogContent className="max-w-2xl !p-0 !border-0 rounded-3xl overflow-visible">
         {/* Main container with relative positioning */}
         <div className="relative">
-          {/* White background container */}
-          <div className="bg-white rounded-2xl pt-20 px-8 pb-8">
-            {/* Blue/Green header overlay - full width, positioned absolutely at top */}
+          {/* White background container - rounded bottom corners only */}
+          <div className="bg-white rounded-b-3xl px-8 pb-8 pt-32">
+            {/* Blue/Green header overlay - positioned absolutely at top, overlapping white */}
             <div
-              className={`${headerBgColor} rounded-2xl px-8 py-6 flex items-center justify-between absolute top-0 left-0 right-0 z-10`}
-              style={{ borderRadius: "16px" }}
+              className={`${headerBgColor} rounded-t-3xl px-8 py-6 flex items-center justify-between absolute top-0 left-0 right-0 z-20`}
+              style={{ borderRadius: "24px 24px 0 0" }}
             >
               <h2 className="text-2xl font-bold text-white">{title}</h2>
               <button
