@@ -50,7 +50,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           </div>
 
           {/* Contact Section */}
-          <div className="text-center md:text-left">
+          <div className="text-center">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Contact</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>
@@ -93,7 +93,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
           </div>
 
           {/* Navigation Section */}
-          <div className="text-center md:text-left">
+          <div className="text-center">
             <h4 className="font-semibold mb-4 text-sm md:text-base">Navigation</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>

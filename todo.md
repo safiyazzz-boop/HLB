@@ -241,3 +241,7 @@
 - [x] Modifier le pavé "À noter..." dans la section "Comprendre. Décider. Structurer"
 - [x] Mettre à jour le texte de la section "Qui suis-je" avec le nouveau texte simple
 - [x] Tester et valider les modifications
+
+## Phase 26 - Centrage du Footer Mobile
+- [x] Centrer tout le contenu du footer sur la version mobile (Contact, Navigation, Newsletter)
+- [x] Tester sur mobile et desktop
