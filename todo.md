@@ -213,5 +213,5 @@
 
 ## Phase 21 - Scroll Offset pour les Ancres
 - [x] Localiser les ancres dans le projet (Services, Masterclass, FAQ, etc.)
-- [x] Implémenter le scroll offset pour laisser de l'espace au-dessus des titres (120px offset)
+- [x] Implémenter le scroll offset pour laisser de l'espace au-dessus des titres (80px offset)
 - [x] Tester la navigation par ancres sur mobile et desktop

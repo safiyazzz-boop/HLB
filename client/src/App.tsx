@@ -59,7 +59,7 @@ function App() {
           e.preventDefault();
           const element = document.querySelector(hash);
           if (element) {
-            const offset = 120; // Offset en pixels pour laisser de l'espace au-dessus
+            const offset = 80; // Offset en pixels pour laisser de l'espace au-dessus
             const elementPosition = element.getBoundingClientRect().top + window.scrollY;
             window.scrollTo({
               top: elementPosition - offset,
@@ -77,7 +77,7 @@ function App() {
         setTimeout(() => {
           const element = document.querySelector(hash);
           if (element) {
-            const offset = 120;
+            const offset = 80;
             const elementPosition = element.getBoundingClientRect().top + window.scrollY;
             window.scrollTo({
               top: elementPosition - offset,
