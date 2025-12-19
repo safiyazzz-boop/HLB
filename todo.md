@@ -151,3 +151,9 @@
 - [x] Ajouter footer avec téléphone, email, réseaux sociaux
 - [x] Intégrer la nouvelle maquette dans la procédure sendEbook
 - [x] Tester le nouvel email (42 tests vitest passent)
+
+
+## Phase 13 - Bug Fix: Erreur "require is not defined"
+- [x] Corriger l'erreur "require is not defined" dans la procédure sendEbook
+- [x] Remplacer require('fs') et require('path') par des imports ES modules
+- [x] Tester la correction avec la demande d'ebook (42 tests passent)

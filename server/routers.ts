@@ -474,9 +474,7 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
-          // Import fs module for reading the PDF file
-          const fs = require('fs');
-          const path = require('path');
+          // fs and path are already imported at the top of the file
           
           // Generate unique tracking ID
           const trackingId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
