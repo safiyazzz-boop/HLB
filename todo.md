@@ -285,3 +285,20 @@
 - [x] Ajouter le menu déroulant mobile avec tous les liens
 - [x] Fermer le menu au clic sur un lien
 - [x] Tester le menu hamburger sur mobile
+
+## Phase 36 - Coins Arrondis Réduits sur les Boutons Modals
+- [x] Réduire les coins arrondis des boutons dans AppointmentPaymentModal
+- [x] Réduire les coins arrondis des boutons dans MasterclassModal1, 2, 3
+- [x] Réduire les coins arrondis des boutons dans EbookModal
+- [x] Réduire les coins arrondis des boutons dans ContactModal
+- [x] Tester tous les modals
+
+## Phase 37 - Animation Survol Liens Footer
+- [x] Ajouter une animation de transition subtile sur les liens du footer
+- [x] Tester l'animation sur desktop et mobile
+
+## Phase 38 - Page Politique de Confidentialité
+- [x] Créer une page Privacy.tsx
+- [x] Ajouter un lien vers la politique de confidentialité dans le footer
+- [x] Ajouter la route dans App.tsx
+- [x] Tester la page et le lien

@@ -276,14 +276,14 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="flex-1 px-6 py-4 rounded-full text-sm font-semibold text-[#004c85] border-2 border-[#004c85] bg-white hover:bg-gray-50 transition-colors"
+                className="flex-1 px-6 py-4 rounded-md text-sm font-semibold text-[#004c85] border-2 border-[#004c85] bg-white hover:bg-gray-50 transition-colors"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 px-6 py-4 rounded-full text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-6 py-4 rounded-md text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? 'Traitement...' : 'Réserver le rendez-vous'}
               </button>

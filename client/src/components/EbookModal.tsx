@@ -77,7 +77,7 @@ export function EbookModal({ isOpen, onClose, onSubmit, isLoading = false, isSub
                 <Button
                   type="submit"
                   disabled={isLoading || !email.trim()}
-                  className="flex-1 bg-[#379a00] hover:bg-[#5ac900] text-white font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
+                  className="flex-1 bg-[#379a00] hover:bg-[#5ac900] text-white font-semibold py-2.5 rounded-md transition disabled:opacity-50"
                 >
                   {isLoading ? 'Envoi en cours...' : 'Recevoir l\'ebook'}
                 </Button>
@@ -85,7 +85,7 @@ export function EbookModal({ isOpen, onClose, onSubmit, isLoading = false, isSub
                   type="button"
                   onClick={onClose}
                   disabled={isLoading}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2.5 rounded-lg transition disabled:opacity-50"
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2.5 rounded-md transition disabled:opacity-50"
                 >
                   Fermer
                 </Button>

@@ -54,18 +54,18 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
             <h4 className="font-semibold mb-4 text-sm md:text-base">Contact</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>
-                <button onClick={onContactClick} className="hover:text-white cursor-pointer transition">
+                <button onClick={onContactClick} className="hover:text-white cursor-pointer transition duration-300 hover:translate-x-1">
                   Envoyer un message
                 </button>
               </li>
               <li>
-                <button onClick={onAppointmentClick} className="hover:text-white cursor-pointer transition">
+                <button onClick={onAppointmentClick} className="hover:text-white cursor-pointer transition duration-300 hover:translate-x-1">
                   Prendre rendez-vous
                 </button>
               </li>
               <li>
                 Tél:{" "}
-                <a href="tel:+33749028341" className="hover:text-white transition">
+                <a href="tel:+33749028341" className="hover:text-white transition duration-300 hover:translate-x-1">
                   +33 7 49 02 83 41
                 </a>
               </li>
@@ -97,17 +97,17 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
             <h4 className="font-semibold mb-4 text-sm md:text-base">Navigation</h4>
             <ul className="space-y-2 text-blue-100 text-sm">
               <li>
-                <a href="/#services" className="hover:text-white transition">
+                <a href="/#services" className="hover:text-white transition duration-300 hover:translate-x-1">
                   Services
                 </a>
               </li>
               <li>
-                <a href="/#masterclass" className="hover:text-white transition">
+                <a href="/#masterclass" className="hover:text-white transition duration-300 hover:translate-x-1">
                   Masterclass
                 </a>
               </li>
               <li>
-                <a href="/#faq" className="hover:text-white transition">
+                <a href="/#faq" className="hover:text-white transition duration-300 hover:translate-x-1">
                   FAQ
                 </a>
               </li>
@@ -121,8 +121,13 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
         </div>
 
         {/* Divider */}
-        <div className="border-t border-blue-400 pt-6 md:pt-8 text-center text-blue-100 text-xs md:text-sm">
+        <div className="border-t border-blue-400 pt-6 md:pt-8 text-center text-blue-100 text-xs md:text-sm space-y-2">
           <p>&copy; 2025 High Level Business. Tous droits réservés.</p>
+          <p>
+            <a href="/privacy" className="hover:text-white transition duration-300 hover:underline">
+              Politique de Confidentialité
+            </a>
+          </p>
         </div>
       </div>
     </footer>
