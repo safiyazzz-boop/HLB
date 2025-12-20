@@ -1,4 +1,4 @@
-// Imports supprimés : réseaux sociaux et newsletter
+import { Linkedin, Instagram } from "lucide-react";
 
 /**
  * FOOTER FINAL - VERSION FIXE
@@ -66,6 +66,26 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                 Tél:{" "}
                 <a href="tel:+33749028341" className="hover:text-white transition">
                   +33 7 49 02 83 41
+                </a>
+              </li>
+              <li className="pt-3 flex gap-4 justify-center">
+                <a
+                  href="https://www.linkedin.com/in/samantha-pierre-leandre/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-100 hover:text-[#00c4ea] transition"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-5 h-5" />
+                </a>
+                <a
+                  href="https://www.instagram.com/highlevel.business"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-100 hover:text-[#00c4ea] transition"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-5 h-5" />
                 </a>
               </li>
             </ul>

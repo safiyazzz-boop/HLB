@@ -251,3 +251,7 @@
 - [x] Supprimer la section Newsletter du footer
 - [x] Centrer les sections Contact et Navigation
 - [x] Tester le footer simplifié
+
+## Phase 28 - Rajout des Réseaux Sociaux Centrés
+- [x] Rajouter les réseaux sociaux (LinkedIn, Instagram) centrés dans la section Contact
+- [x] Tester l'affichage des réseaux sociaux sur mobile et desktop
