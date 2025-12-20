@@ -270,3 +270,7 @@
 - [x] Modifier Contact et Navigation pour être à gauche sur desktop (md:text-left)
 - [x] Conserver le footer desktop inchangé
 - [x] Tester le rendu sur mobile et desktop
+
+## Phase 33 - Saut de Ligne Newsletter
+- [x] Ajouter un saut de ligne après "actualités" dans le texte de la newsletter
+- [x] Tester le rendu sur mobile et desktop

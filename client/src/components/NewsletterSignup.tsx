@@ -74,7 +74,7 @@ export function NewsletterSignup() {
       </div>
       
       <p className="text-blue-100 text-sm">
-        Recevez nos conseils et actualités directement dans votre boîte mail
+        Recevez nos conseils et actualités<br />directement dans votre boîte mail
       </p>
 
       <form onSubmit={handleSubscribe} className="space-y-2">
