@@ -258,3 +258,9 @@
 - [x] Rajouter la newsletter centrée sur mobile
 - [x] Conserver le footer desktop inchangé
 - [x] Tester le rendu sur mobile et desktop
+
+## Phase 31 - Centrage du Texte Newsletter sur Mobile
+- [x] Centrer le texte "Newsletter Recevez nos conseils..." sur mobile
+- [x] Masquer l'icône Mail sur mobile
+- [x] Conserver l'alignement à gauche sur desktop
+- [x] Tester le rendu sur mobile et desktop

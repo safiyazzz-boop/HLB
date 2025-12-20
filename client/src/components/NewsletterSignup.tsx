@@ -67,9 +67,9 @@ export function NewsletterSignup() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 mb-3">
-        <Mail className="w-5 h-5 text-blue-100" />
+    <div className="space-y-3 text-center md:text-left">
+      <div className="flex items-center gap-2 mb-3 md:flex-row flex-col">
+        <Mail className="w-5 h-5 text-blue-100 md:block hidden" />
         <h4 className="font-semibold text-sm md:text-base">Newsletter</h4>
       </div>
       
