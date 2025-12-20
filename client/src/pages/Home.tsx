@@ -144,7 +144,7 @@ export default function Home() {
           </div>
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center gap-3">
-            <a href="https://wa.me/33749028341" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
+            <button onClick={() => setShowContactModal(true)} className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm cursor-pointer">+33 7 49 02 83 41</button>
             <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="text-gray-700 text-2xl">☰</button>
           </div>
           {/* Desktop menu */}
@@ -154,7 +154,7 @@ export default function Home() {
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
             <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
             <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
-            <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
+            <button onClick={() => setShowContactModal(true)} className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base cursor-pointer">+33 7 49 02 83 41</button>
           </div>
         </div>
         {showMobileMenu && (
@@ -631,14 +631,14 @@ export default function Home() {
                     <div className="flex gap-3 pt-2">
                       <Button
                         type="submit"
-                        className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white font-semibold py-3 rounded-xl"
+                        className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white font-semibold py-3 rounded-lg"
                       >
                         Envoyer
                       </Button>
                       <Button
                         type="button"
                         onClick={() => setShowContactModal(false)}
-                        className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-xl"
+                        className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg"
                       >
                         Fermer
                       </Button>

@@ -310,3 +310,10 @@
 - [x] Intégrer le breadcrumb sur les pages de remerciement (ebook, masterclass, rendez-vous)
 - [x] Tester le breadcrumb sur toutes les pages
 - [ ] Sauvegarder le checkpoint
+
+## Phase 40 - Correction des Bugs
+- [x] Déboguer et corriger le flux ebook (email ne fonctionne plus)
+- [x] Corriger l'erreur WhatsApp wa.me n'autorise pas la connexion
+- [x] Réduire les arrondis des boutons du modal Contact
+- [x] Tester tous les correctifs
+- [ ] Sauvegarder le checkpoint

@@ -25,7 +25,7 @@ export default function Privacy() {
             <a href="/#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
             <a href="/#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
             <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
-            <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
+            <button onClick={() => setShowContactModal(true)} className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base cursor-pointer">+33 7 49 02 83 41</button>
           </div>
           
           {/* Mobile Menu Button */}
@@ -45,7 +45,7 @@ export default function Privacy() {
             <a href="/#about" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">À propos</a>
             <a href="/#faq" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">FAQ</a>
             <button onClick={() => { setShowContactModal(true); setShowMobileMenu(false); }} className="block w-full text-left text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer">Contact</button>
-            <a href="https://wa.me/33749028341" className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">+33 7 49 02 83 41</a>
+            <button onClick={() => { setShowContactModal(true); setShowMobileMenu(false); }} className="block w-full text-left text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer">+33 7 49 02 83 41</button>
           </div>
         )}
       </nav>

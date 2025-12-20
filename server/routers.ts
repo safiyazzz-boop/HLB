@@ -528,8 +528,9 @@ export const appRouter = router({
         sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
         try {
-          const baseUrl = "https://highlevel.business";
-          const ebookDownloadLink = `${baseUrl}/ebooks/Ebook-entreprise-individuelle-SASU.pdf`;
+          // Get the actual domain from request or use a fallback
+          const baseUrl = process.env.VITE_APP_TITLE || "https://highlevel.business";
+          const ebookDownloadLink = `/ebooks/Ebook-entreprise-individuelle-SASU.pdf`;
 
           // Email 1: Notification to owner
           const ownerEmailHtml = `
@@ -557,7 +558,7 @@ export const appRouter = router({
               <body style="font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px;">
                 <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 8px;">
                   <div style="text-align: center; margin-bottom: 30px;">
-                    <img src="${baseUrl}/logo-long.png" alt="High Level Business" style="height: 60px;" />
+                    <img src="/logo-long.png" alt="High Level Business" style="height: 60px;" />
                   </div>
                   
                   <h2 style="color: #004c85; text-align: center; margin-bottom: 20px; font-size: 24px;">Merci pour votre interet !</h2>
@@ -577,7 +578,7 @@ export const appRouter = router({
                   </p>
                   
                   <p style="color: #999; font-size: 12px; margin-top: 30px; text-align: center;">
-                    High Level Business | ${baseUrl}<br/>
+                    High Level Business<br/>
                     Tel : +33 7 49 02 83 41
                   </p>
                 </div>
