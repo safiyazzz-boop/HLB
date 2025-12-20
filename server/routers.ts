@@ -447,11 +447,12 @@ export const appRouter = router({
             await updateNewsletterSubscription(subscription.id, { trackingId });
           }
 
-          const baseUrl = process.env.VITE_APP_ID ? `https://${process.env.VITE_APP_ID}.manus.space` : 'https://highlevel.business';
-          const trackingPixelUrl = `${baseUrl}/api/trpc/email.trackNewsletterOpen?input=${encodeURIComponent(JSON.stringify({ trackingId }))}`;
+          // Create tracking pixel URL (optional, can be removed if not needed)
+          const trackingPixelUrl = '';
 
+          // Send notification to owner
           await sgMail.send({
-            to: ["direction@highlevel.business", "safiyazzz@gmail.com"],
+            to: "direction@highlevel.business",
             from: "noreply@highlevel.business",
             subject: "Nouvelle inscription newsletter",
             html: `<p>Un nouveau visiteur s'est inscrit a la newsletter:</p><p><strong>${input.email}</strong></p>`,
@@ -502,8 +503,9 @@ export const appRouter = router({
 </body>
 </html>`;
 
+          // Send welcome email to subscriber
           await sgMail.send({
-            to: [input.email, "safiyazzz@gmail.com"],
+            to: input.email,
             from: "noreply@highlevel.business",
             subject: "Bienvenue dans notre newsletter",
             html: newsletterHtml,
