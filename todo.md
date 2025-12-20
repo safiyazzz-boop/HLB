@@ -245,3 +245,10 @@
 ## Phase 26 - Centrage du Footer Mobile
 - [x] Centrer tout le contenu du footer sur la version mobile (Contact, Navigation, Newsletter)
 - [x] Tester sur mobile et desktop
+
+## Phase 29 - Footer Mobile Optimisé (Réseaux Sociaux et Newsletter masqués)
+- [x] Restaurer le footer à l'état avant les modifications
+- [x] Masquer les réseaux sociaux sur mobile uniquement (md:flex hidden)
+- [x] Masquer la newsletter sur mobile uniquement (hidden md:block)
+- [x] Conserver le footer desktop inchangé
+- [x] Vérifier le rendu sur mobile et desktop
