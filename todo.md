@@ -245,3 +245,9 @@
 ## Phase 26 - Centrage du Footer Mobile
 - [x] Centrer tout le contenu du footer sur la version mobile (Contact, Navigation, Newsletter)
 - [x] Tester sur mobile et desktop
+
+## Phase 27 - Simplification du Footer
+- [x] Supprimer les réseaux sociaux (LinkedIn, Instagram) du footer
+- [x] Supprimer la section Newsletter du footer
+- [x] Centrer les sections Contact et Navigation
+- [x] Tester le footer simplifié
