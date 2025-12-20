@@ -274,3 +274,7 @@
 ## Phase 33 - Saut de Ligne Newsletter
 - [x] Ajouter un saut de ligne après "actualités" dans le texte de la newsletter
 - [x] Tester le rendu sur mobile et desktop
+
+## Phase 34 - Changement Menu "Services" en "Approche"
+- [x] Remplacer "Services" par "Approche" dans le menu de navigation
+- [x] Tester le rendu sur desktop et mobile
