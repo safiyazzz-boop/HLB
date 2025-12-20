@@ -278,3 +278,10 @@
 ## Phase 34 - Changement Menu "Services" en "Approche"
 - [x] Remplacer "Services" par "Approche" dans le menu de navigation
 - [x] Tester le rendu sur desktop et mobile
+
+## Phase 35 - Menu Hamburger Mobile Fonctionnel
+- [x] Ajouter l'état showMobileMenu pour gérer l'affichage du menu
+- [x] Rendre le bouton hamburger cliquable avec onClick
+- [x] Ajouter le menu déroulant mobile avec tous les liens
+- [x] Fermer le menu au clic sur un lien
+- [x] Tester le menu hamburger sur mobile

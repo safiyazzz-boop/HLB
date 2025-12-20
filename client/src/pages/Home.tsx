@@ -27,6 +27,7 @@ export default function Home() {
   const [ebookEmail, setEbookEmail] = useState("");
   const [ebookSubmitted, setEbookSubmitted] = useState(false);
   const [expandedEbook, setExpandedEbook] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
 
@@ -143,7 +144,7 @@ export default function Home() {
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center gap-3">
             <a href="https://wa.me/33749028341" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
-            <button className="text-gray-700 text-2xl">☰</button>
+            <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="text-gray-700 text-2xl">☰</button>
           </div>
           {/* Desktop menu */}
           <div className="hidden md:flex gap-8 items-center">
@@ -155,6 +156,17 @@ export default function Home() {
             <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
+        {showMobileMenu && (
+          <div className="md:hidden bg-white border-t border-gray-200 py-4 px-4">
+            <div className="flex flex-col gap-4">
+              <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>Approche</a>
+              <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>Masterclass</a>
+              <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>A propos</a>
+              <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>FAQ</a>
+              <button onClick={() => { setShowContactModal(true); setShowMobileMenu(false); }} className="text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer text-left">Contact</button>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
