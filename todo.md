@@ -252,3 +252,9 @@
 - [x] Masquer la newsletter sur mobile uniquement (hidden md:block)
 - [x] Conserver le footer desktop inchangé
 - [x] Vérifier le rendu sur mobile et desktop
+
+## Phase 30 - Footer Mobile avec Réseaux Sociaux et Newsletter Centrés
+- [x] Rajouter les réseaux sociaux centrés sur mobile (justify-center)
+- [x] Rajouter la newsletter centrée sur mobile
+- [x] Conserver le footer desktop inchangé
+- [x] Tester le rendu sur mobile et desktop

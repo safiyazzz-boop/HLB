@@ -69,7 +69,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                   +33 7 49 02 83 41
                 </a>
               </li>
-              <li className="pt-3 flex gap-4 md:flex hidden justify-center">
+              <li className="pt-3 flex gap-4 justify-center">
                 <a
                   href="https://www.linkedin.com/in/samantha-pierre-leandre/"
                   target="_blank"
@@ -114,8 +114,8 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
             </ul>
           </div>
 
-          {/* Newsletter Section - Desktop only */}
-          <div className="w-full md:w-auto hidden md:block">
+          {/* Newsletter Section */}
+          <div className="w-full md:w-auto">
             <NewsletterSignup />
           </div>
         </div>
