@@ -264,3 +264,9 @@
 - [x] Masquer l'icône Mail sur mobile
 - [x] Conserver l'alignement à gauche sur desktop
 - [x] Tester le rendu sur mobile et desktop
+
+## Phase 32 - Alignement Contact et Navigation Desktop
+- [x] Modifier Contact et Navigation pour être centrés sur mobile (text-center)
+- [x] Modifier Contact et Navigation pour être à gauche sur desktop (md:text-left)
+- [x] Conserver le footer desktop inchangé
+- [x] Tester le rendu sur mobile et desktop
