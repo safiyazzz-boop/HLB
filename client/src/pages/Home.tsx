@@ -62,6 +62,26 @@ export default function Home() {
 
   const contactMutation = trpc.email.sendContact.useMutation();
   const ebookMutation = trpc.email.sendEbook.useMutation();
+  const appointmentMutation = trpc.appointment.createCheckout.useMutation();
+
+  const handleAppointmentSubmit = async (formData: any) => {
+    try {
+      showToast("Redirection vers le paiement...", "loading");
+      const result = await appointmentMutation.mutateAsync({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        amount: 3900,
+      });
+      if (result.url) {
+        window.location.href = result.url;
+      }
+    } catch (error) {
+      console.error("Appointment error:", error);
+      showToast("Erreur lors de la creation du rendez-vous", "error");
+    }
+  };
 
   const handleEbookSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -526,7 +546,11 @@ export default function Home() {
       <Footer onContactClick={() => setShowContactModal(true)} onAppointmentClick={() => setShowAppointmentPaymentModal(true)} />
 
       {/* Modals */}
-      <AppointmentPaymentModal open={showAppointmentPaymentModal} onOpenChange={setShowAppointmentPaymentModal} />
+      <AppointmentPaymentModal 
+        open={showAppointmentPaymentModal} 
+        onOpenChange={setShowAppointmentPaymentModal}
+        onSubmit={handleAppointmentSubmit}
+      />
       {selectedMasterclass?.id == 1 && (
         <MasterclassModal1
           open={showPaymentModal}
