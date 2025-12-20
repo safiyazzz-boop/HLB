@@ -11,6 +11,7 @@ import { EbookModal } from "@/components/EbookModal";
 import { trpc } from "@/lib/trpc";
 import Footer from "@/components/Footer";
 import { useToast } from "@/contexts/ToastContext";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -168,6 +169,9 @@ export default function Home() {
           </div>
         )}
       </nav>
+
+      {/* Breadcrumb */}
+      <Breadcrumb items={[]} />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">

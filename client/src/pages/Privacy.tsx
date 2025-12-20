@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import { useState } from "react";
 import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
 import { Menu, X } from "lucide-react";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export default function Privacy() {
   const [showAppointmentPaymentModal, setShowAppointmentPaymentModal] = useState(false);
@@ -48,6 +49,9 @@ export default function Privacy() {
           </div>
         )}
       </nav>
+
+      {/* Breadcrumb */}
+      <Breadcrumb items={[{ label: "Politique de Confidentialité" }]} />
 
       {/* Main Content */}
       <div className="bg-white py-12 md:py-16">

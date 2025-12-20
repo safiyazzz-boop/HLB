@@ -302,3 +302,11 @@
 - [x] Ajouter un lien vers la politique de confidentialité dans le footer
 - [x] Ajouter la route dans App.tsx
 - [x] Tester la page et le lien
+
+## Phase 39 - Fil d'Ariane (Breadcrumb)
+- [x] Créer le composant Breadcrumb réutilisable
+- [x] Intégrer le breadcrumb sur la page Home
+- [x] Intégrer le breadcrumb sur la page Privacy
+- [x] Intégrer le breadcrumb sur les pages de remerciement (ebook, masterclass, rendez-vous)
+- [x] Tester le breadcrumb sur toutes les pages
+- [ ] Sauvegarder le checkpoint
