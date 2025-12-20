@@ -1,10 +1,12 @@
 import Footer from "@/components/Footer";
 import { useState } from "react";
 import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
+import { Menu, X } from "lucide-react";
 
 export default function Privacy() {
   const [showAppointmentPaymentModal, setShowAppointmentPaymentModal] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   return (
     <div className="min-h-screen bg-white">
@@ -24,7 +26,27 @@ export default function Privacy() {
             <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
             <a href="https://wa.me/33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
+          
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setShowMobileMenu(!showMobileMenu)}
+            className="md:hidden p-2 text-gray-700 hover:text-[#00c4ea] transition"
+          >
+            {showMobileMenu ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
+        
+        {/* Mobile Menu */}
+        {showMobileMenu && (
+          <div className="md:hidden bg-white border-t border-gray-200 py-4 px-4 space-y-3">
+            <a href="/#services" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">Approche</a>
+            <a href="/#masterclass" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">Masterclass</a>
+            <a href="/#about" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">À propos</a>
+            <a href="/#faq" onClick={() => setShowMobileMenu(false)} className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">FAQ</a>
+            <button onClick={() => { setShowContactModal(true); setShowMobileMenu(false); }} className="block w-full text-left text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer">Contact</button>
+            <a href="https://wa.me/33749028341" className="block text-gray-700 hover:text-[#00c4ea] transition font-medium">+33 7 49 02 83 41</a>
+          </div>
+        )}
       </nav>
 
       {/* Main Content */}
