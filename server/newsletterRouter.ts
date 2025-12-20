@@ -1,6 +1,6 @@
 import { router, publicProcedure } from "./_core/trpc";
 import { z } from "zod";
-import { createNewsletterSubscription, getNewsletterSubscriptionByEmail, getAllNewsletterSubscriptions } from "./db";
+import { createNewsletterSubscription, getNewsletterSubscriptionByEmail, getAllNewsletterSubscriptions, updateNewsletterSubscription } from "./db";
 import { randomUUID } from "crypto";
 
 export const newsletterRouter = router({
@@ -16,18 +16,22 @@ export const newsletterRouter = router({
       try {
         // Vérifier si l'email est déjà inscrit
         const existing = await getNewsletterSubscriptionByEmail(email);
-        if (existing) {
-          throw new Error("Cet email est déjà inscrit à notre newsletter");
-        }
-
-        // Créer une nouvelle inscription
+        
+        // Créer une nouvelle inscription ou mettre à jour la trackingId
         const trackingId = randomUUID();
-        await createNewsletterSubscription({
-          email: email.toLowerCase(),
-          trackingId,
-        });
-
-        console.log(`[Newsletter] New subscription: ${email}`);
+        if (existing) {
+          // Email déjà inscrit, on met à jour simplement le trackingId
+          // Cela permet une réinscription sans erreur
+          await updateNewsletterSubscription(existing.id, { trackingId });
+          console.log(`[Newsletter] Email already subscribed, updating: ${email}`);
+        } else {
+          // Créer une nouvelle inscription
+          await createNewsletterSubscription({
+            email: email.toLowerCase(),
+            trackingId,
+          });
+          console.log(`[Newsletter] New subscription: ${email}`);
+        }
 
         return {
           success: true,

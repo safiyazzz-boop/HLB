@@ -40,11 +40,8 @@ export function NewsletterSignup() {
         setSubmitted(false);
       }, 5000);
     } catch (err: any) {
-      if (err.message?.includes("already")) {
-        setError("Cet email est déjà inscrit à notre newsletter");
-      } else {
-        setError("Une erreur s'est produite. Veuillez réessayer.");
-      }
+      // Afficher un message d'erreur générique
+      setError("Une erreur s'est produite. Veuillez réessayer.");
     } finally {
       setLoading(false);
     }
