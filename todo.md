@@ -317,3 +317,18 @@
 - [x] Réduire les arrondis des boutons du modal Contact
 - [x] Tester tous les correctifs
 - [ ] Sauvegarder le checkpoint
+
+## Phase 41 - Correction Newsletter
+- [x] Corriger le bug newsletter - erreur lors de l'inscription
+- [x] Corriger l'erreur "Cet email est déjà inscrit"
+- [x] Sauvegarder le checkpoint
+
+## Phase 42 - Workflow Rendez-vous Exploratoire Complet
+- [x] Supprimer les anciens boutons rendez-vous
+- [x] Recréer le modal avec champs + Calendly en iframe
+- [x] Ajouter les boutons "Prendre un rendez-vous exploratoire"
+- [x] Implémenter le flux Calendly → Paiement Stripe
+- [x] Implémenter l'email de confirmation avec lien Teams
+- [x] Ajouter le support des rendez-vous au webhook Stripe
+- [ ] Implémenter le rappel 24h avant
+- [ ] Sauvegarder le checkpoint final

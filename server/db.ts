@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, ebooks, InsertEbook, ebookDownloads, InsertEbookDownload, masterclassFeedback, InsertMasterclassFeedback, referralCodes, InsertReferralCode, referralUses, InsertReferralUse } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, ebooks, InsertEbook, ebookDownloads, InsertEbookDownload, masterclassFeedback, InsertMasterclassFeedback, referralCodes, InsertReferralCode, referralUses, InsertReferralUse, appointments, InsertAppointment } from "../drizzle/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
@@ -596,4 +596,61 @@ export async function getReferralStats(email: string): Promise<any> {
     console.error("[Database] Failed to get referral stats:", error);
     return null;
   }
+}
+
+export async function createAppointment(data: InsertAppointment) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const result = await db.insert(appointments).values(data);
+  return result;
+}
+
+export async function getAppointmentByStripeSessionId(sessionId: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+  const result = await db.select().from(appointments).where(eq(appointments.stripeSessionId, sessionId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateAppointmentStatus(id: number, status: string, paidAt?: Date) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  const updateData: any = { status };
+  if (paidAt) {
+    updateData.paidAt = paidAt;
+  }
+  await db.update(appointments).set(updateData).where(eq(appointments.id, id));
+}
+
+export async function updateAppointmentTeamsLink(id: number, teamsLink: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  await db.update(appointments).set({ teamsLink, teamsLinkSent: 1 }).where(eq(appointments.id, id));
+}
+
+export async function getAppointmentsNeedingReminder() {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowStart = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 0, 0, 0);
+  const tomorrowEnd = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 23, 59, 59);
+  
+  const result = await db.select().from(appointments)
+    .where(and(
+      eq(appointments.status, 'paid'),
+      eq(appointments.reminderSent, 0),
+      lt(appointments.scheduledAt, tomorrowEnd)
+    ));
+  return result;
 }

@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
+import { AppointmentModal } from "@/components/AppointmentModal";
 import { MasterclassModal1 } from "@/components/MasterclassModal1";
 import { MasterclassModal2 } from "@/components/MasterclassModal2";
 import { MasterclassModal3 } from "@/components/MasterclassModal3";
@@ -15,7 +15,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [showAppointmentPaymentModal, setShowAppointmentPaymentModal] = useState(false);
+  const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
@@ -73,6 +73,7 @@ export default function Home() {
         email: formData.email,
         phone: formData.phone,
         amount: 3900,
+        calendlySlot: formData.calendlySlot,
       });
       if (result.url) {
         window.location.href = result.url;
@@ -208,17 +209,18 @@ export default function Home() {
               </p>
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
                 <Button
-                  onClick={() => document.getElementById("masterclass")?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => setShowPaymentModal(true)}
                   className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
-                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
+                  Decouvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </Button>
                 <Button
-                  onClick={() => setShowAppointmentPaymentModal(true)}
+                  onClick={() => setShowAppointmentModal(true)}
                   className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
-                  Prendre rendez-vous
+                  Prendre un rendez-vous exploratoire
                 </Button>
+
               </div>
             </div>
           </div>
@@ -288,10 +290,10 @@ export default function Home() {
                 </div>
               </div>
               <Button
-                onClick={() => setShowAppointmentPaymentModal(true)}
+                onClick={() => setShowAppointmentModal(true)}
                 className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8 w-full md:w-auto"
               >
-                Prendre rendez-vous
+                Prendre un rendez-vous exploratoire
               </Button>
             </div>
             <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-6 md:p-8 text-white h-fit md:col-span-1">
@@ -357,13 +359,12 @@ export default function Home() {
             </div>
           </div>
           
-          {/* CTA Button */}
-          <div className="flex justify-center">
+          <div className="flex justify-center mt-12">
             <Button
-              onClick={() => setShowAppointmentPaymentModal(true)}
-              className="bg-[#004c85] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold text-lg"
+              onClick={() => setShowAppointmentModal(true)}
+              className="bg-[#0087b2] hover:bg-[#006a8a] text-white px-8 py-3 rounded-lg font-semibold text-lg"
             >
-              Prendre rendez-vous exploratoire
+              Prendre un rendez-vous exploratoire
             </Button>
           </div>
         </div>
@@ -521,12 +522,7 @@ export default function Home() {
             <p>Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.</p>
             <p>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.</p>
           </div>
-          <Button
-            onClick={() => setShowAppointmentPaymentModal(true)}
-            className="bg-white text-[#004c85] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-lg w-full md:w-auto"
-          >
-            Prendre rendez-vous maintenant
-          </Button>
+
         </div>
       </section>
 
@@ -543,13 +539,14 @@ export default function Home() {
         </div>
       </section>
 
-      <Footer onContactClick={() => setShowContactModal(true)} onAppointmentClick={() => setShowAppointmentPaymentModal(true)} />
+      <Footer onContactClick={() => setShowContactModal(true)} onAppointmentClick={() => setShowAppointmentModal(true)} />
 
       {/* Modals */}
-      <AppointmentPaymentModal 
-        open={showAppointmentPaymentModal} 
-        onOpenChange={setShowAppointmentPaymentModal}
+      <AppointmentModal 
+        open={showAppointmentModal} 
+        onOpenChange={setShowAppointmentModal}
         onSubmit={handleAppointmentSubmit}
+        isLoading={appointmentMutation.isPending}
       />
       {selectedMasterclass?.id == 1 && (
         <MasterclassModal1
