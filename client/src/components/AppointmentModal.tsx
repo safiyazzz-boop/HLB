@@ -58,8 +58,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     const handleCalendlyEvent = (e: any) => {
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
         if (e.data.event === 'calendly.event_scheduled') {
+          // Store the selected slot but don't auto-advance to payment
+          // User must click "Confirmer" button
           setSelectedSlot(e.data.payload.event.uri);
-          setStep('payment');
         }
       }
     };
@@ -198,10 +199,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             <div className="p-8 space-y-4">
               <p className="text-gray-700 mb-4">Sélectionnez un créneau disponible :</p>
               
-              {/* Calendly iframe */}
+              {/* Calendly iframe with pre-filled data */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
-                  src="https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=manus.space"
+                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=manus.space&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`}
                   width="100%"
                   height="100%"
                   frameBorder="0"
@@ -216,8 +217,19 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 >
                   Retour
                 </Button>
+                <Button
+                  onClick={() => {
+                    if (selectedSlot) {
+                      setStep('payment');
+                    }
+                  }}
+                  disabled={!selectedSlot}
+                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
+                >
+                  Confirmer
+                </Button>
               </div>
-              <p className="text-sm text-gray-600 text-center pt-2">Après avoir sélectionné un créneau, cliquez sur "Confirmer" dans Calendly pour continuer au paiement.</p>
+              <p className="text-sm text-gray-600 text-center pt-2">Sélectionnez un créneau, puis cliquez sur "Confirmer" pour continuer au paiement.</p>
             </div>
           )}
 
@@ -225,7 +237,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             <div className="p-8 space-y-4">
               <div className="bg-blue-50 rounded-lg p-4">
                 <p className="text-sm text-gray-700 mb-2">
-                  <strong>Créneau sélectionné :</strong> {selectedSlot}
+                  <strong>Créneau sélectionné :</strong> {selectedSlot ? 'Confirmé' : 'Aucun créneau sélectionné'}
                 </p>
               </div>
 
@@ -248,15 +260,18 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
               <div className="flex gap-3">
                 <Button
-                  onClick={() => setStep('calendly')}
+                  onClick={() => {
+                    setStep('calendly');
+                    setSelectedSlot(null);
+                  }}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
                   Retour
                 </Button>
                 <Button
                   onClick={handlePaymentSubmit}
-                  disabled={isLoading}
-                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md"
+                  disabled={isLoading || !selectedSlot}
+                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
                 >
                   {isLoading ? 'Paiement en cours...' : 'Procéder au paiement'}
                 </Button>

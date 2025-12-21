@@ -332,3 +332,10 @@
 - [x] Ajouter le support des rendez-vous au webhook Stripe
 - [ ] Implémenter le rappel 24h avant
 - [ ] Sauvegarder le checkpoint final
+
+## Phase 43 - Correction Workflow Rendez-vous (Pré-remplissage + Bouton Confirmer)
+- [x] Pré-remplir les champs Calendly (name et email) avec les données du formulaire
+- [x] Ajouter le bouton "Confirmer" après sélection du créneau
+- [x] Corriger le workflow : formulaire → Calendly pré-rempli → sélection créneau → Confirmer → paiement
+- [x] Tester le workflow complet
+- [ ] Sauvegarder le checkpoint
