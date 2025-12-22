@@ -212,10 +212,18 @@ export default function Home() {
               </p>
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
                 <Button
-                  onClick={() => setShowPaymentModal(true)}
+                  onClick={() => {
+                    const element = document.getElementById('masterclass');
+                    if (element) {
+                      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      setTimeout(() => {
+                        window.scrollBy(0, -80);
+                      }, 500);
+                    }
+                  }}
                   className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
-                  Decouvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
+                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </Button>
                 <Button
                   onClick={() => setShowAppointmentModal(true)}
