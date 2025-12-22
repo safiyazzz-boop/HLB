@@ -67,12 +67,15 @@ export default function Home() {
   const handleAppointmentSubmit = async (formData: any) => {
     try {
       showToast("Redirection vers le paiement...", "loading");
+      // Calculate amount with VAT: 49€ HT + 8.5% VAT = 53.17€ TTC
+      // Stripe expects amount in cents
+      const amountTTC = Math.round(49 * 1.085 * 100); // 5317 cents = 53.17€
       const result = await appointmentMutation.mutateAsync({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
         phone: formData.phone,
-        amount: 3900,
+        amount: amountTTC,
         calendlySlot: formData.calendlySlot,
       });
       if (result.url) {
@@ -147,7 +150,7 @@ export default function Home() {
     },
     {
       question: "Comment fonctionne le paiement des masterclass ?",
-      answer: "Les masterclass coûtent 49€ HT chacune. Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
+      answer: "Les masterclass coûtent 49€ HT chacune (53.17€ TTC avec TVA). Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
     },
     {
       question: "Puis-je assister à plusieurs masterclass ?",

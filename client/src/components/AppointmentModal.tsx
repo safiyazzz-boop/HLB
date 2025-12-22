@@ -57,10 +57,23 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   React.useEffect(() => {
     const handleCalendlyEvent = (e: any) => {
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
+        // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
-          // Store the selected slot but don't auto-advance to payment
-          // User must click "Confirmer" button
-          setSelectedSlot(e.data.payload.event.uri);
+          // Store the selected slot
+          const eventData = e.data.payload?.event;
+          if (eventData) {
+            setSelectedSlot(JSON.stringify({
+              uri: eventData.uri,
+              startTime: eventData.start_time,
+              endTime: eventData.end_time,
+              name: eventData.name
+            }));
+            console.log('Calendly event scheduled:', eventData);
+          }
+        }
+        // Also detect page_view to know when Calendly is ready
+        else if (e.data.event === 'calendly.page_view') {
+          console.log('Calendly page view:', e.data.payload);
         }
       }
     };
@@ -224,12 +237,20 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     }
                   }}
                   disabled={!selectedSlot}
-                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
+                  className={`flex-1 font-semibold py-2 rounded-md text-white transition-colors ${
+                    selectedSlot
+                      ? 'bg-[#0087b2] hover:bg-[#006a8a]'
+                      : 'bg-gray-300 cursor-not-allowed'
+                  }`}
                 >
-                  Confirmer
+                  Confirmer et payer
                 </Button>
               </div>
-              <p className="text-sm text-gray-600 text-center pt-2">Sélectionnez un créneau, puis cliquez sur "Confirmer" pour continuer au paiement.</p>
+              <p className="text-sm text-gray-600 text-center pt-2">
+                {selectedSlot 
+                  ? '✓ Créneau sélectionné. Cliquez sur "Confirmer et payer" pour continuer au paiement.'
+                  : 'Sélectionnez un créneau dans le calendrier ci-dessus, puis cliquez sur "Confirmer et payer".'}
+              </p>
             </div>
           )}
 
@@ -264,6 +285,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     setStep('calendly');
                     setSelectedSlot(null);
                   }}
+                  disabled={isLoading}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
                   Retour
@@ -273,7 +295,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   disabled={isLoading || !selectedSlot}
                   className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
                 >
-                  {isLoading ? 'Paiement en cours...' : 'Procéder au paiement'}
+                  {isLoading ? 'Paiement en cours...' : 'Confirmer et payer'}
                 </Button>
               </div>
             </div>

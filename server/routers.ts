@@ -5,7 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2, createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads, createMasterclassFeedback, getMasterclassFeedback, getMasterclassFeedbackStats, createAppointment, getAppointmentByStripeSessionId, updateAppointmentStatus, updateAppointmentTeamsLink } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
-import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./_core/calendly";
+import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri, cancelCalendlyEvent } from "./_core/calendly";
 import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
