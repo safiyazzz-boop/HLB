@@ -45,12 +45,14 @@ async function startServer() {
   app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), async (req, res) => {
     try {
       const signature = req.headers["stripe-signature"] as string;
-      const body = req.body as Buffer;
-      await handleStripeWebhook(body.toString(), signature);
+      const body = req.body;
+      const bodyString = typeof body === "string" ? body : Buffer.isBuffer(body) ? body.toString("utf-8") : JSON.stringify(body);
+      await handleStripeWebhook(bodyString, signature);
       res.json({ received: true });
     } catch (error) {
-      console.error("Webhook error:", error);
-      res.status(400).json({ error: "Webhook processing failed" });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error("Webhook error:", errorMessage, error);
+      res.status(400).json({ error: errorMessage });
     }
   });
   // tRPC API

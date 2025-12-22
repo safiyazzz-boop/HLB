@@ -217,7 +217,7 @@ export const appRouter = router({
             },
           ],
           mode: "payment",
-          success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+          success_url: `${baseUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${baseUrl}/cancel`,
           customer_email: input.email,
           metadata: {

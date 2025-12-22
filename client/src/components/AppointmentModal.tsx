@@ -223,12 +223,20 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 />
               </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md"
-              >
-                Continuer vers le calendrier
-              </Button>
+              <div className="flex gap-3">
+                <Button
+                  onClick={handleCancel}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
+                >
+                  Annuler
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md"
+                >
+                  Continuer vers le calendrier
+                </Button>
+              </div>
             </form>
           )}
 
@@ -239,7 +247,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               {/* Calendly iframe with pre-filled data */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
-                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}&hide_event_type_details=1&hide_gdpr_block=1`}
+                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}&hide_event_type_details=1&hide_gdpr_block=1`}
                   width="100%"
                   height="100%"
                   frameBorder="0"
