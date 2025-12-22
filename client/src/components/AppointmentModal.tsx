@@ -215,7 +215,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               {/* Calendly iframe with pre-filled data */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
-                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=manus.space&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`}
+                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`}
                   width="100%"
                   height="100%"
                   frameBorder="0"
@@ -223,6 +223,23 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 />
               </div>
 
+              <div className="flex gap-3 pt-4">
+                <Button
+                  onClick={() => setStep('form')}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
+                >
+                  Retour
+                </Button>
+                <Button
+                  onClick={() => {
+                    // Allow manual confirmation if slot appears to be selected
+                    setSelectedSlot('confirmed');
+                  }}
+                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
+                >
+                  Confirmer la sélection
+                </Button>
+              </div>
               <div className="flex gap-3 pt-4">
                 <Button
                   onClick={() => setStep('form')}
