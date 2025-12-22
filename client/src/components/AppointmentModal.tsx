@@ -40,6 +40,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   });
   const [referralDiscount, setReferralDiscount] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [calendlyEventUri, setCalendlyEventUri] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -59,7 +60,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
         // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
-          // Store the selected slot
+          // Store the selected slot and event URI for potential cancellation
           const eventData = e.data.payload?.event;
           if (eventData) {
             setSelectedSlot(JSON.stringify({
@@ -68,6 +69,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               endTime: eventData.end_time,
               name: eventData.name
             }));
+            setCalendlyEventUri(eventData.uri);
             console.log('Calendly event scheduled:', eventData);
           }
         }
@@ -88,6 +90,28 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     }
   };
 
+  const handleCancel = async () => {
+    // If a Calendly event was created, we should ideally cancel it
+    // However, Calendly doesn't provide a direct API to cancel events from the iframe
+    // The event will remain in Calendly, but we reset the modal state
+    // Note: The user can manually cancel it from their Calendly link if needed
+    
+    // Reset state when canceling
+    setStep('form');
+    setSelectedSlot(null);
+    setCalendlyEventUri(null);
+    setFormData({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      company: '',
+      subject: '',
+    });
+    setReferralDiscount(0);
+    onOpenChange(false);
+  };
+
   if (!open) return null;
 
   const price = 49;
@@ -105,11 +129,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             Rendez-vous Exploratoire
           </h2>
           <button
-            onClick={() => {
-              onOpenChange(false);
-              setStep('form');
-              setSelectedSlot(null);
-            }}
+            onClick={handleCancel}
             className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center hover:opacity-80 transition-opacity"
             aria-label="Fermer"
           >
@@ -215,7 +235,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               {/* Calendly iframe with pre-filled data */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
-                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`}
+                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}&hide_event_type_details=1&hide_gdpr_block=1`}
                   width="100%"
                   height="100%"
                   frameBorder="0"
@@ -243,12 +263,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <Button
-                      onClick={() => setStep('form')}
-                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
-                    >
-                      Retour
-                    </Button>
                     <Button
                       onClick={() => setStep('payment')}
                       className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 rounded-md"
@@ -293,14 +307,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
               <div className="flex gap-3">
                 <Button
-                  onClick={() => {
-                    setStep('calendly');
-                    setSelectedSlot(null);
-                  }}
+                  onClick={handleCancel}
                   disabled={isLoading}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
-                  Retour
+                  Annuler
                 </Button>
                 <Button
                   onClick={handlePaymentSubmit}

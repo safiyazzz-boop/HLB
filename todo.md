@@ -333,6 +333,14 @@
 - [ ] Implémenter le rappel 24h avant
 - [ ] Sauvegarder le checkpoint final
 
+## Phase 43 - Corrections Workflow Rendez-vous
+- [x] Ajouter un bouton "Annuler" au modal de rendez-vous
+- [x] Gérer l'annulation du modal (réinitialiser l'état)
+- [x] Fermeture du modal avec le bouton X (annule la sélection)
+- [x] Tester le workflow d'annulation
+- [ ] Désactiver "Add Guests" dans les paramètres Calendly (configuration manuelle)
+- [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement
+
 ## Phase 43 - Correction Workflow Rendez-vous (Pré-remplissage + Bouton Confirmer)
 - [x] Pré-remplir les champs Calendly (name et email) avec les données du formulaire
 - [x] Ajouter le bouton "Confirmer" après sélection du créneau
