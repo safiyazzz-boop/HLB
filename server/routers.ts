@@ -18,6 +18,7 @@ import { ebookRouter } from "./ebookRouter";
 import { masterclassRouter } from "./masterclassRouter";
 import { referralRouter } from "./referralRouter";
 import { newsletterRouter } from "./newsletterRouter";
+import { paypalRouter } from "./paypalRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -35,6 +36,7 @@ export const appRouter = router({
   masterclass: masterclassRouter,
   referral: referralRouter,
   newsletter: newsletterRouter,
+  paypal: paypalRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

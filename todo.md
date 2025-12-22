@@ -361,3 +361,18 @@
 - [x] Tester le modal et le formulaire Calendly
 - [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement (future amélioration)
 - [ ] Tester le workflow complet : Calendly → Paiement → Confirmation
+
+## Phase 43 - Integration PayPal
+- [x] Configurer les variables d'environnement PayPal (PAYPAL_CLIENT_ID, PAYPAL_SECRET_KEY)
+- [x] Creer le helper PayPal (server/_core/paypal.ts) avec API calls
+- [x] Creer le routeur PayPal (server/paypalRouter.ts) avec procedures tRPC
+- [x] Ajouter les tests PayPal (server/paypal.test.ts) - 7 tests passent
+- [x] Integrer PayPal au routeur principal (server/routers.ts)
+- [x] Ajouter les options de paiement PayPal au modal Rendez-vous
+- [x] Ajouter les options de paiement PayPal au modal Masterclass
+- [x] Valider la compilation TypeScript
+- [x] Valider les tests PayPal (7/7 passent)
+- [ ] Implementer la logique de paiement PayPal cote frontend
+- [ ] Ajouter les webhooks PayPal pour confirmer les paiements
+- [ ] Tester le workflow complet avec PayPal Sandbox
+- [ ] Sauvegarder le checkpoint

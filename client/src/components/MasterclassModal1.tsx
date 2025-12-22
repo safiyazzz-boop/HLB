@@ -25,6 +25,7 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [referralDiscount, setReferralDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
 
   const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
 
@@ -253,6 +254,35 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
               </select>
             </div>
 
+            {/* Sélection du mode de paiement */}
+            <div className="mb-5 md:mb-6 p-3 md:p-4 bg-gray-50 rounded-2xl">
+              <label className="text-xs md:text-sm font-semibold text-gray-900 mb-3 block">Mode de paiement</label>
+              <div className="flex gap-3 md:gap-4">
+                <label className="flex items-center gap-2 md:gap-3 cursor-pointer flex-1">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="stripe"
+                    checked={paymentMethod === 'stripe'}
+                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-xs md:text-sm font-medium text-gray-700">Carte bancaire</span>
+                </label>
+                <label className="flex items-center gap-2 md:gap-3 cursor-pointer flex-1">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="paypal"
+                    checked={paymentMethod === 'paypal'}
+                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-xs md:text-sm font-medium text-gray-700">PayPal</span>
+                </label>
+              </div>
+            </div>
+
             {/* Boutons */}
             <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6 border-t border-gray-200">
               <button
@@ -267,7 +297,7 @@ export const MasterclassModal1: React.FC<MasterclassModal1Props> = ({
                 disabled={isLoading}
                 className="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-md text-xs md:text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? 'Redirection vers le paiement...' : 'S\'inscrire et payer'}
+                {isLoading ? 'Redirection vers le paiement...' : `S'inscrire et payer avec ${paymentMethod === 'stripe' ? 'Stripe' : 'PayPal'}`}
               </button>
             </div>
           </form>

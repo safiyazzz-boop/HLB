@@ -40,6 +40,7 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
   });
   const [referralDiscount, setReferralDiscount] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
   const eventListenerRef = useRef<((e: any) => void) | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -323,6 +324,35 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
               />
             </div>
 
+            {/* Sélection du mode de paiement */}
+            <div className="mb-6 p-4 bg-gray-50 rounded-2xl">
+              <label className="text-sm font-semibold text-gray-900 mb-3 block">Mode de paiement</label>
+              <div className="flex gap-4">
+                <label className="flex items-center gap-3 cursor-pointer flex-1">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="stripe"
+                    checked={paymentMethod === 'stripe'}
+                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-sm font-medium text-gray-700">Carte bancaire (Stripe)</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer flex-1">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="paypal"
+                    checked={paymentMethod === 'paypal'}
+                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-sm font-medium text-gray-700">PayPal</span>
+                </label>
+              </div>
+            </div>
+
             {/* Boutons */}
             <div className="flex gap-4 pt-6 border-t border-gray-200">
               <button
@@ -341,7 +371,7 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
                     : 'bg-gray-300 cursor-not-allowed'
                 }`}
               >
-                {isLoading ? 'Traitement...' : 'Confirmer et payer'}
+                {isLoading ? 'Traitement...' : `Payer avec ${paymentMethod === 'stripe' ? 'Stripe' : 'PayPal'}`}
               </button>
             </div>
           </form>
