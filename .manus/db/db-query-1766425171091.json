@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `appointments` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `firstName` varchar(100) NOT NULL,\n  `lastName` varchar(100) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `company` varchar(255),\n  `subject` text NOT NULL,\n  `calendlySlot` text,\n  `calendlyEventId` varchar(255),\n  `stripeSessionId` varchar(255) NOT NULL,\n  `stripePaymentId` varchar(255),\n  `amount` int NOT NULL,\n  `status` varchar(50) NOT NULL DEFAULT 'pending',\n  `teamsLink` text,\n  `teamsLinkSent` tinyint NOT NULL DEFAULT 0,\n  `reminderSent` tinyint NOT NULL DEFAULT 0,\n  `reminderSentAt` timestamp,\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `paidAt` timestamp,\n  `scheduledAt` timestamp,\n  CONSTRAINT `appointments_id` PRIMARY KEY(`id`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute CREATE TABLE IF NOT EXISTS `appointments` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `firstName` varchar(100) NOT NULL,\n  `lastName` varchar(100) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `company` varchar(255),\n  `subject` text NOT NULL,\n  `calendlySlot` text,\n  `calendlyEventId` varchar(255),\n  `stripeSessionId` varchar(255) NOT NULL,\n  `stripePaymentId` varchar(255),\n  `amount` int NOT NULL,\n  `status` varchar(50) NOT NULL DEFAULT 'pending',\n  `teamsLink` text,\n  `teamsLinkSent` tinyint NOT NULL DEFAULT 0,\n  `reminderSent` tinyint NOT NULL DEFAULT 0,\n  `reminderSentAt` timestamp,\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `paidAt` timestamp,\n  `scheduledAt` timestamp,\n  CONSTRAINT `appointments_id` PRIMARY KEY(`id`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 218
+}

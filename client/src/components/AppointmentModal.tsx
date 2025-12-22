@@ -62,7 +62,12 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     if (step !== 'calendly') return;
 
     const handleCalendlyEvent = (e: any) => {
+      // Check if event comes from Calendly
+      if (e.origin !== 'https://calendly.com') return;
+      
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
+        console.log('Calendly event received:', e.data.event);
+        
         // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
           // Store the event URI for potential cancellation
@@ -72,6 +77,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             setSelectedSlot('confirmed');
             console.log('Calendly event scheduled:', eventData.uri);
           }
+        }
+        // Also handle page_view as a fallback
+        else if (e.data.event === 'calendly.page_view') {
+          console.log('Calendly page view detected');
         }
       }
     };
@@ -235,6 +244,8 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   height="100%"
                   frameBorder="0"
                   title="Calendly Booking"
+                  allow="geolocation; microphone; camera"
+                  style={{ border: 'none' }}
                 />
               </div>
 
