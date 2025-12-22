@@ -90,7 +90,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
   if (!open) return null;
 
-  const price = 39;
+  const price = 49;
   const discountEuros = referralDiscount / 100;
   const priceAfterDiscount = Math.max(0, price - discountEuros);
   const tva = (priceAfterDiscount * 0.085).toFixed(2);
@@ -224,49 +224,44 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               </div>
 
               <div className="flex gap-3 pt-4">
-                <Button
-                  onClick={() => setStep('form')}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
-                >
-                  Retour
-                </Button>
-                <Button
-                  onClick={() => {
-                    // Allow manual confirmation if slot appears to be selected
-                    setSelectedSlot('confirmed');
-                  }}
-                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
-                >
-                  Confirmer la sélection
-                </Button>
-              </div>
-              <div className="flex gap-3 pt-4">
-                <Button
-                  onClick={() => setStep('form')}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
-                >
-                  Retour
-                </Button>
-                <Button
-                  onClick={() => {
-                    if (selectedSlot) {
-                      setStep('payment');
-                    }
-                  }}
-                  disabled={!selectedSlot}
-                  className={`flex-1 font-semibold py-2 rounded-md text-white transition-colors ${
-                    selectedSlot
-                      ? 'bg-[#0087b2] hover:bg-[#006a8a]'
-                      : 'bg-gray-300 cursor-not-allowed'
-                  }`}
-                >
-                  Confirmer et payer
-                </Button>
+                {!selectedSlot ? (
+                  <>
+                    <Button
+                      onClick={() => setStep('form')}
+                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
+                    >
+                      Retour
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setSelectedSlot('confirmed');
+                      }}
+                      className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
+                    >
+                      Confirmer la sélection
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      onClick={() => setStep('form')}
+                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
+                    >
+                      Retour
+                    </Button>
+                    <Button
+                      onClick={() => setStep('payment')}
+                      className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 rounded-md"
+                    >
+                      Payer
+                    </Button>
+                  </>
+                )}
               </div>
               <p className="text-sm text-gray-600 text-center pt-2">
                 {selectedSlot 
-                  ? '✓ Créneau sélectionné. Cliquez sur "Confirmer et payer" pour continuer au paiement.'
-                  : 'Sélectionnez un créneau dans le calendrier ci-dessus, puis cliquez sur "Confirmer et payer".'}
+                  ? '✓ Créneau sélectionné. Cliquez sur "Payer" pour continuer au paiement.'
+                  : 'Sélectionnez un créneau dans le calendrier ci-dessus, puis cliquez sur "Confirmer la sélection".'}
               </p>
             </div>
           )}
