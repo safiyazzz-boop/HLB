@@ -347,3 +347,17 @@
 - [x] Corriger le workflow : formulaire → Calendly pré-rempli → sélection créneau → Confirmer → paiement
 - [x] Tester le workflow complet
 - [ ] Sauvegarder le checkpoint
+
+
+## Phase 43 - Corrections Workflow Rendez-vous
+- [x] Ajouter un bouton "Annuler" au modal de rendez-vous
+- [x] Gérer l'annulation du modal (réinitialiser l'état)
+- [x] Fermeture du modal avec le bouton X (annule la sélection)
+- [x] Ajouter la procédure tRPC cancelEvent pour annuler les événements Calendly
+- [x] Implémenter le listener Calendly pour capturer l'URI de l'événement
+- [x] Tester le workflow d'annulation
+- [x] Désactiver "Add Guests" dans les paramètres Calendly (configuration manuelle)
+- [x] Corriger les erreurs TypeScript (supprimer l'appel à cancelEventMutation)
+- [x] Tester le modal et le formulaire Calendly
+- [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement (future amélioration)
+- [ ] Tester le workflow complet : Calendly → Paiement → Confirmation

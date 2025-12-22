@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import React from 'react';
-import { useToast } from '@/contexts/ToastContext';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ReferralCodeInput } from './ReferralCodeInput';
+import { trpc } from '@/lib/trpc';
 
 interface AppointmentModalProps {
   open: boolean;
@@ -42,6 +42,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [calendlyEventUri, setCalendlyEventUri] = useState<string | null>(null);
 
+  // TODO: Implement Calendly event cancellation later
+  // const cancelEventMutation = trpc.appointment.cancelEvent.useMutation();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -56,33 +59,26 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
   // Calendly event listener for slot selection
   React.useEffect(() => {
+    if (step !== 'calendly') return;
+
     const handleCalendlyEvent = (e: any) => {
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
         // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
-          // Store the selected slot and event URI for potential cancellation
+          // Store the event URI for potential cancellation
           const eventData = e.data.payload?.event;
-          if (eventData) {
-            setSelectedSlot(JSON.stringify({
-              uri: eventData.uri,
-              startTime: eventData.start_time,
-              endTime: eventData.end_time,
-              name: eventData.name
-            }));
+          if (eventData && eventData.uri) {
             setCalendlyEventUri(eventData.uri);
-            console.log('Calendly event scheduled:', eventData);
+            setSelectedSlot('confirmed');
+            console.log('Calendly event scheduled:', eventData.uri);
           }
-        }
-        // Also detect page_view to know when Calendly is ready
-        else if (e.data.event === 'calendly.page_view') {
-          console.log('Calendly page view:', e.data.payload);
         }
       }
     };
-    
+
     window.addEventListener('message', handleCalendlyEvent);
     return () => window.removeEventListener('message', handleCalendlyEvent);
-  }, []);
+  }, [step]);
 
   const handlePaymentSubmit = async () => {
     if (onSubmit && selectedSlot) {
@@ -90,11 +86,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     }
   };
 
-  const handleCancel = async () => {
-    // If a Calendly event was created, we should ideally cancel it
-    // However, Calendly doesn't provide a direct API to cancel events from the iframe
-    // The event will remain in Calendly, but we reset the modal state
-    // Note: The user can manually cancel it from their Calendly link if needed
+  const handleCancel = () => {
+    // Note: In a production environment, we would cancel the Calendly event here
+    // For now, we just reset the modal state
+    // TODO: Implement Calendly event cancellation via API
     
     // Reset state when canceling
     setStep('form');
@@ -231,7 +226,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           {step === 'calendly' && (
             <div className="p-8 space-y-4">
               <p className="text-gray-700 mb-4">Sélectionnez un créneau disponible :</p>
-              
+
               {/* Calendly iframe with pre-filled data */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
@@ -244,38 +239,24 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               </div>
 
               <div className="flex gap-3 pt-4">
-                {!selectedSlot ? (
-                  <>
-                    <Button
-                      onClick={() => setStep('form')}
-                      className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
-                    >
-                      Retour
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setSelectedSlot('confirmed');
-                      }}
-                      className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-md"
-                    >
-                      Confirmer la sélection
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setStep('payment')}
-                      className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 rounded-md"
-                    >
-                      Payer
-                    </Button>
-                  </>
-                )}
+                <Button
+                  onClick={() => setStep('form')}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
+                >
+                  Retour
+                </Button>
+                <Button
+                  onClick={() => setStep('payment')}
+                  disabled={!selectedSlot}
+                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
+                >
+                  Continuer au paiement
+                </Button>
               </div>
               <p className="text-sm text-gray-600 text-center pt-2">
-                {selectedSlot 
-                  ? '✓ Créneau sélectionné. Cliquez sur "Payer" pour continuer au paiement.'
-                  : 'Sélectionnez un créneau dans le calendrier ci-dessus, puis cliquez sur "Confirmer la sélection".'}
+                {selectedSlot
+                  ? '✓ Créneau sélectionné. Cliquez sur "Continuer au paiement".'
+                  : 'Sélectionnez un créneau dans le calendrier ci-dessus.'}
               </p>
             </div>
           )}
@@ -283,8 +264,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           {step === 'payment' && (
             <div className="p-8 space-y-4">
               <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-sm text-gray-700 mb-2">
-                  <strong>Créneau sélectionné :</strong> {selectedSlot ? 'Confirmé' : 'Aucun créneau sélectionné'}
+                <p className="text-sm text-gray-700">
+                  <strong>✓ Créneau sélectionné</strong><br/>
+                  Vous recevrez un email de confirmation avec le lien de réunion après le paiement.
                 </p>
               </div>
 

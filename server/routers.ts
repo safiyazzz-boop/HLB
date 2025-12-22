@@ -387,6 +387,21 @@ export const appRouter = router({
 
         return { success: true };
       }),
+
+    cancelEvent: publicProcedure
+      .input(z.object({
+        eventUri: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          await cancelCalendlyEvent(input.eventUri);
+          console.log(`[Appointment] Event cancelled: ${input.eventUri}`);
+          return { success: true };
+        } catch (error) {
+          console.error("[Appointment] Failed to cancel event:", error);
+          throw error;
+        }
+      }),
   }),
 
   email: router({
