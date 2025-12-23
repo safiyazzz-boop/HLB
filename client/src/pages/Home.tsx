@@ -217,7 +217,7 @@ export default function Home() {
                     if (element) {
                       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       setTimeout(() => {
-                        window.scrollBy(0, -120);
+                        window.scrollBy(0, -80);
                       }, 500);
                     }
                   }}
