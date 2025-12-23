@@ -200,7 +200,7 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
-          <div className="w-full md:w-2/3 py-6 md:py-8 flex items-center">
+          <div className="w-full md:w-2/3 py-4 md:py-5 flex items-center">
             <div className="container px-4 md:px-8 lg:px-12">
               <h1 className="text-3xl md:text-4xl font-bold mb-3 md:mb-4 leading-tight">
                 Travailler dur est essentiel...<br />
