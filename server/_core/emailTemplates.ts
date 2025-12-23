@@ -217,6 +217,114 @@ export function generateReminderEmail(data: {
   `;
 }
 
+export function generateNewsletterWelcomeEmail(trackingPixelUrl: string): string {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: ${BRAND_COLORS.background}; }
+        .container { max-width: 600px; margin: 0 auto; background-color: white; }
+        .content { padding: 40px 20px; }
+        .section { margin-bottom: 30px; }
+        .button { display: inline-block; padding: 14px 28px; margin: 10px 5px 10px 0; border-radius: 4px; text-decoration: none; font-weight: bold; text-align: center; background-color: ${BRAND_COLORS.success}; color: white; }
+        .button:hover { opacity: 0.9; }
+        h2 { color: ${BRAND_COLORS.primary}; font-size: 22px; margin-top: 0; }
+        p { color: ${BRAND_COLORS.text}; line-height: 1.6; }
+        ul { color: ${BRAND_COLORS.text}; line-height: 1.8; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        ${EMAIL_HEADER}
+        
+        <div class="content">
+          <h2>Bienvenue dans notre newsletter !</h2>
+          <p>Merci de votre inscription à notre newsletter.</p>
+          <p>Vous recevrez régulièrement nos conseils exclusifs sur :</p>
+          <ul>
+            <li>L'optimisation fiscale pour entrepreneurs</li>
+            <li>Le financement privé et les levées de fonds</li>
+            <li>La structuration de votre rémunération et trésorerie</li>
+            <li>Les statuts juridiques et leurs impacts réels</li>
+          </ul>
+          <p>Chaque conseil est conçu pour vous aider à prendre de meilleures décisions, plus tôt.</p>
+          <div style="text-align: center;">
+            <a href="https://highlevel.business" class="button">Découvrir nos ressources</a>
+          </div>
+          <p style="margin-top: 40px; font-size: 12px; color: ${BRAND_COLORS.lightText}; border-top: 1px solid #e0e0e0; padding-top: 20px;">
+            Vous recevez cet email car vous vous êtes inscrit à notre newsletter. 
+            <a href="https://highlevel.business/unsubscribe" style="color: ${BRAND_COLORS.primary}; text-decoration: none;">Vous désabonner</a>
+          </p>
+        </div>
+        ${EMAIL_FOOTER}
+        <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+export function generateEbookEmail(ebookUrl: string, trackingPixelUrl: string): string {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: ${BRAND_COLORS.background}; }
+        .container { max-width: 600px; margin: 0 auto; background-color: white; }
+        .content { padding: 40px 20px; }
+        .section { margin-bottom: 30px; }
+        .highlight-box { background-color: ${BRAND_COLORS.background}; border-left: 4px solid ${BRAND_COLORS.accent}; padding: 20px; margin: 20px 0; border-radius: 4px; }
+        .button { display: inline-block; padding: 14px 28px; margin: 10px 5px 10px 0; border-radius: 4px; text-decoration: none; font-weight: bold; text-align: center; background-color: ${BRAND_COLORS.accent}; color: white; }
+        .button:hover { opacity: 0.9; }
+        h2 { color: ${BRAND_COLORS.primary}; font-size: 22px; margin-top: 0; }
+        h3 { color: ${BRAND_COLORS.primary}; margin-top: 0; }
+        p { color: ${BRAND_COLORS.text}; line-height: 1.6; }
+        ul { color: ${BRAND_COLORS.text}; line-height: 1.8; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        ${EMAIL_HEADER}
+        
+        <div class="content">
+          <h2>Votre ebook gratuit est prêt !</h2>
+          <p>Merci de votre intérêt pour notre ressource.</p>
+          <div class="highlight-box">
+            <h3 style="margin-top: 0;">D'entrepreneur individuel à EARL ou SASU ?</h3>
+            <p style="margin-bottom: 0;">Le statut que vous choisissez détermine bien plus que vos impôts. Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.</p>
+          </div>
+          <p>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.</p>
+          <div style="text-align: center;">
+            <a href="${ebookUrl}" class="button">Télécharger l'ebook (PDF)</a>
+          </div>
+          <div class="section">
+            <h3>Qu'y trouverez-vous ?</h3>
+            <ul>
+              <li>Panorama clair des statuts les plus utilisés</li>
+              <li>Impact réel sur votre rémunération et trésorerie</li>
+              <li>Arbitrages possibles selon vos objectifs</li>
+              <li>Cas pratiques et exemples concrets</li>
+            </ul>
+          </div>
+          <p style="margin-top: 40px; font-size: 12px; color: ${BRAND_COLORS.lightText}; border-top: 1px solid #e0e0e0; padding-top: 20px;">
+            Vous recevez cet email car vous avez demandé notre ebook. 
+            <a href="https://highlevel.business/unsubscribe" style="color: ${BRAND_COLORS.primary}; text-decoration: none;">Vous désabonner</a>
+          </p>
+        </div>
+        ${EMAIL_FOOTER}
+        <img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;" />
+      </div>
+    </body>
+    </html>
+  `;
+}
+
 export function generateCancellationConfirmationEmail(data: {
   firstName: string;
   lastName: string;
