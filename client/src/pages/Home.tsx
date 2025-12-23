@@ -200,26 +200,26 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
-          <div className="w-full md:w-2/3 py-5 md:py-8 flex items-center">
+          <div className="w-full md:w-2/3 py-4 md:py-6 flex items-center">
             <div className="container px-4 md:px-8 lg:px-12">
-              <h1 className="text-3xl md:text-4xl font-bold mb-3 md:mb-5 leading-tight">
+              <h1 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 leading-tight">
                 Travailler dur est essentiel...<br />
                 et parfois insuffisant.<br />
                 Comprendre les règles change tout.
               </h1>
-              <p className="text-sm md:text-base mb-5 md:mb-6 text-blue-100">
+              <p className="text-sm md:text-base mb-4 md:mb-5 text-blue-100">
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
               <div className="flex flex-col md:flex-row gap-3 md:gap-4 items-stretch">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-bold text-sm md:text-base text-center flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 md:py-4 rounded-lg font-bold text-sm md:text-base text-center flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </a>
                 <button
                   onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-50 px-6 md:px-8 py-3 rounded-lg font-semibold text-sm md:text-base text-center flex items-center justify-center shadow-md hover:shadow-lg transition-shadow border border-gray-200"
+                  className="bg-white text-[#004c85] hover:bg-gray-50 px-6 md:px-8 py-3 md:py-4 rounded-lg font-semibold text-sm md:text-base text-center flex items-center justify-center shadow-md hover:shadow-lg transition-shadow border border-gray-200"
                 >
                   Prendre un rendez-vous exploratoire
                 </button>
