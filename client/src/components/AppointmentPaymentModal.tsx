@@ -1,382 +1,292 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
-import { ReferralCodeInput } from './ReferralCodeInput';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useState, useEffect } from "react";
+import { AlertCircle, CheckCircle } from "lucide-react";
 
 interface AppointmentPaymentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit?: (data: AppointmentFormData) => Promise<void>;
-  isLoading?: boolean;
 }
 
-export interface AppointmentFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  company: string;
-  type: string;
-  date: string;
-  time: string;
-  subject: string;
-}
+const APPOINTMENT_PRICE = 39; // €HT
+const VAT_RATE = 0.085; // 8.5%
 
-export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = ({
-  open,
-  onOpenChange,
-  onSubmit,
-  isLoading = false,
-}) => {
-  const [formData, setFormData] = useState<AppointmentFormData>({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    company: '',
-    type: '',
-    date: '',
-    time: '',
-    subject: '',
+export default function AppointmentPaymentModal({ open, onOpenChange }: AppointmentPaymentModalProps) {
+  const [step, setStep] = useState<"form" | "calendly" | "payment">("form");
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
   });
-  const [referralDiscount, setReferralDiscount] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
-  const eventListenerRef = useRef<((e: any) => void) | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  // Reset form when modal opens/closes
+  useEffect(() => {
+    if (!open) {
+      setStep("form");
+      setFormData({ firstName: "", lastName: "", email: "", phone: "" });
+      setSelectedSlot(null);
+    }
+  }, [open]);
+
+  const handleContinueToCalendly = () => {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
+      alert("Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
+    setStep("calendly");
   };
 
-  // Calendly event listener for slot selection
-  useEffect(() => {
-    const handleCalendlyEvent = (e: any) => {
-      if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
-        // Detect when user schedules an event
-        if (e.data.event === 'calendly.event_scheduled') {
-          // Store the selected slot
-          const eventData = e.data.payload?.event;
-          if (eventData) {
-            setSelectedSlot(JSON.stringify({
-              uri: eventData.uri,
-              startTime: eventData.start_time,
-              endTime: eventData.end_time,
-              name: eventData.name
-            }));
-            console.log('Calendly event scheduled:', eventData);
-          }
-        }
-        // Also detect page_view to know when Calendly is ready
-        else if (e.data.event === 'calendly.page_view') {
-          console.log('Calendly page view:', e.data.payload);
-        }
-      }
-    };
-    
-    eventListenerRef.current = handleCalendlyEvent;
-    window.addEventListener('message', handleCalendlyEvent);
-    return () => {
-      if (eventListenerRef.current) {
-        window.removeEventListener('message', eventListenerRef.current);
-      }
-    };
-  }, []);
+  const handleCalendlySelect = (slotData: any) => {
+    // Calendly sends event data when a slot is selected
+    setSelectedSlot(JSON.stringify(slotData));
+    setStep("payment");
+  };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (onSubmit && selectedSlot) {
-      await onSubmit(formData);
+  const handlePayment = async () => {
+    setIsProcessing(true);
+    try {
+      // Create a Stripe checkout session
+      const response = await fetch("/api/trpc/appointment.createCheckout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          phone: formData.phone,
+          amount: Math.round(APPOINTMENT_PRICE * (1 + VAT_RATE) * 100), // Stripe expects cents
+          calendlySlot: selectedSlot,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert("Erreur lors de la création de la session de paiement.");
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert("Erreur lors du paiement. Veuillez réessayer.");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
-  if (!open) return null;
-
-  const price = 39;
-  const discountEuros = referralDiscount / 100;
-  const priceAfterDiscount = Math.max(0, price - discountEuros);
-  const tva = (priceAfterDiscount * 0.085).toFixed(2);
-  const ttc = (priceAfterDiscount * 1.085).toFixed(2);
+  const totalTTC = (APPOINTMENT_PRICE * (1 + VAT_RATE)).toFixed(2);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-[32px] w-full max-w-[550px] max-h-[70vh] overflow-hidden flex flex-col shadow-lg">
-        {/* Header bleu */}
-        <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-10 py-7 rounded-t-[32px] flex items-center justify-between relative flex-shrink-0">
-          <h2 className="text-2xl font-bold -tracking-[0.5px] leading-tight pr-12">
-            Rendez-vous Exploratoire
-          </h2>
-          <button
-            onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center hover:opacity-80 transition-opacity"
-            aria-label="Fermer"
-          >
-            <X size={28} />
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        {step === "form" ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Rendez-vous Exploratoire</DialogTitle>
+              <DialogDescription>
+                Découvrez comment nous pouvons vous aider à optimiser votre situation
+              </DialogDescription>
+            </DialogHeader>
 
-        {/* Contenu blanc scrollable */}
-        <div className="flex-1 overflow-y-auto px-10 py-10">
-          {/* Description */}
-          <div className="mb-7">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
-              Rendez-vous exploratoire (20 min)
-            </h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Un échange structuré pour faire le point sur votre situation, identifier les leviers prioritaires (statut, rémunération, trésorerie, financement) et déterminer les prochaines étapes pertinentes.
-            </p>
-          </div>
-
-          {/* Note orange */}
-          <div className="bg-orange-50 border-l-4 border-orange-400 px-4 py-3 mb-7 rounded-sm">
-            <div className="flex gap-3">
-              <div className="text-orange-500 font-bold text-lg flex-shrink-0">ⓘ</div>
-              <p className="text-sm text-gray-700">
-                <strong>À NOTER :</strong> Ce rendez-vous n'est pas un accompagnement, mais un temps de clarté et d'orientation.
-              </p>
-            </div>
-          </div>
-
-          {/* Code de parrainage */}
-          <div className="mb-7">
-            <ReferralCodeInput
-              onCodeApplied={(discount) => setReferralDiscount(discount)}
-              onCodeCleared={() => setReferralDiscount(0)}
-            />
-          </div>
-
-          {/* Section prix */}
-          <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] rounded-2xl px-7 py-6 mb-7 flex items-center justify-between text-white flex-shrink-0">
-            <div>
-              <h4 className="text-xs font-semibold mb-1 opacity-95 tracking-wide">Prix du rendez-vous</h4>
-              <div className="text-5xl font-bold mb-1 -tracking-[1px]">{priceAfterDiscount}€ HT</div>
-              {referralDiscount > 0 && (
-                <p className="text-xs opacity-90 line-through">Prix original: {price}€</p>
-              )}
-              <p className="text-xs opacity-90">TVA (8.5%): {tva}€<br/>TTC: {ttc}€</p>
-            </div>
-            <div className="w-14 h-14 border-3 border-white rounded-full flex items-center justify-center flex-shrink-0 text-2xl">
-              ✓
-            </div>
-          </div>
-
-          {/* Message de sélection du créneau */}
-          {!selectedSlot && (
-            <div className="bg-blue-50 border-l-4 border-blue-400 px-4 py-3 mb-7 rounded-sm">
-              <p className="text-sm text-gray-700">
-                Sélectionnez un créneau dans le calendrier Calendly ci-dessus, puis cliquez sur "Confirmer et payer".
-              </p>
-            </div>
-          )}
-          {selectedSlot && (
-            <div className="bg-green-50 border-l-4 border-green-400 px-4 py-3 mb-7 rounded-sm">
-              <p className="text-sm text-gray-700">
-                ✓ Créneau sélectionné. Vous pouvez maintenant confirmer et payer.
-              </p>
-            </div>
-          )}
-
-          {/* Formulaire */}
-          <form onSubmit={handleSubmit}>
-            <h4 className="text-lg font-bold text-gray-900 mb-6">Vos informations</h4>
-
-            {/* Grille 2 colonnes */}
-            <div className="grid grid-cols-2 gap-5 mb-5">
-              <div className="flex flex-col">
-                <label htmlFor="firstName" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Prénom
-                </label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
+            <div className="space-y-6">
+              {/* Description Section */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <h3 className="font-bold text-[#004c85] mb-4 text-lg">Rendez-vous exploratoire (20 min)</h3>
+                <p className="text-gray-700 mb-4">
+                  Un échange structuré pour faire le point sur votre situation, identifier les leviers prioritaires (statut, rémunération, trésorerie, financement) et déterminer les prochaines étapes pertinentes.
+                </p>
+                <div className="bg-white border-l-4 border-[#fc8200] p-4 rounded">
+                  <p className="text-sm text-gray-600 font-medium">
+                    <strong>À NOTER :</strong> Ce rendez-vous n'est pas un accompagnement, mais un temps de clarté et d'orientation.
+                  </p>
+                </div>
               </div>
-              <div className="flex flex-col">
-                <label htmlFor="lastName" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Nom
-                </label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-5 mb-5">
-              <div className="flex flex-col">
-                <label htmlFor="email" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
+              {/* Price Section */}
+              <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white rounded-lg p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-90">Prix du rendez-vous</p>
+                    <p className="text-3xl font-bold">{APPOINTMENT_PRICE}€ HT</p>
+                    <p className="text-sm opacity-75 mt-1">TTC: {totalTTC}€ (TVA 8.5%)</p>
+                  </div>
+                  <CheckCircle className="w-12 h-12 opacity-80" />
+                </div>
               </div>
-              <div className="flex flex-col">
-                <label htmlFor="phone" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Téléphone
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-5 mb-5">
-              <div className="flex flex-col">
-                <label htmlFor="company" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Nom de l'entreprise
-                </label>
-                <input
-                  type="text"
-                  id="company"
-                  name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
+              {/* Contact Form */}
+              <div className="space-y-4">
+                <h4 className="font-bold text-[#004c85]">Vos informations</h4>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Prénom *</label>
+                    <Input
+                      type="text"
+                      placeholder="Votre prénom"
+                      value={formData.firstName}
+                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+                    <Input
+                      type="text"
+                      placeholder="Votre nom"
+                      value={formData.lastName}
+                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                    <Input
+                      type="email"
+                      placeholder="votre@email.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone *</label>
+                    <Input
+                      type="tel"
+                      placeholder="+33 6 XX XX XX XX"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-col">
-                <label htmlFor="type" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Type d'entreprise
-                </label>
-                <select
-                  id="type"
-                  name="type"
-                  value={formData.type}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100 bg-white"
-                  required
+
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="SARL">SARL</option>
-                  <option value="SASU">SASU</option>
-                  <option value="EURL">EURL</option>
-                  <option value="EI">Entreprise Individuelle</option>
-                </select>
+                  Annuler
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-[#fc8200] hover:bg-[#fdb800] text-white"
+                  onClick={handleContinueToCalendly}
+                >
+                  Continuer vers la réservation
+                </Button>
               </div>
             </div>
+          </>
+        ) : step === "calendly" ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Choisir un créneau</DialogTitle>
+              <DialogDescription>
+                Sélectionnez un créneau disponible pour votre rendez-vous
+              </DialogDescription>
+            </DialogHeader>
 
-            <div className="grid grid-cols-2 gap-5 mb-5">
-              <div className="flex flex-col">
-                <label htmlFor="date" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Date préférée
-                </label>
-                <input
-                  type="date"
-                  id="date"
-                  name="date"
-                  value={formData.date}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
+            <div className="space-y-4">
+              {/* Calendly Embed */}
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <iframe
+                  src="https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?embed_domain=highlevel.business&embed_type=Inline"
+                  width="100%"
+                  height="600"
+                  frameBorder="0"
+                  title="Calendly Appointment Booking"
+                  style={{ borderRadius: "8px" }}
+                ></iframe>
               </div>
-              <div className="flex flex-col">
-                <label htmlFor="time" className="text-sm font-semibold text-gray-900 mb-2.5">
-                  Heure préférée
-                </label>
-                <input
-                  type="time"
-                  id="time"
-                  name="time"
-                  value={formData.time}
-                  onChange={handleChange}
-                  className="px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100"
-                  required
-                />
+
+              {/* Info */}
+              <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700">
+                  Après avoir sélectionné un créneau, vous pourrez procéder au paiement de {totalTTC}€ TTC.
+                </p>
               </div>
-            </div>
 
-            <div className="mb-8">
-              <label htmlFor="subject" className="text-sm font-semibold text-gray-900 mb-2.5 block">
-                Sujet du rendez-vous
-              </label>
-              <textarea
-                id="subject"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                className="w-full px-4 py-3.5 border-[1.5px] border-gray-300 rounded-3xl text-sm font-normal transition-all focus:outline-none focus:border-[#004c85] focus:ring-4 focus:ring-blue-100 resize-none"
-                rows={4}
-                required
-              />
-            </div>
-
-            {/* Sélection du mode de paiement */}
-            <div className="mb-6 p-4 bg-gray-50 rounded-2xl">
-              <label className="text-sm font-semibold text-gray-900 mb-3 block">Mode de paiement</label>
-              <div className="flex gap-4">
-                <label className="flex items-center gap-3 cursor-pointer flex-1">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="stripe"
-                    checked={paymentMethod === 'stripe'}
-                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium text-gray-700">Carte bancaire (Stripe)</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer flex-1">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="paypal"
-                    checked={paymentMethod === 'paypal'}
-                    onChange={(e) => setPaymentMethod(e.target.value as 'stripe' | 'paypal')}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm font-medium text-gray-700">PayPal</span>
-                </label>
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStep("form")}
+                >
+                  Retour
+                </Button>
               </div>
             </div>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-[#004c85]">Paiement Sécurisé</DialogTitle>
+              <DialogDescription>
+                Finalisez votre paiement pour confirmer votre rendez-vous
+              </DialogDescription>
+            </DialogHeader>
 
-            {/* Boutons */}
-            <div className="flex gap-4 pt-6 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                className="flex-1 px-6 py-4 rounded-md text-sm font-semibold text-[#004c85] border-2 border-[#004c85] bg-white hover:bg-gray-50 transition-colors"
-              >
-                Annuler
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading || !selectedSlot}
-                className={`flex-1 px-6 py-4 rounded-md text-sm font-semibold text-white transition-colors ${
-                  selectedSlot
-                    ? 'bg-[#004c85] hover:bg-[#003d6b]'
-                    : 'bg-gray-300 cursor-not-allowed'
-                }`}
-              >
-                {isLoading ? 'Traitement...' : `Payer avec ${paymentMethod === 'stripe' ? 'Stripe' : 'PayPal'}`}
-              </button>
+            <div className="space-y-6">
+              {/* Summary */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <div className="flex justify-between items-center mb-3">
+                  <span className="text-gray-600">Rendez-vous exploratoire (20 min)</span>
+                  <span className="font-bold text-[#004c85]">{APPOINTMENT_PRICE}€ HT</span>
+                </div>
+                <div className="flex justify-between items-center mb-3 text-sm text-gray-600">
+                  <span>TVA (8.5%)</span>
+                  <span>{(APPOINTMENT_PRICE * VAT_RATE).toFixed(2)}€</span>
+                </div>
+                <div className="border-t pt-3 flex justify-between items-center">
+                  <span className="font-bold">Total TTC</span>
+                  <span className="font-bold text-lg text-[#004c85]">{totalTTC}€</span>
+                </div>
+              </div>
+
+              {/* Info */}
+              <div className="flex gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700">
+                  Vous allez être redirigé vers Stripe pour effectuer le paiement de manière sécurisée. Un email de confirmation avec le lien Teams et le fichier calendrier vous sera envoyé à <strong>{formData.email}</strong>.
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStep("calendly")}
+                >
+                  Retour
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white"
+                  onClick={handlePayment}
+                  disabled={isProcessing}
+                >
+                  {isProcessing ? "Traitement..." : `Payer ${totalTTC}€`}
+                </Button>
+              </div>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
-};
+}

@@ -8,7 +8,6 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { handleStripeWebhook } from "./stripeWebhook";
-import { stripeRouter } from "../routes/stripe";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -38,21 +37,16 @@ async function startServer() {
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   
-  // Stripe routes
-  app.use("/api/stripe", stripeRouter);
-  
   // Stripe webhook endpoint
   app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), async (req, res) => {
     try {
       const signature = req.headers["stripe-signature"] as string;
-      const body = req.body;
-      const bodyString = typeof body === "string" ? body : Buffer.isBuffer(body) ? body.toString("utf-8") : JSON.stringify(body);
-      await handleStripeWebhook(bodyString, signature);
+      const body = req.body as Buffer;
+      await handleStripeWebhook(body.toString(), signature);
       res.json({ received: true });
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error("Webhook error:", errorMessage, error);
-      res.status(400).json({ error: errorMessage });
+      console.error("Webhook error:", error);
+      res.status(400).json({ error: "Webhook processing failed" });
     }
   });
   // tRPC API
