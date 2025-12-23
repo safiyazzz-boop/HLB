@@ -376,3 +376,17 @@
 - [ ] Ajouter les webhooks PayPal pour confirmer les paiements
 - [ ] Tester le workflow complet avec PayPal Sandbox
 - [ ] Sauvegarder le checkpoint
+
+
+## Phase 31 - Google Analytics Conversion Tracking
+- [x] Configurer les événements de conversion pour les paiements Stripe
+- [x] Tracker les conversions masterclass et rendez-vous séparément
+- [x] Ajouter les événements GA lors du succès de paiement
+- [x] Tester le suivi des conversions dans Google Analytics
+
+## Phase 32 - Rappels Automatiques par Email
+- [x] Créer la table pour tracker les rappels envoyés
+- [x] Implémenter le service de rappel 24h avant les masterclass
+- [x] Implémenter le service de rappel 24h avant les rendez-vous
+- [x] Configurer les jobs cron pour les rappels automatiques
+- [x] Tester les rappels automatiques

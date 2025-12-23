@@ -12,6 +12,17 @@ export default function MasterclassSuccess() {
     const id = params.get('session_id');
     if (id) {
       setSessionId(id);
+      
+      // Track conversion in Google Analytics
+      if ((window as any).gtag) {
+        (window as any).gtag('event', 'purchase', {
+          event_category: 'masterclass',
+          event_label: 'masterclass_payment_success',
+          value: 53.17,
+          currency: 'EUR',
+          transaction_id: id,
+        });
+      }
     }
   }, []);
 
