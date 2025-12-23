@@ -261,3 +261,29 @@ export const referralUses = mysqlTable("referral_uses", {
 
 export type ReferralUse = typeof referralUses.$inferSelect;
 export type InsertReferralUse = typeof referralUses.$inferInsert;
+
+export const appointments = mysqlTable("appointments", {
+  id: int("id").autoincrement().primaryKey(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  company: varchar("company", { length: 255 }),
+  subject: text("subject").notNull(),
+  calendlySlot: text("calendlySlot"),
+  calendlyEventId: varchar("calendlyEventId", { length: 255 }),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }).notNull(),
+  stripePaymentId: varchar("stripePaymentId", { length: 255 }),
+  amount: int("amount").notNull(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, paid, cancelled
+  teamsLink: text("teamsLink"),
+  teamsLinkSent: tinyint("teamsLinkSent").default(0).notNull(),
+  reminderSent: tinyint("reminderSent").default(0).notNull(),
+  reminderSentAt: timestamp("reminderSentAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  paidAt: timestamp("paidAt"),
+  scheduledAt: timestamp("scheduledAt"),
+});
+
+export type Appointment = typeof appointments.$inferSelect;
+export type InsertAppointment = typeof appointments.$inferInsert;

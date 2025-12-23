@@ -1,10 +1,13 @@
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
-import { getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, getMasterclassById } from "./db";
+import { getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, getMasterclassById, getAppointmentByStripeSessionId, updateAppointmentStatus, updateAppointmentTeamsLink } from "./db";
 import { getMasterclassConfirmationEmail } from "./emailTemplates";
 import { ENV } from "./_core/env";
+import { updateCalendlyEvent, cancelCalendlyEvent } from "./_core/calendly";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
+
+
 
 function getStripe() {
   if (!stripe && ENV.stripeSecretKey) {
@@ -51,7 +54,69 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
   console.log(`[Stripe Webhook] Checkout session completed: ${session.id}`);
 
   try {
-    // Get payment record from database
+    // Check if this is an appointment or masterclass
+    const appointment = await getAppointmentByStripeSessionId(session.id);
+    if (appointment) {
+      // Handle appointment payment
+      await updateAppointmentStatus(appointment.id, "paid", new Date());
+      console.log(`[Stripe Webhook] Appointment status updated to paid for ID: ${appointment.id}`);
+      
+      // Update Calendly event with Teams link if event URI is available
+      const teamsLink = process.env.TEAMS_LINK_MASTERCLASS_1 || "https://teams.microsoft.com";
+      if (appointment.calendlySlot) {
+        try {
+          // Parse the calendlySlot JSON to get the event URI
+          const slotData = JSON.parse(appointment.calendlySlot);
+          if (slotData.uri) {
+            await updateCalendlyEvent(slotData.uri, teamsLink);
+            console.log(`[Stripe Webhook] Calendly event updated with Teams link for appointment ID: ${appointment.id}`);
+          }
+        } catch (error) {
+          console.warn(`[Stripe Webhook] Could not update Calendly event: ${error}`);
+        }
+      }
+      
+      // Send confirmation email with Teams link
+      if (!process.env.SENDGRID_API_KEY) {
+        console.error("[Stripe Webhook] SENDGRID_API_KEY not configured");
+        return;
+      }
+
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      
+      const htmlContent = `
+        <html>
+          <body style="font-family: Arial, sans-serif; color: #333;">
+            <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+              <h1 style="color: #004c85;">Confirmation de votre rendez-vous exploratoire</h1>
+              <p>Bonjour ${appointment.firstName},</p>
+              <p>Merci pour votre paiement ! Votre rendez-vous exploratoire est confirmé.</p>
+              <p><strong>Détails du rendez-vous :</strong></p>
+              <ul>
+                <li>Créneau : ${appointment.calendlySlot || 'À confirmer'}</li>
+                <li>Durée : 20 minutes</li>
+                <li>Lien Teams : <a href="${teamsLink}">${teamsLink}</a></li>
+              </ul>
+              <p>Un rappel vous sera envoyé 24 heures avant le rendez-vous.</p>
+              <p>Cordialement,<br>Samantha PIERRE-LEANDRE</p>
+            </div>
+          </body>
+        </html>
+      `;
+      
+      await sgMail.send({
+        to: appointment.email,
+        from: "noreply@highlevel.business",
+        subject: "Confirmation de votre rendez-vous exploratoire",
+        html: htmlContent,
+      });
+
+      await updateAppointmentTeamsLink(appointment.id, teamsLink);
+      console.log(`[Stripe Webhook] Confirmation email sent to ${appointment.email}`);
+      return;
+    }
+
+    // Original masterclass handling
     const payment = await getMasterclassPaymentByStripeSessionId(session.id);
     if (!payment) {
       console.error(`[Stripe Webhook] Payment not found for session: ${session.id}`);
