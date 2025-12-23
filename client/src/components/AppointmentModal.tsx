@@ -66,7 +66,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       if (e.origin !== 'https://calendly.com') return;
       
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
-        console.log('Calendly event received:', e.data.event, e.data);
+        console.log('Calendly event received:', e.data.event);
         
         // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
@@ -78,10 +78,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             console.log('Calendly event scheduled:', eventData.uri);
           }
         }
-        // Also detect when a date/time is selected (before scheduling)
-        else if (e.data.event === 'calendly.date_and_time_selected') {
-          console.log('Calendly slot selected');
-          setSelectedSlot('selected');
+        // Also handle page_view as a fallback
+        else if (e.data.event === 'calendly.page_view') {
+          console.log('Calendly page view detected');
         }
       }
     };
@@ -260,10 +259,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
               <div className="flex gap-3 pt-4">
                 <Button
-                  onClick={handleCancel}
+                  onClick={() => setStep('form')}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
-                  Annuler
+                  Retour
                 </Button>
                 <Button
                   onClick={() => setStep('payment')}

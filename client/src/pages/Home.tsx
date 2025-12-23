@@ -194,45 +194,55 @@ export default function Home() {
         )}
       </nav>
 
-
+      {/* Breadcrumb */}
+      <Breadcrumb items={[]} />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
-          <div className="w-full md:w-2/3 py-2 md:py-3 flex items-center">
+          <div className="w-full md:w-2/3 py-8 md:py-12 flex items-center">
             <div className="container px-4 md:px-8 lg:px-12">
-              <h1 className="text-3xl md:text-4xl font-bold mb-3 md:mb-4 leading-tight">
+              <h1 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight">
                 Travailler dur est essentiel...<br />
                 et parfois insuffisant.<br />
                 Comprendre les règles change tout.
               </h1>
-              <p className="text-sm md:text-base mb-5 md:mb-6 text-blue-100">
+              <p className="text-sm md:text-base mb-6 md:mb-8 text-blue-100">
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
-              <div className="flex flex-col md:flex-row gap-3 md:gap-3 items-stretch">
-                <a
-                  href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-5 md:px-6 py-3 rounded-lg font-bold text-sm md:text-base text-center flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+              <div className="flex flex-col md:flex-row gap-3 md:gap-4">
+                <Button
+                  onClick={() => {
+                    const element = document.getElementById('masterclass');
+                    if (element) {
+                      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      setTimeout(() => {
+                        window.scrollBy(0, -120);
+                      }, 500);
+                    }
+                  }}
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
-                </a>
-                <button
+                </Button>
+                <Button
                   onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-50 px-5 md:px-6 py-3 rounded-lg font-semibold text-sm md:text-base text-center flex items-center justify-center shadow-md hover:shadow-lg transition-shadow border border-gray-200"
+                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
                   Prendre un rendez-vous exploratoire
-                </button>
+                </Button>
+
               </div>
             </div>
           </div>
-          <div className="w-full md:w-1/3 hidden md:block" style={{ minHeight: "55vh" }}>
+          <div className="w-full md:w-1/3 hidden md:block" style={{ minHeight: "88vh" }}>
             <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
       </section>
 
       {/* Newsletter Section */}
-      <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-10 md:py-12">
+      <section className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-12 md:py-16">
         <div className="container max-w-2xl px-4 md:px-0">
           <h2 className="text-2xl md:text-3xl font-bold mb-2 md:mb-4 text-center">Restez informé.e</h2>
           <p className="text-xs md:text-sm text-blue-100 text-center mb-6 md:mb-8">

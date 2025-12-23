@@ -4,7 +4,6 @@ import { getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus,
 import { getMasterclassConfirmationEmail } from "./emailTemplates";
 import { ENV } from "./_core/env";
 import { updateCalendlyEvent, cancelCalendlyEvent } from "./_core/calendly";
-import { scheduleReminder } from "./reminderService";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -114,26 +113,6 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
 
       await updateAppointmentTeamsLink(appointment.id, teamsLink);
       console.log(`[Stripe Webhook] Confirmation email sent to ${appointment.email}`);
-      
-      // Schedule reminder email 24 hours before appointment
-      try {
-        if (appointment.scheduledAt) {
-          const reminderTime = new Date(appointment.scheduledAt.getTime() - 24 * 60 * 60 * 1000);
-          scheduleReminder({
-            type: "appointment",
-            email: appointment.email,
-            firstName: appointment.firstName,
-            eventTitle: "Rendez-vous exploratoire",
-            eventDate: appointment.scheduledAt.toISOString().split('T')[0],
-            eventTime: appointment.scheduledAt.toISOString().split('T')[1].substring(0, 5),
-            eventLink: teamsLink,
-            scheduledFor: reminderTime,
-          });
-          console.log(`[Stripe Webhook] Reminder scheduled for ${appointment.email} for appointment`);
-        }
-      } catch (error) {
-        console.warn(`[Stripe Webhook] Failed to schedule appointment reminder: ${error}`);
-      }
       return;
     }
 
@@ -187,23 +166,6 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
     });
 
     console.log(`[Stripe Webhook] Confirmation email sent to ${payment.email}`);
-    
-    // Schedule reminder email 24 hours before masterclass
-    try {
-      scheduleReminder({
-        type: "masterclass",
-        email: payment.email,
-        firstName: payment.firstName,
-        eventTitle: masterclass.title,
-        eventDate: masterclass.date,
-        eventTime: `${masterclass.timeHour}:${masterclass.timeMinute}`,
-        eventLink: teamsLink,
-        scheduledFor: new Date(new Date(`${masterclass.date}T${masterclass.timeHour}:${masterclass.timeMinute}`).getTime() - 24 * 60 * 60 * 1000),
-      });
-      console.log(`[Stripe Webhook] Reminder scheduled for ${payment.email} for masterclass: ${masterclass.title}`);
-    } catch (error) {
-      console.warn(`[Stripe Webhook] Failed to schedule reminder: ${error}`);
-    }
   } catch (error) {
     console.error("[Stripe Webhook] Error handling checkout.session.completed:", error);
     throw error;

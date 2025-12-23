@@ -19,7 +19,6 @@ import MasterclassCancel from "./pages/MasterclassCancel";
 import MasterclassFeedback from "./pages/MasterclassFeedback";
 import AdminFeedback from "./pages/AdminFeedback";
 import Privacy from "./pages/Privacy";
-import PaymentSuccess from "./pages/PaymentSuccess";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -39,7 +38,6 @@ function Router() {
       <Route path={"/masterclass-feedback"} component={MasterclassFeedback} />
       <Route path={"/admin/feedback"} component={AdminFeedback} />
       <Route path={"/privacy"} component={Privacy} />
-      <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

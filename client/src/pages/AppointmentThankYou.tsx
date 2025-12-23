@@ -12,19 +12,7 @@ export default function AppointmentThankYou() {
   useEffect(() => {
     // Get session ID from URL
     const params = new URLSearchParams(window.location.search);
-    const id = params.get("session_id");
-    setSessionId(id);
-    
-    // Track conversion in Google Analytics
-    if (id && (window as any).gtag) {
-      (window as any).gtag('event', 'purchase', {
-        event_category: 'appointment',
-        event_label: 'appointment_payment_success',
-        value: 42.27,
-        currency: 'EUR',
-        transaction_id: id,
-      });
-    }
+    setSessionId(params.get("session_id"));
   }, []);
 
   return (
