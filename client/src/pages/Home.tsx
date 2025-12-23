@@ -211,20 +211,12 @@ export default function Home() {
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
-                <Button
-                  onClick={() => {
-                    const element = document.getElementById('masterclass');
-                    if (element) {
-                      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      setTimeout(() => {
-                        window.scrollBy(0, -120);
-                      }, 500);
-                    }
-                  }}
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
+                <a
+                  href="#masterclass"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center inline-block"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
-                </Button>
+                </a>
                 <Button
                   onClick={() => setShowAppointmentModal(true)}
                   className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
