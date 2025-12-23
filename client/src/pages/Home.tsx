@@ -213,7 +213,7 @@ export default function Home() {
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center inline-flex items-center justify-center"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center flex items-center justify-center h-full"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </a>
