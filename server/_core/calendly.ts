@@ -88,30 +88,6 @@ export async function updateCalendlyEvent(
   }
 }
 
-export async function cancelCalendlyEvent(
-  eventUri: string
-): Promise<void> {
-  const apiKey = process.env.CALENDLY_API_KEY;
-  if (!apiKey) {
-    throw new Error("CALENDLY_API_KEY not configured");
-  }
-
-  const cancelResponse = await fetch(`${eventUri}/cancellation`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      reason: "Payment failed or cancelled by user",
-    }),
-  });
-
-  if (!cancelResponse.ok) {
-    throw new Error(`Failed to cancel event: ${cancelResponse.statusText}`);
-  }
-}
-
 export async function findCalendlyEventByEmail(
   userUri: string,
   email: string,

@@ -3,11 +3,8 @@ import sgMail from "@sendgrid/mail";
 import { getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, getMasterclassById, getAppointmentByStripeSessionId, updateAppointmentStatus, updateAppointmentTeamsLink } from "./db";
 import { getMasterclassConfirmationEmail } from "./emailTemplates";
 import { ENV } from "./_core/env";
-import { updateCalendlyEvent, cancelCalendlyEvent } from "./_core/calendly";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
-
-
 
 function getStripe() {
   if (!stripe && ENV.stripeSecretKey) {
@@ -61,21 +58,6 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       await updateAppointmentStatus(appointment.id, "paid", new Date());
       console.log(`[Stripe Webhook] Appointment status updated to paid for ID: ${appointment.id}`);
       
-      // Update Calendly event with Teams link if event URI is available
-      const teamsLink = process.env.TEAMS_LINK_MASTERCLASS_1 || "https://teams.microsoft.com";
-      if (appointment.calendlySlot) {
-        try {
-          // Parse the calendlySlot JSON to get the event URI
-          const slotData = JSON.parse(appointment.calendlySlot);
-          if (slotData.uri) {
-            await updateCalendlyEvent(slotData.uri, teamsLink);
-            console.log(`[Stripe Webhook] Calendly event updated with Teams link for appointment ID: ${appointment.id}`);
-          }
-        } catch (error) {
-          console.warn(`[Stripe Webhook] Could not update Calendly event: ${error}`);
-        }
-      }
-      
       // Send confirmation email with Teams link
       if (!process.env.SENDGRID_API_KEY) {
         console.error("[Stripe Webhook] SENDGRID_API_KEY not configured");
@@ -83,6 +65,8 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       }
 
       sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      
+      const teamsLink = process.env.TEAMS_LINK_MASTERCLASS_1 || "https://teams.microsoft.com";
       
       const htmlContent = `
         <html>

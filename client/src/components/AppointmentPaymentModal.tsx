@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { ReferralCodeInput } from './ReferralCodeInput';
 
@@ -39,51 +39,15 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
     subject: '',
   });
   const [referralDiscount, setReferralDiscount] = useState(0);
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const eventListenerRef = useRef<((e: any) => void) | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Calendly event listener for slot selection
-  useEffect(() => {
-    const handleCalendlyEvent = (e: any) => {
-      if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
-        // Detect when user schedules an event
-        if (e.data.event === 'calendly.event_scheduled') {
-          // Store the selected slot
-          const eventData = e.data.payload?.event;
-          if (eventData) {
-            setSelectedSlot(JSON.stringify({
-              uri: eventData.uri,
-              startTime: eventData.start_time,
-              endTime: eventData.end_time,
-              name: eventData.name
-            }));
-            console.log('Calendly event scheduled:', eventData);
-          }
-        }
-        // Also detect page_view to know when Calendly is ready
-        else if (e.data.event === 'calendly.page_view') {
-          console.log('Calendly page view:', e.data.payload);
-        }
-      }
-    };
-    
-    eventListenerRef.current = handleCalendlyEvent;
-    window.addEventListener('message', handleCalendlyEvent);
-    return () => {
-      if (eventListenerRef.current) {
-        window.removeEventListener('message', eventListenerRef.current);
-      }
-    };
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (onSubmit && selectedSlot) {
+    if (onSubmit) {
       await onSubmit(formData);
     }
   };
@@ -157,22 +121,6 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
               ✓
             </div>
           </div>
-
-          {/* Message de sélection du créneau */}
-          {!selectedSlot && (
-            <div className="bg-blue-50 border-l-4 border-blue-400 px-4 py-3 mb-7 rounded-sm">
-              <p className="text-sm text-gray-700">
-                Sélectionnez un créneau dans le calendrier Calendly ci-dessus, puis cliquez sur "Confirmer et payer".
-              </p>
-            </div>
-          )}
-          {selectedSlot && (
-            <div className="bg-green-50 border-l-4 border-green-400 px-4 py-3 mb-7 rounded-sm">
-              <p className="text-sm text-gray-700">
-                ✓ Créneau sélectionné. Vous pouvez maintenant confirmer et payer.
-              </p>
-            </div>
-          )}
 
           {/* Formulaire */}
           <form onSubmit={handleSubmit}>
@@ -334,14 +282,10 @@ export const AppointmentPaymentModal: React.FC<AppointmentPaymentModalProps> = (
               </button>
               <button
                 type="submit"
-                disabled={isLoading || !selectedSlot}
-                className={`flex-1 px-6 py-4 rounded-md text-sm font-semibold text-white transition-colors ${
-                  selectedSlot
-                    ? 'bg-[#004c85] hover:bg-[#003d6b]'
-                    : 'bg-gray-300 cursor-not-allowed'
-                }`}
+                disabled={isLoading}
+                className="flex-1 px-6 py-4 rounded-md text-sm font-semibold text-white bg-[#004c85] hover:bg-[#003d6b] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? 'Traitement...' : 'Confirmer et payer'}
+                {isLoading ? 'Traitement...' : 'Réserver le rendez-vous'}
               </button>
             </div>
           </form>
