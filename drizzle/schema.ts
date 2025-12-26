@@ -287,3 +287,32 @@ export const appointments = mysqlTable("appointments", {
 
 export type Appointment = typeof appointments.$inferSelect;
 export type InsertAppointment = typeof appointments.$inferInsert;
+
+/**
+ * Table pour les pré-réservations de créneaux Calendly
+ * Utilisée pour bloquer temporairement un créneau pendant le flux de paiement
+ */
+export const appointmentReservations = mysqlTable("appointment_reservations", {
+  id: int("id").autoincrement().primaryKey(),
+  calendlySlotId: varchar("calendlySlotId", { length: 255 }).notNull(),
+  calendlySlotStart: varchar("calendlySlotStart", { length: 50 }).notNull(), // ISO 8601 format
+  calendlySlotEnd: varchar("calendlySlotEnd", { length: 50 }).notNull(),
+  firstName: varchar("firstName", { length: 100 }).notNull(),
+  lastName: varchar("lastName", { length: 100 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  company: varchar("company", { length: 255 }),
+  subject: text("subject").notNull(),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }).unique(),
+  status: mysqlEnum("status", ["pending", "confirmed", "cancelled", "expired"]).default("pending").notNull(),
+  // Expiration de la pré-réservation (30 minutes par défaut)
+  expiresAt: timestamp("expiresAt").notNull(),
+  // Après confirmation du paiement
+  appointmentId: int("appointmentId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  confirmedAt: timestamp("confirmedAt"),
+  cancelledAt: timestamp("cancelledAt"),
+});
+
+export type AppointmentReservation = typeof appointmentReservations.$inferSelect;
+export type InsertAppointmentReservation = typeof appointmentReservations.$inferInsert;

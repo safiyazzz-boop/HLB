@@ -18,6 +18,7 @@ import { ebookRouter } from "./ebookRouter";
 import { masterclassRouter } from "./masterclassRouter";
 import { referralRouter } from "./referralRouter";
 import { newsletterRouter } from "./newsletterRouter";
+import { appointmentRouter } from "./appointmentRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -35,6 +36,7 @@ export const appRouter = router({
   masterclass: masterclassRouter,
   referral: referralRouter,
   newsletter: newsletterRouter,
+  appointment: appointmentRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -246,7 +248,7 @@ export const appRouter = router({
       }),
   }),
 
-  appointment: router({
+  appointmentLegacy: router({
     sendConfirmationEmail: publicProcedure
       .input(z.object({
         email: z.string().email(),

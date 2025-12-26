@@ -62,7 +62,7 @@ export default function Home() {
 
   const contactMutation = trpc.email.sendContact.useMutation();
   const ebookMutation = trpc.email.sendEbook.useMutation();
-  const appointmentMutation = trpc.appointment.createCheckout.useMutation();
+  const appointmentMutation = trpc.appointmentLegacy.createCheckout.useMutation();
 
   const handleAppointmentSubmit = async (formData: any) => {
     try {

@@ -361,3 +361,22 @@
 - [x] Tester le modal et le formulaire Calendly
 - [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement (future amélioration)
 - [ ] Tester le workflow complet : Calendly → Paiement → Confirmation
+
+
+## Phase 30 - Système de Réservation Calendly Avancé
+- [x] Créer la table `appointment_reservations` pour les pré-réservations
+- [x] Implémenter l'API Calendly pour récupérer les créneaux disponibles
+- [x] Créer le composant Modal de réservation avec étapes
+- [x] Implémenter le calendrier local avec synchronisation Calendly
+- [x] Ajouter la sélection de créneau avec pré-réservation
+- [x] Intégrer le paiement Stripe dans le modal
+- [x] Implémenter la création de lien Teams automatique
+- [x] Synchroniser la réservation avec Calendly après paiement
+- [x] Ajouter la gestion des annulations et pré-réservations
+- [x] Créer le routeur tRPC appointmentRouter avec toutes les procédures
+- [x] Intégrer le routeur appointment dans routers.ts
+- [ ] Intégrer le composant AppointmentReservationModal dans Home.tsx
+- [ ] Tester le flux complet (pré-réservation → paiement → confirmation)
+- [ ] Tester l'annulation à chaque étape
+- [ ] Configurer la clé API Calendly (CALENDLY_API_KEY)
+- [ ] Tester la synchronisation avec Calendly
