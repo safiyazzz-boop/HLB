@@ -520,10 +520,10 @@ export default function Home() {
       {/* CTA Section */}
       <section className="py-20 bg-[#004c85]">
         <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-2 md:mb-4">Prêt.e à reprendre le contrôle de votre argent et de vos décisions ?</h2>
+          <h2 className="text-4xl font-bold text-white mb-2 md:mb-4">Comprendre les règles change la qualité des décisions</h2>
           <div className="space-y-2 text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            <p>Votre statut juridique, votre fiscalité et votre mode de rémunération façonnent bien plus que vos charges : ils déterminent votre liberté, votre trésorerie et votre capacité à voir plus grand.</p>
-            <p>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et prendre des décisions alignées avec vos ambitions.</p>
+            <p>La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision.</p>
+            <p>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.</p>
           </div>
 
         </div>
