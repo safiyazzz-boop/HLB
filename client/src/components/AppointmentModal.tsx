@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import React from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ReferralCodeInput } from './ReferralCodeInput';
 import { trpc } from '@/lib/trpc';
+import { loadStripe } from '@stripe/stripe-js';
+
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
 
 interface AppointmentModalProps {
   open: boolean;
@@ -29,7 +32,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   onSubmit,
   isLoading = false,
 }) => {
-  const [step, setStep] = useState<'form' | 'calendly' | 'payment'>('form');
+  const [step, setStep] = useState<'form' | 'calendly' | 'payment' | 'success'>('form');
   const [formData, setFormData] = useState<AppointmentFormData>({
     firstName: '',
     lastName: '',
@@ -41,36 +44,64 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const [referralDiscount, setReferralDiscount] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [calendlyEventUri, setCalendlyEventUri] = useState<string | null>(null);
+  const [preReservationId, setPreReservationId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  // TODO: Implement Calendly event cancellation later
-  // const cancelEventMutation = trpc.appointment.cancelEvent.useMutation();
+  const preReserveMutation = trpc.appointment.preReserve.useMutation();
+  const cancelPreReservationMutation = trpc.appointment.cancelPreReservation.useMutation();
+  const createCheckoutSessionMutation = trpc.appointment.createCheckoutSession.useMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.firstName && formData.lastName && formData.email && formData.phone) {
       setStep('calendly');
     }
   };
 
-  // Calendly event listener for slot selection
-  React.useEffect(() => {
+  // Écoute Calendly pour détecter la sélection de créneau
+  useEffect(() => {
     if (step !== 'calendly') return;
 
-    const handleCalendlyEvent = (e: any) => {
+    const handleCalendlyEvent = async (e: any) => {
       if (e.data.event && e.data.event.indexOf('calendly.') === 0) {
-        // Detect when user schedules an event
         if (e.data.event === 'calendly.event_scheduled') {
-          // Store the event URI for potential cancellation
           const eventData = e.data.payload?.event;
           if (eventData && eventData.uri) {
             setCalendlyEventUri(eventData.uri);
             setSelectedSlot('confirmed');
-            console.log('Calendly event scheduled:', eventData.uri);
+
+            // Pré-réservation côté backend
+            try {
+              setLoading(true);
+              const res = await preReserveMutation.mutateAsync({
+                creneauId: 1, // TODO: À remplacer par l'ID du créneau depuis Calendly
+                email: formData.email,
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                phone: formData.phone,
+                company: formData.company,
+                subject: formData.subject,
+              });
+
+              if (res.preReservationId) {
+                setPreReservationId(res.preReservationId.toString());
+                setStep('payment');
+              } else {
+                alert('Erreur lors de la pré-réservation');
+                setStep('form');
+              }
+            } catch (error) {
+              console.error('Erreur pré-réservation:', error);
+              alert('Erreur lors de la pré-réservation');
+              setStep('form');
+            } finally {
+              setLoading(false);
+            }
           }
         }
       }
@@ -78,23 +109,54 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
     window.addEventListener('message', handleCalendlyEvent);
     return () => window.removeEventListener('message', handleCalendlyEvent);
-  }, [step]);
+  }, [step, formData, preReserveMutation]);
 
   const handlePaymentSubmit = async () => {
-    if (onSubmit && selectedSlot) {
-      await onSubmit(formData);
+    if (!preReservationId) return;
+
+    try {
+      setLoading(true);
+      const price = 99;
+      const discountEuros = referralDiscount / 100;
+      const priceAfterDiscount = Math.max(0, price - discountEuros);
+      const amount = Math.round(priceAfterDiscount * 1.085 * 100); // TTC en centimes
+
+      const { sessionId } = await createCheckoutSessionMutation.mutateAsync({
+        rdvId: parseInt(preReservationId),
+        amount,
+      });
+
+      const stripe = await stripePromise;
+      if (stripe) {
+        const { error } = await stripe.redirectToCheckout({ sessionId });
+        if (error) {
+          console.error('Erreur Stripe:', error);
+          alert('Erreur lors du paiement');
+        }
+      }
+    } catch (err) {
+      console.error('Erreur paiement:', err);
+      alert('Erreur lors du lancement du paiement');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    // Note: In a production environment, we would cancel the Calendly event here
-    // For now, we just reset the modal state
-    // TODO: Implement Calendly event cancellation via API
-    
-    // Reset state when canceling
+  const handleCancel = async () => {
+    if (preReservationId) {
+      try {
+        await cancelPreReservationMutation.mutateAsync({ 
+          rdvId: parseInt(preReservationId) 
+        });
+      } catch (error) {
+        console.error('Erreur annulation:', error);
+      }
+    }
+
     setStep('form');
     setSelectedSlot(null);
     setCalendlyEventUri(null);
+    setPreReservationId(null);
     setFormData({
       firstName: '',
       lastName: '',
@@ -109,7 +171,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
 
   if (!open) return null;
 
-  const price = 49;
+  const price = 99;
   const discountEuros = referralDiscount / 100;
   const priceAfterDiscount = Math.max(0, price - discountEuros);
   const tva = (priceAfterDiscount * 0.085).toFixed(2);
@@ -132,10 +194,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           </button>
         </div>
 
-        {/* Contenu blanc scrollable */}
+        {/* Contenu */}
         <div className="flex-1 overflow-y-auto">
           {step === 'form' && (
             <form onSubmit={handleFormSubmit} className="p-8 space-y-4">
+              {/* Champs du formulaire */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Prénom *</label>
@@ -227,10 +290,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             <div className="p-8 space-y-4">
               <p className="text-gray-700 mb-4">Sélectionnez un créneau disponible :</p>
 
-              {/* Calendly iframe with pre-filled data */}
+              {/* Calendly iframe */}
               <div className="rounded-md overflow-hidden" style={{ height: '600px' }}>
                 <iframe
-                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&month=2025-12&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}&hide_event_type_details=1&hide_gdpr_block=1`}
+                  src={`https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?back=1&embed_domain=${window.location.hostname}&name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}&hide_event_type_details=1&hide_gdpr_block=1`}
                   width="100%"
                   height="100%"
                   frameBorder="0"
@@ -245,18 +308,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 >
                   Retour
                 </Button>
-                <Button
-                  onClick={() => setStep('payment')}
-                  disabled={!selectedSlot}
-                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
-                >
-                  Continuer au paiement
-                </Button>
               </div>
               <p className="text-sm text-gray-600 text-center pt-2">
-                {selectedSlot
-                  ? '✓ Créneau sélectionné. Cliquez sur "Continuer au paiement".'
-                  : 'Sélectionnez un créneau dans le calendrier ci-dessus.'}
+                Sélectionnez un créneau dans le calendrier ci-dessus.
               </p>
             </div>
           )}
@@ -266,7 +320,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <div className="bg-blue-50 rounded-lg p-4">
                 <p className="text-sm text-gray-700">
                   <strong>✓ Créneau sélectionné</strong><br/>
-                  Vous recevrez un email de confirmation avec le lien de réunion après le paiement.
+                  Vous recevrez un email de confirmation après le paiement.
                 </p>
               </div>
 
@@ -290,19 +344,35 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <div className="flex gap-3">
                 <Button
                   onClick={handleCancel}
-                  disabled={isLoading}
+                  disabled={loading}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
                   Annuler
                 </Button>
                 <Button
                   onClick={handlePaymentSubmit}
-                  disabled={isLoading || !selectedSlot}
+                  disabled={loading || !selectedSlot}
                   className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] disabled:bg-gray-300 text-white font-semibold py-2 rounded-md"
                 >
-                  {isLoading ? 'Paiement en cours...' : 'Confirmer et payer'}
+                  {loading ? 'Paiement en cours...' : 'Confirmer et payer'}
                 </Button>
               </div>
+            </div>
+          )}
+
+          {step === 'success' && (
+            <div className="p-8 text-center">
+              <h3 className="text-2xl font-bold text-green-600 mb-4">Paiement réussi !</h3>
+              <p className="text-gray-700">Votre rendez-vous est confirmé. Vous recevrez un email avec le lien Teams.</p>
+              <Button
+                onClick={() => {
+                  setStep('form');
+                  onOpenChange(false);
+                }}
+                className="mt-6 bg-[#0087b2] hover:bg-[#006a8a] text-white"
+              >
+                Fermer
+              </Button>
             </div>
           )}
         </div>

@@ -333,6 +333,23 @@
 - [ ] Implémenter le rappel 24h avant
 - [ ] Sauvegarder le checkpoint final
 
+## Phase 43 - Nouveau Flux Rendez-vous avec Pré-réservation
+- [x] Créer table `calendrier` dans Drizzle (créneaux avec statuts)
+- [x] Créer table `rdv` dans Drizzle (rendez-vous avec clients)
+- [x] Créer table `clients` dans Drizzle (avec prestations et commentaires)
+- [x] Ajouter les relations et migrations Drizzle
+- [x] Implémenter procédure tRPC pour récupérer créneaux disponibles
+- [x] Implémenter mutation tRPC pour pré-réserver un créneau
+- [x] Implémenter mutation tRPC pour annuler une pré-réservation
+- [x] Implémenter mutation tRPC pour créer session Stripe
+- [ ] Intégrer webhook Stripe success → Teams + email SendGrid
+- [ ] Implémenter cron job pour synchronisation Calendly (5-10 min)
+- [ ] Implémenter cron job pour libération pré-réservations expirées
+- [x] Mettre à jour AppointmentModal avec nouveau code
+- [ ] Créer page dashboard admin pour gérer RDV et clients
+- [ ] Tester le flux complet
+- [ ] Créer checkpoint final
+
 ## Phase 43 - Corrections Workflow Rendez-vous
 - [x] Ajouter un bouton "Annuler" au modal de rendez-vous
 - [x] Gérer l'annulation du modal (réinitialiser l'état)
