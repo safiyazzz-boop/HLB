@@ -221,7 +221,7 @@ export default function Home() {
                   onClick={() => setShowAppointmentModal(true)}
                   className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
                 >
-                  Prendre un rendez-vous exploratoire
+                  Prendre un rendez-vous
                 </Button>
 
               </div>
@@ -296,7 +296,7 @@ export default function Home() {
                 onClick={() => setShowAppointmentModal(true)}
                 className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8 w-full md:w-auto"
               >
-                Prendre un rendez-vous exploratoire
+                Prendre un rendez-vous
               </Button>
             </div>
             <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-6 md:p-8 text-white h-fit md:col-span-1">
@@ -367,7 +367,7 @@ export default function Home() {
               onClick={() => setShowAppointmentModal(true)}
               className="bg-[#0087b2] hover:bg-[#006a8a] text-white px-8 py-3 rounded-lg font-semibold text-lg"
             >
-              Prendre un rendez-vous exploratoire
+              Prendre un rendez-vous
             </Button>
           </div>
         </div>
