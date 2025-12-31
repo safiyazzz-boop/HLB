@@ -76,7 +76,7 @@ export const MasterclassModal3: React.FC<MasterclassModal3Props> = ({
         {/* Header bleu */}
         <div className="bg-gradient-to-r from-[#004c85] to-[#0066a1] text-white px-4 md:px-10 py-6 md:py-7 sticky top-0 flex items-center justify-between relative flex-shrink-0">
           <h2 className="text-lg md:text-2xl font-bold -tracking-[0.5px] leading-tight pr-10">
-            Optimiser sa rémunération et préparer l'avenir avec une holding
+            Comprendre les levées de fonds pour élargir vos options de financement
           </h2>
           <button
             onClick={() => onOpenChange(false)}
