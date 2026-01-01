@@ -457,13 +457,12 @@ export default function Home() {
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources pour décider avec lucidité</h2>
+              <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources pour élargir le champ des décisions</h2>
               <div className="space-y-2 text-green-100 text-sm md:text-base mb-8">
-                <p>Ces ressources ont un objectif simple : vous aider à prendre de meilleures décisions, plus tôt.</p>
-                <p>Statuts juridiques, subventions, financement privé, fonds d'investissement…<br/>Derrière chacun de ces sujets, il existe des règles du jeu rarement expliquées clairement, et pourtant déterminantes.</p>
-                <p>Ces ebooks ont été conçus pour rendre ces mécanismes lisibles, poser les bases, comparer les options possibles et questionner les choix dits « évidents ».</p>
-                <p>Ils permettent de mieux comprendre avant d'agir, d'élargir le champ des possibles, et d'éviter d'avancer à l'aveugle ou par simple habitude.</p>
-                <p>D'autres ressources viendront enrichir cette bibliothèque, avec la même intention :<br/>apporter de la clarté pour décider avec plus de discernement.</p>
+                <p>Ces ressources rassemblent des règles et des repères rarement formalisés, mais déterminants dans la structuration et le développement d'une entreprise.</p>
+                <p>Statuts juridiques, subventions, financement privé, fonds d'investissement :<br/>sur ces sujets, les règles existent, mais elles sont dispersées, implicites ou peu expliquées.</p>
+                <p>Ces ebooks posent un cadre clair :<br/>rendre ces mécanismes lisibles, comparer les options, et intégrer des éléments souvent absents des décisions courantes.</p>
+                <p>L'objectif est simple : donner accès à un champ de décision plus large et mieux informé.</p>
               </div>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg">
