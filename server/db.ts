@@ -616,7 +616,7 @@ export async function createAppointment(data: InsertAppointment) {
     throw new Error("Database not available");
   }
   const result = await db.insert(appointments).values(data);
-  return result;
+  return { id: result.insertId };
 }
 
 export async function getAppointmentByStripeSessionId(sessionId: string) {

@@ -212,6 +212,80 @@ function generateAvailableSlots(daysAhead: number = 30): Array<{ id: string; sta
 
 export const appointmentRouter = router({
   /**
+   * Crée une session de paiement Stripe pour un rendez-vous
+   */
+  createCheckout: publicProcedure
+    .input(
+      z.object({
+        firstName: z.string().min(1),
+        lastName: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().min(1),
+        subject: z.string().optional(),
+        slotDateTime: z.string(),
+        amount: z.number().int().positive(), // montant en centimes
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const stripeInstance = getStripe();
+        if (!stripeInstance) {
+          throw new Error('Stripe is not configured');
+        }
+
+        // Créer la session Stripe
+        const session = await stripeInstance.checkout.sessions.create({
+          payment_method_types: ['card'],
+          line_items: [
+            {
+              price_data: {
+                currency: 'eur',
+                product_data: {
+                  name: 'Rendez-vous exploratoire - HighLevel Business',
+                  description: `Rendez-vous avec ${input.firstName} ${input.lastName}`,
+                },
+                unit_amount: input.amount,
+              },
+              quantity: 1,
+            },
+          ],
+          mode: 'payment',
+          success_url: `${process.env.VITE_FRONTEND_URL || 'https://highlevel.business'}/appointment-success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${process.env.VITE_FRONTEND_URL || 'https://highlevel.business'}`,
+          customer_email: input.email,
+          metadata: {
+            firstName: input.firstName,
+            lastName: input.lastName,
+            phone: input.phone,
+            subject: input.subject || '',
+            slotDateTime: input.slotDateTime,
+          },
+        });
+
+        // Sauvegarder la réservation avec le sessionId
+        const appointment = await createAppointment({
+          firstName: input.firstName,
+          lastName: input.lastName,
+          email: input.email,
+          phone: input.phone,
+          subject: input.subject || '',
+          calendlySlot: input.slotDateTime,
+          stripeSessionId: session.id,
+          amount: input.amount,
+          status: 'pending-payment',
+        });
+
+        return {
+          sessionId: session.id,
+          appointmentId: appointment?.id,
+        };
+      } catch (error) {
+        console.error('[Appointment] Error creating checkout session:', error);
+        throw error;
+      }
+    }),
+
+  /**
    * Récupère les créneaux disponibles générés localement
    */
   getAvailableSlots: publicProcedure.query(async () => {
