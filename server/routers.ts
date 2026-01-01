@@ -825,6 +825,102 @@ export const appRouter = router({
         }
       }),
 
+    sendPreReservationEmail: publicProcedure
+      .input(z.object({
+        prenom: z.string().min(1),
+        nom: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().min(1),
+        sujet: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        if (!process.env.SENDGRID_API_KEY) {
+          throw new Error("SENDGRID_API_KEY not configured");
+        }
+
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+        try {
+          const htmlContent = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pré-réservation de votre rendez-vous - HighLevel Business</title>
+  <style>
+    body { margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #1a1a1a; line-height: 1.6; }
+    .container { max-width: 620px; margin: 30px auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
+    .header img { max-width: 224px; height: auto; display: block; margin: 0 auto 15px; }
+    .header h1 { margin: 10px 0 0; font-size: 28px; }
+    .content { padding: 40px 30px; font-size: 16px; }
+    .btn { display: inline-block; background: #00D4B5; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; margin: 20px 0; }
+    .btn:hover { background: #00BFA0; }
+    .info-box { background: #f0f9ff; border: 2px solid #00D4B5; border-radius: 12px; padding: 20px; margin: 25px 0; }
+    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://i.ibb.co/0yRTndPz/logo-colored-high-level-business-ok.png" alt="HighLevel Business" />
+      <h1>Pré-réservation confirmée !</h1>
+    </div>
+    
+    <div class="content">
+      <p>Bonjour ${input.prenom},</p>
+      <p>Votre pré-réservation pour un rendez-vous exploratoire est bien prise en compte. Vous pouvez maintenant choisir votre date via Calendly.</p>
+      
+      <div class="info-box">
+        <strong>Prénom :</strong> ${input.prenom}<br>
+        <strong>Nom :</strong> ${input.nom}<br>
+        <strong>Email :</strong> ${input.email}<br>
+        <strong>Téléphone :</strong> ${input.phone}<br>
+        ${input.sujet ? `<strong>Sujet :</strong> ${input.sujet}` : ''}
+      </div>
+      
+      <p>Vous recevrez un lien de paiement dans un prochain email pour payer et valider la réservation définitive.</p>
+      <a href="https://highlevel.business" class="btn">Retourner sur le site</a>
+    </div>
+    
+    <div class="footer">
+      <p style="margin: 0 0 15px; font-size: 16px; font-weight: 600;">Prêt.e à passer au niveau supérieur ?</p>
+      <a href="https://highlevel.business" style="display: inline-block; background: #00D4B5; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; margin-bottom: 20px;">Découvrir HighLevel Business</a>
+      <div style="margin: 20px 0;">
+        <a href="https://www.instagram.com/highlevelbusinessfr" style="color: white; text-decoration: none; margin: 0 15px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#ffffff" fill-opacity="0.1"/><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8zm5-12h-1.414l-1.293-1.293A1 1 0 0013.586 6H10.414a1 1 0 00-.707 1.707L8.414 8H7a1 1 0 00-1 1v6a1 1 0 001 1h10a1 1 0 001-1V9a1 1 0 00-1-1zm-3 7c-2.761 0-5-2.239-5-5s2.239-5 5-5 5 2.239 5 5-2.239 5-5 5zm0-8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3z" fill="#ffffff"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/samantha-pierre-leandre/" style="color: white; text-decoration: none; margin: 0 15px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#ffffff" fill-opacity="0.1"/><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM9 17H7v-7h2v7zm-1-8a1 1 0 110-2 1 1 0 010 2zm9 8h-2v-4c0-1.1-.9-2-2-2s-2 .9-2 2v4H9v-7h2v1c.3-.6 1-1 1.7-1 1.7 0 3 1.3 3 3v4z" fill="#ffffff"/></svg>
+        </a>
+      </div>
+      <p style="margin: 10px 0 0; opacity: 0.9;">© 2025 HighLevel Business • Tous droits réservés</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+          // Envoyer l'email au client
+          await sgMail.send({
+            to: [input.email],
+            from: "noreply@highlevel.business",
+            subject: "Pré-réservation de votre rendez-vous - HighLevel Business",
+            html: htmlContent,
+          });
+
+          // Notifier le propriétaire
+          await notifyOwner({
+            title: "Nouvelle pré-réservation de rendez-vous",
+            content: `${input.prenom} ${input.nom} (${input.email}, ${input.phone}) a pré-réservé un rendez-vous. Sujet: ${input.sujet || 'Non spécifié'}`,
+          });
+
+          return { success: true };
+        } catch (error) {
+          console.error("[Email] Failed to send pre-reservation email:", error);
+          throw error;
+        }
+      }),
+
     sendFollowupEmail1: publicProcedure
       .mutation(async () => {
         if (!process.env.SENDGRID_API_KEY) {

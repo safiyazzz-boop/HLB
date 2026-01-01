@@ -3,7 +3,6 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { trpc } from '@/lib/trpc';
 
 interface AppointmentModalProps {
   open: boolean;
@@ -15,6 +14,7 @@ export interface AppointmentFormData {
   lastName: string;
   email: string;
   phone: string;
+  subject: string;
 }
 
 export const AppointmentModal: React.FC<AppointmentModalProps> = ({
@@ -26,13 +26,12 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     lastName: '',
     email: '',
     phone: '',
+    subject: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const notifyOwnerMutation = trpc.system.notifyOwner.useMutation();
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
@@ -42,18 +41,32 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     if (formData.firstName && formData.lastName && formData.email && formData.phone) {
       try {
         setIsLoading(true);
-        
-        // Notifier le propriétaire
-        await notifyOwnerMutation.mutateAsync({
-          title: 'Nouvelle inscription - Rendez-vous',
-          content: `${formData.firstName} ${formData.lastName} (${formData.email}, ${formData.phone}) a pris un rendez-vous.`,
+
+        // 1. Envoyer l'email de pré-réservation au backend
+        const emailResponse = await fetch('/api/send-pre-reservation-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prenom: formData.firstName,
+            nom: formData.lastName,
+            email: formData.email,
+            phone: formData.phone,
+            sujet: formData.subject,
+          }),
         });
 
+        if (!emailResponse.ok) {
+          console.warn('Erreur lors de l\'envoi de l\'email de pré-réservation');
+        }
+
         setSubmitted(true);
-        
-        // Rediriger vers Calendly après 1 seconde
+
+        // 2. Ouvrir Calendly pré-rempli dans un iframe après 1 seconde
         setTimeout(() => {
-          const calendlyUrl = `https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`;
+          const fullName = `${formData.firstName} ${formData.lastName}`;
+          const calendlyUrl = `https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?name=${encodeURIComponent(fullName)}&email=${encodeURIComponent(formData.email)}&a1=${encodeURIComponent(formData.phone)}&a2=${encodeURIComponent(formData.subject)}`;
+          
+          // Ouvrir dans un nouvel onglet
           window.open(calendlyUrl, '_blank');
           
           // Fermer le modal après redirection
@@ -76,6 +89,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       lastName: '',
       email: '',
       phone: '',
+      subject: '',
     });
     setSubmitted(false);
     onOpenChange(false);
@@ -162,6 +176,18 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Sujet</label>
+                <textarea
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Votre sujet ou message"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0087b2] resize-none"
+                  rows={4}
+                />
+              </div>
+
               <div className="flex gap-3 pt-6">
                 <Button
                   type="button"
@@ -188,7 +214,8 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               </p>
               <Button
                 onClick={() => {
-                  const calendlyUrl = `https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?name=${encodeURIComponent(formData.firstName + ' ' + formData.lastName)}&email=${encodeURIComponent(formData.email)}`;
+                  const fullName = `${formData.firstName} ${formData.lastName}`;
+                  const calendlyUrl = `https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?name=${encodeURIComponent(fullName)}&email=${encodeURIComponent(formData.email)}&a1=${encodeURIComponent(formData.phone)}&a2=${encodeURIComponent(formData.subject)}`;
                   window.open(calendlyUrl, '_blank');
                 }}
                 className="w-full bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md"
