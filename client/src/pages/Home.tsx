@@ -213,13 +213,13 @@ export default function Home() {
               <div className="flex flex-col md:flex-row gap-3 md:gap-4">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center inline-flex items-center justify-center"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center inline-flex items-center justify-center"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </a>
                 <Button
                   onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-3 rounded-lg font-semibold text-base md:text-lg w-full md:w-auto text-center"
+                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center"
                 >
                   Prendre un rendez-vous
                 </Button>
