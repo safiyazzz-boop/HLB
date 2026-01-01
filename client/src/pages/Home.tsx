@@ -321,7 +321,7 @@ export default function Home() {
       {/* Services Section */}
       <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Comprendre. Décider. Structurer.</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Un rendez-vous centré sur votre situation</h2>
           
           {/* Main Service Description */}
           <div className="space-y-2 mb-12">
