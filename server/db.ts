@@ -125,18 +125,30 @@ export async function getAllPrivateAppointments() {
 export async function getAllMasterclasses() {
   const db = await getDb();
   if (!db) {
+    console.warn("[Database] Cannot get masterclasses: database not available");
     return [];
   }
-  return db.select().from(masterclasses);
+  try {
+    return await db.select().from(masterclasses);
+  } catch (error) {
+    console.error("[Database] Failed to get masterclasses:", error);
+    return [];
+  }
 }
 
 export async function getMasterclassById(id: number) {
   const db = await getDb();
   if (!db) {
+    console.warn("[Database] Cannot get masterclass: database not available");
     return undefined;
   }
-  const result = await db.select().from(masterclasses).where(eq(masterclasses.id, id)).limit(1);
-  return result.length > 0 ? result[0] : undefined;
+  try {
+    const result = await db.select().from(masterclasses).where(eq(masterclasses.id, id)).limit(1);
+    return result.length > 0 ? result[0] : undefined;
+  } catch (error) {
+    console.error("[Database] Failed to get masterclass by id:", error);
+    return undefined;
+  }
 }
 
 export async function createMasterclassPayment(data: InsertMasterclassPayment) {

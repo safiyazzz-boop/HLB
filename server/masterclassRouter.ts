@@ -16,13 +16,23 @@ function getStripe() {
 
 export const masterclassRouter = router({
   list: publicProcedure.query(async () => {
-    return await getAllMasterclasses();
+    try {
+      return await getAllMasterclasses();
+    } catch (error) {
+      console.error("[Masterclass] Error fetching masterclasses:", error);
+      return [];
+    }
   }),
 
   getById: publicProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
-      return await getMasterclassById(input.id);
+      try {
+        return await getMasterclassById(input.id);
+      } catch (error) {
+        console.error("[Masterclass] Error fetching masterclass:", error);
+        return undefined;
+      }
     }),
 
   create: publicProcedure
