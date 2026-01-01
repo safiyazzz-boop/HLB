@@ -1,28 +1,14 @@
 /**
  * Routeur tRPC pour la gestion des réservations de rendez-vous
- * Gère le flux complet: création, pré-réservation, paiement, confirmation
  */
 
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import {
-  createAppointmentReservation,
-  getAppointmentReservationById,
-  cancelAppointmentReservation,
-  isCalendlySlotAvailable,
-  cleanupExpiredReservations,
-} from "./appointmentReservations";
-import {
-  getAvailableSlots,
-  createCalendlyEvent,
-  updateCalendlyEventWithTeamsLink,
-} from "./_core/calendlyService";
 import { createAppointment } from "./db";
 import { notifyOwner } from "./_core/notification";
 import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
-import { getAppointmentConfirmationEmail } from "./emailTemplates";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -33,351 +19,189 @@ function getStripe() {
   return stripe;
 }
 
+/**
+ * Génère l'email HTML de pré-réservation formaté
+ */
+function generatePreReservationEmail(data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  slotDate: string;
+  slotTime: string;
+}): string {
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pré-réservation de votre rendez-vous - HighLevel Business</title>
+  <style>
+    body { margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #1a1a1a; line-height: 1.6; }
+    .container { max-width: 620px; margin: 30px auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
+    .header img { max-width: 224px; height: auto; display: block; margin: 0 auto 15px; }
+    .header h1 { margin: 10px 0 0; font-size: 28px; }
+    .content { padding: 40px 30px; font-size: 16px; }
+    .btn { display: inline-block; background: #00D4B5; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; margin: 20px 0; }
+    .btn:hover { background: #00BFA0; }
+    .info-box { background: #f0f9ff; border: 2px solid #00D4B5; border-radius: 12px; padding: 20px; margin: 25px 0; }
+    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://i.ibb.co/0yRTndPz/logo-colored-high-level-business-ok.png" alt="HighLevel Business" />
+      <h1>Pré-réservation confirmée !</h1>
+    </div>
+    
+    <div class="content">
+      <p>Bonjour ${data.firstName},</p>
+      
+      <p>Merci ! Votre demande de rendez-vous exploratoire a bien été prise en compte et votre créneau est réservé.</p>
+      
+      <p>Voici le récapitulatif de vos informations :</p>
+      
+      <div class="info-box">
+        <strong>Prénom :</strong> ${data.firstName}<br>
+        <strong>Nom :</strong> ${data.lastName}<br>
+        <strong>Email :</strong> ${data.email}<br>
+        <strong>Téléphone :</strong> ${data.phone}<br>
+        <strong>Date et heure choisie :</strong> ${data.slotDate} à ${data.slotTime}<br>
+        <strong>Sujet / Message :</strong><br>${data.subject || "Aucun sujet spécifié"}
+      </div>
+      
+      <p><strong>Prochaines étapes :</strong></p>
+      <ul>
+        <li><strong>Je vais personnellement vous envoyer le lien de paiement sécurisé</strong> dans les prochaines heures pour valider définitivement votre réservation.</li>
+        <li>Dès réception du paiement, <strong>je vous enverrai la confirmation finale</strong> avec le lien Teams pour notre appel.</li>
+      </ul>
+      
+      <p>Je traite les demandes dans l'ordre d'arrivée et je reviens vers vous très rapidement.</p>
+      
+      <p>En attendant, n'hésitez pas à découvrir nos ressources :</p>
+      <a href="https://highlevel.business/masterclass" class="btn">Voir les Masterclass</a>
+    </div>
+    
+    <div class="footer">
+      <p style="margin: 0 0 15px; font-size: 16px; font-weight: 600;">
+        Prêt.e à passer au niveau supérieur ?
+      </p>
+      <a href="https://highlevel.business" style="display: inline-block; background: #00D4B5; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; margin-bottom: 20px;">
+        Découvrir HighLevel Business
+      </a>
+      
+      <div style="margin: 20px 0;">
+        <a href="https://www.instagram.com/highlevelbusinessfr" style="color: white; text-decoration: none; margin: 0 15px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="6" fill="#ffffff" fill-opacity="0.1"/>
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8zm5-12h-1.414l-1.293-1.293A1 1 0 0013.586 6H10.414a1 1 0 00-.707 1.707L8.414 8H7a1 1 0 00-1 1v6a1 1 0 001 1h10a1 1 0 001-1V9a1 1 0 00-1-1zm-3 7c-2.761 0-5-2.239-5-5s2.239-5 5-5 5 2.239 5 5-2.239 5-5 5zm0-8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3z" fill="#ffffff"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/samantha-pierre-leandre/" style="color: white; text-decoration: none; margin: 0 15px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="6" fill="#ffffff" fill-opacity="0.1"/>
+            <path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM9 17H7v-7h2v7zm-1-8a1 1 0 110-2 1 1 0 010 2zm9 8h-2v-4c0-1.1-.9-2-2-2s-2 .9-2 2v4H9v-7h2v1c.3-.6 1-1 1.7-1 1.7 0 3 1.3 3 3v4z" fill="#ffffff"/>
+          </svg>
+        </a>
+      </div>
+      
+      <p style="margin: 10px 0 0; opacity: 0.9;">
+        © 2026 HighLevel Business • Tous droits réservés
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 export const appointmentRouter = router({
   /**
-   * Récupère les créneaux disponibles pour une période donnée
+   * Envoie l'email de pré-réservation formaté et sauvegarde en base
    */
-  getAvailableSlots: publicProcedure
-    .input(
-      z.object({
-        startDate: z.string(),
-        endDate: z.string(),
-      })
-    )
-    .query(async ({ input }) => {
-      try {
-        await cleanupExpiredReservations();
-        const slots = await getAvailableSlots(input.startDate, input.endDate);
-
-        const availableSlots = [];
-        for (const slot of slots) {
-          const isAvailable = await isCalendlySlotAvailable(slot.id);
-          if (isAvailable) {
-            availableSlots.push(slot);
-          }
-        }
-
-        return availableSlots;
-      } catch (error) {
-        console.error("[Appointment] Error getting available slots:", error);
-        return [];
-      }
-    }),
-
-  /**
-   * Crée une pré-réservation temporaire
-   */
-  createReservation: publicProcedure
+  sendPreReservationEmail: publicProcedure
     .input(
       z.object({
         firstName: z.string().min(1),
         lastName: z.string().min(1),
         email: z.string().email(),
         phone: z.string().min(1),
-        company: z.string().optional(),
-        subject: z.string().min(1),
+        subject: z.string().optional(),
+        slotDateTime: z.string(),
       })
     )
     .mutation(async ({ input }) => {
       try {
-        const reservation = await createAppointmentReservation({
-          calendlySlotId: "",
-          calendlySlotStart: "",
-          calendlySlotEnd: "",
+        // Formater la date/heure
+        const slotDate = new Date(input.slotDateTime);
+        const formattedDate = slotDate.toLocaleDateString("fr-FR", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        const formattedTime = slotDate.toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        // Générer l'email HTML formaté
+        const emailHTML = generatePreReservationEmail({
           firstName: input.firstName,
           lastName: input.lastName,
           email: input.email,
           phone: input.phone,
-          company: input.company,
-          subject: input.subject,
+          subject: input.subject || "",
+          slotDate: formattedDate,
+          slotTime: formattedTime,
         });
 
-        if (!reservation) {
-          throw new Error("Failed to create reservation");
+        // Envoyer l'email via SendGrid
+        const sendgridApiKey = process.env.SENDGRID_API_KEY;
+        if (sendgridApiKey) {
+          try {
+            sgMail.setApiKey(sendgridApiKey);
+            await sgMail.send({
+              to: input.email,
+              from: "contact@highlevel.business",
+              subject: "Pré-réservation confirmée - HighLevel Business",
+              html: emailHTML,
+            });
+          } catch (emailError) {
+            console.error("[Email] Error sending pre-reservation email:", emailError);
+            // Continuer même si l'email échoue
+          }
         }
 
-        return {
-          id: reservation.id,
-          expiresAt: reservation.expiresAt,
-        };
-      } catch (error) {
-        console.error("[Appointment] Error creating reservation:", error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Pré-réserve un créneau Calendly
-   */
-  preReserveSlot: publicProcedure
-    .input(
-      z.object({
-        reservationId: z.number(),
-        calendlySlotId: z.string(),
-        calendlySlotStart: z.string(),
-        calendlySlotEnd: z.string(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      try {
-        const isAvailable = await isCalendlySlotAvailable(input.calendlySlotId);
-        if (!isAvailable) {
-          throw new Error("Slot is no longer available");
-        }
-
-        const reservation = await getAppointmentReservationById(input.reservationId);
-        if (!reservation) {
-          throw new Error("Reservation not found");
-        }
-
-        const updatedReservation = await createAppointmentReservation({
-          calendlySlotId: input.calendlySlotId,
-          calendlySlotStart: input.calendlySlotStart,
-          calendlySlotEnd: input.calendlySlotEnd,
-          firstName: reservation.firstName,
-          lastName: reservation.lastName,
-          email: reservation.email,
-          phone: reservation.phone,
-          company: reservation.company || undefined,
-          subject: reservation.subject,
-        });
-
-        if (reservation.id !== updatedReservation?.id) {
-          await cancelAppointmentReservation(reservation.id);
-        }
-
-        return {
-          success: true,
-          reservationId: updatedReservation?.id,
-        };
-      } catch (error) {
-        console.error("[Appointment] Error pre-reserving slot:", error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Crée une session de paiement Stripe
-   */
-  createPaymentSession: publicProcedure
-    .input(z.object({ reservationId: z.number() }))
-    .mutation(async ({ input }) => {
-      try {
-        const reservation = await getAppointmentReservationById(input.reservationId);
-        if (!reservation) {
-          throw new Error("Reservation not found");
-        }
-
-        const stripeClient = getStripe();
-        if (!stripeClient) {
-          throw new Error("Stripe not configured");
-        }
-
-        const session = await stripeClient.checkout.sessions.create({
-          payment_method_types: ["card"],
-          line_items: [
-            {
-              price_data: {
-                currency: "eur",
-                product_data: {
-                  name: "Rendez-vous exploratoire (20 min)",
-                  description: `Rendez-vous avec ${reservation.firstName} ${reservation.lastName}`,
-                },
-                unit_amount: 4900,
-              },
-              quantity: 1,
-            },
-          ],
-          mode: "payment",
-          success_url: `${process.env.VITE_FRONTEND_URL || "https://highlevel.business"}/appointment-success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${process.env.VITE_FRONTEND_URL || "https://highlevel.business"}`,
-          customer_email: reservation.email,
-          metadata: {
-            reservationId: reservation.id.toString(),
-            firstName: reservation.firstName,
-            lastName: reservation.lastName,
-            calendlySlotId: reservation.calendlySlotId,
-          },
-        });
-
-        return {
-          sessionId: session.id,
-          checkoutUrl: session.url,
-        };
-      } catch (error) {
-        console.error("[Appointment] Error creating payment session:", error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Confirme le paiement et crée l'événement Calendly
-   */
-  confirmPayment: publicProcedure
-    .input(z.object({ sessionId: z.string() }))
-    .mutation(async ({ input }) => {
-      try {
-        const stripeClient = getStripe();
-        if (!stripeClient) {
-          throw new Error("Stripe not configured");
-        }
-
-        const session = await stripeClient.checkout.sessions.retrieve(input.sessionId);
-        if (!session) {
-          throw new Error("Session not found");
-        }
-
-        const reservationId = session.metadata?.reservationId
-          ? parseInt(session.metadata.reservationId)
-          : null;
-
-        if (!reservationId) {
-          throw new Error("Reservation ID not found in session");
-        }
-
-        const reservation = await getAppointmentReservationById(reservationId);
-        if (!reservation) {
-          throw new Error("Reservation not found");
-        }
-
-        // Créer l'événement Calendly
-        const eventUri = await createCalendlyEvent({
-          title: `Rendez-vous exploratoire - ${reservation.firstName} ${reservation.lastName}`,
-          description: `Sujet: ${reservation.subject}`,
-          startTime: reservation.calendlySlotStart,
-          endTime: reservation.calendlySlotEnd,
-          inviteeEmail: reservation.email,
-          inviteeName: `${reservation.firstName} ${reservation.lastName}`,
-        });
-
-        if (!eventUri) {
-          throw new Error("Failed to create Calendly event");
-        }
-
-        // Créer l'enregistrement de rendez-vous
+        // Sauvegarder la pré-réservation en base
         const appointment = await createAppointment({
-          firstName: reservation.firstName,
-          lastName: reservation.lastName,
-          email: reservation.email,
-          phone: reservation.phone,
-          company: reservation.company || undefined,
-          subject: reservation.subject,
-          calendlySlot: `${reservation.calendlySlotStart}/${reservation.calendlySlotEnd}`,
-          calendlyEventId: eventUri,
-          stripeSessionId: input.sessionId,
-          stripePaymentId: session.payment_intent?.toString() || "",
+          firstName: input.firstName,
+          lastName: input.lastName,
+          email: input.email,
+          phone: input.phone,
+          subject: input.subject || "",
+          calendlySlot: input.slotDateTime,
+          stripeSessionId: `pre-reservation-${Date.now()}`,
           amount: 4900,
-          status: "paid",
-          paidAt: new Date(),
-        });
-
-        if (!appointment) {
-          throw new Error("Failed to create appointment");
-        }
-
-        // Générer un lien Teams
-        const teamsLink = generateTeamsLink(
-          `${reservation.firstName} ${reservation.lastName}`,
-          new Date(reservation.calendlySlotStart)
-        );
-
-        // Mettre à jour l'événement Calendly avec le lien Teams
-        await updateCalendlyEventWithTeamsLink(eventUri, teamsLink);
-
-        // Envoyer l'email de confirmation
-        await sendAppointmentConfirmationEmail({
-          firstName: reservation.firstName,
-          lastName: reservation.lastName,
-          email: reservation.email,
-          appointmentDate: reservation.calendlySlotStart,
-          teamsLink,
-          sessionId: input.sessionId,
+          status: "pre-reserved",
+          scheduledAt: input.slotDateTime,
         });
 
         // Notifier le propriétaire
         await notifyOwner({
-          title: "Nouveau rendez-vous exploratoire réservé",
-          content: `${reservation.firstName} ${reservation.lastName} (${reservation.email}) a réservé un rendez-vous pour le ${new Date(reservation.calendlySlotStart).toLocaleDateString("fr-FR")}`,
+          title: "Nouvelle pré-réservation de rendez-vous",
+          content: `${input.firstName} ${input.lastName} (${input.email}) a effectué une pré-réservation pour le ${formattedDate} à ${formattedTime}`,
         });
 
         return {
           success: true,
-          teamsLink,
+          appointmentId: appointment?.id,
         };
       } catch (error) {
-        console.error("[Appointment] Error confirming payment:", error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Annule une réservation
-   */
-  cancelReservation: publicProcedure
-    .input(z.object({ reservationId: z.number() }))
-    .mutation(async ({ input }) => {
-      try {
-        await cancelAppointmentReservation(input.reservationId);
-        return { success: true };
-      } catch (error) {
-        console.error("[Appointment] Error cancelling reservation:", error);
+        console.error("[Appointment] Error sending pre-reservation email:", error);
         throw error;
       }
     }),
 });
-
-/**
- * Génère un lien Teams pour le rendez-vous
- */
-function generateTeamsLink(participantName: string, appointmentDate: Date): string {
-  return `https://teams.microsoft.com/l/meetup-join/19:meeting_${Date.now()}@thread.v2/0?context=%7B%22Tid%22:%22...%22,%22Oid%22:%22...%22%7D`;
-}
-
-/**
- * Envoie l'email de confirmation du rendez-vous
- */
-async function sendAppointmentConfirmationEmail(data: {
-  firstName: string;
-  lastName: string;
-  email: string;
-  appointmentDate: string;
-  teamsLink: string;
-  sessionId: string;
-}): Promise<void> {
-  const sendgridApiKey = process.env.SENDGRID_API_KEY;
-  if (!sendgridApiKey) {
-    console.warn("[Email] SendGrid API key not configured");
-    return;
-  }
-
-  try {
-    sgMail.setApiKey(sendgridApiKey);
-
-    const appointmentDate = new Date(data.appointmentDate);
-
-    const html = getAppointmentConfirmationEmail({
-      recipientName: `${data.firstName} ${data.lastName}`,
-      appointmentDate: appointmentDate.toLocaleDateString("fr-FR", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }),
-      appointmentTime: appointmentDate.toLocaleTimeString("fr-FR", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      teamsLink: data.teamsLink,
-      sessionId: data.sessionId,
-    });
-
-    await sgMail.send({
-      to: data.email,
-      from: "contact@highlevel.business",
-      subject: "Confirmation de votre rendez-vous exploratoire",
-      html,
-    });
-  } catch (error) {
-    console.error("[Email] Error sending confirmation email:", error);
-  }
-}
