@@ -210,16 +210,16 @@ export default function Home() {
               <p className="text-sm md:text-base mb-6 md:mb-8 text-blue-100">
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
-              <div className="flex flex-col md:flex-row gap-3 md:gap-4">
+              <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-center">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center inline-flex items-center justify-center"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center flex items-center justify-center"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5 hidden md:inline" />
                 </a>
                 <Button
                   onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center"
+                  className="bg-white text-[#004c85] hover:bg-gray-100 px-6 md:px-8 py-2 rounded-lg font-semibold text-base md:text-lg w-full md:flex-1 text-center flex items-center justify-center"
                 >
                   Prendre un rendez-vous
                 </Button>
