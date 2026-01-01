@@ -326,37 +326,32 @@ export default function Home() {
           {/* Main Service Description */}
           <div className="space-y-2 mb-12">
             <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Le cœur de mon activité consiste à transmettre un savoir pragmatique et structurant aux dirigeants, afin de leur permettre de mieux comprendre les règles qui encadrent leur entreprise — et de faire des choix plus éclairés.
+              Je propose un rendez-vous personnalisé de 45 minutes, conçu comme un temps de travail dédié à votre situation précise.
             </p>
             <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Ces enseignements s'appuient à la fois sur des formations de haut niveau, une expérience entrepreneuriale concrète, et de nombreux cas rencontrés en création, structuration, développement et financement d'entreprises.
+              Ce rendez-vous est l'occasion de prendre vos éléments concrets — votre statut, votre organisation actuelle, vos contraintes, vos projets — et de les examiner à la lumière des règles applicables, telles qu'elles fonctionnent réellement.
             </p>
             <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Ils prennent principalement la forme de masterclass et de contenus pédagogiques, conçus pour rendre accessibles des mécanismes souvent perçus comme complexes : statut, rémunération, trésorerie, financement, structuration.
+              Selon votre contexte, ce temps peut permettre d'aborder :
             </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Lorsque cela est utile, je peux également apporter un regard extérieur et structurant à travers un temps d'échange dédié.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed font-semibold mt-3">
-              Le point d'entrée est alors un rendez-vous exploratoire de 20 minutes.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Un échange structuré pour faire le point sur votre situation, clarifier vos enjeux et identifier les leviers prioritaires : statut, rémunération, trésorerie, financement.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Ce temps permet déjà d'apporter des premières pistes de réflexion, de mettre en perspective vos options et de déterminer les prochaines étapes pertinentes.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Dans certains cas, et uniquement lorsque cela fait sens, cet échange peut ouvrir sur la mise en place d'un accompagnement sur-mesure, construit au cas par cas et sur un nombre de places volontairement limité.
+            <ul className="text-sm md:text-base text-gray-700 leading-relaxed list-disc list-inside space-y-1">
+              <li>votre choix ou évolution de statut (EI, EURL, SAS, SASU),</li>
+              <li>votre mode de rémunération et ses impacts,</li>
+              <li>vos options de développement ou de financement,</li>
+              <li>certaines démarches ou décisions en cours (Infogreffe, structuration juridique, actionnariat),</li>
+              <li>ou des arbitrages que vous envisagez déjà, mais dont les implications méritent d'être précisées.</li>
+            </ul>
+            <p className="text-sm md:text-base text-gray-700 leading-relaxed mt-4">
+              L'objectif est de mettre en perspective votre situation spécifique, d'introduire des éclairages souvent absents des décisions courantes, et de faire apparaître des leviers concrets pour améliorer durablement la santé financière de votre entreprise et la vôtre.
             </p>
             {/* À Noter Box */}
             <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
               <p className="text-gray-800 font-semibold mb-2">À noter :</p>
               <p className="text-gray-700">
-                Ce rendez-vous est un temps de clarté et d'orientation.
+                Ce rendez-vous s'inscrit dans une logique de transmission d'information appliquée à votre situation.
               </p>
               <p className="text-gray-700">
-                Il éclaire votre situation, structure votre réflexion et met en lumière les prochaines étapes pertinentes.
+                Il vise à apporter des repères clairs et directement exploitables, pour décider dans un cadre plus large et mieux informé.
               </p>
             </div>
           </div>
