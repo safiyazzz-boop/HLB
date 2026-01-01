@@ -106,7 +106,7 @@ export const appRouter = router({
       .input(z.object({
         email: z.string().email(),
         firstName: z.string().min(1),
-        masterclassId: z.string().min(1),
+        masterclassTitle: z.string().min(1),
         masterclassDate: z.string().min(1),
         masterclassTime: z.string().min(1),
         zoomLink: z.string().url(),
@@ -122,7 +122,7 @@ export const appRouter = router({
         try {
           const htmlContent = getMasterclassConfirmationEmail({
             recipientName: input.firstName,
-            masterclassId: input.masterclassId,
+            masterclassTitle: input.masterclassTitle,
             masterclassDate: input.masterclassDate,
             masterclassTime: input.masterclassTime,
             zoomLink: input.zoomLink,
@@ -132,7 +132,7 @@ export const appRouter = router({
           await sgMail.send({
             to: [input.email, "safiyazzz@gmail.com"],
             from: "noreply@highlevel.business",
-            subject: `Confirmation: ${input.masterclassId}`,
+            subject: `Confirmation: ${input.masterclassTitle}`,
             html: htmlContent,
           });
 
@@ -148,7 +148,7 @@ export const appRouter = router({
         lastName: z.string().min(1),
         email: z.string().email(),
         phone: z.string().min(1),
-        masterclassId: z.string().min(1),
+        masterclassTitle: z.string().min(1),
         masterclassDate: z.string().min(1),
         companyName: z.string().optional(),
         companyType: z.string().optional(),
@@ -158,7 +158,7 @@ export const appRouter = router({
         await createMasterclassRegistration(input);
         await notifyOwner({
           title: "Nouvelle inscription masterclass",
-          content: `${input.firstName} ${input.lastName} (${input.email}) s'est inscrit a la masterclass: ${input.masterclassId}`,
+          content: `${input.firstName} ${input.lastName} (${input.email}) s'est inscrit a la masterclass: ${input.masterclassTitle}`,
         });
         return { success: true };
       }),

@@ -67,8 +67,16 @@ export const masterclassFeedback = mysqlTable("masterclass_feedback", {
 	id: int().autoincrement().notNull(),
 	masterclassId: int().notNull(),
 	email: varchar({ length: 320 }).notNull(),
+	firstName: varchar({ length: 100 }),
+	lastName: varchar({ length: 100 }),
 	rating: int().notNull(),
+	contentQuality: int(),
+	presenterQuality: int(),
+	pacing: int(),
+	interactivity: int(),
+	wouldRecommend: boolean(),
 	comment: text(),
+	suggestedTopics: text(),
 	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
 });
 

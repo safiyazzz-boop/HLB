@@ -38,7 +38,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   });
   const [step, setStep] = useState<'form' | 'calendar' | 'payment' | 'success'>('form');
   const [isLoading, setIsLoading] = useState(false);
-  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
   const sendEmailMutation = trpc.appointment.sendPreReservationEmail.useMutation();
   const createCheckoutMutation = trpc.appointment.createCheckout.useMutation();
@@ -60,15 +59,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   };
 
   // Récupérer les créneaux disponibles
-  const { data: slots = [] } = trpc.appointment.getAvailableSlots.useQuery(undefined, {
+  const { data: availableSlots = [] } = trpc.appointment.getAvailableSlots.useQuery(undefined, {
     enabled: step === 'calendar' && open,
   });
-
-  useEffect(() => {
-    if (step === 'calendar') {
-      setAvailableSlots(slots || []);
-    }
-  }, [slots, step]);
 
   const handleSlotSelected = async (slot: AvailableSlot) => {
     try {
@@ -260,7 +253,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 <div className="text-center py-8">
                   <p className="text-gray-600">Chargement des créneaux disponibles...</p>
                 </div>
-              ) : availableSlots.length > 0 ? (
+              ) : (availableSlots && availableSlots.length > 0) ? (
                 <div className="space-y-3 max-h-[400px] overflow-y-auto">
                   {availableSlots.map((slot) => (
                     <button
