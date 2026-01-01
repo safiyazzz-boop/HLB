@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +17,13 @@ export interface AppointmentFormData {
   subject: string;
 }
 
+interface AvailableSlot {
+  id: string;
+  startTime: string;
+  endTime: string;
+  date: string;
+}
+
 export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   open,
   onOpenChange,
@@ -29,9 +35,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     phone: '',
     subject: '',
   });
-  const [step, setStep] = useState<'form' | 'calendly' | 'success'>('form');
+  const [step, setStep] = useState<'form' | 'calendar' | 'success'>('form');
   const [isLoading, setIsLoading] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
+  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
   const sendEmailMutation = trpc.appointment.sendPreReservationEmail.useMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -42,48 +49,39 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.firstName && formData.lastName && formData.email && formData.phone) {
-      // Sauvegarder les données dans sessionStorage pour la page de callback
-      sessionStorage.setItem('appointmentFormData', JSON.stringify(formData));
-      setStep('calendly');
+      setStep('calendar');
     }
   };
 
-  // Écouter les événements Calendly
+  // Récupérer les créneaux disponibles
+  const { data: slots = [] } = trpc.appointment.getAvailableSlots.useQuery(undefined, {
+    enabled: step === 'calendar' && open,
+  });
+
   useEffect(() => {
-    if (step === 'calendly' && open) {
-      const handleMessage = (e: MessageEvent) => {
-        // Calendly envoie un événement quand un créneau est sélectionné
-        if (e.data.event && e.data.event === 'calendly.event_scheduled') {
-          const eventData = e.data.payload;
-          handleSlotSelected(eventData);
-        }
-      };
-
-      window.addEventListener('message', handleMessage);
-      return () => window.removeEventListener('message', handleMessage);
+    if (step === 'calendar') {
+      setAvailableSlots(slots || []);
     }
-  }, [step, open]);
+  }, [slots, step]);
 
-  const handleSlotSelected = async (eventData: any) => {
+  const handleSlotSelected = async (slot: AvailableSlot) => {
     try {
       setIsLoading(true);
+      setSelectedSlot(slot);
 
-      // Extraire la date/heure du créneau Calendly
-      const slotDateTime = eventData?.start_time || new Date().toISOString();
-
-      // Envoyer l'email via tRPC
+      // Envoyer l'email via tRPC avec les données du créneau
       await sendEmailMutation.mutateAsync({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
         phone: formData.phone,
         subject: formData.subject,
-        slotDateTime: slotDateTime,
+        slotDateTime: slot.startTime,
       });
 
       setStep('success');
     } catch (error) {
-      console.error('Erreur lors de l\'envoi de l\'email:', error);
+      console.error('Erreur lors de la confirmation:', error);
       alert('Erreur lors de la confirmation. Veuillez réessayer.');
     } finally {
       setIsLoading(false);
@@ -99,18 +97,16 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       subject: '',
     });
     setStep('form');
-    sessionStorage.removeItem('appointmentFormData');
+    setSelectedSlot(null);
     onOpenChange(false);
   };
 
   const handleBackToForm = () => {
     setStep('form');
+    setSelectedSlot(null);
   };
 
   if (!open) return null;
-
-  const fullName = `${formData.firstName} ${formData.lastName}`;
-  const calendlyUrl = `https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?name=${encodeURIComponent(fullName)}&email=${encodeURIComponent(formData.email)}&a1=${encodeURIComponent(formData.phone)}&a2=${encodeURIComponent(formData.subject)}`;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -151,6 +147,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     required
                   />
                 </div>
+
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Nom *</label>
                   <Input
@@ -221,23 +218,48 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             </form>
           )}
 
-          {step === 'calendly' && (
+          {step === 'calendar' && (
             <div className="space-y-4">
               <p className="text-gray-700 mb-4">
                 Sélectionnez un créneau disponible :
               </p>
-              <iframe
-                ref={iframeRef}
-                src={calendlyUrl}
-                width="100%"
-                height="600"
-                frameBorder="0"
-                title="Calendly"
-                className="rounded-md"
-              />
-              <div className="flex gap-3 pt-4">
+
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-600">Chargement des créneaux disponibles...</p>
+                </div>
+              ) : availableSlots.length > 0 ? (
+                <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                  {availableSlots.map((slot) => (
+                    <button
+                      key={slot.id}
+                      onClick={() => handleSlotSelected(slot)}
+                      disabled={isLoading}
+                      className="w-full p-4 border border-gray-300 rounded-md hover:bg-[#f0f9ff] hover:border-[#0087b2] transition-colors text-left disabled:opacity-50"
+                    >
+                      <div className="font-semibold text-gray-900">{slot.date}</div>
+                      <div className="text-sm text-gray-600">
+                        {new Date(slot.startTime).toLocaleTimeString('fr-FR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        -{' '}
+                        {new Date(slot.endTime).toLocaleTimeString('fr-FR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-600">Aucun créneau disponible pour le moment.</p>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-6">
                 <Button
-                  type="button"
                   onClick={handleBackToForm}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md"
                 >
@@ -248,17 +270,38 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           )}
 
           {step === 'success' && (
-            <div className="text-center py-8">
-              <div className="text-4xl mb-4">✓</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Pré-réservation confirmée !</h3>
-              <p className="text-gray-600 mb-6">
-                Un email de confirmation a été envoyé à {formData.email}. Vous recevrez le lien de paiement dans les prochaines heures.
+            <div className="text-center py-8 space-y-6">
+              <div>
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Pré-réservation confirmée !</h3>
+                <p className="text-gray-600 mb-4">
+                  Votre créneau a été pré-réservé avec succès.
+                </p>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+                <p className="text-sm text-gray-700 mb-2">
+                  <strong>Prochaines étapes :</strong>
+                </p>
+                <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
+                  <li>Je vais personnellement vous envoyer le lien de paiement sécurisé dans les prochaines heures</li>
+                  <li>Dès réception du paiement, vous recevrez la confirmation finale avec le lien Teams</li>
+                </ul>
+              </div>
+
+              <p className="text-sm text-gray-500">
+                Un email de confirmation a été envoyé à <strong>{formData.email}</strong>
               </p>
+
               <Button
                 onClick={handleClose}
                 className="w-full bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md"
               >
-                Fermer
+                Retourner au site
               </Button>
             </div>
           )}

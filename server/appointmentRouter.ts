@@ -9,6 +9,9 @@ import { notifyOwner } from "./_core/notification";
 import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
+import { getDb } from "./db";
+import { calendlySlots } from "../drizzle/schema";
+import { eq, gte, lt } from "drizzle-orm";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -117,7 +120,111 @@ function generatePreReservationEmail(data: {
 </html>`;
 }
 
+/**
+ * Génère les créneaux disponibles localement selon les horaires du propriétaire
+ * Créneaux de 45mn avec 15mn de pause entre chaque (donc 1h par créneau)
+ * Lundi, mardi, jeudi : 9h-15h
+ * Mercredi : fermé
+ * Vendredi : 9h-11h, 14h-18h
+ * Timezone: Martinique (UTC-4)
+ */
+function generateAvailableSlots(daysAhead: number = 30): Array<{ id: string; startTime: string; endTime: string; date: string }> {
+  const slots: Array<{ id: string; startTime: string; endTime: string; date: string }> = [];
+  
+  // Jours fériés en Martinique (format YYYY-MM-DD)
+  const holidays = [
+    '2026-01-01', // Jour de l'an
+    '2026-04-13', // Lundi de Pâques
+    '2026-05-01', // Fête du Travail
+    '2026-05-08', // Victoire 1945
+    '2026-05-18', // Ascension
+    '2026-05-29', // Lundi de Pentecôte
+    '2026-07-14', // Fête nationale
+    '2026-08-15', // Assomption
+    '2026-11-01', // Toussaint
+    '2026-11-11', // Armistice
+    '2026-12-25', // Noël
+  ];
+
+  // Définir les horaires d'ouverture par jour de la semaine (0=dimanche, 6=samedi)
+  const scheduleByDay: Record<number, Array<[number, number]>> = {
+    1: [[9, 15]], // Lundi: 9h-15h
+    2: [[9, 15]], // Mardi: 9h-15h
+    3: [], // Mercredi: fermé
+    4: [[9, 15]], // Jeudi: 9h-15h
+    5: [[9, 11], [14, 18]], // Vendredi: 9h-11h et 14h-18h
+    0: [], // Dimanche: fermé
+    6: [], // Samedi: fermé
+  };
+
+  // Obtenir la date actuelle
+  const now = new Date();
+  
+  // Créer une date de référence pour le début d'aujourd'hui (00:00)
+  const startDate = new Date(now);
+  startDate.setHours(0, 0, 0, 0);
+
+  for (let i = 0; i < daysAhead; i++) {
+    // Créer une date pour ce jour
+    const currentDate = new Date(startDate);
+    currentDate.setDate(currentDate.getDate() + i);
+    
+    // Vérifier si c'est un jour férié
+    const dateStr = currentDate.toISOString().split('T')[0];
+    if (holidays.includes(dateStr)) {
+      continue;
+    }
+    
+    const dayOfWeek = currentDate.getDay();
+    const daySchedule = scheduleByDay[dayOfWeek] || [];
+
+    // Générer les créneaux pour ce jour
+    for (const [startHour, endHour] of daySchedule) {
+      for (let hour = startHour; hour < endHour; hour++) {
+        // Créer l'heure de début
+        const slotStart = new Date(currentDate);
+        slotStart.setHours(hour, 0, 0, 0);
+        
+        // Créer l'heure de fin (45 minutes plus tard)
+        const slotEnd = new Date(slotStart);
+        slotEnd.setMinutes(slotEnd.getMinutes() + 45);
+
+        // Ne pas proposer de créneaux dans le passé
+        if (slotStart > now) {
+          slots.push({
+            id: `${dateStr}-${hour}:00`,
+            startTime: slotStart.toISOString(),
+            endTime: slotEnd.toISOString(),
+            date: currentDate.toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            }),
+          });
+        }
+      }
+    }
+  }
+
+  return slots;
+}
+
 export const appointmentRouter = router({
+  /**
+   * Récupère les créneaux disponibles générés localement
+   */
+  getAvailableSlots: publicProcedure.query(async () => {
+    try {
+      const slots = generateAvailableSlots(60); // Générer les créneaux pour les 60 prochains jours
+      console.log("[Appointment] Generated slots:", slots.slice(0, 5)); // Log les 5 premiers créneaux pour debug
+      return slots;
+    } catch (error) {
+      console.error("[Appointment] Error generating available slots:", error);
+      return [];
+    }
+  }),
+
   /**
    * Envoie l'email de pré-réservation formaté et sauvegarde en base
    */

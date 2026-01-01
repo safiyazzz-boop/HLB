@@ -168,6 +168,16 @@ export const referralUses = mysqlTable("referral_uses", {
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
+export const calendlySlots = mysqlTable("calendly_slots", {
+	id: int().autoincrement().notNull(),
+	calendlySlotId: varchar({ length: 255 }).notNull().unique(),
+	startTime: timestamp({ mode: 'string' }).notNull(),
+	endTime: timestamp({ mode: 'string' }).notNull(),
+	isAvailable: tinyint().default(1).notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
+});
+
 export const appointmentReservations = mysqlTable("appointment_reservations", {
 	id: int().autoincrement().notNull(),
 	calenddlySlotId: varchar({ length: 255 }).notNull(),
@@ -245,6 +255,9 @@ export type InsertReferralCode = typeof referralCodes.$inferInsert;
 
 export type ReferralUse = typeof referralUses.$inferSelect;
 export type InsertReferralUse = typeof referralUses.$inferInsert;
+
+export type CalendlySlot = typeof calendlySlots.$inferSelect;
+export type InsertCalendlySlot = typeof calendlySlots.$inferInsert;
 
 // Import appointment-related schemas
 export { calendrier, clients, rdv } from './schema-appointment';
