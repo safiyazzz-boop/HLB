@@ -211,18 +211,18 @@ export default function Home() {
                 Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 pt-2">
-                <button
-                  onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-50 px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-colors duration-200"
-                >
-                  Prendre un rendez-vous
-                </button>
                 <a
                   href="#masterclass"
-                  className="border-2 border-white text-white hover:bg-white hover:text-[#004c85] px-8 py-3 rounded-full font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
+                <button
+                  onClick={() => setShowAppointmentModal(true)}
+                  className="bg-white text-[#004c85] hover:bg-gray-50 px-8 py-3 rounded-lg font-semibold text-base md:text-lg transition-colors duration-200"
+                >
+                  Prendre un rendez-vous
+                </button>
               </div>
             </div>
           </div>
