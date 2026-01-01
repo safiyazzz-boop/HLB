@@ -99,16 +99,14 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       });
 
       // Rediriger vers Stripe
-      const stripeKey = process.env.VITE_STRIPE_PUBLISHABLE_KEY;
+      const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
       if (!stripeKey) {
         throw new Error('Stripe key not configured');
       }
       const stripe = await loadStripe(stripeKey);
       if (stripe && sessionId) {
-        const result = await stripe.redirectToCheckout({ sessionId });
-        if (result?.error) {
-          throw new Error(result.error.message);
-        }
+        // Rediriger vers Stripe Checkout
+        window.location.href = `https://checkout.stripe.com/pay/${sessionId}`;
       }
     } catch (error) {
       console.error('Erreur lors du paiement:', error);

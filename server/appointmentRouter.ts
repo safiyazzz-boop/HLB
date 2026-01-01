@@ -367,7 +367,7 @@ export const appointmentRouter = router({
           stripeSessionId: `pre-reservation-${Date.now()}`,
           amount: 4900,
           status: "pre-reserved",
-          scheduledAt: input.slotDateTime,
+          scheduledAt: new Date(input.slotDateTime),
         });
 
         // Notifier le propriétaire
