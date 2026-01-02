@@ -178,32 +178,28 @@ export const calendlySlots = mysqlTable("calendly_slots", {
 	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
 });
 
-export const availableSlots = mysqlTable("available_slots", {
-	id: int().autoincrement().notNull(),
-	dayOfWeek: varchar({ length: 20 }).notNull(), // 'monday', 'tuesday', etc.
-	startTime: varchar({ length: 5 }).notNull(), // '09:00'
-	endTime: varchar({ length: 5 }).notNull(), // '15:00'
-	isActive: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
-});
-
 export const appointmentReservations = mysqlTable("appointment_reservations", {
 	id: int().autoincrement().notNull(),
+	calenddlySlotId: varchar({ length: 255 }).notNull(),
+	calenddlySlotStart: varchar({ length: 50 }).notNull(),
+	calenddlySlotEnd: varchar({ length: 50 }).notNull(),
 	firstName: varchar({ length: 100 }).notNull(),
 	lastName: varchar({ length: 100 }).notNull(),
 	email: varchar({ length: 320 }).notNull(),
 	phone: varchar({ length: 20 }).notNull(),
+	company: varchar({ length: 255 }),
 	subject: text().notNull(),
-	reservedDate: varchar({ length: 10 }).notNull(), // 'YYYY-MM-DD'
-	reservedTime: varchar({ length: 5 }).notNull(), // 'HH:MM'
-	status: mysqlEnum(['pre-reserved','reserved','cancelled']).default('pre-reserved').notNull(),
+	stripeSessionId: varchar({ length: 255 }),
+	status: mysqlEnum(['pending','confirmed','cancelled','expired']).default('pending').notNull(),
+	expiresAt: timestamp({ mode: 'string' }).notNull(),
+	appointmentId: int(),
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
-});
-
-export type AvailableSlot = typeof availableSlots.$inferSelect;
-export type InsertAvailableSlot = typeof availableSlots.$inferInsert;
+	confirmedAt: timestamp({ mode: 'string' }),
+	cancelledAt: timestamp({ mode: 'string' }),
+},
+(table) => [
+	index("appointment_reservations_stripeSessionId_unique").on(table.stripeSessionId),
+]);
 
 export type AppointmentReservation = typeof appointmentReservations.$inferSelect;
 export type InsertAppointmentReservation = typeof appointmentReservations.$inferInsert;

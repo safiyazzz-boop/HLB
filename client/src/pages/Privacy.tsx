@@ -1,6 +1,6 @@
 import Footer from "@/components/Footer";
 import { useState } from "react";
-
+import { AppointmentPaymentModal } from "@/components/AppointmentPaymentModal";
 import { Menu, X } from "lucide-react";
 import Breadcrumb from "@/components/Breadcrumb";
 

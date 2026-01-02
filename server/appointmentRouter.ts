@@ -10,7 +10,7 @@ import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
 import { getDb } from "./db";
-import { calendlySlots, appointmentReservations, availableSlots } from "../drizzle/schema";
+import { calendlySlots } from "../drizzle/schema";
 import { eq, gte, lt } from "drizzle-orm";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
@@ -212,32 +212,13 @@ function generateAvailableSlots(daysAhead: number = 30): Array<{ id: string; sta
 
 export const appointmentRouter = router({
   /**
-   * Récupère les créneaux disponibles en excluant les réservations existantes
+   * Récupère les créneaux disponibles générés localement
    */
   getAvailableSlots: publicProcedure.query(async () => {
     try {
-      const db = getDb();
-      const slots = generateAvailableSlots(60);
-      
-      // Récupérer les réservations existantes
-      const reservations = await db.query.appointmentReservations.findMany();
-      const reservedSlots = new Set(
-        reservations.map((r) => `${r.reservedDate}-${r.reservedTime}`)
-      );
-
-      // Filtrer les créneaux réservés
-      const availableSlotsList = slots
-        .filter((slot) => {
-          const dateStr = slot.date.split(' ')[0]; // Extraire la date
-          const timeStr = slot.startTime.split('T')[1].substring(0, 5); // Extraire l'heure
-          return !reservedSlots.has(`${dateStr}-${timeStr}`);
-        })
-        .map((slot) => ({
-          date: slot.date,
-          time: slot.startTime.split('T')[1].substring(0, 5),
-        }));
-
-      return availableSlotsList;
+      const slots = generateAvailableSlots(60); // Générer les créneaux pour les 60 prochains jours
+      console.log("[Appointment] Generated slots:", slots.slice(0, 5)); // Log les 5 premiers créneaux pour debug
+      return slots;
     } catch (error) {
       console.error("[Appointment] Error generating available slots:", error);
       return [];
@@ -245,201 +226,88 @@ export const appointmentRouter = router({
   }),
 
   /**
-   * Crée une pré-réservation et envoie les notifications
+   * Envoie l'email de pré-réservation formaté et sauvegarde en base
    */
-  createReservation: publicProcedure
+  sendPreReservationEmail: publicProcedure
     .input(
       z.object({
         firstName: z.string().min(1),
         lastName: z.string().min(1),
         email: z.string().email(),
         phone: z.string().min(1),
-        subject: z.string(),
-        reservedDate: z.string(), // 'YYYY-MM-DD'
-        reservedTime: z.string(), // 'HH:MM'
+        subject: z.string().optional(),
+        slotDateTime: z.string(),
       })
     )
     .mutation(async ({ input }) => {
       try {
-        const db = getDb();
+        // Formater la date/heure
+        const slotDate = new Date(input.slotDateTime);
+        const formattedDate = slotDate.toLocaleDateString("fr-FR", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        const formattedTime = slotDate.toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
 
-        // Insérer la réservation en base
-        await db.insert(appointmentReservations).values({
+        // Générer l'email HTML formaté
+        const emailHTML = generatePreReservationEmail({
           firstName: input.firstName,
           lastName: input.lastName,
           email: input.email,
           phone: input.phone,
-          subject: input.subject,
-          reservedDate: input.reservedDate,
-          reservedTime: input.reservedTime,
-          status: 'pre-reserved',
+          subject: input.subject || "",
+          slotDate: formattedDate,
+          slotTime: formattedTime,
         });
 
-        // Envoyer l'email de confirmation au client
+        // Envoyer l'email via SendGrid
         const sendgridApiKey = process.env.SENDGRID_API_KEY;
         if (sendgridApiKey) {
           try {
             sgMail.setApiKey(sendgridApiKey);
-            const emailHTML = generatePreReservationEmail({
-              firstName: input.firstName,
-              lastName: input.lastName,
-              email: input.email,
-              phone: input.phone,
-              subject: input.subject,
-              slotDate: input.reservedDate,
-              slotTime: input.reservedTime,
-            });
-
             await sgMail.send({
               to: input.email,
-              from: 'contact@highlevel.business',
-              subject: 'Pré-réservation confirmée - HighLevel Business',
+              from: "contact@highlevel.business",
+              subject: "Pré-réservation confirmée - HighLevel Business",
               html: emailHTML,
             });
           } catch (emailError) {
-            console.error('[Email] Error sending confirmation email:', emailError);
+            console.error("[Email] Error sending pre-reservation email:", emailError);
+            // Continuer même si l'email échoue
           }
         }
 
-        // Envoyer les notifications aux emails administrateur
-        const adminEmails = ['samantha@highlevel.business', 'direction@highlevel.business'];
-        if (sendgridApiKey) {
-          try {
-            sgMail.setApiKey(sendgridApiKey);
-            await sgMail.send({
-              to: adminEmails,
-              from: 'contact@highlevel.business',
-              subject: 'Nouvelle pré-réservation de rendez-vous',
-              html: `
-                <h2>Nouvelle pré-réservation</h2>
-                <p><strong>Nom :</strong> ${input.firstName} ${input.lastName}</p>
-                <p><strong>Email :</strong> ${input.email}</p>
-                <p><strong>Téléphone :</strong> ${input.phone}</p>
-                <p><strong>Date :</strong> ${input.reservedDate}</p>
-                <p><strong>Heure :</strong> ${input.reservedTime}</p>
-                <p><strong>Sujet :</strong> ${input.subject}</p>
-              `,
-            });
-          } catch (emailError) {
-            console.error('[Email] Error sending admin notification:', emailError);
-          }
-        }
-
-        return { success: true };
-      } catch (error) {
-        console.error('[Appointment] Error creating reservation:', error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Récupère toutes les réservations (admin)
-   */
-  getReservations: publicProcedure.query(async () => {
-    try {
-      const db = getDb();
-      const reservations = await db.query.appointmentReservations.findMany();
-      return reservations;
-    } catch (error) {
-      console.error('[Appointment] Error fetching reservations:', error);
-      return [];
-    }
-  }),
-
-  /**
-   * Récupère les créneaux disponibles configurés (admin)
-   */
-  getAvailableSlotsAdmin: publicProcedure.query(async () => {
-    try {
-      const db = getDb();
-      const slots = await db.query.availableSlots.findMany();
-      return slots;
-    } catch (error) {
-      console.error('[Appointment] Error fetching available slots:', error);
-      return [];
-    }
-  }),
-
-  /**
-   * Met à jour le statut d'une réservation
-   */
-  updateReservationStatus: publicProcedure
-    .input(
-      z.object({
-        id: z.number(),
-        status: z.enum(['pre-reserved', 'reserved', 'cancelled']),
-      })
-    )
-    .mutation(async ({ input }) => {
-      try {
-        const db = getDb();
-        await db.update(appointmentReservations)
-          .set({ status: input.status, updatedAt: new Date().toISOString() })
-          .where(eq(appointmentReservations.id, input.id));
-        return { success: true };
-      } catch (error) {
-        console.error('[Appointment] Error updating reservation status:', error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Supprime une réservation
-   */
-  deleteReservation: publicProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ input }) => {
-      try {
-        const db = getDb();
-        await db.delete(appointmentReservations)
-          .where(eq(appointmentReservations.id, input.id));
-        return { success: true };
-      } catch (error) {
-        console.error('[Appointment] Error deleting reservation:', error);
-        throw error;
-      }
-    }),
-
-  /**
-   * Ajoute un créneau disponible
-   */
-  addAvailableSlot: publicProcedure
-    .input(
-      z.object({
-        dayOfWeek: z.string(),
-        startTime: z.string(),
-        endTime: z.string(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      try {
-        const db = getDb();
-        await db.insert(availableSlots).values({
-          dayOfWeek: input.dayOfWeek,
-          startTime: input.startTime,
-          endTime: input.endTime,
-          isActive: 1,
+        // Sauvegarder la pré-réservation en base
+        const appointment = await createAppointment({
+          firstName: input.firstName,
+          lastName: input.lastName,
+          email: input.email,
+          phone: input.phone,
+          subject: input.subject || "",
+          calendlySlot: input.slotDateTime,
+          stripeSessionId: `pre-reservation-${Date.now()}`,
+          amount: 4900,
+          status: "pre-reserved",
+          scheduledAt: input.slotDateTime,
         });
-        return { success: true };
-      } catch (error) {
-        console.error('[Appointment] Error adding available slot:', error);
-        throw error;
-      }
-    }),
 
-  /**
-   * Supprime un créneau disponible
-   */
-  removeAvailableSlot: publicProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ input }) => {
-      try {
-        const db = getDb();
-        await db.delete(availableSlots)
-          .where(eq(availableSlots.id, input.id));
-        return { success: true };
+        // Notifier le propriétaire
+        await notifyOwner({
+          title: "Nouvelle pré-réservation de rendez-vous",
+          content: `${input.firstName} ${input.lastName} (${input.email}) a effectué une pré-réservation pour le ${formattedDate} à ${formattedTime}`,
+        });
+
+        return {
+          success: true,
+          appointmentId: appointment?.id,
+        };
       } catch (error) {
-        console.error('[Appointment] Error removing available slot:', error);
+        console.error("[Appointment] Error sending pre-reservation email:", error);
         throw error;
       }
     }),
