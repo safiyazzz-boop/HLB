@@ -406,3 +406,10 @@
 - [ ] Tester l'annulation à chaque étape
 - [ ] Configurer la clé API Calendly (CALENDLY_API_KEY)
 - [ ] Tester la synchronisation avec Calendly
+
+## Phase 44 - Système de Calendrier de Rendez-vous
+- [ ] Générer les créneaux disponibles à partir du 2 janvier 2026
+- [ ] Créer les procédures tRPC pour lister les créneaux disponibles
+- [ ] Créer les procédures tRPC pour réserver un créneau
+- [ ] Créer l'interface pour afficher le calendrier et les créneaux disponibles
+- [ ] Tester le système de réservation complet

@@ -192,7 +192,11 @@ export default function Home() {
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
-
+                <button
+                  className="bg-white hover:text-[#00c4ea] text-[#004c85] px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
+                >
+                  Prendre un rendez-vous
+                </button>
               </div>
             </div>
           </div>

@@ -197,12 +197,52 @@ export const appointmentReservations = mysqlTable("appointment_reservations", {
 	confirmedAt: timestamp({ mode: 'string' }),
 	cancelledAt: timestamp({ mode: 'string' }),
 },
+	(table) => [
+		index("appointment_reservations_stripeSessionId_unique").on(table.stripeSessionId),
+	]);
+
+// Calendrier de rendez-vous en heure de Martinique (UTC-4)
+export const appointmentSlots = mysqlTable("appointment_slots", {
+	id: int().autoincrement().notNull(),
+	startTime: timestamp({ mode: 'date' }).notNull(),
+	endTime: timestamp({ mode: 'date' }).notNull(),
+	isAvailable: tinyint().default(1).notNull(),
+	appointmentId: int(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
+},
 (table) => [
-	index("appointment_reservations_stripeSessionId_unique").on(table.stripeSessionId),
+	index("appointment_slots_startTime").on(table.startTime),
+	index("appointment_slots_isAvailable").on(table.isAvailable),
+]);
+
+// Réservations de rendez-vous
+export const appointmentBookings = mysqlTable("appointment_bookings", {
+	id: int().autoincrement().notNull(),
+	slotId: int().notNull(),
+	firstName: varchar({ length: 100 }).notNull(),
+	lastName: varchar({ length: 100 }).notNull(),
+	email: varchar({ length: 320 }).notNull(),
+	phone: varchar({ length: 20 }).notNull(),
+	subject: text().notNull(),
+	status: mysqlEnum(['pending','confirmed','cancelled']).default('pending').notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	confirmedAt: timestamp({ mode: 'string' }),
+	cancelledAt: timestamp({ mode: 'string' }),
+},
+(table) => [
+	index("appointment_bookings_slotId").on(table.slotId),
+	index("appointment_bookings_email").on(table.email),
 ]);
 
 export type AppointmentReservation = typeof appointmentReservations.$inferSelect;
 export type InsertAppointmentReservation = typeof appointmentReservations.$inferInsert;
+
+export type AppointmentSlot = typeof appointmentSlots.$inferSelect;
+export type InsertAppointmentSlot = typeof appointmentSlots.$inferInsert;
+
+export type AppointmentBooking = typeof appointmentBookings.$inferSelect;
+export type InsertAppointmentBooking = typeof appointmentBookings.$inferInsert;
 
 export const users = mysqlTable("users", {
 	id: int().autoincrement().notNull(),

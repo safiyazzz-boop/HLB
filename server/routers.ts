@@ -19,6 +19,7 @@ import { masterclassRouter } from "./masterclassRouter";
 import { referralRouter } from "./referralRouter";
 import { newsletterRouter } from "./newsletterRouter";
 import { appointmentRouter } from "./appointmentRouter";
+import { appointmentSlotsRouter } from "./appointmentSlotsRouter";
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -37,6 +38,7 @@ export const appRouter = router({
   referral: referralRouter,
   newsletter: newsletterRouter,
   appointment: appointmentRouter,
+  appointmentSlots: appointmentSlotsRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
