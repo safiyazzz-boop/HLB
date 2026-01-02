@@ -146,6 +146,12 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
                     month: "2-digit",
                   });
 
+                  const fullDate = dateObj.toLocaleDateString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                  });
+
                   return (
                     <button
                       key={date}
@@ -159,7 +165,7 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
                       <div className="text-sm font-semibold text-[#004c85]">
                         {dayOfWeek}
                       </div>
-                      <div className="text-xs text-gray-600">{dayMonth}</div>
+                      <div className="text-xs text-gray-600">{fullDate}</div>
                     </button>
                   );
                 })}
@@ -176,7 +182,7 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
                 ← Retour
               </button>
               <h3 className="text-lg font-semibold mb-4 text-[#004c85]">
-                Créneaux disponibles pour {selectedDate}
+                Créneaux disponibles pour {new Date(selectedDate + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
               </h3>
 
               {slotsLoading ? (

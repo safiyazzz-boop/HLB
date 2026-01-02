@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO appointment_slots (startTime, endTime, isAvailable) \nSELECT \n  DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY) as date,\n  CONCAT(DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY), ' ', LPAD(FLOOR(RAND() * 6) + 9, 2, '0'), ':00:00') as startTime,\n  CONCAT(DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY), ' ', LPAD(FLOOR(RAND() * 6) + 9, 2, '0'), ':45:00') as endTime,\n  1 as isAvailable\nLIMIT 100;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO appointment_slots (startTime, endTime, isAvailable) \nSELECT \n  DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY) as date,\n  CONCAT(DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY), ' ', LPAD(FLOOR(RAND() * 6) + 9, 2, '0'), ':00:00') as startTime,\n  CONCAT(DATE_ADD(CURDATE(), INTERVAL FLOOR(RAND() * 180) DAY), ' ', LPAD(FLOOR(RAND() * 6) + 9, 2, '0'), ':45:00') as endTime,\n  1 as isAvailable\nLIMIT 100;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table 'fvbv3tx5rrsgqop4q7mffy.appointment_slots' doesn't exist"
+  ]
+}
