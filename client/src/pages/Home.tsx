@@ -8,6 +8,7 @@ import { MasterclassModal1 } from "@/components/MasterclassModal1";
 import { MasterclassModal2 } from "@/components/MasterclassModal2";
 import { MasterclassModal3 } from "@/components/MasterclassModal3";
 import { EbookModal } from "@/components/EbookModal";
+import { CalendarModal } from "@/components/CalendarModal";
 import { trpc } from "@/lib/trpc";
 import Footer from "@/components/Footer";
 import { useToast } from "@/contexts/ToastContext";
@@ -28,6 +29,7 @@ export default function Home() {
   const [ebookSubmitted, setEbookSubmitted] = useState(false);
   const [expandedEbook, setExpandedEbook] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
 
   const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
 
@@ -193,6 +195,7 @@ export default function Home() {
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
                 <button
+                  onClick={() => setShowCalendarModal(true)}
                   className="bg-white hover:text-[#00c4ea] text-[#004c85] px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Prendre un rendez-vous
@@ -528,6 +531,12 @@ export default function Home() {
           await handleEbookSubmit({ preventDefault: () => {} } as any);
         }}
         isSubmitted={ebookSubmitted}
+      />
+
+      {/* Calendar Modal */}
+      <CalendarModal
+        open={showCalendarModal}
+        onOpenChange={setShowCalendarModal}
       />
 
       {/* Contact Modal */}
