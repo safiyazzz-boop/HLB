@@ -204,8 +204,8 @@ export const appointmentReservations = mysqlTable("appointment_reservations", {
 // Calendrier de rendez-vous en heure de Martinique (UTC-4)
 export const appointmentSlots = mysqlTable("appointment_slots", {
 	id: int().autoincrement().notNull(),
-	startTime: timestamp({ mode: 'date' }).notNull(),
-	endTime: timestamp({ mode: 'date' }).notNull(),
+	startTime: timestamp({ mode: 'string' }).notNull(),
+	endTime: timestamp({ mode: 'string' }).notNull(),
 	isAvailable: tinyint().default(1).notNull(),
 	appointmentId: int(),
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),

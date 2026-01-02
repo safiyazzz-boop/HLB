@@ -22,7 +22,6 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
 
   const { showToast } = useToast();
 
-  // Récupérer les créneaux disponibles pour la date sélectionnée
   const { data: availableSlots = [], isLoading: slotsLoading } =
     trpc.appointmentSlots.listAvailable.useQuery(
       { date: selectedDate },
@@ -87,7 +86,6 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
     }
   };
 
-  // Générer les dates disponibles (7 jours à partir d'aujourd'hui)
   const generateAvailableDates = () => {
     const dates = [];
     const today = new Date();
@@ -101,12 +99,26 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
 
   const availableDates = generateAvailableDates();
 
+  const parseTime = (datetimeStr: string): string => {
+    try {
+      const parts = datetimeStr.split(" ");
+      if (parts.length >= 2) {
+        const timeParts = parts[1].split(":");
+        if (timeParts.length >= 2) {
+          return `${timeParts[0]}:${timeParts[1]}`;
+        }
+      }
+      return "N/A";
+    } catch {
+      return "N/A";
+    }
+  };
+
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white p-6 flex justify-between items-center">
           <h2 className="text-2xl font-bold">Prendre un rendez-vous</h2>
           <button
@@ -117,7 +129,6 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
           </button>
         </div>
 
-        {/* Content */}
         <div className="p-6">
           {step === "date" && (
             <div>
@@ -182,20 +193,8 @@ export function CalendarModal({ open, onOpenChange }: CalendarModalProps) {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   {availableSlots.map((slot) => {
-                    const startTime = new Date(slot.startTime).toLocaleTimeString(
-                      "fr-FR",
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }
-                    );
-                    const endTime = new Date(slot.endTime).toLocaleTimeString(
-                      "fr-FR",
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }
-                    );
+                    const startTime = parseTime(slot.startTime);
+                    const endTime = parseTime(slot.endTime);
 
                     return (
                       <button
