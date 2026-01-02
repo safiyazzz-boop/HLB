@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, ebooks, InsertEbook, ebookDownloads, InsertEbookDownload, masterclassFeedback, InsertMasterclassFeedback, pageViews, InsertPageView, referralCodes, InsertReferralCode, referralUses, InsertReferralUse, appointments, InsertAppointment } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, referralCodes, InsertReferralCode, referralUses, InsertReferralUse, appointments, InsertAppointment } from "../drizzle/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
@@ -616,7 +616,7 @@ export async function createAppointment(data: InsertAppointment) {
     throw new Error("Database not available");
   }
   const result = await db.insert(appointments).values(data);
-  return { id: (result as any).insertId as number };
+  return result;
 }
 
 export async function getAppointmentByStripeSessionId(sessionId: string) {

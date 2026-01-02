@@ -8,8 +8,8 @@ export const adminUsers = mysqlTable("admin_users", {
 	passwordHash: varchar({ length: 255 }).notNull(),
 	email: varchar({ length: 320 }).notNull(),
 	isActive: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	updatedAt: timestamp({ mode: 'date' }).defaultNow().onUpdateNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
 },
 (table) => [
 	index("admin_users_username_unique").on(table.username),
@@ -32,10 +32,10 @@ export const appointments = mysqlTable("appointments", {
 	teamsLink: text(),
 	teamsLinkSent: tinyint().default(0).notNull(),
 	reminderSent: tinyint().default(0).notNull(),
-	reminderSentAt: timestamp({ mode: 'date' }),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	paidAt: timestamp({ mode: 'date' }),
-	scheduledAt: timestamp({ mode: 'date' }),
+	reminderSentAt: timestamp({ mode: 'string' }),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	paidAt: timestamp({ mode: 'string' }),
+	scheduledAt: timestamp({ mode: 'string' }),
 });
 
 export const ebookFeedback = mysqlTable("ebook_feedback", {
@@ -43,41 +43,7 @@ export const ebookFeedback = mysqlTable("ebook_feedback", {
 	email: varchar({ length: 320 }).notNull(),
 	rating: int().notNull(),
 	comment: text(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-});
-
-export const ebooks = mysqlTable("ebooks", {
-	id: int().autoincrement().notNull(),
-	title: varchar({ length: 255 }).notNull(),
-	description: text(),
-	filePath: text().notNull(),
-	downloadCount: int().default(0).notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	updatedAt: timestamp({ mode: 'date' }).defaultNow().onUpdateNow().notNull(),
-});
-
-export const ebookDownloads = mysqlTable("ebook_downloads", {
-	id: int().autoincrement().notNull(),
-	ebookId: int().notNull(),
-	email: varchar({ length: 320 }).notNull(),
-	downloadedAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-});
-
-export const masterclassFeedback = mysqlTable("masterclass_feedback", {
-	id: int().autoincrement().notNull(),
-	masterclassId: int().notNull(),
-	email: varchar({ length: 320 }).notNull(),
-	firstName: varchar({ length: 100 }),
-	lastName: varchar({ length: 100 }),
-	rating: int().notNull(),
-	contentQuality: int(),
-	presenterQuality: int(),
-	pacing: int(),
-	interactivity: int(),
-	wouldRecommend: boolean(),
-	comment: text(),
-	suggestedTopics: text(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
 export const masterclassPayments = mysqlTable("masterclass_payments", {
@@ -94,8 +60,8 @@ export const masterclassPayments = mysqlTable("masterclass_payments", {
 	amount: int().notNull(),
 	status: varchar({ length: 50 }).default('pending').notNull(),
 	teamsLinkSent: tinyint().default(0).notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	paidAt: timestamp({ mode: 'date' }),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	paidAt: timestamp({ mode: 'string' }),
 });
 
 export const masterclassRegistrations = mysqlTable("masterclass_registrations", {
@@ -109,7 +75,7 @@ export const masterclassRegistrations = mysqlTable("masterclass_registrations", 
 	companyName: varchar({ length: 255 }),
 	companyType: varchar({ length: 100 }),
 	message: text(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
 export const masterclasses = mysqlTable("masterclasses", {
@@ -123,7 +89,7 @@ export const masterclasses = mysqlTable("masterclasses", {
 	price: int().default(3900).notNull(),
 	maxParticipants: int(),
 	teamsLink: text(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
 export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
@@ -132,13 +98,13 @@ export const newsletterSubscriptions = mysqlTable("newsletter_subscriptions", {
 	trackingId: varchar({ length: 64 }).notNull(),
 	ebookSent: tinyint().default(0).notNull(),
 	ebookOpened: tinyint().default(0).notNull(),
-	openedAt: timestamp({ mode: 'date' }),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	openedAt: timestamp({ mode: 'string' }),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 	followupEmail1Sent: tinyint().default(0).notNull(),
-	followupEmail1SentAt: timestamp({ mode: 'date' }),
+	followupEmail1SentAt: timestamp({ mode: 'string' }),
 	followupEmail1Opened: tinyint().default(0).notNull(),
 	followupEmail2Sent: tinyint().default(0).notNull(),
-	followupEmail2SentAt: timestamp({ mode: 'date' }),
+	followupEmail2SentAt: timestamp({ mode: 'string' }),
 	followupEmail2Opened: tinyint().default(0).notNull(),
 },
 (table) => [
@@ -150,8 +116,8 @@ export const pageViews = mysqlTable("page_views", {
 	id: int().autoincrement().notNull(),
 	sessionId: varchar({ length: 64 }).notNull(),
 	page: varchar({ length: 255 }).notNull(),
-	enteredAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	exitedAt: timestamp({ mode: 'date' }),
+	enteredAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	exitedAt: timestamp({ mode: 'string' }),
 	duration: int(),
 });
 
@@ -167,7 +133,7 @@ export const privateAppointments = mysqlTable("private_appointments", {
 	preferredTime: varchar({ length: 50 }),
 	subject: varchar({ length: 255 }).notNull(),
 	message: text(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
 export const referralCodes = mysqlTable("referral_codes", {
@@ -180,8 +146,8 @@ export const referralCodes = mysqlTable("referral_codes", {
 	usageCount: int().default(0).notNull(),
 	maxUsage: int(),
 	isActive: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	expiresAt: timestamp({ mode: 'date' }),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	expiresAt: timestamp({ mode: 'string' }),
 },
 (table) => [
 	index("code").on(table.code),
@@ -199,17 +165,17 @@ export const referralUses = mysqlTable("referral_uses", {
 	discountApplied: int().notNull(),
 	originalAmount: int().notNull(),
 	finalAmount: int().notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
 export const calendlySlots = mysqlTable("calendly_slots", {
 	id: int().autoincrement().notNull(),
 	calendlySlotId: varchar({ length: 255 }).notNull().unique(),
-	startTime: timestamp({ mode: 'date' }).notNull(),
-	endTime: timestamp({ mode: 'date' }).notNull(),
+	startTime: timestamp({ mode: 'string' }).notNull(),
+	endTime: timestamp({ mode: 'string' }).notNull(),
 	isAvailable: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	updatedAt: timestamp({ mode: 'date' }).defaultNow().onUpdateNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
 });
 
 export const appointmentReservations = mysqlTable("appointment_reservations", {
@@ -225,11 +191,11 @@ export const appointmentReservations = mysqlTable("appointment_reservations", {
 	subject: text().notNull(),
 	stripeSessionId: varchar({ length: 255 }),
 	status: mysqlEnum(['pending','confirmed','cancelled','expired']).default('pending').notNull(),
-	expiresAt: timestamp({ mode: 'date' }).notNull(),
+	expiresAt: timestamp({ mode: 'string' }).notNull(),
 	appointmentId: int(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	confirmedAt: timestamp({ mode: 'date' }),
-	cancelledAt: timestamp({ mode: 'date' }),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	confirmedAt: timestamp({ mode: 'string' }),
+	cancelledAt: timestamp({ mode: 'string' }),
 },
 (table) => [
 	index("appointment_reservations_stripeSessionId_unique").on(table.stripeSessionId),
@@ -245,9 +211,9 @@ export const users = mysqlTable("users", {
 	email: varchar({ length: 320 }),
 	loginMethod: varchar({ length: 64 }),
 	role: mysqlEnum(['user','admin']).default('user').notNull(),
-	createdAt: timestamp({ mode: 'date' }).defaultNow().notNull(),
-	updatedAt: timestamp({ mode: 'date' }).defaultNow().onUpdateNow().notNull(),
-	lastSignedIn: timestamp({ mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
+	lastSignedIn: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 },
 (table) => [
 	index("users_openId_unique").on(table.openId),
@@ -265,15 +231,6 @@ export type InsertAppointment = typeof appointments.$inferInsert;
 
 export type EbookFeedback = typeof ebookFeedback.$inferSelect;
 export type InsertEbookFeedback = typeof ebookFeedback.$inferInsert;
-
-export type Ebook = typeof ebooks.$inferSelect;
-export type InsertEbook = typeof ebooks.$inferInsert;
-
-export type EbookDownload = typeof ebookDownloads.$inferSelect;
-export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;
-
-export type MasterclassFeedback = typeof masterclassFeedback.$inferSelect;
-export type InsertMasterclassFeedback = typeof masterclassFeedback.$inferInsert;
 
 export type MasterclassPayment = typeof masterclassPayments.$inferSelect;
 export type InsertMasterclassPayment = typeof masterclassPayments.$inferInsert;

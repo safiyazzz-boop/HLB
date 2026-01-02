@@ -95,7 +95,7 @@ export async function getAppointmentReservationByStripeSessionId(
  * Récupère une pré-réservation par son Calendly Slot ID
  */
 export async function getAppointmentReservationByCalendlySlotId(
-  calenddlySlotId: string
+  calendlySlotId: string
 ): Promise<AppointmentReservation | null> {
   const db = await getDb();
   if (!db) return null;
@@ -106,7 +106,7 @@ export async function getAppointmentReservationByCalendlySlotId(
       .from(appointmentReservations)
       .where(
         and(
-          eq(appointmentReservations.calenddlySlotId, calenddlySlotId),
+          eq(appointmentReservations.calendlySlotId, calendlySlotId),
           eq(appointmentReservations.status, "pending")
         )
       )
@@ -201,7 +201,7 @@ export async function cleanupExpiredReservations(): Promise<number> {
 /**
  * Vérifie si un créneau Calendly est disponible (pas de réservation pending)
  */
-export async function isCalendlySlotAvailable(calenddlySlotId: string): Promise<boolean> {
+export async function isCalendlySlotAvailable(calendlySlotId: string): Promise<boolean> {
   const db = await getDb();
   if (!db) return true;
 
@@ -211,7 +211,7 @@ export async function isCalendlySlotAvailable(calenddlySlotId: string): Promise<
       .from(appointmentReservations)
       .where(
         and(
-          eq(appointmentReservations.calenddlySlotId, calenddlySlotId),
+          eq(appointmentReservations.calendlySlotId, calendlySlotId),
           eq(appointmentReservations.status, "pending")
         )
       )

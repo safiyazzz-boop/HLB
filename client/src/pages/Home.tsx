@@ -541,6 +541,8 @@ export default function Home() {
       <AppointmentModal 
         open={showAppointmentModal} 
         onOpenChange={setShowAppointmentModal}
+        onSubmit={handleAppointmentSubmit}
+        isLoading={appointmentMutation.isPending}
       />
       {selectedMasterclass?.id == 1 && (
         <MasterclassModal1

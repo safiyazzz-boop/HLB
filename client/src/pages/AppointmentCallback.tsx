@@ -7,7 +7,7 @@ export default function AppointmentCallback() {
   const [isProcessing, setIsProcessing] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Notification sera envoyée par le serveur lors de la confirmation du paiement
+  const sendNotificationMutation = trpc.appointment.notifyOwnerOfReservation.useMutation();
 
   useEffect(() => {
     const processCallback = async () => {
@@ -25,6 +25,16 @@ export default function AppointmentCallback() {
         // Récupérer les paramètres Calendly
         const startTime = params.get('invitee.start_time') || new Date().toISOString();
 
+        // Envoyer la notification au propriétaire
+        await sendNotificationMutation.mutateAsync({
+          firstName: parsedFormData.firstName,
+          lastName: parsedFormData.lastName,
+          email: parsedFormData.email,
+          phone: parsedFormData.phone,
+          subject: parsedFormData.subject,
+          slotDateTime: startTime,
+        });
+
         // Nettoyer le sessionStorage
         sessionStorage.removeItem('appointmentFormData');
 
@@ -40,7 +50,7 @@ export default function AppointmentCallback() {
     };
 
     processCallback();
-  }, [setLocation]);
+  }, [sendNotificationMutation, setLocation]);
 
   if (isProcessing) {
     return (

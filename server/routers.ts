@@ -52,6 +52,7 @@ export const appRouter = router({
     submit: publicProcedure
       .input(z.object({
         masterclassId: z.number(),
+        masterclassTitle: z.string(),
         email: z.string().email(),
         firstName: z.string().optional(),
         lastName: z.string().optional(),
@@ -67,6 +68,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         await createMasterclassFeedback({
           masterclassId: input.masterclassId,
+          masterclassTitle: input.masterclassTitle,
           email: input.email,
           firstName: input.firstName,
           lastName: input.lastName,
@@ -81,7 +83,7 @@ export const appRouter = router({
         });
 
         await notifyOwner({
-          title: `Nouveau feedback pour ${input.masterclassId}`,
+          title: `Nouveau feedback pour ${input.masterclassTitle}`,
           content: `${input.firstName} ${input.lastName} (${input.email}) a laissé un feedback. Note: ${input.rating}/5. Commentaire: ${input.comment || 'Aucun'}`,
         });
 

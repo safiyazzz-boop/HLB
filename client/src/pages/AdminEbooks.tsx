@@ -13,7 +13,7 @@ export default function AdminEbooks() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    filePath: "",
+    fileUrl: "",
     fileName: "",
     fileSize: 0,
   });
@@ -47,7 +47,7 @@ export default function AdminEbooks() {
 
       setFormData({
         ...formData,
-        filePath: result.url,
+        fileUrl: result.url,
         fileName: file.name,
         fileSize: file.size,
       });
@@ -60,7 +60,7 @@ export default function AdminEbooks() {
   };
 
   const handleAdd = async () => {
-    if (!formData.title || !formData.filePath) {
+    if (!formData.title || !formData.fileUrl) {
       alert("Veuillez remplir le titre et uploader un fichier");
       return;
     }
@@ -70,7 +70,7 @@ export default function AdminEbooks() {
       setFormData({
         title: "",
         description: "",
-        filePath: "",
+        fileUrl: "",
         fileName: "",
         fileSize: 0,
       });
@@ -91,7 +91,7 @@ export default function AdminEbooks() {
   };
 
   const handleSaveEdit = async () => {
-    if (!formData.title || !formData.filePath) {
+    if (!formData.title || !formData.fileUrl) {
       alert("Veuillez remplir le titre et l'URL du fichier");
       return;
     }
@@ -105,7 +105,7 @@ export default function AdminEbooks() {
       setFormData({
         title: "",
         description: "",
-        filePath: "",
+        fileUrl: "",
         fileName: "",
         fileSize: 0,
       });
@@ -209,7 +209,7 @@ export default function AdminEbooks() {
                       setFormData({
                         title: "",
                         description: "",
-                        filePath: "",
+                        fileUrl: "",
                         fileName: "",
                         fileSize: 0,
                       });

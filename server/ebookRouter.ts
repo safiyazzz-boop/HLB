@@ -18,7 +18,7 @@ export const ebookRouter = router({
     .input(z.object({
       title: z.string().min(1),
       description: z.string().optional(),
-      filePath: z.string().url(),
+      fileUrl: z.string().url(),
       fileName: z.string().min(1),
       fileSize: z.number().optional(),
     }))
@@ -31,7 +31,7 @@ export const ebookRouter = router({
       id: z.number(),
       title: z.string().optional(),
       description: z.string().optional(),
-      filePath: z.string().url().optional(),
+      fileUrl: z.string().url().optional(),
       fileName: z.string().optional(),
     }))
     .mutation(async ({ input }) => {

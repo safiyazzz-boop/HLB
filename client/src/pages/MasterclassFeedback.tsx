@@ -53,6 +53,7 @@ export default function MasterclassFeedback() {
 
     await submitFeedback.mutateAsync({
       masterclassId: parseInt(masterclassId),
+      masterclassTitle: masterclassTitle,
       email: formData.email,
       firstName: formData.firstName,
       lastName: formData.lastName,

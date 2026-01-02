@@ -3,7 +3,6 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
-import { loadStripe, Stripe as StripeType } from '@stripe/stripe-js';
 
 interface AppointmentModalProps {
   open: boolean;
@@ -36,15 +35,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     phone: '',
     subject: '',
   });
-  const [step, setStep] = useState<'form' | 'calendar' | 'payment' | 'success'>('form');
+  const [step, setStep] = useState<'form' | 'calendar' | 'success'>('form');
   const [isLoading, setIsLoading] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
   const sendEmailMutation = trpc.appointment.sendPreReservationEmail.useMutation();
-  const createCheckoutMutation = trpc.appointment.createCheckout.useMutation();
-
-  const APPOINTMENT_PRICE_HT = 99; // 99€ HT
-  const VAT_RATE = 0.085; // 8.5%
-  const APPOINTMENT_PRICE_TTC = Math.round(APPOINTMENT_PRICE_HT * (1 + VAT_RATE) * 100); // en centimes
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -59,58 +54,38 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   };
 
   // Récupérer les créneaux disponibles
-  const { data: availableSlots = [] } = trpc.appointment.getAvailableSlots.useQuery(undefined, {
+  const { data: slots = [] } = trpc.appointment.getAvailableSlots.useQuery(undefined, {
     enabled: step === 'calendar' && open,
   });
+
+  useEffect(() => {
+    if (step === 'calendar') {
+      setAvailableSlots(slots || []);
+    }
+  }, [slots, step]);
 
   const handleSlotSelected = async (slot: AvailableSlot) => {
     try {
       setIsLoading(true);
       setSelectedSlot(slot);
-      setStep('payment');
-    } catch (error) {
-      console.error('Erreur lors de la sélection du créneau:', error);
-      alert('Erreur lors de la sélection du créneau. Veuillez réessayer.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
-  const handlePayment = async () => {
-    try {
-      setIsLoading(true);
-
-      // Créer la session Stripe
-      const { sessionId } = await createCheckoutMutation.mutateAsync({
+      // Envoyer l'email via tRPC avec les données du créneau
+      await sendEmailMutation.mutateAsync({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
         phone: formData.phone,
         subject: formData.subject,
-        slotDateTime: selectedSlot?.startTime || '',
-        amount: APPOINTMENT_PRICE_TTC,
+        slotDateTime: slot.startTime,
       });
 
-      // Rediriger vers Stripe
-      const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || 'pk_live_51ScTWSKjz5r8YHxLwwBdQDmejRk30DHHnlQdPrpyAeBOTp0fVfbqXmW94G6OQYhOJ8Zfp5G09rANXBhdP0kf0jLC008BGJYZfk';
-      if (!stripeKey) {
-        throw new Error('Stripe key not configured');
-      }
-      const stripe = await loadStripe(stripeKey);
-      if (stripe && sessionId) {
-        // Rediriger vers Stripe Checkout
-        window.location.href = `https://checkout.stripe.com/pay/${sessionId}`;
-      }
+      setStep('success');
     } catch (error) {
-      console.error('Erreur lors du paiement:', error);
-      alert('Erreur lors de la création de la session de paiement. Veuillez réessayer.');
+      console.error('Erreur lors de la confirmation:', error);
+      alert('Erreur lors de la confirmation. Veuillez réessayer.');
+    } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleCancelPayment = () => {
-    setStep('calendar');
-    setSelectedSlot(null);
   };
 
   const handleClose = () => {
@@ -253,7 +228,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 <div className="text-center py-8">
                   <p className="text-gray-600">Chargement des créneaux disponibles...</p>
                 </div>
-              ) : (availableSlots && availableSlots.length > 0) ? (
+              ) : availableSlots.length > 0 ? (
                 <div className="space-y-3 max-h-[400px] overflow-y-auto">
                   {availableSlots.map((slot) => (
                     <button
@@ -294,68 +269,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             </div>
           )}
 
-          {step === 'payment' && selectedSlot && (
-            <div className="text-center py-8 space-y-6">
-              <div>
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Paiement du rendez-vous</h3>
-                <p className="text-gray-600 mb-4">
-                  {selectedSlot.date} à {new Date(selectedSlot.startTime).toLocaleTimeString('fr-FR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </p>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
-                <p className="text-sm text-gray-700 mb-2">
-                  <strong>Prochaines étapes :</strong>
-                </p>
-                <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
-                  <li>Veuillez procéder au paiement de 99€ HT pour valider votre réservation</li>
-                  <li>Dès réception du paiement, vous recevrez la confirmation finale avec le lien Teams</li>
-                </ul>
-              </div>
-
-              {/* Affichage du prix */}
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Prix HT :</span>
-                  <span className="font-semibold text-gray-900">{APPOINTMENT_PRICE_HT}€</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">TVA (8.5%) :</span>
-                  <span className="font-semibold text-gray-900">{(APPOINTMENT_PRICE_HT * VAT_RATE).toFixed(2)}€</span>
-                </div>
-                <div className="border-t border-gray-300 pt-2 flex justify-between">
-                  <span className="text-gray-700 font-semibold">Total TTC :</span>
-                  <span className="text-lg font-bold text-[#0087b2]">{(APPOINTMENT_PRICE_TTC / 100).toFixed(2)}€</span>
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-6">
-                <Button
-                  onClick={handleCancelPayment}
-                  disabled={isLoading}
-                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-md disabled:opacity-50"
-                >
-                  Annuler
-                </Button>
-                <Button
-                  onClick={handlePayment}
-                  disabled={isLoading}
-                  className="flex-1 bg-[#0087b2] hover:bg-[#006a8a] text-white font-semibold py-2 rounded-md disabled:opacity-50"
-                >
-                  {isLoading ? 'Traitement...' : 'Payer'}
-                </Button>
-              </div>
-            </div>
-          )}
-
           {step === 'success' && (
             <div className="text-center py-8 space-y-6">
               <div>
@@ -375,10 +288,14 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   <strong>Prochaines étapes :</strong>
                 </p>
                 <ul className="text-sm text-gray-600 space-y-2 list-disc list-inside">
-                  <li>Veuillez procéder au paiement de 99€ HT pour valider votre réservation</li>
+                  <li>Je vais personnellement vous envoyer le lien de paiement sécurisé dans les prochaines heures</li>
                   <li>Dès réception du paiement, vous recevrez la confirmation finale avec le lien Teams</li>
                 </ul>
               </div>
+
+              <p className="text-sm text-gray-500">
+                Un email de confirmation a été envoyé à <strong>{formData.email}</strong>
+              </p>
 
               <Button
                 onClick={handleClose}
