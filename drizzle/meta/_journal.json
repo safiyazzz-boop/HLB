@@ -1,5 +1,195 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1765244849535,
+      "tag": "0000_youthful_speedball",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1765244876010,
+      "tag": "0001_big_rictor",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1765284717961,
+      "tag": "0002_swift_rhodey",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1765905854485,
+      "tag": "0003_daffy_katie_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1766072953775,
+      "tag": "0004_loud_bucky",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1766073635409,
+      "tag": "0005_smart_viper",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1766075754601,
+      "tag": "0006_closed_the_anarchist",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1766076261975,
+      "tag": "0007_wonderful_celestials",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1766082986900,
+      "tag": "0008_yellow_mac_gargan",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1766101283263,
+      "tag": "0009_common_miracleman",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1766142182899,
+      "tag": "0010_neat_scorpion",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1766147260023,
+      "tag": "0011_icy_penance",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1766183387308,
+      "tag": "0012_exotic_archangel",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1766183435417,
+      "tag": "0013_loose_lord_tyger",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1766264426295,
+      "tag": "0014_dry_payback",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1766721899178,
+      "tag": "0015_tiresome_mephistopheles",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1766722125901,
+      "tag": "0016_tough_bloodstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1766931541114,
+      "tag": "0017_complete_human_fly",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1767306801744,
+      "tag": "0018_equal_zarda",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1767310117376,
+      "tag": "0019_short_madame_web",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1767310330853,
+      "tag": "0020_conscious_scarlet_witch",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "5",
+      "when": 1767316930926,
+      "tag": "0021_melodic_sugar_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "5",
+      "when": 1767318145058,
+      "tag": "0022_right_mariko_yashida",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1767322545061,
+      "tag": "0023_medical_colleen_wing",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1767328977040,
+      "tag": "0024_acoustic_mockingbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1767369251590,
+      "tag": "0025_cultured_firestar",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1767374052385,
+      "tag": "0026_loud_cyclops",
+      "breakpoints": true
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, datetime, tinyint, foreignKey } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -24,5 +24,55 @@ export const users = mysqlTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+
+// Appointment Slots Table
+export const appointmentSlots = mysqlTable(
+  "appointment_slots",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    start_time: datetime("start_time").notNull(),
+    end_time: datetime("end_time").notNull(),
+    is_available: tinyint("is_available").default(1).notNull(),
+    created_at: timestamp("created_at").defaultNow().notNull(),
+    updated_at: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => ({
+    idx_start_time: { name: "idx_start_time", columns: [table.start_time] },
+    idx_is_available: { name: "idx_is_available", columns: [table.is_available] },
+  })
+);
+
+export type AppointmentSlot = typeof appointmentSlots.$inferSelect;
+export type InsertAppointmentSlot = typeof appointmentSlots.$inferInsert;
+
+// Appointment Bookings Table
+export const appointmentBookings = mysqlTable(
+  "appointment_bookings",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    slot_id: int("slot_id").notNull(),
+    first_name: varchar("first_name", { length: 100 }).notNull(),
+    last_name: varchar("last_name", { length: 100 }).notNull(),
+    email: varchar("email", { length: 255 }).notNull(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    subject: text("subject"),
+    payment_status: mysqlEnum("payment_status", ["pending", "confirmed", "cancelled"]).default("pending").notNull(),
+    created_at: timestamp("created_at").defaultNow().notNull(),
+    confirmed_at: timestamp("confirmed_at"),
+    cancelled_at: timestamp("cancelled_at"),
+  },
+  (table) => ({
+    idx_email: { name: "idx_email", columns: [table.email] },
+    idx_payment_status: { name: "idx_payment_status", columns: [table.payment_status] },
+    idx_slot_id: { name: "idx_slot_id", columns: [table.slot_id] },
+    fk_slot_id: foreignKey({
+      columns: [table.slot_id],
+      foreignColumns: [appointmentSlots.id],
+    }),
+  })
+);
+
+export type AppointmentBooking = typeof appointmentBookings.$inferSelect;
+export type InsertAppointmentBooking = typeof appointmentBookings.$inferInsert;
 
 // TODO: Add your tables here

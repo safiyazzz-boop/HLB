@@ -1,0 +1,21 @@
+CREATE TABLE `appointment_reservations` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`calendlySlotId` varchar(255) NOT NULL,
+	`calendlySlotStart` varchar(50) NOT NULL,
+	`calendlySlotEnd` varchar(50) NOT NULL,
+	`firstName` varchar(100) NOT NULL,
+	`lastName` varchar(100) NOT NULL,
+	`email` varchar(320) NOT NULL,
+	`phone` varchar(20) NOT NULL,
+	`company` varchar(255),
+	`subject` text NOT NULL,
+	`stripeSessionId` varchar(255),
+	`status` enum('pending','confirmed','cancelled','expired') NOT NULL DEFAULT 'pending',
+	`expiresAt` timestamp NOT NULL,
+	`appointmentId` int,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`confirmedAt` timestamp,
+	`cancelledAt` timestamp,
+	CONSTRAINT `appointment_reservations_id` PRIMARY KEY(`id`),
+	CONSTRAINT `appointment_reservations_stripeSessionId_unique` UNIQUE(`stripeSessionId`)
+);
