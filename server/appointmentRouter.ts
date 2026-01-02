@@ -71,7 +71,11 @@ export const appointmentRouter = router({
     .query(async ({ input }) => {
       try {
         const db = getDb();
-        const today = new Date();
+        // Créer une date en Martinique (UTC-4)
+        const now = new Date();
+        const martiniqueTz = new Date(now.toLocaleString('en-US', { timeZone: 'America/Martinique' }));
+        // Réinitialiser à minuit pour obtenir le jour J
+        const today = new Date(martiniqueTz.getFullYear(), martiniqueTz.getMonth(), martiniqueTz.getDate(), 0, 0, 0, 0);
         
         // Générer les créneaux pour les jours demandés
         for (let i = 0; i < input.days; i++) {
