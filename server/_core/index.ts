@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { handleStripeWebhook } from "./stripeWebhook";
 import { stripeRouter } from "../routes/stripe";
+import { generateAllSlots } from "../../scripts/generate-slots";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -30,6 +31,15 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  // Pré-générer les créneaux au démarrage du serveur
+  try {
+    console.log('[Startup] Pré-génération des créneaux de rendez-vous...');
+    await generateAllSlots();
+  } catch (error) {
+    console.warn('[Startup] Erreur lors de la pré-génération des créneaux:', error);
+    // Continue même si la pré-génération échoue
+  }
+
   const app = express();
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
