@@ -223,6 +223,15 @@
 - [x] Intégrer la procédure tRPC pour sauvegarder les emails
 - [x] Tester le formulaire et la validation
 
+## Phase 43 - Suppression complète du modal « Prendre un rendez-vous »
+- [x] Supprimer tous les boutons « Prendre un rendez-vous » du site
+- [x] Supprimer le composant AppointmentModal
+- [x] Supprimer les procédures tRPC associées (appointmentLegacy)
+- [x] Supprimer la route /appointment-thank-you
+- [x] Supprimer les variables d'état et mutations liées au modal
+- [x] Vérifier que le site fonctionne correctement sans le modal
+- [x] Tester le site sur le lien de test
+
 ## Phase 23 - Correction du Modal Contact
 - [x] Appliquer le design du rectangle bleu superposé au modal Contact
 - [x] Vérifier que le rectangle bleu s'étend aux coins supérieurs arrondis

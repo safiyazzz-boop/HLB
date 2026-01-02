@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { AppointmentModal } from "@/components/AppointmentModal";
+
 import { MasterclassModal1 } from "@/components/MasterclassModal1";
 import { MasterclassModal2 } from "@/components/MasterclassModal2";
 import { MasterclassModal3 } from "@/components/MasterclassModal3";
@@ -15,7 +15,6 @@ import { useToast } from "@/contexts/ToastContext";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
@@ -62,30 +61,6 @@ export default function Home() {
 
   const contactMutation = trpc.email.sendContact.useMutation();
   const ebookMutation = trpc.email.sendEbook.useMutation();
-  const appointmentMutation = trpc.appointmentLegacy.createCheckout.useMutation();
-
-  const handleAppointmentSubmit = async (formData: any) => {
-    try {
-      showToast("Redirection vers le paiement...", "loading");
-      // Calculate amount with VAT: 49€ HT + 8.5% VAT = 53.17€ TTC
-      // Stripe expects amount in cents
-      const amountTTC = Math.round(49 * 1.085 * 100); // 5317 cents = 53.17€
-      const result = await appointmentMutation.mutateAsync({
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        phone: formData.phone,
-        amount: amountTTC,
-        calendlySlot: formData.calendlySlot,
-      });
-      if (result.url) {
-        window.location.href = result.url;
-      }
-    } catch (error) {
-      console.error("Appointment error:", error);
-      showToast("Erreur lors de la creation du rendez-vous", "error");
-    }
-  };
 
   const handleEbookSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,12 +192,7 @@ export default function Home() {
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
-                <button
-                  onClick={() => setShowAppointmentModal(true)}
-                  className="bg-white text-[#004c85] hover:bg-gray-50 px-8 py-3 rounded-lg font-semibold text-base md:text-lg transition-colors duration-200"
-                >
-                  Prendre un rendez-vous
-                </button>
+
               </div>
             </div>
           </div>
@@ -291,12 +261,7 @@ export default function Home() {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setShowAppointmentModal(true)}
-                className="bg-[#004c85] hover:bg-[#0087b2] text-white px-6 py-2 rounded-lg font-semibold mt-8 w-full md:w-auto"
-              >
-                Prendre un rendez-vous
-              </button>
+
             </div>
             <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-6 md:p-8 text-white h-fit md:col-span-1">
               <div className="space-y-4 md:space-y-6">
@@ -356,14 +321,7 @@ export default function Home() {
             </div>
           </div>
           
-          <div className="flex justify-center mt-12">
-            <button
-              onClick={() => setShowAppointmentModal(true)}
-              className="bg-[#0087b2] hover:bg-[#006a8a] text-white px-8 py-3 rounded-lg font-semibold text-lg"
-            >
-              Prendre un rendez-vous
-            </button>
-          </div>
+
         </div>
       </section>
 
@@ -535,15 +493,9 @@ export default function Home() {
         </div>
       </section>
 
-      <Footer onContactClick={() => setShowContactModal(true)} onAppointmentClick={() => setShowAppointmentModal(true)} />
+      <Footer onContactClick={() => setShowContactModal(true)} />
 
       {/* Modals */}
-      <AppointmentModal 
-        open={showAppointmentModal} 
-        onOpenChange={setShowAppointmentModal}
-        onSubmit={handleAppointmentSubmit}
-        isLoading={appointmentMutation.isPending}
-      />
       {selectedMasterclass?.id == 1 && (
         <MasterclassModal1
           open={showPaymentModal}

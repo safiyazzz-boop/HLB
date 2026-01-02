@@ -33,10 +33,9 @@ import { NewsletterSignup } from "./NewsletterSignup";
 
 interface FooterProps {
   onContactClick?: () => void;
-  onAppointmentClick?: () => void;
 }
 
-export default function Footer({ onContactClick, onAppointmentClick }: FooterProps) {
+export default function Footer({ onContactClick }: FooterProps) {
   return (
     <footer className="bg-[#004c85] text-white py-12 md:py-16">
       <div className="container">
@@ -58,11 +57,7 @@ export default function Footer({ onContactClick, onAppointmentClick }: FooterPro
                   Envoyer un message
                 </button>
               </li>
-              <li>
-                <button onClick={onAppointmentClick} className="hover:text-white cursor-pointer transition duration-300 hover:translate-x-1">
-                  Prendre rendez-vous
-                </button>
-              </li>
+
               <li>
                 Tél:{" "}
                 <a href="tel:+33749028341" className="hover:text-white transition duration-300 hover:translate-x-1">
