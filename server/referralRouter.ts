@@ -24,7 +24,7 @@ export const referralRouter = router({
           discountAmount: 500, // 5€ en centimes
           usageCount: 0,
           maxUsage: null,
-          isActive: 1,
+          isActive: true,
         });
         
         return { code, success: true };
