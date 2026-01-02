@@ -413,3 +413,14 @@
 - [ ] Créer les procédures tRPC pour réserver un créneau
 - [ ] Créer l'interface pour afficher le calendrier et les créneaux disponibles
 - [ ] Tester le système de réservation complet
+
+
+## Phase 44 - Correction Système de Réservation de Rendez-vous
+- [x] Remplacer CalendarModal.tsx avec le code corrigé (affichage des créneaux)
+- [x] Remplacer appointmentRouter.ts avec le code corrigé (génération et filtrage des créneaux)
+- [x] Corriger le filtrage des créneaux en UTC pour affichage client en heure locale
+- [x] Ajouter message de chargement "🔄 Recherche des prochaines dates disponibles..."
+- [x] Afficher les créneaux en heure locale du client (09:00, 10:00, etc.)
+- [x] Afficher la confirmation avec date et heure correctes
+- [x] Vérifier que l'email affiche l'heure en Martinique (UTC-4) via date-fns-tz
+- [x] Tester le flux complet de réservation

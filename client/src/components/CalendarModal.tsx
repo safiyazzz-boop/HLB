@@ -11,10 +11,10 @@ interface Props {
 }
 
 const formSchema = z.object({
-  firstName: z.string().min(1, 'Requis'),
-  lastName: z.string().min(1, 'Requis'),
+  firstName: z.string().min(1, 'Prénom requis'),
+  lastName: z.string().min(1, 'Nom requis'),
   email: z.string().email('Email invalide'),
-  phone: z.string().min(1, 'Requis'),
+  phone: z.string().min(1, 'Téléphone requis'),
   subject: z.string().optional(),
 });
 
@@ -23,23 +23,21 @@ type FormData = z.infer<typeof formSchema>;
 const CalendarModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const [step, setStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<{ id: number; startTime: string; endTime: string } | null>(null);
-  const [confirmation, setConfirmation] = useState<{ date: string; time: string } | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<{ id: number; startIso: string; endIso: string } | null>(null);
 
-  const { data: dates } = trpc.appointment.getAvailableDates.useQuery({ days: 30 }, { enabled: step === 1 });
-  const { data: slots } = trpc.appointment.getAvailableSlots.useQuery(
-    { date: selectedDate! },
-    { enabled: step === 2 && !!selectedDate }
+  const { data: datesData, isLoading: datesLoading } = trpc.appointment.getAvailableDates.useQuery(
+    { days: 30 },
+    { enabled: isOpen && step === 1 }
   );
+
+  const { data: slotsData, isLoading: slotsLoading } = trpc.appointment.getAvailableSlots.useQuery(
+    { date: selectedDate! },
+    { enabled: !!selectedDate && step === 2 }
+  );
+
   const bookMutation = trpc.appointment.book.useMutation({
-    onSuccess: () => {
-      setStep(4);
-      setConfirmation({
-        date: new Date(selectedDate!).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-        time: selectedSlot!.startTime,
-      });
-    },
-    onError: (error) => alert(error.message),
+    onSuccess: () => setStep(4),
+    onError: (error) => alert(error.message || 'Une erreur est survenue. Veuillez réessayer.'),
   });
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
@@ -47,8 +45,9 @@ const CalendarModal: React.FC<Props> = ({ isOpen, onClose }) => {
   });
 
   const onSubmit = (data: FormData) => {
+    if (!selectedSlot) return;
     bookMutation.mutate({
-      slotId: selectedSlot!.id,
+      slotId: selectedSlot.id,
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
@@ -57,50 +56,122 @@ const CalendarModal: React.FC<Props> = ({ isOpen, onClose }) => {
     });
   };
 
+  const resetModal = () => {
+    setStep(1);
+    setSelectedDate(null);
+    setSelectedSlot(null);
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={resetModal}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Prendre un rendez-vous</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <button className="close-btn" onClick={resetModal}>×</button>
         </div>
+
         <div className="modal-body">
+          {/* ÉTAPE 1 : Sélection de date */}
           {step === 1 && (
-            <div className="step-1">
+            <>
               <h2>Sélection de date</h2>
-              <ul>
-                {dates?.dates.map((date) => (
-                  <li key={date} onClick={() => { setSelectedDate(date); setStep(2); }}>
-                    {new Date(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  </li>
-                ))}
-              </ul>
+
+              {datesLoading ? (
+                <p className="info-message">
+                  🔄 Recherche des prochaines dates disponibles...<br />
+                  <small>Merci de patienter un instant.</small>
+                </p>
+              ) : datesData?.dates.length > 0 ? (
+                <ul>
+                  {datesData.dates.map((date: string) => (
+                    <li
+                      key={date}
+                      onClick={() => {
+                        setSelectedDate(date);
+                        setStep(2);
+                      }}
+                    >
+                      {new Date(date).toLocaleDateString('fr-FR', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="info-message">
+                  📅 Les prochaines disponibilités sont en cours de chargement.<br />
+                  <strong>Merci de rafraîchir la page dans quelques instants</strong> ou de réessayer plus tard.<br />
+                  <small>Nous ouvrons généralement de nouveaux créneaux régulièrement.</small>
+                </p>
+              )}
+
               <div className="button-group">
-                <button className="btn btn-cancel" onClick={onClose}>Annuler</button>
+                <button className="btn btn-cancel" onClick={resetModal}>Annuler</button>
               </div>
-            </div>
+            </>
           )}
+
+          {/* ÉTAPE 2 : Sélection de créneau */}
           {step === 2 && (
-            <div className="step-2">
+            <>
               <h2>Sélection de créneau</h2>
-              <ul>
-                {slots?.slots.map((slot) => (
-                  <li key={slot.id} onClick={() => { setSelectedSlot(slot); setStep(3); }}>
-                    {slot.startTime} - {slot.endTime}
-                  </li>
-                ))}
-              </ul>
+              <p className="selected-date">
+                {new Date(selectedDate!).toLocaleDateString('fr-FR', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </p>
+
+              {slotsLoading ? (
+                <p className="info-message">
+                  🔄 Chargement des horaires disponibles...<br />
+                  <small>Un instant svp.</small>
+                </p>
+              ) : slotsData?.slots.length > 0 ? (
+                <ul>
+                  {slotsData.slots.map((slot: any) => {
+                    const start = new Date(slot.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    const end = new Date(slot.endTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                    return (
+                      <li
+                        key={slot.id}
+                        onClick={() => {
+                          setSelectedSlot({ id: slot.id, startIso: slot.startTime, endIso: slot.endTime });
+                          setStep(3);
+                        }}
+                      >
+                        {start} – {end}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="info-message">
+                  😔 Aucun créneau disponible ce jour-là.<br />
+                  <strong>Veuillez choisir une autre date</strong> parmi celles proposées.<br />
+                  <small>De nouveaux horaires sont ajoutés régulièrement.</small>
+                </p>
+              )}
+
               <div className="button-group">
-                <button className="btn btn-back" onClick={() => setStep(1)}>Retour</button>
-                <button className="btn btn-cancel" onClick={onClose}>Annuler</button>
+                <button className="btn btn-back" onClick={() => setStep(1)}>← Retour</button>
+                <button className="btn btn-cancel" onClick={resetModal}>Annuler</button>
               </div>
-            </div>
+            </>
           )}
-          {step === 3 && (
-            <div className="step-3">
-              <h2>Formulaire</h2>
+
+          {/* ÉTAPE 3 : Formulaire */}
+          {step === 3 && selectedSlot && (
+            <>
+              <h2>Vos coordonnées</h2>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="name-group">
                   <div className="form-group">
@@ -131,22 +202,26 @@ const CalendarModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 <div className="button-group">
                   <button type="button" className="btn btn-back" onClick={() => setStep(2)}>Retour</button>
                   <div>
-                    <button type="button" className="btn btn-cancel" onClick={onClose} style={{ marginRight: '8px' }}>Annuler</button>
+                    <button type="button" className="btn btn-cancel" onClick={resetModal} style={{ marginRight: '8px' }}>Annuler</button>
                     <button type="submit" className="btn btn-primary">Confirmer</button>
                   </div>
                 </div>
               </form>
-            </div>
+            </>
           )}
-          {step === 4 && confirmation && (
-            <div className="step-4">
+
+          {/* ÉTAPE 4 : Confirmation */}
+          {step === 4 && selectedSlot && (
+            <>
               <h2>Votre réservation a été confirmée !</h2>
-              <p><strong>Date :</strong> {confirmation.date}</p>
-              <p><strong>Heure :</strong> {confirmation.time}</p>
+              <p>Date : {new Date(selectedDate!).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
+              <p>Heure : {new Date(selectedSlot.startIso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
               <p>Je vais personnellement vous envoyer le lien de paiement sécurisé dans les prochaines heures.</p>
               <p>Un lien de visio vous sera également envoyé pour la réunion.</p>
-              <button className="btn btn-primary" onClick={() => { onClose(); setStep(1); }}>Retourner au site</button>
-            </div>
+              <div className="button-group">
+                <button className="btn btn-primary" onClick={resetModal}>Retourner au site</button>
+              </div>
+            </>
           )}
         </div>
       </div>
