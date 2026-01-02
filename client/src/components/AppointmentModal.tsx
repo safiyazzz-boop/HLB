@@ -37,7 +37,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   });
   const [step, setStep] = useState<'form' | 'calendar' | 'success'>('form');
   const [isLoading, setIsLoading] = useState(false);
-  const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
   const sendEmailMutation = trpc.appointment.sendPreReservationEmail.useMutation();
 
@@ -58,11 +57,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     enabled: step === 'calendar' && open,
   });
 
-  useEffect(() => {
-    if (step === 'calendar') {
-      setAvailableSlots(slots || []);
-    }
-  }, [slots, step]);
+  // Utiliser directement slots pour éviter la boucle infinie
 
   const handleSlotSelected = async (slot: AvailableSlot) => {
     try {
@@ -228,9 +223,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 <div className="text-center py-8">
                   <p className="text-gray-600">Chargement des créneaux disponibles...</p>
                 </div>
-              ) : availableSlots.length > 0 ? (
+              ) : slots.length > 0 ? (
                 <div className="space-y-3 max-h-[400px] overflow-y-auto">
-                  {availableSlots.map((slot) => (
+                  {slots.map((slot) => (
                     <button
                       key={slot.id}
                       onClick={() => handleSlotSelected(slot)}
