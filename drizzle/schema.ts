@@ -75,4 +75,116 @@ export const appointmentBookings = mysqlTable(
 export type AppointmentBooking = typeof appointmentBookings.$inferSelect;
 export type InsertAppointmentBooking = typeof appointmentBookings.$inferInsert;
 
+// Clients Table
+export const clients = mysqlTable(
+  "clients",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    email: varchar("email", { length: 255 }).notNull().unique(),
+    first_name: varchar("first_name", { length: 255 }),
+    last_name: varchar("last_name", { length: 255 }),
+    phone: varchar("phone", { length: 50 }),
+    company_name: varchar("company_name", { length: 255 }),
+    company_type: varchar("company_type", { length: 100 }),
+    created_at: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    idx_email: { name: "idx_email", columns: [table.email] },
+  })
+);
+
+export type Client = typeof clients.$inferSelect;
+export type InsertClient = typeof clients.$inferInsert;
+
+// Client Actions Table
+export const clientActions = mysqlTable(
+  "client_actions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    client_id: int("client_id").notNull(),
+    action_type: mysqlEnum("action_type", ["newsletter", "ebook_download", "rdv_request", "masterclass_registration"]).notNull(),
+    action_data: text("action_data").notNull(), // JSON stringified
+    created_at: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    idx_client_id: { name: "idx_client_id", columns: [table.client_id] },
+    idx_action_type: { name: "idx_action_type", columns: [table.action_type] },
+    fk_client_id: foreignKey({
+      columns: [table.client_id],
+      foreignColumns: [clients.id],
+    }),
+  })
+);
+
+export type ClientAction = typeof clientActions.$inferSelect;
+export type InsertClientAction = typeof clientActions.$inferInsert;
+
+// Masterclasses Table
+export const masterclasses = mysqlTable(
+  "masterclasses",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    title: varchar("title", { length: 255 }).notNull(),
+    description: text("description").notNull(),
+    note: text("note"),
+    price_ht: varchar("price_ht", { length: 20 }).default("49.00").notNull(),
+    visible: tinyint("visible").default(1).notNull(),
+    date_time: datetime("date_time").notNull(),
+    created_at: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    idx_visible: { name: "idx_visible", columns: [table.visible] },
+    idx_date_time: { name: "idx_date_time", columns: [table.date_time] },
+  })
+);
+
+export type Masterclass = typeof masterclasses.$inferSelect;
+export type InsertMasterclass = typeof masterclasses.$inferInsert;
+
+// Ebooks Table
+export const ebooks = mysqlTable(
+  "ebooks",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    title: varchar("title", { length: 255 }).notNull(),
+    filename: varchar("filename", { length: 255 }).notNull(),
+    price_ht: varchar("price_ht", { length: 20 }).default("0.00").notNull(),
+    visible: tinyint("visible").default(1).notNull(),
+    created_at: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    idx_visible: { name: "idx_visible", columns: [table.visible] },
+  })
+);
+
+export type Ebook = typeof ebooks.$inferSelect;
+export type InsertEbook = typeof ebooks.$inferInsert;
+
+// Ebook Views Table (tracking)
+export const ebookViews = mysqlTable(
+  "ebook_views",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    client_id: int("client_id"),
+    ebook_id: int("ebook_id").notNull(),
+    page_number: int("page_number"),
+    viewed_at: timestamp("viewed_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    idx_client_id: { name: "idx_client_id", columns: [table.client_id] },
+    idx_ebook_id: { name: "idx_ebook_id", columns: [table.ebook_id] },
+    fk_client_id: foreignKey({
+      columns: [table.client_id],
+      foreignColumns: [clients.id],
+    }),
+    fk_ebook_id: foreignKey({
+      columns: [table.ebook_id],
+      foreignColumns: [ebooks.id],
+    }),
+  })
+);
+
+export type EbookView = typeof ebookViews.$inferSelect;
+export type InsertEbookView = typeof ebookViews.$inferInsert;
+
 // TODO: Add your tables here

@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO ebooks (title, filename, price_ht, visible, created_at)\nVALUES (\n  'D\\'entrepreneur individuel à EURL ou SASU ?',\n  'Ebook-entreprise-individuelle-SASU.pdf',\n  0.00,\n  1,\n  NOW()\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO ebooks (title, filename, price_ht, visible, created_at)\nVALUES (\n  'D\\'entrepreneur individuel à EURL ou SASU ?',\n  'Ebook-entreprise-individuelle-SASU.pdf',\n  0.00,\n  1,\n  NOW()\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 397
+}
