@@ -194,35 +194,79 @@ export default function Home() {
       {/* Masterclass Section */}
       <section id="masterclass" className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à Venir</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à venir</h2>
           <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
-            Trois masterclass pour approfondir les sujets clés : structure juridique, rémunération et financement.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider. Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card className="border-2 border-[#004c85]">
-              <CardHeader className="bg-[#004c85] text-white">
-                <CardTitle>D'entrepreneur individuel à EARL ou SASU ?</CardTitle>
-                <p className="text-blue-100 text-sm mt-2">11 janvier 2026 • 10h00-12h00</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <p className="text-gray-700 text-sm md:text-base mb-4">
-                  Comprendre les différents statuts juridiques et leurs implications fiscales. Identifier le statut le plus adapté à votre situation et votre stratégie de croissance.
-                </p>
-                <p className="text-[#004c85] font-semibold text-lg">49€ HT</p>
-              </CardContent>
-            </Card>
-            <Card className="border-2 border-[#004c85]">
-              <CardHeader className="bg-[#004c85] text-white">
-                <CardTitle>Optimiser sa rémunération et préparer l'avenir avec une holding</CardTitle>
-                <p className="text-blue-100 text-sm mt-2">18 janvier 2026 • 10h00-12h00</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <p className="text-gray-700 text-sm md:text-base mb-4">
-                  Découvrir comment structurer votre rémunération pour optimiser votre fiscalité personnelle et préparer votre succession. Comprendre le rôle d'une holding.
-                </p>
-                <p className="text-[#004c85] font-semibold text-lg">49€ HT</p>
-              </CardContent>
-            </Card>
+          
+          {/* Masterclass 1 */}
+          <div className="mb-8 bg-white rounded-lg overflow-hidden border border-gray-200">
+            <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+              <div className="flex-1 mb-4 md:mb-0">
+                <h3 className="text-xl md:text-2xl font-bold mb-2">Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?</h3>
+                <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
+                  <span>📅</span>
+                  <span>vendredi 9 janvier 2026 · 10h00 (Heure de Martinique)</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-4xl md:text-5xl font-bold">49.00€</div>
+                <div className="text-sm text-blue-100">HT</div>
+              </div>
+            </div>
+            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base">
+              <p>Beaucoup d'entrepreneurs démarrent avec un statut « par défaut ».</p>
+              <p>Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges.</p>
+              <p>Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ».</p>
+              <p>Elle met notamment en lumière pourquoi la SASU (et la SAS) offrent, dans de nombreux cas, une liberté de décision et d'optimisation largement supérieure aux statuts les plus courants.</p>
+              <p className="font-semibold">Au programme :</p>
+              <ul className="list-disc list-inside space-y-2 ml-2">
+                <li>Panorama clair des statuts les plus utilisés : entreprise individuelle, EURL, SASU</li>
+                <li>Ce que « responsabilité limitée » signifie concrètement... et ce que ça ne change pas dans la vraie vie</li>
+                <li>Se rémunérer intelligemment : salaire, dividendes, indemnités, arbitrages possibles</li>
+                <li>Comment les charges et la fiscalité s'articulent selon vos choix, pas seulement selon votre chiffre d'affaires</li>
+                <li>Impact réel du statut sur la trésorerie, la crédibilité et les options futures</li>
+              </ul>
+              <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
+              <p className="text-gray-600">Parce qu'un bon départ peut faire gagner des mois — parfois des années.</p>
+              <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4">
+                S'inscrire et payer
+              </button>
+            </div>
+          </div>
+
+          {/* Masterclass 2 */}
+          <div className="mb-8 bg-white rounded-lg overflow-hidden border border-gray-200">
+            <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+              <div className="flex-1 mb-4 md:mb-0">
+                <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
+                <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
+                  <span>📅</span>
+                  <span>vendredi 23 janvier 2026 · 10h00 (Heure de Martinique)</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-4xl md:text-5xl font-bold">49.00€</div>
+                <div className="text-sm text-blue-100">HT</div>
+              </div>
+            </div>
+            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base">
+              <p>Beaucoup d'entrepreneurs pensent d'abord « chiffre d'affaires ».</p>
+              <p>Peu pensent architecture.</p>
+              <p>Cette masterclass montre comment une holding peut devenir un levier puissant pour structurer sa rémunération, protéger ce que vous construisez et préparer la suite — avant même de vous sentir « assez grand ».</p>
+              <p className="font-semibold">Au programme :</p>
+              <ul className="list-disc list-inside space-y-2 ml-2">
+                <li>À quoi sert vraiment une holding (et à quoi elle ne sert pas)</li>
+                <li>Comment organiser la circulation de l'argent entre vos structures</li>
+                <li>Arbitrer entre rémunération immédiate et stratégie long terme</li>
+                <li>Anticiper la transmission et la succession sans improvisation</li>
+                <li>Cas pratiques pour comprendre les logiques, pas juste les schémas</li>
+              </ul>
+              <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
+              <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4">
+                S'inscrire et payer
+              </button>
+            </div>
           </div>
         </div>
       </section>
