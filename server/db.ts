@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, appointments, InsertAppointment } from "../drizzle/schema";
-import { eq, and, lt } from "drizzle-orm";
+import { eq, and, lt, sql } from "drizzle-orm";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -348,151 +348,11 @@ export async function getAnalytics(): Promise<any> {
 
 
 // Ebook management functions
-export async function createEbook(ebook: InsertEbook): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
-  const result = await db.insert(ebooks).values(ebook);
-  return result;
-}
+// Note: Ebook functions removed - table not in schema
 
-export async function getAllEbooks(): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    return [];
-  }
-  return db.select().from(ebooks);
-}
+// Note: Ebook download tracking functions removed - table not in schema
 
-export async function getEbookById(id: number): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    return null;
-  }
-  const result = await db.select().from(ebooks).where(eq(ebooks.id, id));
-  return result[0] || null;
-}
-
-export async function updateEbook(id: number, data: Partial<InsertEbook>): Promise<void> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
-  await db.update(ebooks).set(data).where(eq(ebooks.id, id));
-}
-
-export async function deleteEbook(id: number): Promise<void> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
-  await db.delete(ebooks).where(eq(ebooks.id, id));
-}
-
-// Ebook download tracking
-export async function trackEbookDownload(download: InsertEbookDownload): Promise<void> {
-  const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot track download: database not available");
-    return;
-  }
-  await db.insert(ebookDownloads).values(download);
-}
-
-export async function getEbookDownloads(ebookId: number): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    return [];
-  }
-  return db.select().from(ebookDownloads).where(eq(ebookDownloads.ebookId, ebookId));
-}
-
-export async function getAllEbookDownloads(): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    return [];
-  }
-  return db.select().from(ebookDownloads);
-}
-
-// Masterclass feedback functions
-export async function createMasterclassFeedback(feedback: InsertMasterclassFeedback): Promise<void> {
-  const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot create masterclass feedback: database not available");
-    return;
-  }
-
-  try {
-    await db.insert(masterclassFeedback).values(feedback);
-    console.log(`[Database] Masterclass feedback created for ${feedback.email}`);
-  } catch (error) {
-    console.error("[Database] Failed to create masterclass feedback:", error);
-    throw error;
-  }
-}
-
-export async function getMasterclassFeedback(masterclassId?: number): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get masterclass feedback: database not available");
-    return [];
-  }
-
-  try {
-    if (masterclassId) {
-      return await db.select().from(masterclassFeedback).where(eq(masterclassFeedback.masterclassId, masterclassId));
-    }
-    return await db.select().from(masterclassFeedback);
-  } catch (error) {
-    console.error("[Database] Failed to get masterclass feedback:", error);
-    return [];
-  }
-}
-
-export async function getMasterclassFeedbackStats(masterclassId: number): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    return null;
-  }
-
-  try {
-    const feedbacks = await db.select().from(masterclassFeedback).where(eq(masterclassFeedback.masterclassId, masterclassId));
-    
-    if (feedbacks.length === 0) {
-      return {
-        totalFeedbacks: 0,
-        averageRating: 0,
-        averageContentQuality: 0,
-        averagePresenterQuality: 0,
-        averagePacing: 0,
-        averageInteractivity: 0,
-        recommendationRate: 0,
-      };
-    }
-
-    const avgRating = feedbacks.reduce((sum, f) => sum + (f.rating || 0), 0) / feedbacks.length;
-    const avgContent = feedbacks.reduce((sum, f) => sum + (f.contentQuality || 0), 0) / feedbacks.length;
-    const avgPresenter = feedbacks.reduce((sum, f) => sum + (f.presenterQuality || 0), 0) / feedbacks.length;
-    const avgPacing = feedbacks.reduce((sum, f) => sum + (f.pacing || 0), 0) / feedbacks.length;
-    const avgInteractivity = feedbacks.reduce((sum, f) => sum + (f.interactivity || 0), 0) / feedbacks.length;
-    const recommendCount = feedbacks.filter(f => f.wouldRecommend).length;
-
-    return {
-      totalFeedbacks: feedbacks.length,
-      averageRating: avgRating.toFixed(2),
-      averageContentQuality: avgContent.toFixed(2),
-      averagePresenterQuality: avgPresenter.toFixed(2),
-      averagePacing: avgPacing.toFixed(2),
-      averageInteractivity: avgInteractivity.toFixed(2),
-      recommendationRate: ((recommendCount / feedbacks.length) * 100).toFixed(2),
-    };
-  } catch (error) {
-    console.error("[Database] Failed to get masterclass feedback stats:", error);
-    return null;
-  }
-}
+// Note: Masterclass feedback functions removed - table not in schema
 
 
 
@@ -544,12 +404,13 @@ export async function getAppointmentsNeedingReminder() {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStart = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 0, 0, 0);
   const tomorrowEnd = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), 23, 59, 59);
+  const tomorrowEndStr = tomorrowEnd.toISOString().slice(0, 19).replace('T', ' ');
   
   const result = await db.select().from(appointments)
     .where(and(
       eq(appointments.status, 'paid'),
       eq(appointments.reminderSent, 0),
-      lt(appointments.scheduledAt, tomorrowEnd)
+      sql`${appointments.scheduledAt} < ${tomorrowEndStr}`
     ));
   return result;
 }

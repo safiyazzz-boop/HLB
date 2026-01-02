@@ -94,72 +94,36 @@ export const appointmentRouter = router({
       try {
         const today = new Date();
         const endDate = addDays(today, input.days);
-
-        // 1. Récupère les dates déjà ayant des créneaux disponibles dans les 30 jours
-              const dbInstance = await getDb();
+        const dbInstance = await getDb();
         if (!dbInstance) throw new Error('Database not available');
 
-        const existingDates = await dbInstance
-          .selectDistinct({ 
-            date: sql`DATE(${appointmentSlots.startTime})` as any
-          })
-          .from(appointmentSlots)
-          .where(
-            and(
-              eq(appointmentSlots.isAvailable, 1),
-              gte(appointmentSlots.startTime, today.toISOString()),
-              lt(appointmentSlots.startTime, endDate.toISOString())
-            )
-          );
-
-        const existingDateSet = new Set(
-          existingDates.map((row: any) => {
-            const dateVal = row.date;
-            if (typeof dateVal === 'string') {
-              return dateVal.split('T')[0]; // ISO string format
-            } else if (dateVal instanceof Date) {
-              return format(dateVal, 'yyyy-MM-dd');
-            }
-            return '';
-          })
-        );
-
-        // 2. Génère uniquement les jours ouverts manquants
+        // Jours ouverts : lundi (1), mardi (2), jeudi (4), vendredi (5)
         const openWeekdays = [1, 2, 4, 5];
+        const generatedDates = new Set<string>();
+
+        // Génère les créneaux pour les jours ouverts manquants
         for (let i = 0; i < input.days; i++) {
           const day = addDays(today, i);
-          const dateStr = format(day, 'yyyy-MM-dd');
-          if (openWeekdays.includes(day.getDay()) && !existingDateSet.has(dateStr)) {
-            await generateSlotsForOpenDay(day, dbInstance);
-            existingDateSet.add(dateStr);
+          if (openWeekdays.includes(day.getDay())) {
+            const dateStr = format(day, 'yyyy-MM-dd');
+            
+            // Vérifier si des créneaux existent déjà pour ce jour
+            const hasSlots = await dbInstance
+              .select({ count: sql`COUNT(*)` as any })
+              .from(appointmentSlots)
+              .where(sql`CAST(${appointmentSlots.startTime} AS DATE) = ${dateStr}`);
+            
+            const count = (hasSlots[0]?.count as any) || 0;
+            if (count === 0) {
+              await generateSlotsForOpenDay(day, dbInstance);
+            }
+            generatedDates.add(dateStr);
           }
         }
 
-        // 3. Retourne les dates disponibles (seulement celles avec créneaux)
-        const finalDates = await dbInstance
-          .selectDistinct({ 
-            date: sql`DATE(${appointmentSlots.startTime})` as any
-          })
-          .from(appointmentSlots)
-          .where(
-            and(
-              eq(appointmentSlots.isAvailable, 1),
-              gte(appointmentSlots.startTime, today.toISOString()),
-              lt(appointmentSlots.startTime, endDate.toISOString())
-            )
-          )
-          .orderBy(sql`date`);
-
+        // Retourner les dates générées (qui sont garanties d'être des jours ouverts)
         return {
-          dates: finalDates.map((row: any) => {
-            const dateVal = row.date;
-            if (typeof dateVal === 'string') {
-              return dateVal.split('T')[0];
-            } else if (dateVal instanceof Date) {
-              return format(dateVal, 'yyyy-MM-dd');
-            }
-            return '';
-          }).filter(d => d !== ''),
+          dates: Array.from(generatedDates).sort(),
         };
       } catch (error) {
         console.error('Error getting available dates:', error);
@@ -180,7 +144,7 @@ export const appointmentRouter = router({
         const hasSlots = await dbInstance
           .select({ count: sql`COUNT(*)` as any })
           .from(appointmentSlots)
-          .where(sql`DATE(${appointmentSlots.startTime}) = ${input.date}`);
+          .where(sql`CAST(${appointmentSlots.startTime} AS DATE) = ${input.date}`);
 
         const count = (hasSlots[0]?.count as any) || 0;
         if (count === 0) {
@@ -196,7 +160,7 @@ export const appointmentRouter = router({
           .from(appointmentSlots)
           .where(
             and(
-              sql`DATE(${appointmentSlots.startTime}) = ${input.date}`,
+              sql`CAST(${appointmentSlots.startTime} AS DATE) = ${input.date}`,
               eq(appointmentSlots.isAvailable, 1)
             )
           )
