@@ -1,63 +1,60 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
+import Toast, { ToastType } from '../components/Toast';
 
-type ToastType = 'success' | 'error' | 'loading' | 'info';
-
-interface Toast {
+interface ToastMessage {
   id: string;
-  message: string;
   type: ToastType;
+  message: string;
 }
 
 interface ToastContextType {
-  showToast: (message: string, type: ToastType) => void;
-  toasts: Toast[];
+  toasts: ToastMessage[];
+  showToast: (message: string, type: ToastType, duration?: number) => void;
+  removeToast: (id: string) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = (message: string, type: ToastType) => {
-    const id = Math.random().toString(36).substr(2, 9);
-    const newToast = { id, message, type };
-    setToasts((prev) => [...prev, newToast]);
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  }, []);
 
-    // Auto-remove toast after 3 seconds
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3000);
-  };
+  const showToast = useCallback((message: string, type: ToastType, duration?: number) => {
+    const id = Date.now().toString();
+    setToasts((prev) => [...prev, { id, type, message }]);
+
+    if (type !== 'loading' && duration !== 0) {
+      const timer = setTimeout(() => removeToast(id), duration || 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [removeToast]);
 
   return (
-    <ToastContext.Provider value={{ showToast, toasts }}>
+    <ToastContext.Provider value={{ toasts, showToast, removeToast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 space-y-2">
+      <div className="fixed top-4 right-4 z-50 flex flex-col gap-3 pointer-events-none">
         {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`px-4 py-3 rounded-lg text-white font-semibold ${
-              toast.type === 'success'
-                ? 'bg-green-500'
-                : toast.type === 'error'
-                ? 'bg-red-500'
-                : toast.type === 'loading'
-                ? 'bg-blue-500'
-                : 'bg-gray-500'
-            }`}
-          >
-            {toast.message}
+          <div key={toast.id} className="pointer-events-auto">
+            <Toast
+              id={toast.id}
+              type={toast.type}
+              message={toast.message}
+              onClose={removeToast}
+            />
           </div>
         ))}
       </div>
     </ToastContext.Provider>
   );
-}
+};
 
-export function useToast() {
+export const useToast = () => {
   const context = useContext(ToastContext);
   if (!context) {
-    return { showToast: () => {}, toasts: [] };
+    throw new Error('useToast must be used within a ToastProvider');
   }
   return context;
-}
+};

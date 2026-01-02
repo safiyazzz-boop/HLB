@@ -1,63 +1,182 @@
-import { router, publicProcedure } from './_core/trpc';
+import { publicProcedure, router } from './_core/trpc';
 import { z } from 'zod';
-import { getDb } from './db'; // Adapte si ton chemin est différent
-import { appointmentSlots, appointmentBookings } from '../drizzle/schema'; // Adapte si nécessaire
-import nodemailer from 'nodemailer';
-import { and, eq, gte, lt, sql } from 'drizzle-orm';
+import { getDb } from './db';
+import sgMail from '@sendgrid/mail';
+import { addDays, addMinutes, format } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
+import { ENV } from './_core/env';
+import { appointmentSlots, appointmentBookings } from '../drizzle/schema';
+import { eq, and, gte, lt, sql } from 'drizzle-orm';
+
+sgMail.setApiKey(ENV.sendgridApiKey || '');
+
+/**
+ * Génère les créneaux pour UN SEUL jour ouvert (optimisé)
+ * - Lundi, Mardi, Jeudi : 9h–12h + 13h30–15h
+ * - Vendredi : 9h–12h + 15h–18h
+ * - Autres jours : fermé
+ * Créneaux de 45 min + 15 min pause
+ */
+async function generateSlotsForOpenDay(day: Date, dbInstance: any) {
+  const weekday = day.getDay(); // 0=dimanche, 1=lundi, ..., 6=samedi
+  const openWeekdays = [1, 2, 4, 5]; // lundi, mardi, jeudi, vendredi
+
+  if (!openWeekdays.includes(weekday)) return;
+
+  const slots: { start: Date; end: Date }[] = [];
+
+  // Matin 9h-12h
+  let current = new Date(day);
+  current.setHours(9, 0, 0, 0);
+  while (current.getHours() < 12) {
+    const start = new Date(current);
+    const end = addMinutes(start, 45);
+    if (end.getHours() <= 12) slots.push({ start, end });
+    current = addMinutes(end, 15);
+  }
+
+  // Après-midi selon jour
+  if ([1, 2, 4].includes(weekday)) {
+    // lundi, mardi, jeudi : 13h30-15h
+    current = new Date(day);
+    current.setHours(13, 30, 0, 0);
+    while (current.getHours() < 15) {
+      const start = new Date(current);
+      const end = addMinutes(start, 45);
+      slots.push({ start, end });
+      current = addMinutes(end, 15);
+    }
+  } else if (weekday === 5) {
+    // vendredi : 15h-18h
+    current = new Date(day);
+    current.setHours(15, 0, 0, 0);
+    while (current.getHours() < 18) {
+      const start = new Date(current);
+      const end = addMinutes(start, 45);
+      if (end.getHours() <= 18) slots.push({ start, end });
+      current = addMinutes(end, 15);
+    }
+  }
+
+  // Insertion en bulk avec vérification de doublons
+  for (const { start, end } of slots) {
+    try {
+      const startStr = start.toISOString();
+      const endStr = end.toISOString();
+      
+      // Vérifier si le créneau existe déjà
+      const existing = await dbInstance.select().from(appointmentSlots)
+        .where(
+          and(
+            eq(appointmentSlots.startTime, startStr),
+            eq(appointmentSlots.endTime, endStr)
+          )
+        )
+        .limit(1);
+
+      if (existing.length === 0) {
+        await dbInstance.insert(appointmentSlots).values({
+          startTime: startStr,
+          endTime: endStr,
+          isAvailable: 1,
+        });
+      }
+    } catch (error) {
+      console.error('Error inserting slot:', error);
+    }
+  }
+}
 
 export const appointmentRouter = router({
-  getAvailableDates: publicProcedure.query(async () => {
-    const db = await getDb();
-    if (!db) throw new Error('Database not available');
-    
-    const today = new Date();
-    const future = new Date(today);
-    future.setDate(future.getDate() + 30);
+  getAvailableDates: publicProcedure
+    .input(z.object({ days: z.number().optional().default(30) }))
+    .query(async ({ input }) => {
+      try {
+        const today = new Date();
+        const endDate = addDays(today, input.days);
+        const dbInstance = await getDb();
+        if (!dbInstance) throw new Error('Database not available');
 
-    const rows = await db
-      .selectDistinct({ date: sql`DATE(${appointmentSlots.start_time})` })
-      .from(appointmentSlots)
-      .where(
-        and(
-          eq(appointmentSlots.is_available, 1),
-          gte(appointmentSlots.start_time, today),
-          lt(appointmentSlots.start_time, future)
-        )
-      )
-      .orderBy(sql`date`);
+        // Jours ouverts : lundi (1), mardi (2), jeudi (4), vendredi (5)
+        const openWeekdays = [1, 2, 4, 5];
+        const generatedDates = new Set<string>();
 
-    return { dates: rows.map((r: any) => r.date.toISOString().slice(0, 10)) };
-  }),
+        // Génère les créneaux pour les jours ouverts manquants
+        for (let i = 0; i < input.days; i++) {
+          const day = addDays(today, i);
+          if (openWeekdays.includes(day.getDay())) {
+            const dateStr = format(day, 'yyyy-MM-dd');
+            
+            // Vérifier si des créneaux existent déjà pour ce jour
+            const hasSlots = await dbInstance
+              .select({ count: sql`COUNT(*)` as any })
+              .from(appointmentSlots)
+              .where(sql`CAST(${appointmentSlots.startTime} AS DATE) = ${dateStr}`);
+            
+            const count = (hasSlots[0]?.count as any) || 0;
+            if (count === 0) {
+              await generateSlotsForOpenDay(day, dbInstance);
+            }
+            generatedDates.add(dateStr);
+          }
+        }
+
+        // Retourner les dates générées (qui sont garanties d'être des jours ouverts)
+        return {
+          dates: Array.from(generatedDates).sort(),
+        };
+      } catch (error) {
+        console.error('Error getting available dates:', error);
+        throw error;
+      }
+    }),
 
   getAvailableSlots: publicProcedure
     .input(z.object({ date: z.string() }))
     .query(async ({ input }) => {
-      const db = await getDb();
-      if (!db) throw new Error('Database not available');
-      
-      const rows = await db
-        .select({
-          id: appointmentSlots.id,
-          startTime: appointmentSlots.start_time,
-          endTime: appointmentSlots.end_time,
-        })
-        .from(appointmentSlots)
-        .where(
-          and(
-            eq(sql`DATE(${appointmentSlots.start_time})`, input.date),
-            eq(appointmentSlots.is_available, 1)
-          )
-        )
-        .orderBy(appointmentSlots.start_time);
+      try {
+        const dbInstance = await getDb();
+        if (!dbInstance) throw new Error('Database not available');
 
-      return {
-        slots: rows.map((row: any) => ({
-          id: row.id,
-          startTime: row.startTime.toISOString(),
-          endTime: row.endTime.toISOString(),
-        })),
-      };
+        const day = new Date(input.date);
+
+        // Génère si nécessaire (seulement ce jour)
+        const hasSlots = await dbInstance
+          .select({ count: sql`COUNT(*)` as any })
+          .from(appointmentSlots)
+          .where(sql`CAST(${appointmentSlots.startTime} AS DATE) = ${input.date}`);
+
+        const count = (hasSlots[0]?.count as any) || 0;
+        if (count === 0) {
+          await generateSlotsForOpenDay(day, dbInstance);
+        }
+
+        const slots = await dbInstance
+          .select({
+            id: appointmentSlots.id,
+            startTime: appointmentSlots.startTime,
+            endTime: appointmentSlots.endTime,
+          })
+          .from(appointmentSlots)
+          .where(
+            and(
+              sql`CAST(${appointmentSlots.startTime} AS DATE) = ${input.date}`,
+              eq(appointmentSlots.isAvailable, 1)
+            )
+          )
+          .orderBy(appointmentSlots.startTime);
+
+        return {
+          slots: slots.map(s => ({
+            id: s.id,
+            startTime: s.startTime as string,
+            endTime: s.endTime as string,
+          })),
+        };
+      } catch (error) {
+        console.error('Error getting available slots:', error);
+        throw error;
+      }
     }),
 
   book: publicProcedure
@@ -70,54 +189,54 @@ export const appointmentRouter = router({
       subject: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
-      const db = await getDb();
-      if (!db) throw new Error('Database not available');
-      
-      return await db.transaction(async (tx: any) => {
-        const [slot] = await tx
-          .select()
-          .from(appointmentSlots)
-          .where(and(eq(appointmentSlots.id, input.slotId), eq(appointmentSlots.is_available, 1)))
-          .for('update');
+      try {
+        const dbInstance = await getDb();
+        if (!dbInstance) throw new Error('Database not available');
 
-        if (!slot) throw new Error('Ce créneau n\'est plus disponible');
+        // === Récupérer le créneau et vérifier sa disponibilité ===
+        const slots = await dbInstance.select().from(appointmentSlots)
+          .where(
+            and(
+              eq(appointmentSlots.id, input.slotId),
+              eq(appointmentSlots.isAvailable, 1)
+            )
+          )
+          .limit(1);
 
-        await tx.insert(appointmentBookings).values({
-          slot_id: input.slotId,
-          first_name: input.firstName,
-          last_name: input.lastName,
+        if (slots.length === 0) {
+          throw new Error('Ce créneau n\'est plus disponible');
+        }
+
+        const slot = slots[0];
+        const slotStartStr = slot.startTime as string;
+        const slotDate = new Date(slotStartStr);
+
+        // === Créer la réservation dans appointment_bookings ===
+        const booking = await dbInstance.insert(appointmentBookings).values({
+          slotId: input.slotId,
+          firstName: input.firstName,
+          lastName: input.lastName,
           email: input.email,
           phone: input.phone,
-          subject: input.subject || null,
-          payment_status: 'pending',
+          subject: input.subject || '',
+          status: 'pending',
         });
 
-        await tx.update(appointmentSlots)
-          .set({ is_available: 0 })
+        // === Marquer le créneau comme réservé ===
+        await dbInstance.update(appointmentSlots)
+          .set({ isAvailable: 0 })
           .where(eq(appointmentSlots.id, input.slotId));
 
-        // Format heure Martinique pour l'email
-        const dateStr = formatInTimeZone(slot.start_time, 'America/Martinique', 'dd/MM/yyyy');
-        const timeStr = formatInTimeZone(slot.start_time, 'America/Martinique', 'HH:mm');
+        // === Envoi email avec heure Martinique (UTC-4) ===
+        const martiniqueTimeZone = 'America/Martinique';
 
-        // Envoi email via Nodemailer (LWS SMTP)
-        const transporter = nodemailer.createTransport({
-          host: 'mail.highlevel.business', // Ton domaine LWS
-          port: 587,
-          secure: false, // STARTTLS
-          auth: {
-            user: process.env.EMAIL_USER || 'direction@highlevel.business',
-            pass: process.env.EMAIL_PASS, // Obligatoire : mot de passe dans .env
-          },
-          tls: {
-            rejectUnauthorized: false,
-          },
-        });
+        const dateStr = formatInTimeZone(slotDate, martiniqueTimeZone, 'dd/MM/yyyy');
+        const timeStr = formatInTimeZone(slotDate, martiniqueTimeZone, 'HH:mm');
 
-        await transporter.sendMail({
-          from: process.env.EMAIL_USER || 'direction@highlevel.business',
+        const msg = {
           to: 'direction@highlevel.business',
           cc: 'samantha@highlevel.business',
+          from: 'no-reply@highlevel.business',
           subject: 'Nouvelle réservation de rendez-vous',
           text: `Nouvelle pré-réservation de rendez-vous
 
@@ -128,9 +247,27 @@ Date/Heure : ${dateStr} à ${timeStr}
 Sujet : ${input.subject || 'Non précisé'}
 
 Veuillez envoyer le lien de paiement sécurisé à cette personne.`,
-        });
+          html: `<p><strong>Nouvelle pré-réservation de rendez-vous</strong></p>
+                 <ul>
+                   <li><strong>Nom :</strong> ${input.lastName.toUpperCase()} ${input.firstName}</li>
+                   <li><strong>Email :</strong> ${input.email}</li>
+                   <li><strong>Téléphone :</strong> ${input.phone}</li>
+                   <li><strong>Date/Heure :</strong> ${dateStr} à ${timeStr}</li>
+                   <li><strong>Sujet :</strong> ${input.subject || 'Non précisé'}</li>
+                 </ul>
+                 <p>Veuillez envoyer le lien de paiement sécurisé à cette personne.</p>`,
+        };
 
-        return { success: true };
-      });
+        await sgMail.send(msg as any);
+
+        return {
+          success: true,
+          bookingId: (booking as any).insertId || slot.id,
+          message: 'Réservation confirmée avec succès',
+        };
+      } catch (error) {
+        console.error('Error booking appointment:', error);
+        throw error;
+      }
     }),
 });

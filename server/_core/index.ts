@@ -7,8 +7,9 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import path from "path";
-import fs from "fs";
+import { handleStripeWebhook } from "./stripeWebhook";
+import { stripeRouter } from "../routes/stripe";
+import { generateAllSlots } from "../../scripts/generate-slots";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -30,6 +31,15 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  // Pré-générer les créneaux au démarrage du serveur
+  try {
+    console.log('[Startup] Pré-génération des créneaux de rendez-vous...');
+    await generateAllSlots();
+  } catch (error) {
+    console.warn('[Startup] Erreur lors de la pré-génération des créneaux:', error);
+    // Continue même si la pré-génération échoue
+  }
+
   const app = express();
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
@@ -38,62 +48,21 @@ async function startServer() {
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   
-  // Download ebook route
-  app.get('/api/download-ebook', (req, res) => {
-    try {
-      const token = req.query.token as string;
-      if (!token) return res.status(400).send('Invalid token');
-
-      const decoded = Buffer.from(token, 'base64').toString();
-      const [clientId, ebookId, expires] = decoded.split(':');
-      
-      if (Date.now() > Number(expires)) {
-        return res.status(410).send('Link expired');
-      }
-
-      const ebookFilenames: { [key: number]: string } = {
-        1: 'Ebook-entreprise-individuelle-SASU.pdf',
-      };
-
-      const filename = ebookFilenames[Number(ebookId)];
-      if (!filename) return res.status(404).send('Ebook not found');
-
-      const filePath = path.join(process.cwd(), 'public', 'ebooks', filename);
-      
-      if (!fs.existsSync(filePath)) {
-        return res.status(404).send('File not found');
-      }
-
-      res.download(filePath, filename);
-    } catch (error) {
-      res.status(400).send('Invalid token');
-    }
-  });
-
-  // Track ebook view route
-  app.get('/api/track-ebook', async (req, res) => {
-    try {
-      const clientId = req.query.client_id as string;
-      const ebookId = req.query.ebook_id as string;
-      const page = req.query.page as string;
-
-      console.log(`[EBOOK TRACKING] Client: ${clientId}, Ebook: ${ebookId}, Page: ${page}`);
-
-      const pixel = Buffer.from([
-        0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00,
-        0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x21, 0xf9, 0x04, 0x01, 0x0a,
-        0x00, 0x01, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
-        0x00, 0x02, 0x02, 0x4c, 0x01, 0x00, 0x3b,
-      ]);
-
-      res.set('Content-Type', 'image/gif');
-      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.send(pixel);
-    } catch (error) {
-      res.status(500).send('Error tracking view');
-    }
-  });
+  // Stripe routes
+  app.use("/api/stripe", stripeRouter);
   
+  // Stripe webhook endpoint
+  app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), async (req, res) => {
+    try {
+      const signature = req.headers["stripe-signature"] as string;
+      const body = req.body as Buffer;
+      await handleStripeWebhook(body.toString(), signature);
+      res.json({ received: true });
+    } catch (error) {
+      console.error("Webhook error:", error);
+      res.status(400).json({ error: "Webhook processing failed" });
+    }
+  });
   // tRPC API
   app.use(
     "/api/trpc",

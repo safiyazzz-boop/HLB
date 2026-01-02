@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE IF NOT EXISTS appointment_slots (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  start_time DATETIME NOT NULL,\n  end_time DATETIME NOT NULL,\n  is_available TINYINT DEFAULT 1 NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,\n  INDEX idx_start_time (start_time),\n  INDEX idx_is_available (is_available)\n);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute CREATE TABLE IF NOT EXISTS appointment_slots (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  start_time DATETIME NOT NULL,\n  end_time DATETIME NOT NULL,\n  is_available TINYINT DEFAULT 1 NOT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,\n  INDEX idx_start_time (start_time),\n  INDEX idx_is_available (is_available)\n);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 675
-}

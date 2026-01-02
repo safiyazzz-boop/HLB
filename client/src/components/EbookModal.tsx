@@ -1,119 +1,99 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { trpc } from '@/lib/trpc';
-import './modal.css';
+import { Button } from '@/components/ui/button';
+import { X, Mail } from 'lucide-react';
 
-const formSchema = z.object({
-  email: z.string().email('Email invalide'),
-});
-
-type FormData = z.infer<typeof formSchema>;
-
-interface Props {
+interface EbookModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSubmit: (email: string) => Promise<void>;
+  isLoading?: boolean;
+  isSubmitted?: boolean;
 }
 
-const EbookModal: React.FC<Props> = ({ isOpen, onClose }) => {
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-  });
-
-  const ebookDownloadMutation = trpc.ebook.ebookDownload.useMutation();
-
-  const onSubmit = async (data: FormData) => {
-    try {
-      setError(null);
-      await ebookDownloadMutation.mutateAsync({ 
-        email: data.email, 
-        ebookId: 1 
-      });
-      setSuccess(true);
-      setTimeout(() => {
-        reset();
-        setSuccess(false);
-        onClose();
-      }, 3000);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue');
-    }
-  };
+export function EbookModal({ isOpen, onClose, onSubmit, isLoading = false, isSubmitted = false }: EbookModalProps) {
+  const [email, setEmail] = useState('');
 
   if (!isOpen) return null;
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      await onSubmit(email);
+      setEmail('');
+    }
+  };
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header" style={{ backgroundColor: '#8DC63F', color: 'white' }}>
-          <h2 style={{ margin: 0 }}>Télécharger l'ebook</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+    <div className="fixed inset-0 bg-black/50 flex items-end md:items-center justify-center z-50 p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+        {/* Green Header - Overlapping */}
+        <div className="bg-gradient-to-r from-[#379a00] to-[#5ac900] text-white px-6 md:px-8 py-6 md:py-8 rounded-t-2xl">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl md:text-2xl font-bold">Télécharger l'ebook</h2>
+            <button
+              onClick={onClose}
+              className="text-white hover:bg-white/20 rounded-full p-1 transition"
+            >
+              <X size={24} />
+            </button>
+          </div>
         </div>
 
-        <div className="modal-body">
-          {!success ? (
-            <>
-              <p className="text-base leading-relaxed mb-8">
-                Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.<br /><br />
-                Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.<br /><br />
-                L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.<br /><br />
-                Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
-              </p>
-
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Votre adresse email *</label>
+        {/* White Content Area */}
+        <div className="bg-white px-6 md:px-8 py-6 md:py-8">
+          {isSubmitted ? (
+            <div className="text-center py-8">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <p className="text-green-600 font-semibold mb-2">Merci !</p>
+              <p className="text-gray-600 text-sm">L'ebook a été envoyé à votre adresse email.</p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Votre adresse email *</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 text-gray-400" size={20} />
                   <input
                     type="email"
-                    {...register('email')}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="votre@email.com"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+                    required
+                    disabled={isLoading}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#379a00] focus:border-transparent transition disabled:bg-gray-50"
                   />
-                  {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
                 </div>
+              </div>
 
-                {error && <p className="text-red-500 text-sm">{error}</p>}
-
-                <p className="text-sm text-gray-600">
-                  Nous ne partagerons jamais votre email avec des tiers.
-                </p>
-
-                <div className="flex gap-4 justify-end">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-6 py-3 rounded-lg border border-gray-300 hover:bg-gray-50"
-                  >
-                    Fermer
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={ebookDownloadMutation.isPending}
-                    style={{ backgroundColor: '#8DC63F' }}
-                    className="px-6 py-3 rounded-lg text-white font-medium hover:opacity-90 disabled:opacity-50"
-                  >
-                    {ebookDownloadMutation.isPending ? 'Envoi...' : 'Recevoir l\'ebook'}
-                  </button>
-                </div>
-              </form>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <h3 className="text-2xl font-semibold mb-4">Merci !</h3>
-              <p className="text-lg text-gray-700">
-                L'ebook vous a été envoyé par email.<br />
-                Vérifiez votre boîte de réception (et vos spams).
+              <p className="text-xs text-gray-500 italic">
+                Nous ne partagerons jamais votre email avec des tiers.
               </p>
-            </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button
+                  type="submit"
+                  disabled={isLoading || !email.trim()}
+                  className="flex-1 bg-[#379a00] hover:bg-[#5ac900] text-white font-semibold py-2.5 rounded-md transition disabled:opacity-50"
+                >
+                  {isLoading ? 'Envoi en cours...' : 'Recevoir l\'ebook'}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={onClose}
+                  disabled={isLoading}
+                  className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2.5 rounded-md transition disabled:opacity-50"
+                >
+                  Fermer
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       </div>
     </div>
   );
-};
-
-export default EbookModal;
+}

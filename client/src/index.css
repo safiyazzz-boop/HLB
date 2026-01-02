@@ -76,6 +76,14 @@
   --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.623 0.214 259.815);
+  /* High Level Business brand colors */
+  --color-hlb-cyan: #00c4ea;
+  --color-hlb-dark-blue: #004c85;
+  --color-hlb-medium-blue: #0087b2;
+  --color-hlb-green-start: #379a00;
+  --color-hlb-green-end: #5ac900;
+  --color-hlb-orange-start: #fc8200;
+  --color-hlb-orange-end: #fdb800;
 }
 
 .dark {
@@ -130,6 +138,23 @@
   input[type="checkbox"]:not(:disabled),
   input[type="radio"]:not(:disabled) {
     @apply cursor-pointer;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.3s ease-out;
   }
 }
 

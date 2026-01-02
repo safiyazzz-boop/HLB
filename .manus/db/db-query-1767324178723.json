@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `appointment_slots` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `startTime` timestamp NOT NULL,\n  `endTime` timestamp NOT NULL,\n  `isAvailable` tinyint DEFAULT 1 NOT NULL,\n  `appointmentId` int,\n  `createdAt` timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  `updatedAt` timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,\n  PRIMARY KEY (`id`),\n  INDEX `appointment_slots_startTime` (`startTime`),\n  INDEX `appointment_slots_isAvailable` (`isAvailable`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute CREATE TABLE IF NOT EXISTS `appointment_slots` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `startTime` timestamp NOT NULL,\n  `endTime` timestamp NOT NULL,\n  `isAvailable` tinyint DEFAULT 1 NOT NULL,\n  `appointmentId` int,\n  `createdAt` timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  `updatedAt` timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,\n  PRIMARY KEY (`id`),\n  INDEX `appointment_slots_startTime` (`startTime`),\n  INDEX `appointment_slots_isAvailable` (`isAvailable`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1520
+}
