@@ -1,6 +1,7 @@
 # High Level Business - TODO
 
 ## Phase 1: Frontend & Navigation
+- [x] Recréer Home.tsx avec le design complet (sections, images, layout)
 - [x] Créer Home.tsx avec sections complètes
 - [x] Ajouter CalendarModal (rendez-vous)
 - [x] Ajouter MasterclassModal (masterclass)
@@ -34,6 +35,11 @@
 - [x] Créer route /api/download-ebook (téléchargement sécurisé)
 - [x] Créer route /api/track-ebook (pixel tracking)
 - [x] Copier PDF dans public/ebooks/
+
+## Phase 4.5: Corrections Design
+- [x] Ajouter image hero section (femme entrepreneur)
+- [x] Corriger les erreurs TypeScript (masterclassFeedback)
+- [x] Tester le rendu complet
 
 ## Phase 5: Dashboard Admin
 - [ ] Créer page /admin/clients (liste + détails)
