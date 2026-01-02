@@ -7,9 +7,6 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { handleStripeWebhook } from "./stripeWebhook";
-import { stripeRouter } from "../routes/stripe";
-import { generateAllSlots } from "../../scripts/generate-slots";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -31,15 +28,6 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
-  // Pré-générer les créneaux au démarrage du serveur
-  try {
-    console.log('[Startup] Pré-génération des créneaux de rendez-vous...');
-    await generateAllSlots();
-  } catch (error) {
-    console.warn('[Startup] Erreur lors de la pré-génération des créneaux:', error);
-    // Continue même si la pré-génération échoue
-  }
-
   const app = express();
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
@@ -47,22 +35,6 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
-  
-  // Stripe routes
-  app.use("/api/stripe", stripeRouter);
-  
-  // Stripe webhook endpoint
-  app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), async (req, res) => {
-    try {
-      const signature = req.headers["stripe-signature"] as string;
-      const body = req.body as Buffer;
-      await handleStripeWebhook(body.toString(), signature);
-      res.json({ received: true });
-    } catch (error) {
-      console.error("Webhook error:", error);
-      res.status(400).json({ error: "Webhook processing failed" });
-    }
-  });
   // tRPC API
   app.use(
     "/api/trpc",

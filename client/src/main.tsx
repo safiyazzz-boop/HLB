@@ -6,23 +6,7 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
-import { ToastProvider } from "./contexts/ToastContext";
 import "./index.css";
-
-// Initialize Google Analytics
-if (import.meta.env.VITE_GOOGLE_ANALYTICS_ID) {
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env.VITE_GOOGLE_ANALYTICS_ID}`;
-  document.head.appendChild(script);
-
-  (window as any).dataLayer = (window as any).dataLayer || [];
-  (window as any).gtag = function(...args: any[]) {
-    (window as any).dataLayer.push(arguments);
-  };
-  (window as any).gtag('js', new Date());
-  (window as any).gtag('config', import.meta.env.VITE_GOOGLE_ANALYTICS_ID);
-}
 
 const queryClient = new QueryClient();
 
@@ -71,9 +55,7 @@ const trpcClient = trpc.createClient({
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
+      <App />
     </QueryClientProvider>
   </trpc.Provider>
 );
