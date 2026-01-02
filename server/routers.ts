@@ -5,7 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { createMasterclassRegistration, createPrivateAppointment, getAllMasterclasses, getMasterclassById, createMasterclassPayment, getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, createNewsletterSubscription, getNewsletterSubscriptionByEmail, getNewsletterSubscriptionByTrackingId, updateNewsletterSubscription, getAllNewsletterSubscriptions, getEbookSubscriptionsForFollowup1, getEbookSubscriptionsForFollowup2, createEbook, getAllEbooks, getEbookById, updateEbook, deleteEbook, trackEbookDownload, getEbookDownloads, getAllEbookDownloads, createMasterclassFeedback, getMasterclassFeedback, getMasterclassFeedbackStats, createAppointment, getAppointmentByStripeSessionId, updateAppointmentStatus, updateAppointmentTeamsLink } from "./db";
 import { z } from "zod";
 import { notifyOwner } from "./_core/notification";
-import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri, cancelCalendlyEvent } from "./_core/calendly";
+
 import { ENV } from "./_core/env";
 import Stripe from "stripe";
 import sgMail from "@sendgrid/mail";
@@ -16,7 +16,7 @@ import { handleStripeWebhook, verifyStripeWebhookSignature } from "./stripeWebho
 import { remindersRouter } from "./remindersRouter";
 import { ebookRouter } from "./ebookRouter";
 import { masterclassRouter } from "./masterclassRouter";
-import { referralRouter } from "./referralRouter";
+
 import { newsletterRouter } from "./newsletterRouter";
 import { appointmentRouter } from "./appointmentRouter";
 import { appointmentSlotsRouter } from "./appointmentSlotsRouter";
@@ -36,7 +36,7 @@ export const appRouter = router({
   reminders: remindersRouter,
   ebook: ebookRouter,
   masterclass: masterclassRouter,
-  referral: referralRouter,
+
   newsletter: newsletterRouter,
   appointment: appointmentRouter,
   appointmentSlots: appointmentSlotsRouter,
@@ -625,25 +625,7 @@ export const appRouter = router({
             time: input.appointmentTime,
           });
 
-          // Update Calendly event with Teams link
-          try {
-            const userUri = await getCalendlyUserUri();
-            const eventUri = await findCalendlyEventByEmail(
-              userUri,
-              input.email,
-              input.appointmentDate
-            );
-            
-            if (eventUri) {
-              await updateCalendlyEvent(eventUri, input.teamsLink);
-              console.log("Calendly event updated with Teams link");
-            } else {
-              console.warn("Could not find Calendly event for this appointment");
-            }
-          } catch (calendlyError) {
-            console.error("Calendly update error:", calendlyError);
-            // Continue with email sending even if Calendly update fails
-          }
+
 
           // Send confirmation email to user
           await sgMail.send({
@@ -718,7 +700,7 @@ export const appRouter = router({
     
     <div class="content">
       <p>Bonjour ${input.prenom},</p>
-      <p>Votre pré-réservation pour un rendez-vous exploratoire est bien prise en compte. Vous pouvez maintenant choisir votre date via Calendly.</p>
+      <p>Votre pré-réservation pour un rendez-vous exploratoire est bien prise en compte. Vous pouvez maintenant choisir votre créneau et procéder au paiement.</p>
       
       <div class="info-box">
         <strong>Prénom :</strong> ${input.prenom}<br>
@@ -825,7 +807,7 @@ export const appRouter = router({
       </div>
       <p><strong>Durée :</strong> 30 minutes en visio</p>
       <p><strong>Tarif :</strong> Consultation gratuite pour les téléchargeurs d'ebook</p>
-      <p style="text-align: center;"><a href="https://calendly.com/highlevel-business/consultation-privee" class="cta-button">📅 Réserver une consultation</a></p>
+
       <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">Pas encore prêt ? Pas de problème ! Vous pouvez aussi rejoindre nos masterclass en direct pour approfondir vos connaissances avec d'autres entrepreneurs.</p>
     </div>
     <div class="footer">

@@ -3,7 +3,7 @@ import sgMail from "@sendgrid/mail";
 import { getMasterclassPaymentByStripeSessionId, updateMasterclassPaymentStatus, getMasterclassById, getAppointmentByStripeSessionId, updateAppointmentStatus, updateAppointmentTeamsLink } from "./db";
 import { getMasterclassConfirmationEmail } from "./emailTemplates";
 import { ENV } from "./_core/env";
-import { updateCalendlyEvent, cancelCalendlyEvent } from "./_core/calendly";
+
 
 let stripe: InstanceType<typeof Stripe> | null = null;
 
@@ -61,20 +61,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       await updateAppointmentStatus(appointment.id, "paid", new Date());
       console.log(`[Stripe Webhook] Appointment status updated to paid for ID: ${appointment.id}`);
       
-      // Update Calendly event with Teams link if event URI is available
       const teamsLink = process.env.TEAMS_LINK_MASTERCLASS_1 || "https://teams.microsoft.com";
-      if (appointment.calendlySlot) {
-        try {
-          // Parse the calendlySlot JSON to get the event URI
-          const slotData = JSON.parse(appointment.calendlySlot);
-          if (slotData.uri) {
-            await updateCalendlyEvent(slotData.uri, teamsLink);
-            console.log(`[Stripe Webhook] Calendly event updated with Teams link for appointment ID: ${appointment.id}`);
-          }
-        } catch (error) {
-          console.warn(`[Stripe Webhook] Could not update Calendly event: ${error}`);
-        }
-      }
       
       // Send confirmation email with Teams link
       if (!process.env.SENDGRID_API_KEY) {
@@ -93,7 +80,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
               <p>Merci pour votre paiement ! Votre rendez-vous exploratoire est confirmé.</p>
               <p><strong>Détails du rendez-vous :</strong></p>
               <ul>
-                <li>Créneau : ${appointment.calendlySlot || 'À confirmer'}</li>
+                <li>Créneau : À confirmer</li>
                 <li>Durée : 20 minutes</li>
                 <li>Lien Teams : <a href="${teamsLink}">${teamsLink}</a></li>
               </ul>

@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, referralCodes, InsertReferralCode, referralUses, InsertReferralUse, appointments, InsertAppointment } from "../drizzle/schema";
+import { InsertUser, users, masterclassRegistrations, InsertMasterclassRegistration, privateAppointments, InsertPrivateAppointment, masterclasses, masterclassPayments, InsertMasterclassPayment, newsletterSubscriptions, InsertNewsletterSubscription, ebookFeedback, InsertEbookFeedback, pageViews, InsertPageView, appointments, InsertAppointment } from "../drizzle/schema";
 import { eq, and, lt } from "drizzle-orm";
 import { ENV } from './_core/env';
 
@@ -495,120 +495,7 @@ export async function getMasterclassFeedbackStats(masterclassId: number): Promis
 }
 
 
-// Referral functions
-export async function createReferralCode(code: InsertReferralCode): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
 
-  try {
-    const result = await db.insert(referralCodes).values(code);
-    console.log(`[Database] Referral code created: ${code.code}`);
-    return result;
-  } catch (error) {
-    console.error("[Database] Failed to create referral code:", error);
-    throw error;
-  }
-}
-
-export async function getReferralCodeByCode(code: string): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    return null;
-  }
-
-  try {
-    const result = await db.select().from(referralCodes).where(eq(referralCodes.code, code.toUpperCase())).limit(1);
-    return result.length > 0 ? result[0] : null;
-  } catch (error) {
-    console.error("[Database] Failed to get referral code:", error);
-    return null;
-  }
-}
-
-export async function getReferralCodesByEmail(email: string): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    return [];
-  }
-
-  try {
-    return await db.select().from(referralCodes).where(eq(referralCodes.email, email));
-  } catch (error) {
-    console.error("[Database] Failed to get referral codes by email:", error);
-    return [];
-  }
-}
-
-export async function updateReferralCode(id: number, updates: Partial<InsertReferralCode>): Promise<void> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
-
-  try {
-    await db.update(referralCodes).set(updates).where(eq(referralCodes.id, id));
-    console.log(`[Database] Referral code updated: ${id}`);
-  } catch (error) {
-    console.error("[Database] Failed to update referral code:", error);
-    throw error;
-  }
-}
-
-export async function createReferralUse(use: InsertReferralUse): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    throw new Error("Database not available");
-  }
-
-  try {
-    const result = await db.insert(referralUses).values(use);
-    console.log(`[Database] Referral use created for ${use.referredEmail}`);
-    return result;
-  } catch (error) {
-    console.error("[Database] Failed to create referral use:", error);
-    throw error;
-  }
-}
-
-export async function getReferralUsesByReferrer(email: string): Promise<any[]> {
-  const db = await getDb();
-  if (!db) {
-    return [];
-  }
-
-  try {
-    return await db.select().from(referralUses).where(eq(referralUses.referrerEmail, email));
-  } catch (error) {
-    console.error("[Database] Failed to get referral uses:", error);
-    return [];
-  }
-}
-
-export async function getReferralStats(email: string): Promise<any> {
-  const db = await getDb();
-  if (!db) {
-    return null;
-  }
-
-  try {
-    const codes = await db.select().from(referralCodes).where(eq(referralCodes.email, email));
-    const uses = await db.select().from(referralUses).where(eq(referralUses.referrerEmail, email));
-
-    const totalDiscountGiven = uses.reduce((sum: number, use: any) => sum + use.discountApplied, 0);
-
-    return {
-      totalReferrals: uses.length,
-      totalDiscountGiven: totalDiscountGiven,
-      uses: uses,
-      codes: codes,
-    };
-  } catch (error) {
-    console.error("[Database] Failed to get referral stats:", error);
-    return null;
-  }
-}
 
 export async function createAppointment(data: InsertAppointment) {
   const db = await getDb();

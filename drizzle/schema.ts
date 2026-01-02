@@ -23,8 +23,7 @@ export const appointments = mysqlTable("appointments", {
 	phone: varchar({ length: 20 }).notNull(),
 	company: varchar({ length: 255 }),
 	subject: text().notNull(),
-	calendlySlot: text(),
-	calendlyEventId: varchar({ length: 255 }),
+
 	stripeSessionId: varchar({ length: 255 }).notNull(),
 	stripePaymentId: varchar({ length: 255 }),
 	amount: int().notNull(),
@@ -136,47 +135,9 @@ export const privateAppointments = mysqlTable("private_appointments", {
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 });
 
-export const referralCodes = mysqlTable("referral_codes", {
-	id: int().autoincrement().notNull(),
-	code: varchar({ length: 20 }).notNull(),
-	email: varchar({ length: 320 }).notNull(),
-	firstName: varchar({ length: 100 }).notNull(),
-	lastName: varchar({ length: 100 }).notNull(),
-	discountAmount: int().default(500).notNull(),
-	usageCount: int().default(0).notNull(),
-	maxUsage: int(),
-	isActive: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-	expiresAt: timestamp({ mode: 'string' }),
-},
-(table) => [
-	index("code").on(table.code),
-]);
 
-export const referralUses = mysqlTable("referral_uses", {
-	id: int().autoincrement().notNull(),
-	referralCodeId: int().notNull(),
-	referrerEmail: varchar({ length: 320 }).notNull(),
-	referredEmail: varchar({ length: 320 }).notNull(),
-	referredFirstName: varchar({ length: 100 }).notNull(),
-	referredLastName: varchar({ length: 100 }).notNull(),
-	paymentType: varchar({ length: 50 }).notNull(),
-	paymentId: int().notNull(),
-	discountApplied: int().notNull(),
-	originalAmount: int().notNull(),
-	finalAmount: int().notNull(),
-	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-});
 
-export const calendlySlots = mysqlTable("calendly_slots", {
-	id: int().autoincrement().notNull(),
-	calendlySlotId: varchar({ length: 255 }).notNull().unique(),
-	startTime: timestamp({ mode: 'string' }).notNull(),
-	endTime: timestamp({ mode: 'string' }).notNull(),
-	isAvailable: tinyint().default(1).notNull(),
-	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
-});
+
 
 export const appointmentReservations = mysqlTable("appointment_reservations", {
 	id: int().autoincrement().notNull(),
@@ -290,14 +251,9 @@ export type InsertPageView = typeof pageViews.$inferInsert;
 export type PrivateAppointment = typeof privateAppointments.$inferSelect;
 export type InsertPrivateAppointment = typeof privateAppointments.$inferInsert;
 
-export type ReferralCode = typeof referralCodes.$inferSelect;
-export type InsertReferralCode = typeof referralCodes.$inferInsert;
 
-export type ReferralUse = typeof referralUses.$inferSelect;
-export type InsertReferralUse = typeof referralUses.$inferInsert;
 
-export type CalendlySlot = typeof calendlySlots.$inferSelect;
-export type InsertCalendlySlot = typeof calendlySlots.$inferInsert;
+
 
 // Import appointment-related schemas
 export { calendrier, clients, rdv } from './schema-appointment';
