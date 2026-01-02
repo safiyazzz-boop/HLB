@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `appointment_bookings` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `slotId` int NOT NULL,\n  `firstName` varchar(100) NOT NULL,\n  `lastName` varchar(100) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `subject` text NOT NULL,\n  `status` enum('pending','confirmed','cancelled') DEFAULT 'pending' NOT NULL,\n  `createdAt` timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  `confirmedAt` timestamp NULL,\n  `cancelledAt` timestamp NULL,\n  PRIMARY KEY (`id`),\n  INDEX `appointment_bookings_slotId` (`slotId`),\n  INDEX `appointment_bookings_email` (`email`)\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute CREATE TABLE IF NOT EXISTS `appointment_bookings` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `slotId` int NOT NULL,\n  `firstName` varchar(100) NOT NULL,\n  `lastName` varchar(100) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `subject` text NOT NULL,\n  `status` enum('pending','confirmed','cancelled') DEFAULT 'pending' NOT NULL,\n  `createdAt` timestamp DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  `confirmedAt` timestamp NULL,\n  `cancelledAt` timestamp NULL,\n  PRIMARY KEY (`id`),\n  INDEX `appointment_bookings_slotId` (`slotId`),\n  INDEX `appointment_bookings_email` (`email`)\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1623
+}

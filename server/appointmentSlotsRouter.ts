@@ -132,7 +132,7 @@ export const appointmentSlotsRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Database not available");
       try {
-        const now = new Date().toISOString();
+        const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
         await db
           .update(appointmentBookings)
           .set({ status: "confirmed", confirmedAt: now })
@@ -157,7 +157,7 @@ export const appointmentSlotsRouter = router({
         if (booking.length === 0) {
           throw new Error("Réservation non trouvée");
         }
-        const now = new Date().toISOString();
+        const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
         await db
           .update(appointmentBookings)
           .set({ status: "cancelled", cancelledAt: now })

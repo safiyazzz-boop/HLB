@@ -19,7 +19,7 @@ export async function createAppointmentReservation(
 
   try {
     // Calculer l'expiration (30 minutes à partir de maintenant)
-    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('T', ' ').substring(0, 19);
 
     await db
       .insert(appointmentReservations)
@@ -130,7 +130,7 @@ export async function confirmAppointmentReservation(
   if (!db) return null;
 
   try {
-    const now = new Date();
+    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
     await db
       .update(appointmentReservations)
       .set({
@@ -155,7 +155,7 @@ export async function cancelAppointmentReservation(id: number): Promise<Appointm
   if (!db) return null;
 
   try {
-    const now = new Date();
+    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
     await db
       .update(appointmentReservations)
       .set({
@@ -180,7 +180,7 @@ export async function cleanupExpiredReservations(): Promise<number> {
   if (!db) return 0;
 
   try {
-    const now = new Date();
+    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
     await db
       .update(appointmentReservations)
       .set({ status: "expired" })

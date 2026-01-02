@@ -532,9 +532,10 @@ export const appRouter = router({
         try {
           const subscription = await getNewsletterSubscriptionByTrackingId(input.trackingId);
           if (subscription && !subscription.ebookOpened) {
+            const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
             await updateNewsletterSubscription(subscription.id, {
               ebookOpened: 1,
-              openedAt: new Date(),
+              openedAt: now,
             });
           }
           // Return a 1x1 transparent GIF pixel
@@ -844,9 +845,10 @@ export const appRouter = router({
                 html: followupHtml,
               });
 
+              const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
               await updateNewsletterSubscription(subscription.id, {
                 followupEmail1Sent: 1,
-                followupEmail1SentAt: new Date(),
+                followupEmail1SentAt: now,
               });
               console.log(`[followup1] Sent to ${subscription.email}`);
             } catch (error) {

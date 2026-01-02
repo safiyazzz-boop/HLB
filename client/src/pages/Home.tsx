@@ -535,8 +535,8 @@ export default function Home() {
 
       {/* Calendar Modal */}
       <CalendarModal
-        open={showCalendarModal}
-        onOpenChange={setShowCalendarModal}
+        isOpen={showCalendarModal}
+        onClose={() => setShowCalendarModal(false)}
       />
 
       {/* Contact Modal */}

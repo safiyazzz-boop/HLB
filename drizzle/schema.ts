@@ -2,12 +2,12 @@ import { mysqlTable, mysqlSchema, AnyMySqlColumn, index, int, varchar, timestamp
 import { sql } from "drizzle-orm"
 import { relations } from "drizzle-orm"
 
-export const adminUsers = mysqlTable("admin_users", {
-	id: int().autoincrement().notNull(),
-	username: varchar({ length: 100 }).notNull(),
-	passwordHash: varchar({ length: 255 }).notNull(),
-	email: varchar({ length: 320 }).notNull(),
-	isActive: tinyint().default(1).notNull(),
+	export const adminUsers = mysqlTable("admin_users", {
+		id: int().autoincrement().notNull(),
+		username: varchar({ length: 100 }).notNull(),
+		passwordHash: varchar({ length: 255 }).notNull(),
+		email: varchar({ length: 320 }).notNull(),
+		isActive: tinyint().default(1).notNull(),
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
 },
