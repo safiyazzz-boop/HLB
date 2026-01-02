@@ -6,7 +6,7 @@
 import sgMail from "@sendgrid/mail";
 import { generateCancellationConfirmationEmail } from "./emailTemplates";
 import { notifyOwner } from "./notification";
-
+import { getCalendlyUserUri, findCalendlyEventByEmail } from "./calendly";
 import Stripe from "stripe";
 
 export interface CancellationData {
@@ -31,6 +31,40 @@ export async function cancelAppointment(
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
   try {
+    // Try to cancel Calendly event
+    try {
+      const userUri = await getCalendlyUserUri();
+      const eventUri = await findCalendlyEventByEmail(
+        userUri,
+        data.email,
+        data.appointmentDate
+      );
+
+      if (eventUri) {
+        // Cancel the Calendly event by deleting it
+        const apiKey = process.env.CALENDLY_API_KEY;
+        if (!apiKey) {
+          throw new Error("CALENDLY_API_KEY not configured");
+        }
+
+        const response = await fetch(eventUri, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          console.warn(`Failed to delete Calendly event: ${response.statusText}`);
+        } else {
+          console.log("Calendly event deleted successfully");
+        }
+      }
+    } catch (calendlyError) {
+      console.error("Calendly cancellation error:", calendlyError);
+      // Continue with email sending even if Calendly cancellation fails
+    }
 
     // Try to refund Stripe payment if session ID is provided
     if (data.stripeSessionId && process.env.STRIPE_SECRET_KEY) {

@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-
+import { updateCalendlyEvent, findCalendlyEventByEmail, getCalendlyUserUri } from "./calendly";
 import sgMail from "@sendgrid/mail";
 
 let stripe: Stripe | null = null;
@@ -66,7 +66,18 @@ async function handleAppointmentPaymentConfirmation(
 
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
-
+    // Update Calendly event with Teams link
+    try {
+      const userUri = await getCalendlyUserUri();
+      const eventUri = await findCalendlyEventByEmail(userUri, email, appointmentDate);
+      
+      if (eventUri) {
+        await updateCalendlyEvent(eventUri, teamsLink);
+        console.log("Calendly event updated with Teams link via webhook");
+      }
+    } catch (calendlyError) {
+      console.error("Calendly update error:", calendlyError);
+    }
 
     // Generate .ics file
     const icsContent = generateIcsFile({

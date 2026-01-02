@@ -223,15 +223,6 @@
 - [x] Intégrer la procédure tRPC pour sauvegarder les emails
 - [x] Tester le formulaire et la validation
 
-## Phase 43 - Suppression complète du modal « Prendre un rendez-vous »
-- [x] Supprimer tous les boutons « Prendre un rendez-vous » du site
-- [x] Supprimer le composant AppointmentModal
-- [x] Supprimer les procédures tRPC associées (appointmentLegacy)
-- [x] Supprimer la route /appointment-thank-you
-- [x] Supprimer les variables d'état et mutations liées au modal
-- [x] Vérifier que le site fonctionne correctement sans le modal
-- [x] Tester le site sur le lien de test
-
 ## Phase 23 - Correction du Modal Contact
 - [x] Appliquer le design du rectangle bleu superposé au modal Contact
 - [x] Vérifier que le rectangle bleu s'étend aux coins supérieurs arrondis
@@ -342,106 +333,18 @@
 - [ ] Implémenter le rappel 24h avant
 - [ ] Sauvegarder le checkpoint final
 
-## Phase 43 - Nouveau Flux Rendez-vous avec Pré-réservation
-- [x] Créer table `calendrier` dans Drizzle (créneaux avec statuts)
-- [x] Créer table `rdv` dans Drizzle (rendez-vous avec clients)
-- [x] Créer table `clients` dans Drizzle (avec prestations et commentaires)
-- [x] Ajouter les relations et migrations Drizzle
-- [x] Implémenter procédure tRPC pour récupérer créneaux disponibles
-- [x] Implémenter mutation tRPC pour pré-réserver un créneau
-- [x] Implémenter mutation tRPC pour annuler une pré-réservation
-- [x] Implémenter mutation tRPC pour créer session Stripe
-- [ ] Intégrer webhook Stripe success → Teams + email SendGrid
-- [ ] Implémenter cron job pour synchronisation Calendly (5-10 min)
-- [ ] Implémenter cron job pour libération pré-réservations expirées
-- [x] Mettre à jour AppointmentModal avec nouveau code
-- [ ] Créer page dashboard admin pour gérer RDV et clients
-- [ ] Tester le flux complet
-- [ ] Créer checkpoint final
-
-## Phase 43 - Corrections Workflow Rendez-vous
-- [x] Ajouter un bouton "Annuler" au modal de rendez-vous
-- [x] Gérer l'annulation du modal (réinitialiser l'état)
-- [x] Fermeture du modal avec le bouton X (annule la sélection)
-- [x] Tester le workflow d'annulation
-- [ ] Désactiver "Add Guests" dans les paramètres Calendly (configuration manuelle)
-- [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement
+## Phase 43 - Simplification: Design Uniquement (Supprimer Backend)
+- [ ] Nettoyer Home.tsx - supprimer tous les appels API et Stripe
+- [ ] Supprimer les composants modales (MasterclassModal1/2/3, EbookModal, CalendarModal)
+- [ ] Supprimer les imports inutiles et les états de formulaire
+- [ ] Simplifier le routeur tRPC
+- [ ] Supprimer les dépendances Stripe du schéma
+- [ ] Tester le design visuel
+- [ ] Déployer la version simplifiée
 
 ## Phase 43 - Correction Workflow Rendez-vous (Pré-remplissage + Bouton Confirmer)
 - [x] Pré-remplir les champs Calendly (name et email) avec les données du formulaire
 - [x] Ajouter le bouton "Confirmer" après sélection du créneau
 - [x] Corriger le workflow : formulaire → Calendly pré-rempli → sélection créneau → Confirmer → paiement
 - [x] Tester le workflow complet
-- [ ] Sauvegarder le checkpoint
-
-
-## Phase 43 - Corrections Workflow Rendez-vous
-- [x] Ajouter un bouton "Annuler" au modal de rendez-vous
-- [x] Gérer l'annulation du modal (réinitialiser l'état)
-- [x] Fermeture du modal avec le bouton X (annule la sélection)
-- [x] Ajouter la procédure tRPC cancelEvent pour annuler les événements Calendly
-- [x] Implémenter le listener Calendly pour capturer l'URI de l'événement
-- [x] Tester le workflow d'annulation
-- [x] Désactiver "Add Guests" dans les paramètres Calendly (configuration manuelle)
-- [x] Corriger les erreurs TypeScript (supprimer l'appel à cancelEventMutation)
-- [x] Tester le modal et le formulaire Calendly
-- [ ] Implémenter l'annulation d'événement Calendly si l'utilisateur annule avant le paiement (future amélioration)
-- [ ] Tester le workflow complet : Calendly → Paiement → Confirmation
-
-
-## Phase 30 - Système de Réservation Calendly Avancé
-- [x] Créer la table `appointment_reservations` pour les pré-réservations
-- [x] Implémenter l'API Calendly pour récupérer les créneaux disponibles
-- [x] Créer le composant Modal de réservation avec étapes
-- [x] Implémenter le calendrier local avec synchronisation Calendly
-- [x] Ajouter la sélection de créneau avec pré-réservation
-- [x] Intégrer le paiement Stripe dans le modal
-- [x] Implémenter la création de lien Teams automatique
-- [x] Synchroniser la réservation avec Calendly après paiement
-- [x] Ajouter la gestion des annulations et pré-réservations
-- [x] Créer le routeur tRPC appointmentRouter avec toutes les procédures
-- [x] Intégrer le routeur appointment dans routers.ts
-- [ ] Intégrer le composant AppointmentReservationModal dans Home.tsx
-- [ ] Tester le flux complet (pré-réservation → paiement → confirmation)
-- [ ] Tester l'annulation à chaque étape
-- [ ] Configurer la clé API Calendly (CALENDLY_API_KEY)
-- [ ] Tester la synchronisation avec Calendly
-
-## Phase 44 - Système de Calendrier de Rendez-vous
-- [ ] Générer les créneaux disponibles à partir du 2 janvier 2026
-- [ ] Créer les procédures tRPC pour lister les créneaux disponibles
-- [ ] Créer les procédures tRPC pour réserver un créneau
-- [ ] Créer l'interface pour afficher le calendrier et les créneaux disponibles
-- [ ] Tester le système de réservation complet
-
-
-## Phase 44 - Correction Système de Réservation de Rendez-vous
-- [x] Remplacer CalendarModal.tsx avec le code corrigé (affichage des créneaux)
-- [x] Remplacer appointmentRouter.ts avec le code corrigé (génération et filtrage des créneaux)
-- [x] Corriger le filtrage des créneaux en UTC pour affichage client en heure locale
-- [x] Ajouter message de chargement "🔄 Recherche des prochaines dates disponibles..."
-- [x] Afficher les créneaux en heure locale du client (09:00, 10:00, etc.)
-- [x] Afficher la confirmation avec date et heure correctes
-- [x] Vérifier que l'email affiche l'heure en Martinique (UTC-4) via date-fns-tz
-- [x] Tester le flux complet de réservation
-
-## Phase 45 - Optimisation du Système de Réservation de Rendez-vous
-- [x] Intégrer le code optimisé d'appointmentRouter.ts
-  - Génération uniquement des jours ouverts manquants
-  - Jours ouverts : lundi, mardi, jeudi, vendredi
-  - Pas de génération systématique des 30 jours
-  
-- [x] Créer le script de pré-génération des créneaux (scripts/generate-slots.ts)
-  - Pré-génère 12 mois de créneaux au démarrage
-  - Utilise onDuplicateKeyUpdate pour éviter les doublons
-  - S'exécute automatiquement au démarrage du serveur
-  
-- [x] Corriger les erreurs TypeScript
-  - Ajouter sendgridApiKey à ENV
-  - Corriger les appels toISOString() en castant les valeurs
-  - Corriger les imports de getDb()
-  
-- [x] Redémarrer le serveur avec les changements
-- [ ] Tester les performances du système de réservation
-- [ ] Valider que seuls les jours ouverts s'affichent
 - [ ] Sauvegarder le checkpoint

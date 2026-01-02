@@ -1,116 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, BookOpen, Calendar, DollarSign, TrendingUp, ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-
-import { MasterclassModal1 } from "@/components/MasterclassModal1";
-import { MasterclassModal2 } from "@/components/MasterclassModal2";
-import { MasterclassModal3 } from "@/components/MasterclassModal3";
-import { EbookModal } from "@/components/EbookModal";
-import { CalendarModal } from "@/components/CalendarModal";
-import { trpc } from "@/lib/trpc";
-import Footer from "@/components/Footer";
-import { useToast } from "@/contexts/ToastContext";
-
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 export default function Home() {
-  const [, setLocation] = useLocation();
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [selectedMasterclass, setSelectedMasterclass] = useState<any>(null);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
-  const [showContactModal, setShowContactModal] = useState(false);
-  const [contactForm, setContactForm] = useState({ fullName: "", phone: "", email: "", message: "" });
-  const [contactSubmitted, setContactSubmitted] = useState(false);
-  const [showEbookModal, setShowEbookModal] = useState(false);
-  const [ebookEmail, setEbookEmail] = useState("");
-  const [ebookSubmitted, setEbookSubmitted] = useState(false);
-  const [expandedEbook, setExpandedEbook] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [showCalendarModal, setShowCalendarModal] = useState(false);
-
-  const { data: masterclasses = [] } = trpc.masterclass.list.useQuery();
-
-  const handleMasterclassClick = (masterclass: any) => {
-    setSelectedMasterclass(masterclass);
-    setShowPaymentModal(true);
-  };
-
-  const newsletterMutation = trpc.email.sendNewsletter.useMutation();
-
-  const handleNewsletterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newsletterEmail.trim()) {
-      try {
-        await newsletterMutation.mutateAsync({ email: newsletterEmail });
-        // Track newsletter signup in Google Analytics
-        if ((window as any).gtag) {
-          (window as any).gtag('event', 'newsletter_signup', {
-            email_domain: newsletterEmail.split('@')[1],
-          });
-        }
-        setNewsletterSubmitted(true);
-        setNewsletterEmail("");
-        setTimeout(() => setNewsletterSubmitted(false), 3000);
-      } catch (error) {
-        console.error("Newsletter error:", error);
-        alert("Erreur lors de l'inscription. Veuillez réessayer.");
-      }
-    }
-  };
-
-  const contactMutation = trpc.email.sendContact.useMutation();
-  const ebookMutation = trpc.email.sendEbook.useMutation();
-
-  const handleEbookSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (ebookEmail.trim()) {
-      try {
-        await ebookMutation.mutateAsync({ email: ebookEmail });
-        // Track ebook download in Google Analytics
-        if ((window as any).gtag) {
-          (window as any).gtag('event', 'ebook_download', {
-            email_domain: ebookEmail.split('@')[1],
-            ebook_title: 'D\'entrepreneur individuel à EARL ou SASU',
-          });
-        }
-        setEbookSubmitted(true);
-        setEbookEmail("");
-        setTimeout(() => {
-          setEbookSubmitted(false);
-          setShowEbookModal(false);
-          setLocation("/ebook-thank-you");
-        }, 2000);
-      } catch (error) {
-        console.error("Ebook error:", error);
-        alert("Erreur lors de la demande d'ebook. Veuillez réessayer.");
-      }
-    }
-  };
-
-  const { showToast } = useToast();
-
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (contactForm.fullName.trim() && contactForm.email.trim() && contactForm.message.trim()) {
-      try {
-        showToast("Envoi en cours...", "loading");
-        await contactMutation.mutateAsync(contactForm);
-        showToast("Message envoyé avec succès!", "success");
-        setContactSubmitted(true);
-        setContactForm({ fullName: "", phone: "", email: "", message: "" });
-        setTimeout(() => {
-          setContactSubmitted(false);
-          setShowContactModal(false);
-        }, 2000);
-      } catch (error) {
-        console.error("Contact error:", error);
-        showToast("Une erreur est survenue. Veuillez réessayer.", "error");
-      }
-    }
-  };
 
   const faqItems = [
     {
@@ -145,7 +40,7 @@ export default function Home() {
           </div>
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center gap-3">
-            <button onClick={() => setShowContactModal(true)} className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm cursor-pointer">+33 7 49 02 83 41</button>
+            <a href="tel:+33749028341" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
             <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="text-gray-700 text-2xl">☰</button>
           </div>
           {/* Desktop menu */}
@@ -154,8 +49,8 @@ export default function Home() {
             <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Masterclass</a>
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
             <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
-            <button onClick={() => setShowContactModal(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
-            <button onClick={() => setShowContactModal(true)} className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base cursor-pointer">+33 7 49 02 83 41</button>
+            <a href="mailto:contact@highlevelbuisness.com" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Contact</a>
+            <a href="tel:+33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
         {showMobileMenu && (
@@ -163,16 +58,13 @@ export default function Home() {
             <div className="flex flex-col gap-4">
               <a href="#services" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>Approche</a>
               <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>Masterclass</a>
-              <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>A propos</a>
+              <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>À propos</a>
               <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>FAQ</a>
-              <button onClick={() => { setShowContactModal(true); setShowMobileMenu(false); }} className="text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer text-left">Contact</button>
+              <a href="mailto:contact@highlevelbuisness.com" className="text-gray-700 hover:text-[#00c4ea] transition font-medium">Contact</a>
             </div>
           </div>
         )}
       </nav>
-
-      {/* Breadcrumb */}
-
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
@@ -194,12 +86,12 @@ export default function Home() {
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
-                <button
-                  onClick={() => setShowCalendarModal(true)}
+                <a
+                  href="tel:+33749028341"
                   className="bg-white hover:text-[#00c4ea] text-[#004c85] px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Prendre un rendez-vous
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -216,27 +108,20 @@ export default function Home() {
           <p className="text-xs md:text-sm text-blue-100 text-center mb-6 md:mb-8">
             Inscrivez-vous à notre newsletter pour recevoir nos conseils exclusifs sur l'optimisation fiscale et le financement d'entreprise.
           </p>
-          <form onSubmit={handleNewsletterSubmit} className="flex flex-col md:flex-row gap-3">
+          <form className="flex flex-col md:flex-row gap-3">
             <div className="flex-1 bg-white rounded-lg">
               <input
                 type="email"
                 placeholder="Votre adresse email"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
                 className="w-full px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00c4ea] bg-white text-sm md:text-base"
-                required
               />
             </div>
             <Button
-              type="submit"
               className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap"
             >
               S'inscrire
             </Button>
           </form>
-          {newsletterSubmitted && (
-            <p className="text-center text-blue-100 mt-4">Merci ! Verifiez votre email pour confirmer votre inscription.</p>
-          )}
         </div>
       </section>
 
@@ -247,49 +132,25 @@ export default function Home() {
             <div className="md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Qui suis-je ?</h2>
               <div className="space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base">
-                <p className="italic text-[#004c85] font-semibold">
-                  <strong>Je crois qu'une entreprise bien structurée peut devenir un levier de liberté, et non une source de pression.</strong>
-                </p>
-                <p>
-                  Je suis Samantha Pierre-Léandre, entrepreneure depuis 2008. Mon parcours s'est construit dans l'action, avec ses élans, ses ajustements et ses remises en question.
-                </p>
-                <p>
-                  J'ai accompagné des entrepreneurs très différents — par leurs secteurs, leurs parcours et leurs ambitions — ce qui m'a appris une chose essentielle : la réussite ne dépend pas uniquement des chiffres, mais aussi de la posture et des décisions prises au bon moment.
-                </p>
-                <p>
-                  J'ai exploré les subventions, le financement privé et les levées de fonds, et complété cette expérience par des formations de haut niveau (Founder Institute, VC Lab, Executive MBA).
-                </p>
-                <p>
-                  Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à structurer leur entreprise, leur rémunération et leurs options de développement, avec une meilleure compréhension des règles en jeu.
-                </p>
-                <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
-                  <p className="text-gray-800">
-                    Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowCalendarModal(true)}
-                  className="mt-6 inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-3 rounded-lg font-semibold transition duration-300"
-                >
-                  Réserver un rendez-vous
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <p>Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.</p>
+                <p>J'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.</p>
+                <p>Aujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.</p>
+                <p className="italic text-[#004c85] font-semibold">Les conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.</p>
               </div>
-
             </div>
-            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0087b2] rounded-2xl p-6 md:p-8 text-white h-fit md:col-span-1">
-              <div className="space-y-4 md:space-y-6">
+            <div className="bg-[#00c4ea] text-white p-6 rounded-lg">
+              <div className="space-y-4">
                 <div>
-                  <div className="text-3xl md:text-4xl font-bold mb-2">2008</div>
-                  <p className="text-sm md:text-base text-blue-100">Début de mon aventure entrepreneuriale</p>
+                  <div className="text-3xl font-bold">2008</div>
+                  <div className="text-sm opacity-90">Depuis le début</div>
                 </div>
                 <div>
-                  <div className="text-3xl md:text-4xl font-bold mb-2">30+</div>
-                  <p className="text-sm md:text-base text-blue-100">Entreprises accompagnées</p>
+                  <div className="text-3xl font-bold">30+</div>
+                  <div className="text-sm opacity-90">Entrepreneurs conseillés</div>
                 </div>
                 <div>
-                  <div className="text-3xl md:text-4xl font-bold mb-2">3</div>
-                  <p className="text-sm md:text-base text-blue-100">Certifications majeures (Founder Institute, VC Lab, Executive MBA)</p>
+                  <div className="text-3xl font-bold">3</div>
+                  <div className="text-sm opacity-90">Masterclass par mois</div>
                 </div>
               </div>
             </div>
@@ -300,124 +161,93 @@ export default function Home() {
       {/* Services Section */}
       <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Un rendez-vous centré sur votre situation</h2>
-          
-          {/* Main Service Description */}
-          <div className="space-y-2 mb-12">
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Je propose un rendez-vous personnalisé de 45 minutes, conçu comme un temps de travail dédié à votre situation précise.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Ce rendez-vous est l'occasion de prendre vos éléments concrets — votre statut, votre organisation actuelle, vos contraintes, vos projets — et de les examiner à la lumière des règles applicables, telles qu'elles fonctionnent réellement.
-            </p>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-              Selon votre contexte, ce temps peut permettre d'aborder :
-            </p>
-            <ul className="text-sm md:text-base text-gray-700 leading-relaxed list-disc list-inside space-y-1">
-              <li>votre choix ou évolution de statut (EI, EURL, SAS, SASU),</li>
-              <li>votre mode de rémunération et ses impacts,</li>
-              <li>vos options de développement ou de financement,</li>
-              <li>certaines démarches ou décisions en cours (Infogreffe, structuration juridique, actionnariat),</li>
-              <li>ou des arbitrages que vous envisagez déjà, mais dont les implications méritent d'être précisées.</li>
-            </ul>
-            <p className="text-sm md:text-base text-gray-700 leading-relaxed mt-4">
-              L'objectif est de mettre en perspective votre situation spécifique, d'introduire des éclairages souvent absents des décisions courantes, et de faire apparaître des leviers concrets pour améliorer durablement la santé financière de votre entreprise et la vôtre.
-            </p>
-            {/* À Noter Box */}
-            <div className="border-l-4 border-[#fc8200] bg-blue-50 p-6 rounded-r-lg mt-6">
-              <p className="text-gray-800 font-semibold mb-2">À noter :</p>
-              <p className="text-gray-700">
-                Ce rendez-vous s'inscrit dans une logique de transmission d'information appliquée à votre situation.
-              </p>
-              <p className="text-gray-700">
-                Il vise à apporter des repères clairs et directement exploitables, pour décider dans un cadre plus large et mieux informé.
-              </p>
-            </div>
-            <button
-              onClick={() => setShowCalendarModal(true)}
-              className="mt-6 inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-3 rounded-lg font-semibold transition duration-300"
-            >
-              Réserver un rendez-vous
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Un rendez-vous centré sur votre situation</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
+            Pendant 45 minutes, nous explorons votre contexte, vos enjeux et les leviers prioritaires pour votre entreprise.
+          </p>
+          <div className="grid md:grid-cols-2 gap-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-[#004c85]">Optimisation Fiscale & Successorale</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700 text-sm md:text-base">Comprendre comment votre statut fiscal influence votre rémunération, vos charges et votre capacité à épargner. Identifier les leviers d'optimisation adaptés à votre situation.</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-[#004c85]">Éducation au Financement Privé</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700 text-sm md:text-base">Découvrir les différentes sources de financement (levée de fonds, crowdfunding, prêts bancaires) et comprendre comment les utiliser stratégiquement pour votre croissance.</p>
+              </CardContent>
+            </Card>
           </div>
-          
-
+          <div className="mt-8 p-6 bg-blue-50 border-l-4 border-[#fc8200] rounded-r-lg">
+            <p className="text-gray-700 text-sm md:text-base">
+              <strong>À noter :</strong> Ce rendez-vous est un temps de clarté et d'orientation. Il éclaire votre situation, structure votre réflexion et met en lumière les prochaines étapes pertinentes.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Masterclass Section */}
       <section id="masterclass" className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#004c85] mb-2 md:mb-4">Masterclass à venir</h2>
-          <p className="text-xs md:text-sm text-gray-600 mb-8 md:mb-12">Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />Chaque masterclass est indépendante et coûte 49 € HT.</p>
-
-          <div className="grid grid-cols-1 gap-6 md:gap-8">
-            {masterclasses.map((masterclass: any) => (
-              <Card key={masterclass.id} className="border-0 shadow-lg hover:shadow-xl transition overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white py-6 rounded-t-xl">
-                  <div className="flex justify-between items-start gap-8">
-                    <div className="flex-1">
-                      <CardTitle className="text-2xl text-white mb-2">{masterclass.title}</CardTitle>
-                      <div className="flex items-center gap-4 text-blue-100 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          <span>{new Date(masterclass.date).toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
-                        </div>
-                        <div>
-                          {masterclass.timeHour}h{masterclass.timeMinute} (Heure de Martinique)
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-4xl font-bold">{(masterclass.price / 100).toFixed(2)}€</div>
-                      <div className="text-blue-100 text-sm">HT</div>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  <div className="space-y-2 text-gray-700 mb-6">
-                    {masterclass.description.split('\n\n').map((para: string, idx: number) => (
-                      <p key={idx} className="whitespace-pre-line">{para}</p>
-                    ))}
-                  </div>
-                  <Button
-                    onClick={() => handleMasterclassClick(masterclass)}
-                    className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-2 rounded-lg font-semibold w-full md:w-auto"
-                  >
-                    S'inscrire et payer
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à Venir</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
+            Trois masterclass pour approfondir les sujets clés : structure juridique, rémunération et financement.
+          </p>
+          <div className="grid md:grid-cols-2 gap-8">
+            <Card className="border-2 border-[#004c85]">
+              <CardHeader className="bg-[#004c85] text-white">
+                <CardTitle>D'entrepreneur individuel à EARL ou SASU ?</CardTitle>
+                <p className="text-blue-100 text-sm mt-2">11 janvier 2026 • 10h00-12h00</p>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <p className="text-gray-700 text-sm md:text-base mb-4">
+                  Comprendre les différents statuts juridiques et leurs implications fiscales. Identifier le statut le plus adapté à votre situation et votre stratégie de croissance.
+                </p>
+                <p className="text-[#004c85] font-semibold text-lg">49€ HT</p>
+              </CardContent>
+            </Card>
+            <Card className="border-2 border-[#004c85]">
+              <CardHeader className="bg-[#004c85] text-white">
+                <CardTitle>Optimiser sa rémunération et préparer l'avenir avec une holding</CardTitle>
+                <p className="text-blue-100 text-sm mt-2">18 janvier 2026 • 10h00-12h00</p>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <p className="text-gray-700 text-sm md:text-base mb-4">
+                  Découvrir comment structurer votre rémunération pour optimiser votre fiscalité personnelle et préparer votre succession. Comprendre le rôle d'une holding.
+                </p>
+                <p className="text-[#004c85] font-semibold text-lg">49€ HT</p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-12 md:py-20">
+      <section id="faq" className="py-12 md:py-20 bg-gray-50">
         <div className="container max-w-3xl px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Questions Fréquentes</h2>
-
-          <div className="space-y-3 md:space-y-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8 md:mb-12 text-[#004c85]">Questions Fréquentes</h2>
+          <div className="space-y-4">
             {faqItems.map((item, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg overflow-hidden">
+              <div key={index} className="border border-gray-300 rounded-lg overflow-hidden">
                 <button
                   onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
-                  className="w-full px-6 py-4 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition"
+                  className="w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 transition text-left"
                 >
-                  <h3 className="font-semibold text-[#004c85] text-left">{item.question}</h3>
+                  <span className="font-semibold text-[#004c85] text-sm md:text-base">{item.question}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-gray-600 transition-transform ${expandedFaq === index ? "rotate-180" : ""}`}
+                    className={`w-5 h-5 text-[#004c85] transition-transform ${
+                      expandedFaq === index ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
                 {expandedFaq === index && (
-                  <div className="px-6 py-4 bg-white border-t border-gray-200">
-                    <div className="text-gray-700 space-y-3">
-                      {item.answer.split('\n\n').map((paragraph, idx) => (
-                        <p key={idx}>{paragraph}</p>
-                      ))}
-                    </div>
+                  <div className="p-4 bg-white border-t border-gray-300">
+                    <p className="text-gray-700 text-sm md:text-base whitespace-pre-line">{item.answer}</p>
                   </div>
                 )}
               </div>
@@ -427,225 +257,84 @@ export default function Home() {
       </section>
 
       {/* Resources Section */}
-      <section className="py-20 bg-gradient-to-r from-[#379a00] to-[#5ac900]">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold mb-2 md:mb-4 text-white">Ressources pour élargir le champ des décisions</h2>
-              <div className="space-y-2 text-green-100 text-sm md:text-base mb-8">
-                <p>Ces ressources rassemblent des règles et des repères rarement formalisés, mais déterminants dans la structuration et le développement d'une entreprise.</p>
-                <p>Statuts juridiques, subventions, financement privé, fonds d'investissement :<br/>sur ces sujets, les règles existent, mais elles sont dispersées, implicites ou peu expliquées.</p>
-                <p>Ces ebooks posent un cadre clair :<br/>rendre ces mécanismes lisibles, comparer les options, et intégrer des éléments souvent absents des décisions courantes.</p>
-                <p>L'objectif est simple : donner accès à un champ de décision plus large et mieux informé.</p>
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl p-8 shadow-lg">
-              <h3 className="text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
-              <p className="text-gray-600 mb-6">
-                Le statut que vous choisissez détermine bien plus que vos impôts.<br/>Il conditionne votre rémunération, votre trésorerie… et votre marge de manœuvre.<br/><br/>Ce guide a été conçu pour les entrepreneur·e·s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.
+      <section className="py-12 md:py-20 bg-white">
+        <div className="container px-4 md:px-0">
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Ressources pour élargir le champ des décisions</h2>
+          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
+            Ces ressources sont là pour une raison simple : vous permettre de prendre de meilleures décisions, plus tôt.
+          </p>
+          <Card>
+            <CardHeader className="bg-[#379a00] text-white">
+              <CardTitle>D'entrepreneur individuel à EARL ou SASU ?</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <p className="text-gray-700 text-sm md:text-base mb-4">
+                Un guide complet pour comprendre les différents statuts juridiques et leurs implications fiscales.
               </p>
-              <button
-                onClick={() => setExpandedEbook(!expandedEbook)}
-                className="inline-flex items-center gap-2 text-[#004c85] hover:text-[#0087b2] font-semibold mb-4 transition"
+              <a
+                href="#"
+                className="inline-flex items-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-2 rounded-lg font-semibold transition-colors"
               >
-                <span>Lire la suite</span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${expandedEbook ? 'rotate-180' : ''}`} />
-              </button>
-              {expandedEbook && (
-                <>
-                  <p className="text-gray-600 mb-6">
-                    Vous y trouverez une lecture claire et concrète des différences entre les principales structures juridiques — sans jargon inutile, sans discours théorique — pour faire des choix alignés avec votre réalité terrain.
-                  </p>
-                  <p className="text-gray-600 font-semibold mb-4">Dans cet ebook, vous allez comprendre :</p>
-                  <ul className="space-y-3 text-gray-700">
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Comment fonctionnent réellement les régimes fiscaux et sociaux selon les statuts</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Pourquoi "responsabilité limitée" ne veut pas toujours dire ce que l'on croit</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Les leviers de rémunération possibles (et ceux qui n'existent pas selon votre structure)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>L'impact du statut sur votre trésorerie, votre protection et votre patrimoine</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#379a00] font-bold flex-shrink-0">✓</span> <span>Des cas pratiques inspirés de situations réelles d'entrepreneurs</span>
-                    </li>
-                  </ul>
-                  <p className="text-gray-600 mt-6 font-semibold">Un guide pour reprendre le contrôle de votre structure, plutôt que de la subir.</p>
-                </>
-              )}
-              <button
-                onClick={() => setShowEbookModal(true)}
-                className="flex items-center justify-center gap-2 bg-[#004c85] text-white hover:bg-[#0087b2] px-8 py-3 rounded-lg font-semibold transition mt-6 w-full md:w-auto"
-              >
-                <BookOpen className="w-5 h-5" />
-                Télécharger l'ebook
-              </button>
-            </div>
-          </div>
+                <BookOpen className="w-4 h-4" /> Télécharger l'ebook
+              </a>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-[#004c85]">
-        <div className="container text-center">
-          <h2 className="text-4xl font-bold text-white mb-2 md:mb-4">Comprendre les règles change la qualité des décisions</h2>
-          <div className="space-y-2 text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-            <p>La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision.</p>
-            <p>Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.</p>
-          </div>
-
+      <section className="py-12 md:py-20 bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
+        <div className="container max-w-3xl px-4 md:px-0 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Comprendre les règles change la qualité des décisions</h2>
+          <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
+            La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
+          </p>
+          <a
+            href="tel:+33749028341"
+            className="inline-block bg-[#00c4ea] hover:bg-[#0087b2] text-[#004c85] font-bold px-8 py-6 rounded-lg text-lg transition-colors"
+          >
+            Prendre un rendez-vous
+          </a>
         </div>
       </section>
 
-      {/* Signature Section */}
-      <section className="py-20 bg-white">
-        <div className="container">
-          <div className="flex items-center justify-center gap-8">
-            <img src="/quotes-orange.png" alt="Guillemets" className="h-20 w-auto flex-shrink-0" />
-            <p className="text-4xl font-bold text-[#004c85] leading-tight italic text-center" style={{ fontFamily: 'Playfair Display, serif' }}>
-              Ce que nous acceptons par habitude façonne nos limites.<br />
-              Ce que nous comprenons élargit nos choix.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <Footer onContactClick={() => setShowContactModal(true)} />
-
-      {/* Modals */}
-      {selectedMasterclass?.id == 1 && (
-        <MasterclassModal1
-          open={showPaymentModal}
-          onOpenChange={setShowPaymentModal}
-        />
-      )}
-      {selectedMasterclass?.id == 2 && (
-        <MasterclassModal2
-          open={showPaymentModal}
-          onOpenChange={setShowPaymentModal}
-        />
-      )}
-      {selectedMasterclass?.id == 3 && (
-        <MasterclassModal3
-          open={showPaymentModal}
-          onOpenChange={setShowPaymentModal}
-        />
-      )}
-
-      {/* Ebook Modal */}
-      <EbookModal
-        isOpen={showEbookModal}
-        onClose={() => setShowEbookModal(false)}
-        onSubmit={async (email) => {
-          setEbookEmail(email);
-          await handleEbookSubmit({ preventDefault: () => {} } as any);
-        }}
-        isSubmitted={ebookSubmitted}
-      />
-
-      {/* Calendar Modal */}
-      <CalendarModal
-        isOpen={showCalendarModal}
-        onClose={() => setShowCalendarModal(false)}
-      />
-
-      {/* Contact Modal */}
-      {showContactModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            {/* Header bleu */}
-            <div className="bg-[#004c85] px-8 py-5 flex items-center justify-between flex-shrink-0">
-              <h2 className="text-white text-2xl font-bold">Envoyer un message</h2>
-              <button
-                onClick={() => setShowContactModal(false)}
-                className="text-white hover:text-gray-200 transition-colors"
-                aria-label="Fermer"
-              >
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+      {/* Footer */}
+      <footer className="bg-[#004c85] text-white py-12 md:py-16">
+        <div className="container px-4 md:px-0">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 mb-8">
+            <div className="flex flex-col items-center md:items-start">
+              <img src="/logo-colored.png" alt="High Level Business" className="h-20 md:h-24 w-auto mb-3" />
+              <p className="text-xs md:text-sm text-blue-100 text-center md:text-left">
+                Prendre le temps d'optimiser son business<br />peut changer toute une trajectoire.
+              </p>
             </div>
-            
-            {/* Contenu scrollable */}
-            <div className="flex-1 overflow-y-auto">
-              <div className="px-8 py-6">
-                {contactSubmitted ? (
-                  <div className="text-center py-8">
-                    <p className="text-green-600 font-semibold mb-2">Merci pour votre message !</p>
-                    <p className="text-gray-600 text-sm">Nous vous recontacterons très bientôt.</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleContactSubmit} className="space-y-5">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-800 mb-2">Nom complet *</label>
-                      <input
-                        type="text"
-                        value={contactForm.fullName}
-                        onChange={(e) => setContactForm({ ...contactForm, fullName: e.target.value })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                        placeholder="Votre nom"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-800 mb-2">Téléphone</label>
-                      <input
-                        type="tel"
-                        value={contactForm.phone}
-                        onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                        placeholder="Votre téléphone"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-800 mb-2">Email *</label>
-                      <input
-                        type="email"
-                        value={contactForm.email}
-                        onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                        placeholder="Votre email"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-800 mb-2">Message *</label>
-                      <textarea
-                        value={contactForm.message}
-                        onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00c4ea] resize-none"
-                        placeholder="Votre message"
-                        rows={5}
-                        required
-                      />
-                    </div>
-                    <div className="flex gap-3 pt-2">
-                      <Button
-                        type="submit"
-                        className="flex-1 bg-[#00c4ea] hover:bg-[#0087b2] text-white font-semibold py-3 rounded-lg"
-                      >
-                        Envoyer
-                      </Button>
-                      <Button
-                        type="button"
-                        onClick={() => setShowContactModal(false)}
-                        className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg"
-                      >
-                        Fermer
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
+            <div className="text-center md:text-left">
+              <h3 className="font-semibold mb-4 text-white">Contact</h3>
+              <ul className="space-y-2 text-sm text-blue-100">
+                <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
+                <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">+33 7 49 02 83 41</a></li>
+              </ul>
+            </div>
+            <div className="text-center md:text-left">
+              <h3 className="font-semibold mb-4 text-white">Navigation</h3>
+              <ul className="space-y-2 text-sm text-blue-100">
+                <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
+                <li><a href="#masterclass" className="hover:text-[#00c4ea] transition">Masterclass</a></li>
+                <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
+              </ul>
+            </div>
+            <div className="text-center md:text-left">
+              <h3 className="font-semibold mb-4 text-white">Newsletter</h3>
+              <p className="text-xs md:text-sm text-blue-100 mb-3">
+                📧 Recevez nos conseils et<br />actualités directement dans votre<br />boîte mail
+              </p>
             </div>
           </div>
+          <div className="border-t border-blue-400 pt-8 text-center text-xs md:text-sm text-blue-100">
+            <p>© 2025 High Level Business. Tous droits réservés.</p>
+          </div>
         </div>
-      )}
+      </footer>
     </div>
   );
 }
