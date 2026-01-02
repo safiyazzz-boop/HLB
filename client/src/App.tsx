@@ -18,6 +18,7 @@ import MasterclassSuccess from "./pages/MasterclassSuccess";
 import MasterclassCancel from "./pages/MasterclassCancel";
 import MasterclassFeedback from "./pages/MasterclassFeedback";
 import AdminFeedback from "./pages/AdminFeedback";
+import AdminAppointments from "./pages/AdminAppointments";
 import Privacy from "./pages/Privacy";
 
 function Router() {
@@ -37,6 +38,7 @@ function Router() {
       <Route path={"/masterclass-cancel"} component={MasterclassCancel} />
       <Route path={"/masterclass-feedback"} component={MasterclassFeedback} />
       <Route path={"/admin/feedback"} component={AdminFeedback} />
+      <Route path={"/admin/appointments"} component={AdminAppointments} />
       <Route path={"/privacy"} component={Privacy} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
