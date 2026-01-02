@@ -92,7 +92,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       });
 
       // Rediriger vers Stripe
-      const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+      const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || 'pk_live_51ScTWSKjz5r8YHxLwwBdQDmejRk30DHHnlQdPrpyAeBOTp0fVfbqXmW94G6OQYhOJ8Zfp5G09rANXBhdP0kf0jLC008BGJYZfk';
       if (!stripeKey) {
         throw new Error('Stripe key not configured');
       }

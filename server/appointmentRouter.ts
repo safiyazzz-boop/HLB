@@ -385,4 +385,40 @@ export const appointmentRouter = router({
         throw error;
       }
     }),
+
+  book: publicProcedure
+    .input(
+      z.object({
+        firstName: z.string().min(1),
+        lastName: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().min(1),
+        subject: z.string().optional(),
+        preferredTime: z.string().optional(),
+        message: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      if (!input.email || !input.email.includes('@')) {
+        throw new Error('BAD_REQUEST');
+      }
+      if (!input.phone) {
+        throw new Error('BAD_REQUEST');
+      }
+      const appointment = await createAppointment({
+        firstName: input.firstName,
+        lastName: input.lastName,
+        email: input.email,
+        phone: input.phone,
+        subject: input.subject || '',
+        calendlySlot: input.preferredTime || '',
+        stripeSessionId: '',
+        amount: 0,
+        status: 'pending',
+      });
+      return {
+        success: true,
+        appointmentId: appointment?.id,
+      };
+    }),
 });

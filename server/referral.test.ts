@@ -32,14 +32,14 @@ describe('Referral System', () => {
       expect(code).toBeDefined();
       expect(code?.code).toBe(referralCode);
       expect(code?.email).toBe(testEmail);
-      expect(code?.isActive).toBe(true);
+      expect(code?.isActive).toBe(1);
       expect(code?.discountAmount).toBe(500);
     });
 
     it('should validate an active referral code', async () => {
       const code = await getReferralCodeByCode(referralCode);
       expect(code).toBeDefined();
-      expect(code?.isActive).toBe(true);
+      expect(code?.isActive).toBe(1);
       
       if (code?.expiresAt) {
         expect(new Date(code.expiresAt) > new Date()).toBe(true);
