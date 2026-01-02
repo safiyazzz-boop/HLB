@@ -267,6 +267,13 @@ export default function Home() {
                     Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.
                   </p>
                 </div>
+                <button
+                  onClick={() => setShowCalendarModal(true)}
+                  className="mt-6 inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-3 rounded-lg font-semibold transition duration-300"
+                >
+                  Réserver un rendez-vous
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
 
             </div>
@@ -326,6 +333,13 @@ export default function Home() {
                 Il vise à apporter des repères clairs et directement exploitables, pour décider dans un cadre plus large et mieux informé.
               </p>
             </div>
+            <button
+              onClick={() => setShowCalendarModal(true)}
+              className="mt-6 inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-3 rounded-lg font-semibold transition duration-300"
+            >
+              Réserver un rendez-vous
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
           
 
