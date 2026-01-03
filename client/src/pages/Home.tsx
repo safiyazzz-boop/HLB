@@ -408,7 +408,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-12 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-16 md:gap-8 mb-12">
             {/* Logo and Tagline - Centered */}
             <div className="flex flex-col items-center md:col-span-1 md:pr-8">
 
@@ -418,15 +418,15 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Contact Column */}
-            <div className="text-center md:text-left md:col-span-1">
+            {/* Contact Column - Décalé à droite */}
+            <div className="text-center md:text-center md:col-span-1 md:col-start-4">
               <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
               <ul className="space-y-3 text-sm text-blue-100">
                 <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
                 <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
                 <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
               </ul>
-              <div className="flex gap-6 mt-6 justify-center">
+              <div className="flex gap-6 mt-6 justify-center md:justify-center">
                 <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.05-8.836 0-9.754h3.554v1.391c.43-.665 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.377v5.596zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.955.77-1.715 1.916-1.715.99 0 1.914.76 1.914 1.715 0 .953-.925 1.715-1.915 1.715zm1.575 11.597H3.762V9.558h3.15v10.894zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
@@ -451,7 +451,7 @@ export default function Home() {
             </div>
 
             {/* Newsletter Column */}
-            <div className="text-center md:text-left md:col-span-1 md:-ml-4">
+            <div className="text-center md:text-left md:col-span-1">
               <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
                 <span className="text-lg">✉️</span>
                 <h3 className="font-semibold text-white text-base">Newsletter</h3>
