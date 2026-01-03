@@ -50,10 +50,14 @@ export const masterclasses = mysqlTable('masterclasses', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
   date: datetime('date').notNull(),
+  hour: varchar('hour', { length: 50 }).notNull(), // ex: "10h00"
+  timezone: varchar('timezone', { length: 100 }).notNull(), // ex: "UTC-4, heure de Martinique"
+  teamsLink: varchar('teams_link', { length: 500 }), // Teams meeting link
   priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
   placesTotal: int('places_total').default(20),
   placesAvailable: int('places_available').default(20),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
 export type Masterclass = typeof masterclasses.$inferSelect;

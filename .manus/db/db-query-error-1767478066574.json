@@ -1,0 +1,8 @@
+{
+  "query": "ALTER TABLE masterclasses \nADD COLUMN hour VARCHAR(50) NOT NULL DEFAULT '10h00' AFTER date,\nADD COLUMN timezone VARCHAR(100) NOT NULL DEFAULT 'UTC-4, heure de Martinique' AFTER hour,\nADD COLUMN teams_link VARCHAR(500) AFTER timezone,\nADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute ALTER TABLE masterclasses \nADD COLUMN hour VARCHAR(50) NOT NULL DEFAULT '10h00' AFTER date,\nADD COLUMN timezone VARCHAR(100) NOT NULL DEFAULT 'UTC-4, heure de Martinique' AFTER hour,\nADD COLUMN teams_link VARCHAR(500) AFTER timezone,\nADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'hour' in 'masterclasses'"
+  ]
+}

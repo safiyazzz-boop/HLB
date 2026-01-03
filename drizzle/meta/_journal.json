@@ -8,6 +8,13 @@
       "when": 1767475384551,
       "tag": "0000_wise_bulldozer",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1767478317829,
+      "tag": "0001_awesome_kronos",
+      "breakpoints": true
     }
   ]
 }

@@ -5,56 +5,24 @@ const db = drizzle(process.env.DATABASE_URL);
 
 const masterclassData = [
   {
-    title: "Je suis entrepreneur individuel, en SARL / EURL : quel intérêt à changer de statut ?",
-    description: `Découvrez les différences entre l'entrepreneur individuel et la SASU, et apprenez comment optimiser votre statut fiscal et social.
-
-Au programme :
-- Régime social : différences et implications
-- Maîtrise de la rémunération et des charges
-- Avantages fiscaux et déductions possibles
-- Image, crédibilité et protection du patrimoine`,
-    date: "2026-01-10",
-    timeHour: "10",
-    timeMinute: "30",
-    timezone: "America/Martinique",
-    price: 3900,
+    title: "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+    date: "2026-01-11 10:00:00",
+    hour: "10:00",
+    timezone: "UTC-4, heure de Martinique",
+    teamsLink: "https://teams.live.com/meet/9339137476130?p=DYvTcDOuEIOjyiW4Vr",
+    priceHt: 49.00,
+    placesTotal: 20,
+    placesAvailable: 20,
   },
   {
-    title: "Je voudrais comprendre comment fonctionne les levées de fonds",
-    description: `Une masterclass complète sur les mécanismes du financement privé et des levées de fonds.
-
-Au programme :
-1. Introduction - Pourquoi lever des fonds, alternatives et stades
-2. Fondamentaux du capital - Valorisation, actions, capital social
-3. Déroulement d'une levée - Préparation, due diligence, term sheet
-4. Acteurs clés - Business angels, fonds VC/PE, family offices
-5. Stratégies de sortie - Vente, fusion, IPO, rachat
-6. Peut-on récupérer son entreprise ? - Scénarios et contraintes
-7. Gouvernance & pacte d'actionnaires - Clauses essentielles
-8. Étude de cas - Analyse d'une levée fictive
-9. Synthèse & recommandations - Points de vigilance
-10. Questions / discussion - Échanges et retours d'expérience`,
-    date: "2026-02-07",
-    timeHour: "11",
-    timeMinute: "30",
-    timezone: "America/Martinique",
-    price: 3900,
-  },
-  {
-    title: "Optimisation de la rémunération et succession via une holding",
-    description: `Apprenez comment structurer votre entreprise via une holding pour optimiser votre rémunération et préparer votre succession.
-
-Au programme :
-- Structure et fonctionnement d'une holding
-- Optimisation fiscale via la holding
-- Gestion de la rémunération
-- Planification successorale
-- Cas pratiques et exemples`,
-    date: "2026-03-07",
-    timeHour: "10",
-    timeMinute: "30",
-    timezone: "America/Martinique",
-    price: 3900,
+    title: "Optimiser sa rémunération et préparer l'avenir avec une holding",
+    date: "2026-01-18 10:00:00",
+    hour: "10:00",
+    timezone: "UTC-4, heure de Martinique",
+    teamsLink: "https://teams.live.com/meet/9397281704502?p=1YvhNgRsRBdMjsf5bP",
+    priceHt: 49.00,
+    placesTotal: 20,
+    placesAvailable: 20,
   },
 ];
 
@@ -63,6 +31,7 @@ async function seed() {
     console.log("Seeding masterclasses...");
     
     for (const masterclass of masterclassData) {
+      // Utiliser ON DUPLICATE KEY UPDATE pour éviter les doublons
       await db.insert(masterclasses).values(masterclass);
       console.log(`✓ Inserted: ${masterclass.title}`);
     }

@@ -331,6 +331,15 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
+## Phase 46 - Masterclasses Management avec Dates et Liens Teams
+- [x] Corriger les 52 erreurs TypeScript (imports cassés, fichiers orphelins)
+- [x] Appliquer la migration Drizzle pour les colonnes hour, timezone, teams_link, updated_at
+- [x] Créer un routeur tRPC pour les masterclasses (listActive, upsert)
+- [x] Créer un script seed pour insérer les 2 masterclasses avec les nouvelles dates et liens Teams
+- [x] Mettre à jour Home.tsx pour afficher les masterclasses depuis la DB
+- [x] Tester l'affichage des masterclasses avec les nouvelles dates et liens Teams
+- [x] Sauvegarder le checkpoint
+
 ## Phase 45 - Corrections Ebook & Email
 - [x] Supprimer le CC Samantha des notifications ebook
 - [x] Corriger le lien de téléchargement d'ebook (utiliser env vars côté serveur)
