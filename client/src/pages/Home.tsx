@@ -408,12 +408,9 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-8 gap-0 mb-12">
-            {/* Spacer 1 */}
-            <div className="hidden md:block"></div>
-
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-0 mb-12">
             {/* Logo and Tagline - Centered */}
-            <div className="flex flex-col items-center md:col-span-1 px-6">
+            <div className="flex flex-col items-center md:col-span-2 px-6">
 
               <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
               <p className="text-xs md:text-sm italic text-blue-100 text-center leading-relaxed">
@@ -421,11 +418,8 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Spacer 2 */}
-            <div className="hidden md:block"></div>
-
             {/* Contact Column */}
-            <div className="text-center md:col-span-1 px-6">
+            <div className="text-center md:col-span-2 px-6">
               <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
               <ul className="space-y-3 text-sm text-blue-100">
                 <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
@@ -446,11 +440,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Spacer 3 */}
-            <div className="hidden md:block"></div>
-
             {/* Navigation Column */}
-            <div className="text-center md:col-span-1 px-6">
+            <div className="text-center md:col-span-2 px-6">
               <h3 className="font-semibold mb-6 text-white text-base">Navigation</h3>
               <ul className="space-y-3 text-sm text-blue-100">
                 <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
@@ -458,11 +449,8 @@ export default function Home() {
                 <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
               </ul>
             </div>
-            {/* Spacer 4 */}
-            <div className="hidden md:block"></div>
-
             {/* Newsletter Column */}
-            <div className="text-center md:col-span-1 px-6">
+            <div className="text-center md:col-span-4 px-6">
               <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
                 <span className="text-lg">✉️</span>
                 <h3 className="font-semibold text-white text-base">Newsletter</h3>
