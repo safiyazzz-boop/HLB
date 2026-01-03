@@ -408,9 +408,10 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-8 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-12 mb-12">
             {/* Logo and Tagline - Centered */}
-            <div className="flex flex-col items-center md:col-span-1">
+            <div className="flex flex-col items-center md:col-span-1 md:pr-8">
+
               <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
               <p className="text-xs md:text-sm italic text-blue-100 text-center leading-relaxed">
                 Prendre le temps d'optimiser son<br />business peut changer une trajectoire
@@ -450,7 +451,7 @@ export default function Home() {
             </div>
 
             {/* Newsletter Column */}
-            <div className="text-center md:text-left md:col-span-1">
+            <div className="text-center md:text-left md:col-span-1 md:-ml-4">
               <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
                 <span className="text-lg">✉️</span>
                 <h3 className="font-semibold text-white text-base">Newsletter</h3>
