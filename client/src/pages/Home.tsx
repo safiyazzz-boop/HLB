@@ -88,7 +88,7 @@ export default function Home() {
                 </a>
                 <a
                   href="tel:+33749028341"
-                  className="bg-white hover:text-[#00c4ea] text-[#004c85] px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
+                  className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-2 rounded-md font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Prendre un rendez-vous
                 </a>
@@ -134,12 +134,12 @@ export default function Home() {
               <div className="space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base">
                 <p>Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.</p>
                 <p>J'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.</p>
-                <p>Aujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.</p>
+                <p>Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à structurer leur entreprise, leur rémunération et leurs options de développement, avec une meilleure compréhension des règles en jeu.</p>
                 
                 {/* Encart avec bordure orange */}
                 <div className="bg-blue-50 border-l-4 border-[#fc8200] p-6 rounded-r-lg mt-6">
                   <p className="text-gray-700 text-sm md:text-base italic">
-                    Les conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.
+                    <strong>Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.</strong>
                   </p>
                 </div>
                 
@@ -175,8 +175,8 @@ export default function Home() {
       <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Un rendez-vous centré sur votre situation</h2>
-          <div className="max-w-3xl space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base mb-8 md:mb-12">
-            <p>Je propose un rendez-vous personnalisé de 45 minutes, destiné aux dirigeants qui souhaitent travailler une problématique précise, en lien direct avec leur situation actuelle.</p>
+          <div className="w-full space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base mb-8 md:mb-12">
+            <p>Je propose un rendez-vous personnalisé de <strong>45 minutes</strong>, destiné aux dirigeants qui souhaitent travailler une problématique précise, en lien direct avec leur situation actuelle.</p>
             
             <p>Ce temps permet d'aborder, de manière structurée et factuelle, des sujets tels que :</p>
             
@@ -189,12 +189,22 @@ export default function Home() {
             </ul>
             
             <p>L'objectif est de transmettre des informations claires et exploitables, afin de faire apparaître des leviers souvent peu explicités et d'améliorer durablement la santé financière de l'entreprise et du dirigeant.</p>
+            
+            <div className="pt-4 flex items-center gap-4">
+              <span className="text-2xl md:text-3xl font-bold text-[#004c85]">99€ HT</span>
+            </div>
           </div>
           
-          <div className="mt-8 p-6 bg-blue-50 border-l-4 border-[#fc8200] rounded-r-lg">
+          <div className="mt-8 p-6 bg-blue-50 border-l-4 border-[#fc8200] rounded-r-lg mb-8">
             <p className="text-gray-700 text-sm md:text-base">
               <strong>À noter :</strong> Ce rendez-vous est un temps de clarté et d'orientation. Il éclaire votre situation, structure votre réflexion et met en lumière les prochaines étapes pertinentes.
             </p>
+          </div>
+          
+          <div className="text-left">
+            <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-2 rounded-md font-semibold transition">
+              Prendre un rendez-vous
+            </button>
           </div>
         </div>
       </section>
@@ -214,7 +224,7 @@ export default function Home() {
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?</h3>
                 <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
                   <span>📅</span>
-                  <span>vendredi 9 janvier 2026 · 10h00 (Heure de Martinique)</span>
+                  <span>dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
@@ -250,7 +260,7 @@ export default function Home() {
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
                 <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
                   <span>📅</span>
-                  <span>vendredi 23 janvier 2026 · 10h00 (Heure de Martinique)</span>
+                  <span>dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
@@ -259,18 +269,20 @@ export default function Home() {
               </div>
             </div>
             <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base">
-              <p>Beaucoup d'entrepreneurs pensent d'abord « chiffre d'affaires ».</p>
-              <p>Peu pensent architecture.</p>
-              <p>Cette masterclass montre comment une holding peut devenir un levier puissant pour structurer sa rémunération, protéger ce que vous construisez et préparer la suite — avant même de vous sentir « assez grand ».</p>
+              <p>Beaucoup d'entrepreneurs raisonnent d'abord en chiffre d'affaires.</p>
+              <p>La rémunération est alors souvent pensée sous la forme d'un salaire.<br />Parfois viennent les dividendes.</p>
+              <p>Plus rarement, la réflexion s'élargit à ce qui existe au-delà :<br />ce que l'on se verse, ce que l'on paie en impôts, et les marges de manœuvre qui existent pour faire autrement.</p>
+              <p>Cette masterclass propose une lecture claire du rôle d'une holding, non comme un montage réservé aux grandes entreprises, mais comme un outil de structuration pertinent dès lors que l'on cherche à élargir ses options de rémunération et de décision.</p>
+              <p>Elle montre comment une holding peut permettre de sortir d'une logique limitée au salaire ou au dividende, de réduire certains frottements fiscaux, de préserver la trésorerie du groupe et d'anticiper certaines décisions importantes — sans attendre d'être « assez grand ».</p>
               <p className="font-semibold">Au programme :</p>
               <ul className="list-disc list-inside space-y-2 ml-2">
-                <li>À quoi sert vraiment une holding (et à quoi elle ne sert pas)</li>
-                <li>Comment organiser la circulation de l'argent entre vos structures</li>
-                <li>Arbitrer entre rémunération immédiate et stratégie long terme</li>
+                <li>À quoi sert réellement une holding, et dans quels cas elle n'apporte pas de valeur</li>
+                <li>Sortir d'une logique salaire / dividende pour penser la rémunération autrement</li>
+                <li>Réduire les frottements fiscaux à l'échelle du groupe</li>
                 <li>Anticiper la transmission et la succession sans improvisation</li>
-                <li>Cas pratiques pour comprendre les logiques, pas juste les schémas</li>
+                <li>Cas pratiques pour comprendre les mécanismes, pas seulement les schémas</li>
               </ul>
-              <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
+              <p className="font-semibold">Une masterclass pour comprendre comment une holding élargit les options de rémunération et change la manière de raisonner la fiscalité et les décisions de long terme.</p>
               <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4">
                 S'inscrire et payer
               </button>
@@ -317,22 +329,20 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Ressources pour élargir le champ des décisions</h2>
               <div className="space-y-4 text-sm md:text-base">
                 <p>
-                  Ces ressources ont un objectif simple : vous aider à prendre de meilleures décisions, plus tôt.
+                  Ces ressources rassemblent des règles et des repères rarement formalisés, mais déterminants dans la structuration et le développement d'une entreprise.
                 </p>
                 <p>
-                  Statuts juridiques, subventions, financement privé, fonds d'investissement... Derrière chacun de ces sujets, il existe des règles du jeu rarement expliquées clairement, et pourtant déterminantes.
+                  Statuts juridiques, subventions, financement privé, fonds d'investissement ... Sur ces sujets, les règles existent, mais elles sont dispersées, implicites ou peu expliquées.
                 </p>
                 <p>
-                  Ces ebooks ont été conçus pour rendre ces mécanismes lisibles, poser les bases, comparer les options possibles et questionner les choix dits « évidents ».
+                  Ces ebooks posent un cadre clair :
                 </p>
+                <ul className="list-disc list-inside space-y-2 ml-2">
+                  <li>rendre ces mécanismes lisibles, comparer les options,</li>
+                  <li>et intégrer des éléments souvent absents des décisions courantes.</li>
+                </ul>
                 <p>
-                  Ils permettent de mieux comprendre avant d'agir, d'élargir le champ des possibles, et d'éviter d'avancer à l'aveugle ou par simple habitude.
-                </p>
-                <p>
-                  D'autres ressources viendront enrichir cette bibliothèque, avec la même intention :
-                </p>
-                <p className="font-semibold">
-                  apporter de la clarté pour décider avec plus de discernement.
+                  L'objectif est simple : donner accès à un champ de décision plus large et mieux informé.
                 </p>
               </div>
             </div>
@@ -340,16 +350,21 @@ export default function Home() {
             {/* Right Column - Card */}
             <div className="bg-white rounded-lg p-6 md:p-8 shadow-lg">
               <h3 className="text-xl md:text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
-              <p className="text-gray-700 text-sm md:text-base mb-4">
-                Le statut que vous choisissez détermine bien plus que vos impôts. Il conditionne votre rémunération, votre trésorerie... et votre marge de manœuvre.
-              </p>
-              <p className="text-gray-700 text-sm md:text-base mb-6">
-                Ce guide a été conçu pour les entrepreneur-e-s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.
-              </p>
-              <button className="text-[#004c85] font-semibold text-sm md:text-base mb-6 hover:text-[#379a00] transition flex items-center gap-2">
-                Lire la suite
-                <span>▼</span>
-              </button>
+              <div className="text-gray-700 text-sm md:text-base mb-6 space-y-4">
+                <p>
+                  Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.
+                </p>
+                <p>
+                  Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.
+                </p>
+                <p>
+                  L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.
+                </p>
+                <p>
+                  Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
+                </p>
+              </div>
+
               <a
                 href="#"
                 className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a62] text-white px-6 py-3 rounded-lg font-semibold transition-colors w-full"
@@ -368,12 +383,9 @@ export default function Home() {
           <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
             La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
           </p>
-          <a
-            href="tel:+33749028341"
-            className="inline-block bg-[#004c85] hover:bg-[#003a62] text-white font-bold px-8 py-4 md:py-5 rounded-full text-base md:text-lg transition-colors"
-          >
+          <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-6 py-3 rounded-lg font-semibold transition">
             Prendre un rendez-vous
-          </a>
+          </button>
         </div>
       </section>
 
@@ -396,7 +408,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-32 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-16 mb-12">
             {/* Logo and Tagline - Centered */}
             <div className="flex flex-col items-center md:col-span-1">
               <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
@@ -413,9 +425,17 @@ export default function Home() {
                 <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
                 <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
               </ul>
-              <div className="flex gap-5 mt-6 text-lg justify-center md:justify-start">
-                <a href="#" className="hover:text-[#00c4ea] transition">in</a>
-                <a href="#" className="hover:text-[#00c4ea] transition">ig</a>
+              <div className="flex gap-6 mt-6 justify-center">
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.05-8.836 0-9.754h3.554v1.391c.43-.665 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.377v5.596zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.955.77-1.715 1.916-1.715.99 0 1.914.76 1.914 1.715 0 .953-.925 1.715-1.915 1.715zm1.575 11.597H3.762V9.558h3.15v10.894zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
+                  </svg>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/>
+                  </svg>
+                </a>
               </div>
             </div>
 
@@ -423,7 +443,7 @@ export default function Home() {
             <div className="text-center md:text-left md:col-span-1">
               <h3 className="font-semibold mb-6 text-white text-base">Navigation</h3>
               <ul className="space-y-3 text-sm text-blue-100">
-                <li><a href="#services" className="hover:text-[#00c4ea] transition">Services</a></li>
+                <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
                 <li><a href="#masterclass" className="hover:text-[#00c4ea] transition">Masterclass</a></li>
                 <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
               </ul>
