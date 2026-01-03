@@ -425,3 +425,11 @@
 - [x] Corriger la taille du modal de masterclass (trop gros)
 - [x] Ajouter le scroll au modal
 - [x] Tester sur desktop et mobile
+
+## Phase 47 - Correction du Flux de Paiement Stripe
+- [x] Corriger les URLs de redirection Stripe (success_url et cancel_url) pour utiliser le domaine public
+- [x] Ajouter la variable d'env APP_URL pour le domaine public
+- [x] Vérifier que le webhook Stripe est correctement configuré avec le raw body
+- [x] Implémenter l'envoi d'email de confirmation après le paiement (masterclass et rendez-vous)
+- [ ] Tester le flux de paiement complet
+- [ ] Configurer le webhook Stripe dans le dashboard Stripe

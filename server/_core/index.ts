@@ -36,7 +36,11 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
+  
+  // Webhook Stripe (DOIT etre avant express.json pour acceder au raw body)
+  app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleStripeWebhook);
+  
+  // Configure body parser with larger size limit for file uploads (APRES le webhook Stripe)
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
@@ -80,9 +84,6 @@ async function startServer() {
       res.status(500).json({ error: 'Erreur serveur' });
     }
   });
-  
-  // Webhook Stripe (doit être avant express.json pour accéder au raw body)
-  app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleStripeWebhook);
   
   // tRPC API
   app.use(

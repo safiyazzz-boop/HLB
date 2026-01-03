@@ -5,12 +5,11 @@ import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db-client';
 
-const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
-  apiVersion: '2024-12-15.acacia',
-});
+const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
-const STRIPE_SUCCESS_URL = process.env.STRIPE_SUCCESS_URL || 'http://localhost:3000/masterclass-success';
-const STRIPE_CANCEL_URL = process.env.STRIPE_CANCEL_URL || 'http://localhost:3000/masterclass-cancel';
+const APP_URL = process.env.APP_URL || process.env.VITE_APP_URL || 'http://localhost:3000';
+const STRIPE_SUCCESS_URL = `${APP_URL}/masterclass-success`;
+const STRIPE_CANCEL_URL = `${APP_URL}/masterclass-cancel`;
 
 export const masterclassRouter = router({
   getMasterclasses: publicProcedure.query(async ({ ctx }) => {
@@ -54,7 +53,7 @@ export const masterclassRouter = router({
         .insert(stripePayments)
         .values({
           email: input.email,
-          amount: (priceTtc / 100).toString(),
+          amount: priceTtc / 100, // Nombre décimal, pas une chaîne
           currency: 'EUR',
           status: 'pending',
           metadata: JSON.stringify({
