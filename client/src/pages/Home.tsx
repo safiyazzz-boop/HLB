@@ -135,7 +135,20 @@ export default function Home() {
                 <p>Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.</p>
                 <p>J'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.</p>
                 <p>Aujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.</p>
-                <p className="italic text-[#004c85] font-semibold">Les conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.</p>
+                
+                {/* Encart avec bordure orange */}
+                <div className="bg-blue-50 border-l-4 border-[#fc8200] p-6 rounded-r-lg mt-6">
+                  <p className="text-gray-700 text-sm md:text-base italic">
+                    Les conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.
+                  </p>
+                </div>
+                
+                {/* Bouton Prendre un rendez-vous */}
+                <div className="mt-6">
+                  <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-6 py-3 rounded-lg font-semibold transition">
+                    Prendre un rendez-vous
+                  </button>
+                </div>
               </div>
             </div>
             <div className="bg-[#00c4ea] text-white p-6 rounded-lg">
@@ -162,27 +175,22 @@ export default function Home() {
       <section id="services" className="py-12 md:py-20 bg-gray-50">
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Un rendez-vous centré sur votre situation</h2>
-          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
-            Pendant 45 minutes, nous explorons votre contexte, vos enjeux et les leviers prioritaires pour votre entreprise.
-          </p>
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-[#004c85]">Optimisation Fiscale & Successorale</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-700 text-sm md:text-base">Comprendre comment votre statut fiscal influence votre rémunération, vos charges et votre capacité à épargner. Identifier les leviers d'optimisation adaptés à votre situation.</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-[#004c85]">Éducation au Financement Privé</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-700 text-sm md:text-base">Découvrir les différentes sources de financement (levée de fonds, crowdfunding, prêts bancaires) et comprendre comment les utiliser stratégiquement pour votre croissance.</p>
-              </CardContent>
-            </Card>
+          <div className="max-w-3xl space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base mb-8 md:mb-12">
+            <p>Je propose un rendez-vous personnalisé de 45 minutes, destiné aux dirigeants qui souhaitent travailler une problématique précise, en lien direct avec leur situation actuelle.</p>
+            
+            <p>Ce temps permet d'aborder, de manière structurée et factuelle, des sujets tels que :</p>
+            
+            <ul className="list-disc list-inside space-y-2 ml-2">
+              <li>le choix ou l'évolution de statut (EI, EURL, SAS, SASU),</li>
+              <li>la structuration de la rémunération du dirigeant,</li>
+              <li>les options de développement et de financement,</li>
+              <li>certaines démarches administratives ou juridiques (Infogreffe, organisation de l'actionnariat),</li>
+              <li>ou la lecture de décisions déjà envisagées, à la lumière des règles applicables.</li>
+            </ul>
+            
+            <p>L'objectif est de transmettre des informations claires et exploitables, afin de faire apparaître des leviers souvent peu explicités et d'améliorer durablement la santé financière de l'entreprise et du dirigeant.</p>
           </div>
+          
           <div className="mt-8 p-6 bg-blue-50 border-l-4 border-[#fc8200] rounded-r-lg">
             <p className="text-gray-700 text-sm md:text-base">
               <strong>À noter :</strong> Ce rendez-vous est un temps de clarté et d'orientation. Il éclaire votre situation, structure votre réflexion et met en lumière les prochaines étapes pertinentes.
@@ -301,28 +309,55 @@ export default function Home() {
       </section>
 
       {/* Resources Section */}
-      <section className="py-12 md:py-20 bg-white">
+      <section className="py-12 md:py-20 bg-[#379a00]">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Ressources pour élargir le champ des décisions</h2>
-          <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
-            Ces ressources sont là pour une raison simple : vous permettre de prendre de meilleures décisions, plus tôt.
-          </p>
-          <Card>
-            <CardHeader className="bg-[#379a00] text-white">
-              <CardTitle>D'entrepreneur individuel à EARL ou SASU ?</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+            {/* Left Column - Text Content */}
+            <div className="text-white">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Ressources pour élargir le champ des décisions</h2>
+              <div className="space-y-4 text-sm md:text-base">
+                <p>
+                  Ces ressources ont un objectif simple : vous aider à prendre de meilleures décisions, plus tôt.
+                </p>
+                <p>
+                  Statuts juridiques, subventions, financement privé, fonds d'investissement... Derrière chacun de ces sujets, il existe des règles du jeu rarement expliquées clairement, et pourtant déterminantes.
+                </p>
+                <p>
+                  Ces ebooks ont été conçus pour rendre ces mécanismes lisibles, poser les bases, comparer les options possibles et questionner les choix dits « évidents ».
+                </p>
+                <p>
+                  Ils permettent de mieux comprendre avant d'agir, d'élargir le champ des possibles, et d'éviter d'avancer à l'aveugle ou par simple habitude.
+                </p>
+                <p>
+                  D'autres ressources viendront enrichir cette bibliothèque, avec la même intention :
+                </p>
+                <p className="font-semibold">
+                  apporter de la clarté pour décider avec plus de discernement.
+                </p>
+              </div>
+            </div>
+            
+            {/* Right Column - Card */}
+            <div className="bg-white rounded-lg p-6 md:p-8 shadow-lg">
+              <h3 className="text-xl md:text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
               <p className="text-gray-700 text-sm md:text-base mb-4">
-                Un guide complet pour comprendre les différents statuts juridiques et leurs implications fiscales.
+                Le statut que vous choisissez détermine bien plus que vos impôts. Il conditionne votre rémunération, votre trésorerie... et votre marge de manœuvre.
               </p>
+              <p className="text-gray-700 text-sm md:text-base mb-6">
+                Ce guide a été conçu pour les entrepreneur-e-s en entreprise individuelle, EURL ou SARL qui veulent comprendre avant de décider, et arrêter de subir un statut choisi par défaut.
+              </p>
+              <button className="text-[#004c85] font-semibold text-sm md:text-base mb-6 hover:text-[#379a00] transition flex items-center gap-2">
+                Lire la suite
+                <span>▼</span>
+              </button>
               <a
                 href="#"
-                className="inline-flex items-center gap-2 bg-[#379a00] hover:bg-[#5ac900] text-white px-6 py-2 rounded-lg font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a62] text-white px-6 py-3 rounded-lg font-semibold transition-colors w-full"
               >
                 <BookOpen className="w-4 h-4" /> Télécharger l'ebook
               </a>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -335,50 +370,95 @@ export default function Home() {
           </p>
           <a
             href="tel:+33749028341"
-            className="inline-block bg-[#00c4ea] hover:bg-[#0087b2] text-[#004c85] font-bold px-8 py-6 rounded-lg text-lg transition-colors"
+            className="inline-block bg-[#004c85] hover:bg-[#003a62] text-white font-bold px-8 py-4 md:py-5 rounded-full text-base md:text-lg transition-colors"
           >
             Prendre un rendez-vous
           </a>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#004c85] text-white py-12 md:py-16">
+      {/* Quote Section */}
+      <section className="py-12 md:py-16 bg-white">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 mb-8">
-            <div className="flex flex-col items-center md:items-start">
-              <img src="/logo-colored.png" alt="High Level Business" className="h-20 md:h-24 w-auto mb-3" />
-              <p className="text-xs md:text-sm text-blue-100 text-center md:text-left">
-                Prendre le temps d'optimiser son business<br />peut changer toute une trajectoire.
+          <div className="flex items-center justify-center gap-4 md:gap-6 max-w-5xl mx-auto">
+            {/* Orange Quotes */}
+            <img src="/quotes-orange.png" alt="Quote" className="h-12 md:h-16 w-auto flex-shrink-0" />
+            
+            {/* Quote Text */}
+            <p className="text-2xl md:text-3xl font-serif italic text-[#004c85] leading-tight text-center">
+              Ce que nous acceptons par habitude façonne nos limites.<br />
+              Ce que nous comprenons élargit nos choix.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#004c85] text-white py-16 md:py-20">
+        <div className="container px-4 md:px-0">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-32 mb-12">
+            {/* Logo and Tagline - Centered */}
+            <div className="flex flex-col items-center md:col-span-1">
+              <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
+              <p className="text-xs md:text-sm italic text-blue-100 text-center leading-relaxed">
+                Prendre le temps d'optimiser son<br />business peut changer une trajectoire
               </p>
             </div>
-            <div className="text-center md:text-left">
-              <h3 className="font-semibold mb-4 text-white">Contact</h3>
-              <ul className="space-y-2 text-sm text-blue-100">
+
+            {/* Contact Column */}
+            <div className="text-center md:text-left md:col-span-1">
+              <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
+              <ul className="space-y-3 text-sm text-blue-100">
                 <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
-                <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">+33 7 49 02 83 41</a></li>
+                <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
+                <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
               </ul>
+              <div className="flex gap-5 mt-6 text-lg justify-center md:justify-start">
+                <a href="#" className="hover:text-[#00c4ea] transition">in</a>
+                <a href="#" className="hover:text-[#00c4ea] transition">ig</a>
+              </div>
             </div>
-            <div className="text-center md:text-left">
-              <h3 className="font-semibold mb-4 text-white">Navigation</h3>
-              <ul className="space-y-2 text-sm text-blue-100">
-                <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
+
+            {/* Navigation Column */}
+            <div className="text-center md:text-left md:col-span-1">
+              <h3 className="font-semibold mb-6 text-white text-base">Navigation</h3>
+              <ul className="space-y-3 text-sm text-blue-100">
+                <li><a href="#services" className="hover:text-[#00c4ea] transition">Services</a></li>
                 <li><a href="#masterclass" className="hover:text-[#00c4ea] transition">Masterclass</a></li>
                 <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
               </ul>
             </div>
-            <div className="text-center md:text-left">
-              <h3 className="font-semibold mb-4 text-white">Newsletter</h3>
-              <p className="text-xs md:text-sm text-blue-100 mb-3">
-                📧 Recevez nos conseils et<br />actualités directement dans votre<br />boîte mail
+
+            {/* Newsletter Column */}
+            <div className="text-center md:text-left md:col-span-1">
+              <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
+                <span className="text-lg">✉️</span>
+                <h3 className="font-semibold text-white text-base">Newsletter</h3>
+              </div>
+              <p className="text-xs md:text-sm italic text-blue-100 mb-5 leading-relaxed">
+                Recevez nos conseils et actualites<br />directement dans votre boite mail
               </p>
+              <div className="flex gap-2 justify-center md:justify-start">
+                <input
+                  type="email"
+                  placeholder="Votre email"
+                  className="px-4 py-2 rounded bg-white text-[#004c85] text-sm flex-1 md:flex-none placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                />
+                <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-[#004c85] px-5 py-2 rounded font-semibold text-sm transition-colors whitespace-nowrap">
+                  S'inscrire
+                </button>
+              </div>
             </div>
           </div>
-          <div className="border-t border-blue-400 pt-8 text-center text-xs md:text-sm text-blue-100">
-            <p>© 2025 High Level Business. Tous droits réservés.</p>
+
+          {/* Divider and Footer Bottom */}
+          <div className="border-t border-blue-400 pt-8 md:pt-10">
+            <p className="text-center text-xs md:text-sm text-blue-100 mb-3">© 2025 High Level Business. Tous droits réservés.</p>
+            <p className="text-center text-xs md:text-sm text-blue-100"><a href="#" className="hover:text-[#00c4ea] transition">Politique de Confidentialité</a></p>
           </div>
         </div>
       </footer>
+
     </div>
   );
 }
