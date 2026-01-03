@@ -89,7 +89,7 @@ export const appointmentRouter = router({
           slotId: input.slotId,
           name: input.name,
           email: input.email,
-          message: input.subject || null,
+          subject: input.subject || null,
         });
 
       // Marquer le créneau comme non disponible

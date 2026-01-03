@@ -129,7 +129,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 <p style={{ textAlign: 'center', color: '#666' }}>Chargement des créneaux...</p>
               ) : slots && slots.length > 0 ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '32px' }}>
-                  {slots.map(slot => (
+                  {slots.map((slot: any) => (
                     <button
                       key={slot.id}
                       onClick={() => handleSlotSelect(slot)}

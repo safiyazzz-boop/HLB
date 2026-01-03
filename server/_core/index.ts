@@ -7,6 +7,11 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { getDb } from "../db-client";
+import { ebookDownloads } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
+import path from "path";
+import fs from "fs";
 // Stripe webhook and router removed for design-only version
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -36,6 +41,45 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // Endpoint pour télécharger l'ebook
+  app.get('/api/download-ebook', async (req, res) => {
+    try {
+      const token = req.query.token as string;
+      if (!token) {
+        return res.status(400).json({ error: 'Token manquant' });
+      }
+
+      // Vérifier que le token existe
+      const db = await getDb();
+      const download = await db.query.ebookDownloads.findFirst({
+        where: eq(ebookDownloads.token, token),
+      });
+
+      if (!download) {
+        return res.status(404).json({ error: 'Token invalide ou expiré' });
+      }
+
+      // Mettre à jour la date de téléchargement
+      await db.update(ebookDownloads)
+        .set({ downloadedAt: new Date() })
+        .where(eq(ebookDownloads.token, token));
+
+      // Chemin du fichier PDF
+      const pdfPath = path.join(process.cwd(), 'public', 'ebook.pdf');
+
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(pdfPath)) {
+        return res.status(404).json({ error: 'Fichier PDF non trouvé' });
+      }
+
+      // Envoyer le fichier
+      res.download(pdfPath, 'ebook-high-level-business.pdf');
+    } catch (error) {
+      console.error('Erreur lors du téléchargement:', error);
+      res.status(500).json({ error: 'Erreur serveur' });
+    }
+  });
   
   // Stripe routes removed for design-only version
   // tRPC API

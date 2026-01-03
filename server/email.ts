@@ -14,7 +14,6 @@ export const sendNotificationEmail = async (subject: string, text: string, html:
   const mailOptions = {
     from: process.env.EMAIL_FROM,
     to: process.env.ADMIN_EMAIL,
-    cc: process.env.SAMANTHA_EMAIL,
     subject,
     text,
     html,

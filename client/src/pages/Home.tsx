@@ -3,11 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { CalendarModal } from "@/components/CalendarModal";
+import { EbookModal } from "@/components/EbookModal";
 
 export default function Home() {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [rdvOpen, setRdvOpen] = useState(false);
+  const [ebookOpen, setEbookOpen] = useState(false);
 
   const faqItems = [
     {
@@ -368,12 +370,12 @@ export default function Home() {
                 </p>
               </div>
 
-              <a
-                href="#"
+              <button
+                onClick={() => setEbookOpen(true)}
                 className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a62] text-white px-6 py-3 rounded-lg font-semibold transition-colors w-full"
               >
                 <BookOpen className="w-4 h-4" /> Télécharger l'ebook
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -489,6 +491,9 @@ export default function Home() {
 
       {/* Calendar Modal */}
       <CalendarModal isOpen={rdvOpen} onClose={() => setRdvOpen(false)} />
+      
+      {/* Ebook Modal */}
+      <EbookModal isOpen={ebookOpen} onClose={() => setEbookOpen(false)} />
     </div>
   );
 }

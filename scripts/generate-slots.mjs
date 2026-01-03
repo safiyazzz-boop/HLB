@@ -1,65 +1,67 @@
-import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
+import { db } from '../server/db.ts';
+import { appointmentSlots } from '../drizzle/schema.ts';
 
-dotenv.config();
+// Horaires Martinique (UTC-4)
+// Lundi, Mardi, Jeudi: 9h-15h
+// Vendredi: 9h-12h et 15h-18h
+// Créneaux de 45 minutes avec 15 minutes de pause
 
-async function generateSlots() {
-  // Parser la DATABASE_URL
-  const dbUrl = new URL(process.env.DATABASE_URL);
-  const connection = await mysql.createConnection({
-    host: dbUrl.hostname,
-    user: dbUrl.username,
-    password: dbUrl.password,
-    database: dbUrl.pathname.slice(1),
-    ssl: {
-      rejectUnauthorized: false,
-    },
-  });
+const SLOT_DURATION = 45; // minutes
+const BREAK_DURATION = 15; // minutes
+const START_DATE = new Date('2026-01-02'); // Vendredi 2 janvier 2026
 
-  try {
-    // Vider les créneaux existants
-    await connection.execute('DELETE FROM appointment_slots');
-    console.log('✅ Créneaux existants supprimés');
-
-    const start = new Date('2026-01-01');
-    const end = new Date('2026-12-31');
-
-    let current = new Date(start);
-    let count = 0;
-
-    while (current <= end) {
-      const day = current.getDay(); // 0=dimanche, 1=lundi...
-
-      const hours = [];
-      if (day === 1 || day === 2 || day === 4) { // Lundi, mardi, jeudi
-        hours.push(...[9, 10, 11, 12, 13, 14]);
-      } else if (day === 5) { // Vendredi
-        hours.push(...[9, 10, 11, 15, 16, 17]);
-      }
-
-      for (const hour of hours) {
-        const startTime = new Date(current);
-        startTime.setHours(hour, 0, 0, 0);
-
-        const endTime = new Date(startTime);
-        endTime.setHours(hour + 1, 0, 0, 0);
-
-        await connection.execute(
-          'INSERT INTO appointment_slots (start_time, end_time, is_available) VALUES (?, ?, 1)',
-          [startTime, endTime]
-        );
-        count++;
-      }
-
-      current.setDate(current.getDate() + 1);
-    }
-
-    console.log(`✅ ${count} créneaux RDV générés pour 2026 !`);
-  } catch (error) {
-    console.error('❌ Erreur lors de la génération des créneaux:', error);
-  } finally {
-    await connection.end();
+function getWorkingHours(dayOfWeek) {
+  // dayOfWeek: 0 = dimanche, 1 = lundi, ..., 5 = vendredi, 6 = samedi
+  switch (dayOfWeek) {
+    case 1: // Lundi
+    case 2: // Mardi
+    case 4: // Jeudi
+      return [{ start: 9, end: 15 }];
+    case 5: // Vendredi
+      return [
+        { start: 9, end: 12 },
+        { start: 15, end: 18 },
+      ];
+    default:
+      return []; // Fermé
   }
 }
 
-generateSlots();
+async function generateSlots() {
+  const slots = [];
+
+  let currentDate = new Date(START_DATE);
+  currentDate.setUTCHours(0, 0, 0, 0);
+
+  // Générer les créneaux pour 12 mois (365 jours)
+  for (let i = 0; i < 365; i++) {
+    const dayOfWeek = currentDate.getDay();
+    const workingHours = getWorkingHours(dayOfWeek);
+
+    for (const period of workingHours) {
+      let currentHour = period.start;
+
+      while (currentHour + SLOT_DURATION / 60 <= period.end) {
+        const startTime = new Date(currentDate);
+        startTime.setUTCHours(currentHour, 0, 0, 0);
+
+        const endTime = new Date(startTime);
+        endTime.setUTCMinutes(endTime.getUTCMinutes() + SLOT_DURATION);
+
+        slots.push({ startTime, endTime });
+
+        currentHour += (SLOT_DURATION + BREAK_DURATION) / 60;
+      }
+    }
+
+    // Passer au jour suivant
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  }
+
+  console.log(`📅 Génération de ${slots.length} créneaux...`);
+  return slots;
+}
+
+const slots = await generateSlots();
+console.log(`\n🎉 ${slots.length} créneaux générés avec succès !`);
+console.log(`Premiers créneaux: ${JSON.stringify(slots.slice(0, 3), null, 2)}`);

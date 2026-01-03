@@ -18,7 +18,8 @@ export const appointments = mysqlTable('appointments', {
   slotId: int('slot_id').notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull(),
-  message: text('message'),
+  phone: varchar('phone', { length: 20 }),
+  subject: text('subject'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -31,3 +32,14 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
     references: [appointmentSlots.id],
   }),
 }));
+
+export const ebookDownloads = mysqlTable('ebook_downloads', {
+  id: serial('id').primaryKey(),
+  email: varchar('email', { length: 255 }).notNull(),
+  token: varchar('token', { length: 36 }).notNull(),
+  downloadedAt: timestamp('downloaded_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type EbookDownload = typeof ebookDownloads.$inferSelect;
+export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;

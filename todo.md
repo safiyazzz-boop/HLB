@@ -331,6 +331,12 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
+## Phase 45 - Corrections Ebook & Email
+- [x] Supprimer le CC Samantha des notifications ebook
+- [x] Corriger le lien de téléchargement d'ebook (utiliser env vars côté serveur)
+- [x] Créer des tests vitest pour le routeur ebook (2 tests passent)
+- [x] Vérifier le flux complet de téléchargement (HTTP 200, 1.6 MB)
+
 ## Phase 42 - Workflow Rendez-vous Exploratoire Complet
 - [x] Supprimer les anciens boutons rendez-vous
 - [x] Recréer le modal avec champs + Calendly en iframe

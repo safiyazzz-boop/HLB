@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "5",
-      "when": 1767415000000,
-      "tag": "0001_create_appointment_slots",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "5",
-      "when": 1767415001000,
-      "tag": "0002_create_appointments",
+      "when": 1767449813293,
+      "tag": "0000_hesitant_malcolm_colcord",
       "breakpoints": true
     }
   ]
