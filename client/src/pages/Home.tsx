@@ -2,10 +2,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { CalendarModal } from "@/components/CalendarModal";
 
 export default function Home() {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [rdvOpen, setRdvOpen] = useState(false);
 
   const faqItems = [
     {
@@ -86,12 +88,12 @@ export default function Home() {
                 >
                   Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
-                <a
-                  href="tel:+33749028341"
+                <button
+                  onClick={() => setRdvOpen(true)}
                   className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-2 rounded-md font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Prendre un rendez-vous
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -145,7 +147,7 @@ export default function Home() {
                 
                 {/* Bouton Prendre un rendez-vous */}
                 <div className="mt-6">
-                  <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-6 py-3 rounded-lg font-semibold transition">
+                  <button onClick={() => setRdvOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-6 py-3 rounded-lg font-semibold transition">
                     Prendre un rendez-vous
                   </button>
                 </div>
@@ -483,8 +485,10 @@ export default function Home() {
             <p className="text-center text-xs md:text-sm text-blue-100"><a href="#" className="hover:text-[#00c4ea] transition">Politique de Confidentialité</a></p>
           </div>
         </div>
-      </footer>
+       </footer>
 
+      {/* Calendar Modal */}
+      <CalendarModal isOpen={rdvOpen} onClose={() => setRdvOpen(false)} />
     </div>
   );
 }

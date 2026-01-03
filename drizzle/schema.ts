@@ -1,26 +1,33 @@
-import { mysqlTable, int, varchar, text, timestamp, tinyint, boolean, mysqlEnum } from "drizzle-orm/mysql-core";
+import { mysqlTable, serial, datetime, tinyint, timestamp, varchar, text, int } from 'drizzle-orm/mysql-core';
+import { relations } from 'drizzle-orm';
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
-export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
-  id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+export const appointmentSlots = mysqlTable('appointment_slots', {
+  id: serial('id').primaryKey(),
+  startTime: datetime('start_time').notNull(),
+  endTime: datetime('end_time').notNull(),
+  isAvailable: tinyint('is_available').default(1),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
+export type AppointmentSlot = typeof appointmentSlots.$inferSelect;
+export type InsertAppointmentSlot = typeof appointmentSlots.$inferInsert;
+
+export const appointments = mysqlTable('appointments', {
+  id: serial('id').primaryKey(),
+  slotId: int('slot_id').notNull(),
+  name: varchar('name', { length: 255 }).notNull(),
+  email: varchar('email', { length: 255 }).notNull(),
+  message: text('message'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type Appointment = typeof appointments.$inferSelect;
+export type InsertAppointment = typeof appointments.$inferInsert;
+
+export const appointmentsRelations = relations(appointments, ({ one }) => ({
+  slot: one(appointmentSlots, {
+    fields: [appointments.slotId],
+    references: [appointmentSlots.id],
+  }),
+}));

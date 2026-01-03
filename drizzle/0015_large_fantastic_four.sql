@@ -1,1 +1,0 @@
-ALTER TABLE `appointments` MODIFY COLUMN `scheduledAt` timestamp NOT NULL DEFAULT (now());

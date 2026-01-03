@@ -2,6 +2,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
+import { appointmentRouter } from "./api/routers/appointment";
 
 export const appRouter = router({
   system: systemRouter,
@@ -15,6 +16,7 @@ export const appRouter = router({
       } as const;
     }),
   }),
+  appointment: appointmentRouter,
 });
 
 export type AppRouter = typeof appRouter;

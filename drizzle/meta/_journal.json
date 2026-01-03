@@ -5,22 +5,15 @@
     {
       "idx": 0,
       "version": "5",
-      "when": 1767393829251,
-      "tag": "0000_tearful_the_spike",
+      "when": 1767415000000,
+      "tag": "0001_create_appointment_slots",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "5",
-      "when": 1767411315519,
-      "tag": "0001_marvelous_wong",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "5",
-      "when": 1767412855495,
-      "tag": "0002_odd_amphibian",
+      "when": 1767415001000,
+      "tag": "0002_create_appointments",
       "breakpoints": true
     }
   ]
