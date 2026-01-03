@@ -100,7 +100,7 @@ export default function Home() {
                 </a>
                 <button
                   onClick={() => setRdvOpen(true)}
-                  className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-2 rounded-md font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
+                  className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-md font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
                 >
                   Prendre un rendez-vous
                 </button>
