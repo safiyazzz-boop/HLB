@@ -1,13 +1,11 @@
 import { Request, Response } from 'express';
 import Stripe from 'stripe';
-import { getDb } from '../../db-client';
+import { getDb } from '../../db';
 import { stripePayments, masterclassRegistrations, appointments } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import { notifyOwner } from '../../_core/notification';
 
-const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
-  apiVersion: '2024-12-15.acacia',
-});
+const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
 const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
 
@@ -33,7 +31,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
   }
 
   try {
-    const db = getDb();
+    const db = await getDb();
 
     switch (event.type) {
       case 'checkout.session.completed': {

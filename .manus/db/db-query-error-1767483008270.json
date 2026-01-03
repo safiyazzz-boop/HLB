@@ -1,0 +1,8 @@
+{
+  "query": "\n-- Supprimer la contrainte UNIQUE sur session_id\nALTER TABLE stripe_payments DROP INDEX session_id;\n\n-- Modifier la colonne pour la rendre nullable\nALTER TABLE stripe_payments MODIFY COLUMN session_id VARCHAR(255) NULL;\n\n-- Ajouter AUTO_INCREMENT à ebook_downloads.id\nALTER TABLE ebook_downloads MODIFY COLUMN id INT AUTO_INCREMENT PRIMARY KEY;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute \n-- Supprimer la contrainte UNIQUE sur session_id\nALTER TABLE stripe_payments DROP INDEX session_id;\n\n-- Modifier la colonne pour la rendre nullable\nALTER TABLE stripe_payments MODIFY COLUMN session_id VARCHAR(255) NULL;\n\n-- Ajouter AUTO_INCREMENT à ebook_downloads.id\nALTER TABLE ebook_downloads MODIFY COLUMN id INT AUTO_INCREMENT PRIMARY KEY;\n",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1091 (42000) at line 3: index session_id doesn't exist"
+  ]
+}

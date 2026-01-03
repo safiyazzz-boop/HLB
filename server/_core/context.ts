@@ -1,6 +1,6 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import { sdk } from "./sdk";
-import { getDb } from "../db-client";
+import { getDb } from "../db";
 
 // Type User simple pour OAuth Manus
 export type User = {

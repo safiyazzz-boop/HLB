@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getDb } from '../../db-client';
+import { getDb } from '../../db';
 import { ebookDownloads } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 

@@ -4,11 +4,9 @@ import { appointmentSlots, appointments, stripePayments } from '../../../drizzle
 import { eq, gte, lte, and, asc } from 'drizzle-orm';
 import { sendNotificationEmail } from '../../email';
 import Stripe from 'stripe';
-import { getDb } from '../../db-client';
+import { getDb } from '../../db';
 
-const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
-  apiVersion: '2024-12-15.acacia',
-});
+const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
 const STRIPE_SUCCESS_URL = process.env.STRIPE_SUCCESS_URL || 'http://localhost:3000/appointment-success';
 const STRIPE_CANCEL_URL = process.env.STRIPE_CANCEL_URL || 'http://localhost:3000/appointment-cancel';
@@ -186,9 +184,21 @@ export const appointmentRouter = router({
         console.error('Erreur lors de l\'envoi de l\'email de pré-réservation:', error);
       }
 
+      // Récupérer l'ID de la réservation créée
+      const [row] = await ctx.db
+        .select({ id: appointments.id })
+        .from(appointments)
+        .where(eq(appointments.email, input.email))
+        .orderBy(asc(appointments.createdAt))
+        .limit(1);
+      
+      if (!row) {
+        throw new Error('Appointment inserted but not found');
+      }
+      
       return {
         success: true,
-        appointmentId: appointment.insertId,
+        appointmentId: row.id,
         slot: slot[0],
       };
     }),

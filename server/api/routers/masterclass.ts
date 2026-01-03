@@ -3,11 +3,9 @@ import { publicProcedure, router } from '../../_core/trpc';
 import { masterclassRegistrations, masterclasses, stripePayments } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
-import { getDb } from '../../db-client';
+import { getDb } from '../../db';
 
-const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
-  apiVersion: '2024-12-15.acacia',
-});
+const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
 const STRIPE_SUCCESS_URL = process.env.STRIPE_SUCCESS_URL || 'http://localhost:3000/masterclass-success';
 const STRIPE_CANCEL_URL = process.env.STRIPE_CANCEL_URL || 'http://localhost:3000/masterclass-cancel';

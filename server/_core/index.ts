@@ -7,7 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { getDb } from "../db-client";
+import { getDb } from "../db";
 import { ebookDownloads } from "../../drizzle/schema";
 import { eq } from "drizzle-orm";
 import path from "path";

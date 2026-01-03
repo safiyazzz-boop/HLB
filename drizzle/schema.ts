@@ -36,7 +36,7 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
 }));
 
 export const ebookDownloads = mysqlTable('ebook_downloads', {
-  id: int('id').primaryKey(),
+  id: int('id').primaryKey().autoincrement(),
   email: varchar('email', { length: 255 }).notNull(),
   token: varchar('token', { length: 36 }).notNull(),
   downloadedAt: timestamp('downloaded_at'),
@@ -77,7 +77,7 @@ export type InsertMasterclassRegistration = typeof masterclassRegistrations.$inf
 
 export const stripePayments = mysqlTable('stripe_payments', {
   id: serial('id').primaryKey(),
-  sessionId: varchar('session_id', { length: 255 }).notNull().unique(),
+  sessionId: varchar('session_id', { length: 255 }).unique(),
   customerId: varchar('customer_id', { length: 255 }),
   email: varchar('email', { length: 255 }).notNull(),
   amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
