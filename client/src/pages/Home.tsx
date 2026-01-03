@@ -129,7 +129,7 @@ export default function Home() {
               />
             </div>
             <Button
-              className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap"
+              className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold whitespace-nowrap h-12 flex items-center justify-center"
             >
               S'inscrire
             </Button>
