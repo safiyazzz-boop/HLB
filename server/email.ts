@@ -31,8 +31,10 @@ export const EMAIL_FOOTER = `
   <div class="footer" style="background: #1e4b80; color: white; padding: 40px 30px; text-align: center;">
     <div class="footer-cta" style="margin-bottom: 30px;">
       <p style="margin: 0 0 20px; font-size: 18px; font-weight: 600;">Prêt.e à passer au niveau supérieur ?</p>
-      <div class="footer-logo" style="width: 200px; height: 60px; margin: 20px auto;">
-        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" style="width: 100%; height: 100%; object-fit: contain;" />
+      <div class="footer-logo" style="width: 320px; height: 96px; margin: 20px auto;">
+        <a href="https://highlevel.business" style="display: inline-block; width: 100%; height: 100%;">
+          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" style="width: 100%; height: 100%; object-fit: contain;" />
+        </a>
       </div>
     </div>
     <div class="footer-sections" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 30px 0; padding: 30px 0; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2);">
