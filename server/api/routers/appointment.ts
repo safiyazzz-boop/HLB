@@ -1,8 +1,17 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
-import { appointmentSlots, appointments } from '../../../drizzle/schema';
+import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { eq, gte, lte, and, asc } from 'drizzle-orm';
 import { sendNotificationEmail } from '../../email';
+import Stripe from 'stripe';
+import { getDb } from '../../db-client';
+
+const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
+  apiVersion: '2024-12-15.acacia',
+});
+
+const STRIPE_SUCCESS_URL = process.env.STRIPE_SUCCESS_URL || 'http://localhost:3000/appointment-success';
+const STRIPE_CANCEL_URL = process.env.STRIPE_CANCEL_URL || 'http://localhost:3000/appointment-cancel';
 
 // Schémas de validation
 const getAvailableSlotsSchema = z.object({
@@ -89,7 +98,8 @@ export const appointmentRouter = router({
           slotId: input.slotId,
           name: input.name,
           email: input.email,
-          subject: input.subject || null,
+          phone: input.phone || null,
+          message: input.subject || null,
         });
 
       // Marquer le créneau comme non disponible
@@ -221,5 +231,84 @@ export const appointmentRouter = router({
         .orderBy(asc(appointments.createdAt));
 
       return allAppointments;
+    }),
+
+  /**
+   * Créer une session de paiement pour un rendez-vous
+   */
+  createCheckoutSession: publicProcedure
+    .input(
+      z.object({
+        appointmentId: z.number(),
+        name: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().optional(),
+        priceHt: z.number().positive().default(99), // 99€ HT par défaut
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        // Calculer le prix TTC (TVA 8.5%)
+        const priceTtc = Math.round(input.priceHt * 1.085 * 100); // en centimes
+
+        // Créer l'enregistrement de paiement Stripe
+        const db = await getDb();
+        const [payment] = await db
+          .insert(stripePayments)
+          .values({
+            email: input.email,
+            amount: (priceTtc / 100).toString(),
+            currency: 'EUR',
+            status: 'pending',
+            metadata: JSON.stringify({
+              type: 'appointment',
+              appointmentId: input.appointmentId,
+              name: input.name,
+              phone: input.phone || '',
+            }),
+          })
+          .$returningId();
+
+        // Créer la session Stripe
+        const session = await stripe.checkout.sessions.create({
+          payment_method_types: ['card'],
+          line_items: [
+            {
+              price_data: {
+                currency: 'eur',
+                product_data: {
+                  name: 'Rendez-vous exploratoire',
+                  description: `Rendez-vous pour ${input.name}`,
+                },
+                unit_amount: priceTtc,
+              },
+              quantity: 1,
+            },
+          ],
+          mode: 'payment',
+          customer_email: input.email,
+          success_url: `${STRIPE_SUCCESS_URL}?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: STRIPE_CANCEL_URL,
+          metadata: {
+            paymentId: payment.id.toString(),
+            type: 'appointment',
+            appointmentId: input.appointmentId.toString(),
+          },
+        });
+
+        // Mettre à jour le paiement avec l'ID de session
+        await db
+          .update(stripePayments)
+          .set({ sessionId: session.id })
+          .where(eq(stripePayments.id, payment.id));
+
+        return {
+          sessionId: session.id,
+          url: session.url,
+        };
+      } catch (error) {
+        console.error('Erreur création session Stripe appointment:', error);
+        throw new Error('Impossible de créer la session de paiement');
+      }
     }),
 });

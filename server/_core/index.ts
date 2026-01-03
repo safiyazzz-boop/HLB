@@ -12,7 +12,7 @@ import { ebookDownloads } from "../../drizzle/schema";
 import { eq } from "drizzle-orm";
 import path from "path";
 import fs from "fs";
-// Stripe webhook and router removed for design-only version
+import { handleStripeWebhook } from "../api/webhooks/stripe";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -81,7 +81,9 @@ async function startServer() {
     }
   });
   
-  // Stripe routes removed for design-only version
+  // Webhook Stripe (doit être avant express.json pour accéder au raw body)
+  app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleStripeWebhook);
+  
   // tRPC API
   app.use(
     "/api/trpc",

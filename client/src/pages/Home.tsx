@@ -4,12 +4,20 @@ import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
+import { MasterclassModal } from "@/components/MasterclassModal";
+
+interface MasterclassState {
+  id: number;
+  title: string;
+  date: string;
+}
 
 export default function Home() {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [rdvOpen, setRdvOpen] = useState(false);
   const [ebookOpen, setEbookOpen] = useState(false);
+  const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
 
   const faqItems = [
     {
@@ -252,7 +260,14 @@ export default function Home() {
               </ul>
               <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
               <p className="text-gray-600">Parce qu'un bon départ peut faire gagner des mois — parfois des années.</p>
-              <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4">
+              <button 
+                onClick={() => setMasterclassOpen({
+                  id: 1,
+                  title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
+                  date: 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
+                })}
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4"
+              >
                 S'inscrire et payer
               </button>
             </div>
@@ -288,13 +303,31 @@ export default function Home() {
                 <li>Cas pratiques pour comprendre les mécanismes, pas seulement les schémas</li>
               </ul>
               <p className="font-semibold">Une masterclass pour comprendre comment une holding élargit les options de rémunération et change la manière de raisonner la fiscalité et les décisions de long terme.</p>
-              <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4">
+              <button 
+                onClick={() => setMasterclassOpen({
+                  id: 2,
+                  title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
+                  date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
+                })}
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-6 py-3 rounded-lg font-semibold transition mt-4"
+              >
                 S'inscrire et payer
               </button>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Masterclass Modal */}
+      {masterclassOpen && (
+        <MasterclassModal
+          isOpen={!!masterclassOpen}
+          onClose={() => setMasterclassOpen(null)}
+          masterclassId={masterclassOpen.id}
+          masterclassTitle={masterclassOpen.title}
+          masterclassDate={masterclassOpen.date}
+        />
+      )}
 
       {/* FAQ Section */}
       <section id="faq" className="py-12 md:py-20 bg-gray-50">

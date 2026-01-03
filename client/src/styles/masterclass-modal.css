@@ -1,0 +1,168 @@
+/* Modal Masterclass */
+.masterclass-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+
+.masterclass-modal-content {
+  background: white;
+  border-radius: 24px;
+  max-width: 640px;
+  width: 100%;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.masterclass-modal-header {
+  background: #0055A5;
+  color: white;
+  padding: 48px 40px;
+  text-align: center;
+}
+
+.masterclass-modal-header h2 {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.masterclass-modal-header .date {
+  font-size: 20px;
+  margin-top: 16px;
+  opacity: 0.9;
+}
+
+.masterclass-modal-header .price {
+  font-size: 36px;
+  font-weight: bold;
+  margin-top: 24px;
+}
+
+.masterclass-modal-body {
+  padding: 48px 40px;
+}
+
+.masterclass-modal-body label {
+  display: block;
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.masterclass-modal-body input {
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 16px;
+  font-size: 18px;
+  margin-bottom: 32px;
+  transition: border 0.3s;
+  font-family: inherit;
+}
+
+.masterclass-modal-body input:focus {
+  outline: none;
+  border-color: #00D4B5;
+  box-shadow: 0 0 0 4px rgba(0, 212, 181, 0.2);
+}
+
+.masterclass-modal-footer {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.masterclass-modal-footer button {
+  padding: 18px 40px;
+  border-radius: 16px;
+  font-weight: bold;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+}
+
+.masterclass-btn-cancel {
+  background: #f0f0f0;
+  color: #333;
+  border: 2px solid #e0e0e0;
+}
+
+.masterclass-btn-cancel:hover {
+  background: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.masterclass-btn-pay {
+  background: #8DC63F;
+  color: white;
+  border: none;
+}
+
+.masterclass-btn-pay:hover {
+  background: #7ab52e;
+  transform: translateY(-2px);
+}
+
+.masterclass-btn-pay:disabled {
+  background: #a8d85a;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .masterclass-modal-overlay {
+    padding: 16px;
+  }
+
+  .masterclass-modal-header {
+    padding: 32px 24px;
+  }
+
+  .masterclass-modal-header h2 {
+    font-size: 24px;
+  }
+
+  .masterclass-modal-header .date {
+    font-size: 16px;
+  }
+
+  .masterclass-modal-header .price {
+    font-size: 28px;
+  }
+
+  .masterclass-modal-body {
+    padding: 32px 24px;
+  }
+
+  .masterclass-modal-body label {
+    font-size: 16px;
+  }
+
+  .masterclass-modal-body input {
+    padding: 16px;
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+
+  .masterclass-modal-footer {
+    gap: 16px;
+    flex-direction: column;
+  }
+
+  .masterclass-modal-footer button {
+    padding: 16px 32px;
+    font-size: 18px;
+    width: 100%;
+  }
+}

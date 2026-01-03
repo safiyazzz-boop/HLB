@@ -1,0 +1,111 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { trpc } from '@/lib/trpc';
+import '@/styles/masterclass-modal.css';
+
+const formSchema = z.object({
+  firstName: z.string().min(1, 'Prénom obligatoire'),
+  lastName: z.string().min(1, 'Nom obligatoire'),
+  phone: z.string().optional(),
+  email: z.string().email('Email invalide'),
+  companyType: z.string().optional(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface MasterclassModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  masterclassId: number;
+  masterclassTitle: string;
+  masterclassDate: string;
+}
+
+export function MasterclassModal({
+  isOpen,
+  onClose,
+  masterclassId,
+  masterclassTitle,
+  masterclassDate,
+}: MasterclassModalProps) {
+  const [loading, setLoading] = useState(false);
+
+  const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation({
+    onSuccess: (data) => {
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    },
+    onError: (error) => {
+      alert(`Erreur: ${error.message}`);
+      setLoading(false);
+    },
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+  });
+
+  const onSubmit = async (data: FormData) => {
+    setLoading(true);
+    createCheckoutMutation.mutate({
+      masterclassId,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      phone: data.phone || '',
+      email: data.email,
+      companyType: data.companyType || '',
+    });
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="masterclass-modal-overlay">
+      <div className="masterclass-modal-content">
+        <div className="masterclass-modal-header">
+          <h2>{masterclassTitle}</h2>
+          <p className="date">{masterclassDate}</p>
+          <p className="price">49€ HT (53,17€ TTC)</p>
+        </div>
+        <div className="masterclass-modal-body">
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <label>Prénom *</label>
+            <input {...register('firstName')} placeholder="Votre prénom" />
+            {errors.firstName && <p style={{ color: 'red', fontSize: '14px' }}>{errors.firstName.message}</p>}
+
+            <label>Nom *</label>
+            <input {...register('lastName')} placeholder="Votre nom" />
+            {errors.lastName && <p style={{ color: 'red', fontSize: '14px' }}>{errors.lastName.message}</p>}
+
+            <label>Téléphone</label>
+            <input {...register('phone')} placeholder="+33 7 XX XX XX XX" />
+
+            <label>Email *</label>
+            <input {...register('email')} type="email" placeholder="votre@email.com" />
+            {errors.email && <p style={{ color: 'red', fontSize: '14px' }}>{errors.email.message}</p>}
+
+            <label>Type de société</label>
+            <input {...register('companyType')} placeholder="Ex: SARL, SASU, EI..." />
+
+            <div className="masterclass-modal-footer">
+              <button type="button" onClick={onClose} className="masterclass-btn-cancel">
+                Annuler
+              </button>
+              <button type="submit" disabled={loading} className="masterclass-btn-pay">
+                {loading ? 'Chargement...' : 'Payer 53,17€ TTC'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

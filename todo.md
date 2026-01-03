@@ -362,3 +362,51 @@
 - [x] Corriger le workflow : formulaire → Calendly pré-rempli → sélection créneau → Confirmer → paiement
 - [x] Tester le workflow complet
 - [ ] Sauvegarder le checkpoint
+
+
+## Phase 46 - Intégration Stripe avec Webhook (EN COURS)
+
+### Base de données
+- [x] Ajouter tables Stripe (stripePayments, stripeSessionId, stripePaymentStatus)
+- [x] Ajouter colonnes de paiement aux tables appointments et masterclassRegistrations
+
+### Backend - Procédures tRPC
+- [x] Créer routeur Stripe avec createMasterclassCheckout et createAppointmentCheckout
+- [x] Adapter routeur masterclass pour utiliser Stripe
+- [x] Adapter routeur appointment pour utiliser Stripe
+- [x] Créer procédure getSessionStatus
+
+### Backend - Webhook
+- [x] Implémenter endpoint webhook Stripe (/api/webhooks/stripe)
+- [x] Gérer événement checkout.session.completed
+- [x] Gérer événement checkout.session.expired
+- [x] Gérer événement charge.refunded
+- [x] Intégrer webhook à Express server
+
+### Frontend - Modals de paiement
+- [ ] Mettre à jour MasterclassModal pour utiliser nouveau routeur Stripe
+- [ ] Mettre à jour CalendarModal pour paiement rendez-vous
+- [ ] Ajouter pages de succès/annulation (masterclass-success, masterclass-cancel, appointment-success, appointment-cancel)
+- [ ] Ajouter gestion des erreurs Stripe côté client
+
+### Configuration
+- [ ] Configurer variables d'environnement Stripe (STRIPE_SUCCESS_URL, STRIPE_CANCEL_URL)
+- [ ] Tester webhook en local avec Stripe CLI
+- [ ] Configurer webhook Stripe en production
+
+### Tests
+- [ ] Tester flux complet paiement masterclass
+- [ ] Tester flux complet paiement rendez-vous
+- [ ] Tester webhook Stripe
+- [ ] Tester pages de succès/annulation
+- [ ] Tester gestion des erreurs
+
+### Emails
+- [ ] Ajouter email de confirmation après paiement (masterclass)
+- [ ] Ajouter email de confirmation après paiement (rendez-vous)
+- [ ] Ajouter email de lien Teams après paiement
+
+### Documentation
+- [ ] Documenter flux de paiement
+- [ ] Documenter configuration Stripe
+- [ ] Documenter webhook setup

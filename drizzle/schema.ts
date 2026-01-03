@@ -1,4 +1,4 @@
-import { mysqlTable, serial, datetime, tinyint, timestamp, varchar, text, int } from 'drizzle-orm/mysql-core';
+import { mysqlTable, serial, datetime, tinyint, timestamp, varchar, text, int, decimal } from 'drizzle-orm/mysql-core';
 import { relations } from 'drizzle-orm';
 
 export const appointmentSlots = mysqlTable('appointment_slots', {
@@ -18,8 +18,10 @@ export const appointments = mysqlTable('appointments', {
   slotId: int('slot_id').notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull(),
-  phone: varchar('phone', { length: 20 }),
-  subject: text('subject'),
+  phone: varchar('phone', { length: 50 }),
+  message: text('message'),
+  stripeSessionId: varchar('stripe_session_id', { length: 255 }),
+  stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -34,7 +36,7 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
 }));
 
 export const ebookDownloads = mysqlTable('ebook_downloads', {
-  id: serial('id').primaryKey(),
+  id: int('id').primaryKey(),
   email: varchar('email', { length: 255 }).notNull(),
   token: varchar('token', { length: 36 }).notNull(),
   downloadedAt: timestamp('downloaded_at'),
@@ -43,3 +45,50 @@ export const ebookDownloads = mysqlTable('ebook_downloads', {
 
 export type EbookDownload = typeof ebookDownloads.$inferSelect;
 export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;
+
+export const masterclasses = mysqlTable('masterclasses', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  date: datetime('date').notNull(),
+  priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
+  placesTotal: int('places_total').default(20),
+  placesAvailable: int('places_available').default(20),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type Masterclass = typeof masterclasses.$inferSelect;
+export type InsertMasterclass = typeof masterclasses.$inferInsert;
+
+export const masterclassRegistrations = mysqlTable('masterclass_registrations', {
+  id: serial('id').primaryKey(),
+  masterclassId: int('masterclass_id').notNull(),
+  firstName: varchar('first_name', { length: 255 }).notNull(),
+  lastName: varchar('last_name', { length: 255 }).notNull(),
+  phone: varchar('phone', { length: 50 }),
+  email: varchar('email', { length: 255 }).notNull(),
+  companyType: varchar('company_type', { length: 255 }),
+  stripeSessionId: varchar('stripe_session_id', { length: 255 }),
+  stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type MasterclassRegistration = typeof masterclassRegistrations.$inferSelect;
+export type InsertMasterclassRegistration = typeof masterclassRegistrations.$inferInsert;
+
+export const stripePayments = mysqlTable('stripe_payments', {
+  id: serial('id').primaryKey(),
+  sessionId: varchar('session_id', { length: 255 }).notNull().unique(),
+  customerId: varchar('customer_id', { length: 255 }),
+  email: varchar('email', { length: 255 }).notNull(),
+  amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+  currency: varchar('currency', { length: 3 }).default('EUR'),
+  status: varchar('status', { length: 50 }).default('pending'),
+  paymentIntentId: varchar('payment_intent_id', { length: 255 }),
+  invoiceId: varchar('invoice_id', { length: 255 }),
+  metadata: text('metadata'), // JSON string: { type: 'masterclass' | 'appointment', id: number }
+  createdAt: timestamp('created_at').defaultNow(),
+  completedAt: timestamp('completed_at'),
+});
+
+export type StripePayment = typeof stripePayments.$inferSelect;
+export type InsertStripePayment = typeof stripePayments.$inferInsert;
