@@ -323,6 +323,14 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
+## NETTOYAGE BACKEND - Design Uniquement
+- [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
+- [x] Phase 2: Supprimer tous les routeurs tRPC
+- [x] Phase 3: Simplifier App.tsx et supprimer les pages inutilisées
+- [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
+- [x] Phase 5: Tester que le port 3000 fonctionne
+- [ ] Phase 6: Sauvegarder le checkpoint final
+
 ## Phase 42 - Workflow Rendez-vous Exploratoire Complet
 - [x] Supprimer les anciens boutons rendez-vous
 - [x] Recréer le modal avec champs + Calendly en iframe
