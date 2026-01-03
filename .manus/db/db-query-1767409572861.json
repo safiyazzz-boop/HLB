@@ -1,0 +1,67 @@
+{
+  "query": "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE();",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE();",
+  "rows": [
+    {
+      "TABLE_NAME": "__drizzle_migrations"
+    },
+    {
+      "TABLE_NAME": "users"
+    },
+    {
+      "TABLE_NAME": "masterclass_registrations"
+    },
+    {
+      "TABLE_NAME": "private_appointments"
+    },
+    {
+      "TABLE_NAME": "masterclass_payments"
+    },
+    {
+      "TABLE_NAME": "masterclasses"
+    },
+    {
+      "TABLE_NAME": "newsletter_subscriptions"
+    },
+    {
+      "TABLE_NAME": "ebook_feedback"
+    },
+    {
+      "TABLE_NAME": "page_views"
+    },
+    {
+      "TABLE_NAME": "admin_users"
+    },
+    {
+      "TABLE_NAME": "referral_codes"
+    },
+    {
+      "TABLE_NAME": "referral_uses"
+    },
+    {
+      "TABLE_NAME": "appointments"
+    },
+    {
+      "TABLE_NAME": "calendrier"
+    },
+    {
+      "TABLE_NAME": "clients"
+    },
+    {
+      "TABLE_NAME": "client_actions"
+    },
+    {
+      "TABLE_NAME": "ebooks"
+    },
+    {
+      "TABLE_NAME": "ebook_views"
+    },
+    {
+      "TABLE_NAME": "appointment_slots"
+    }
+  ],
+  "messages": [],
+  "stdout": "TABLE_NAME\n__drizzle_migrations\nusers\nmasterclass_registrations\nprivate_appointments\nmasterclass_payments\nmasterclasses\nnewsletter_subscriptions\nebook_feedback\npage_views\nadmin_users\nreferral_codes\nreferral_uses\nappointments\ncalendrier\nclients\nclient_actions\nebooks\nebook_views\nappointment_slots\n",
+  "stderr": "",
+  "execution_time_ms": 401
+}
