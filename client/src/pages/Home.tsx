@@ -151,19 +151,19 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="bg-[#00c4ea] text-white p-6 rounded-lg">
-              <div className="space-y-4">
+            <div className="bg-gradient-to-br from-[#00c4ea] to-[#0099b8] text-white p-8 rounded-lg mt-8">
+              <div className="space-y-6">
                 <div>
-                  <div className="text-3xl font-bold">2008</div>
-                  <div className="text-sm opacity-90">Depuis le début</div>
+                  <div className="text-4xl font-bold">2008</div>
+                  <div className="text-base opacity-95">Début de mon aventure entrepreneuriale</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold">30+</div>
-                  <div className="text-sm opacity-90">Entrepreneurs conseillés</div>
+                  <div className="text-4xl font-bold">30+</div>
+                  <div className="text-base opacity-95">Entreprises accompagnées</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold">3</div>
-                  <div className="text-sm opacity-90">Masterclass par mois</div>
+                  <div className="text-4xl font-bold">3</div>
+                  <div className="text-base opacity-95">Certifications majeures<br />(Founder Institute, VC Lab, Executive MBA)</div>
                 </div>
               </div>
             </div>
@@ -214,7 +214,8 @@ export default function Home() {
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à venir</h2>
           <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider. Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />
+            Chaque masterclass est indépendante et coûte 49 € HT.
           </p>
           
           {/* Masterclass 1 */}
@@ -406,68 +407,72 @@ export default function Home() {
       </section>
 
       {/* Footer */}
+      {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-12 mb-12">
-            {/* Logo and Tagline - Centered */}
-            <div className="flex flex-col items-center md:col-span-1 md:pr-8">
-
+          {/* Main Footer Content */}
+          <div className="flex flex-col md:flex-row gap-12 md:gap-20 mb-12 items-start">
+            {/* Logo and Tagline - Left Side */}
+            <div className="flex flex-col items-center flex-shrink-0">
               <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
-              <p className="text-xs md:text-sm italic text-blue-100 text-center leading-relaxed">
+              <p className="text-xs md:text-sm italic text-blue-100 text-center leading-relaxed max-w-xs">
                 Prendre le temps d'optimiser son<br />business peut changer une trajectoire
               </p>
             </div>
 
-            {/* Contact Column */}
-            <div className="text-center md:text-left md:col-span-1">
-              <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
-              <ul className="space-y-3 text-sm text-blue-100">
-                <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
-                <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
-                <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
-              </ul>
-              <div className="flex gap-6 mt-6 justify-center">
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
-                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.05-8.836 0-9.754h3.554v1.391c.43-.665 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.377v5.596zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.955.77-1.715 1.916-1.715.99 0 1.914.76 1.914 1.715 0 .953-.925 1.715-1.915 1.715zm1.575 11.597H3.762V9.558h3.15v10.894zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
-                  </svg>
-                </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
-                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/>
-                  </svg>
-                </a>
+            {/* Contact, Navigation, Newsletter Block - Right Side */}
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 w-full">
+              {/* Contact Column */}
+              <div className="text-center md:text-center">
+                <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
+                <ul className="space-y-3 text-sm text-blue-100">
+                  <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
+                  <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
+                  <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
+                </ul>
+                <div className="flex gap-6 mt-6 justify-center">
+                  <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.05-8.836 0-9.754h3.554v1.391c.43-.665 1.199-1.61 2.920-1.61 2.135 0 3.733 1.39 3.733 4.377v5.596zM5.337 8.855c-1.144 0-1.915-.762-1.915-1.715 0-.955.77-1.715 1.916-1.715.99 0 1.914.76 1.914 1.715 0 .953-.925 1.715-1.915 1.715zm1.575 11.597H3.762V9.558h3.15v10.894zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
+                    </svg>
+                  </a>
+                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/>
+                    </svg>
+                  </a>
+                </div>
               </div>
-            </div>
 
-            {/* Navigation Column */}
-            <div className="text-center md:text-left md:col-span-1">
-              <h3 className="font-semibold mb-6 text-white text-base">Navigation</h3>
-              <ul className="space-y-3 text-sm text-blue-100">
-                <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
-                <li><a href="#masterclass" className="hover:text-[#00c4ea] transition">Masterclass</a></li>
-                <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
-              </ul>
-            </div>
-
-            {/* Newsletter Column */}
-            <div className="text-center md:text-left md:col-span-1 md:-ml-4">
-              <div className="flex items-center gap-2 mb-6 justify-center md:justify-start">
-                <span className="text-lg">✉️</span>
-                <h3 className="font-semibold text-white text-base">Newsletter</h3>
+              {/* Navigation Column */}
+              <div className="text-center md:text-center">
+                <h3 className="font-semibold mb-6 text-white text-base">Navigation</h3>
+                <ul className="space-y-3 text-sm text-blue-100">
+                  <li><a href="#services" className="hover:text-[#00c4ea] transition">Approche</a></li>
+                  <li><a href="#masterclass" className="hover:text-[#00c4ea] transition">Masterclass</a></li>
+                  <li><a href="#faq" className="hover:text-[#00c4ea] transition">FAQ</a></li>
+                </ul>
               </div>
-              <p className="text-xs md:text-sm italic text-blue-100 mb-5 leading-relaxed">
-                Recevez nos conseils et actualites<br />directement dans votre boite mail
-              </p>
-              <div className="flex gap-2 justify-center md:justify-start">
-                <input
-                  type="email"
-                  placeholder="Votre email"
-                  className="px-4 py-2 rounded bg-white text-[#004c85] text-sm flex-1 md:flex-none placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
-                />
-                <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-[#004c85] px-5 py-2 rounded font-semibold text-sm transition-colors whitespace-nowrap">
-                  S'inscrire
-                </button>
+
+              {/* Newsletter Column */}
+              <div className="text-center md:text-center">
+                <div className="flex items-center gap-2 mb-6 justify-center">
+                  <span className="text-lg">✉️</span>
+                  <h3 className="font-semibold text-white text-base">Newsletter</h3>
+                </div>
+                <p className="text-xs md:text-sm italic text-blue-100 mb-5 leading-relaxed">
+                  Recevez nos conseils et actualites<br />directement dans votre boite mail
+                </p>
+                <div className="flex gap-2 justify-center">
+                  <input
+                    type="email"
+                    placeholder="Votre email"
+                    className="px-4 py-2 rounded bg-white text-[#004c85] text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00c4ea]"
+                  />
+                  <button className="bg-[#00c4ea] hover:bg-[#0087b2] text-[#004c85] px-5 py-2 rounded font-semibold text-sm transition-colors whitespace-nowrap">
+                    S'inscrire
+                  </button>
+                </div>
               </div>
             </div>
           </div>
