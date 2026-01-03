@@ -66,7 +66,7 @@ async function startServer() {
         .where(eq(ebookDownloads.token, token));
 
       // Chemin du fichier PDF
-      const pdfPath = path.join(process.cwd(), 'public', 'ebook.pdf');
+      const pdfPath = path.join(process.cwd(), 'client', 'public', 'ebooks', 'Ebook-entreprise-individuelle-SASU.pdf');
 
       // Vérifier que le fichier existe
       if (!fs.existsSync(pdfPath)) {
