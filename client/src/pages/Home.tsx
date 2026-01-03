@@ -225,7 +225,7 @@ export default function Home() {
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?</h3>
                 <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
                   <span>📅</span>
-                  <span>dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
+                  <span>Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
@@ -261,7 +261,7 @@ export default function Home() {
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
                 <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
                   <span>📅</span>
-                  <span>dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
+                  <span>Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
