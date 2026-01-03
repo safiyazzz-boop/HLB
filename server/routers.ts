@@ -5,7 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { appointmentRouter } from "./api/routers/appointment";
 import { ebookRouter } from "./api/routers/ebook";
 import { masterclassRouter } from "./api/routers/masterclass";
-// import { stripeRouter } from "./api/routers/stripe"; // Removed - not used
+import { stripeRouter } from "./api/routers/stripe";
 
 export const appRouter = router({
   system: systemRouter,
@@ -22,7 +22,7 @@ export const appRouter = router({
   appointment: appointmentRouter,
   ebook: ebookRouter,
   masterclass: masterclassRouter,
-  // stripe: stripeRouter, // Removed - not used
+  stripe: stripeRouter,
 });
 
 export type AppRouter = typeof appRouter;

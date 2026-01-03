@@ -85,6 +85,7 @@ export const sendNotificationEmail = async (subject: string, text: string, html:
     const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
     
     console.log(`✅ Notification email sent successfully`);
+    console.log(`   Response ID: ${result.id}`);
     return result;
   } catch (error) {
     console.error(`❌ Failed to send notification email: ${subject}`);
@@ -115,6 +116,7 @@ export const sendConfirmationEmail = async (to: string, subject: string, html: s
     const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
     
     console.log(`✅ Confirmation email sent successfully to: ${to}`);
+    console.log(`   Response ID: ${result.id}`);
     return result;
   } catch (error) {
     console.error(`❌ Failed to send confirmation email to: ${to}`);

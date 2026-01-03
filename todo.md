@@ -331,15 +331,6 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
-## Phase 46 - Masterclasses Management avec Dates et Liens Teams
-- [x] Corriger les 52 erreurs TypeScript (imports cassés, fichiers orphelins)
-- [x] Appliquer la migration Drizzle pour les colonnes hour, timezone, teams_link, updated_at
-- [x] Créer un routeur tRPC pour les masterclasses (listActive, upsert)
-- [x] Créer un script seed pour insérer les 2 masterclasses avec les nouvelles dates et liens Teams
-- [x] Mettre à jour Home.tsx pour afficher les masterclasses depuis la DB
-- [x] Tester l'affichage des masterclasses avec les nouvelles dates et liens Teams
-- [x] Sauvegarder le checkpoint
-
 ## Phase 45 - Corrections Ebook & Email
 - [x] Supprimer le CC Samantha des notifications ebook
 - [x] Corriger le lien de téléchargement d'ebook (utiliser env vars côté serveur)
@@ -419,17 +410,3 @@
 - [ ] Documenter flux de paiement
 - [ ] Documenter configuration Stripe
 - [ ] Documenter webhook setup
-
-
-## Phase 47 - Correction Modal Masterclass (Taille et Scroll)
-- [x] Corriger la taille du modal de masterclass (trop gros)
-- [x] Ajouter le scroll au modal
-- [x] Tester sur desktop et mobile
-
-## Phase 47 - Correction du Flux de Paiement Stripe
-- [x] Corriger les URLs de redirection Stripe (success_url et cancel_url) pour utiliser le domaine public
-- [x] Ajouter la variable d'env APP_URL pour le domaine public
-- [x] Vérifier que le webhook Stripe est correctement configuré avec le raw body
-- [x] Implémenter l'envoi d'email de confirmation après le paiement (masterclass et rendez-vous)
-- [ ] Tester le flux de paiement complet
-- [ ] Configurer le webhook Stripe dans le dashboard Stripe
