@@ -1,8 +1,0 @@
-{
-  "query": "DROP TABLE IF EXISTS admin_users;\nDROP TABLE IF EXISTS appointments_old;\nDROP TABLE IF EXISTS ebookDownloads;\nDROP TABLE IF EXISTS ebooks;\nDROP TABLE IF EXISTS masterclasses;\nDROP TABLE IF EXISTS masterclass_registrations;\nDROP TABLE IF EXISTS newsletter_subscribers;\nDROP TABLE IF EXISTS contact_messages;\nDROP TABLE IF EXISTS page_views;\nDROP TABLE IF EXISTS analytics;\nDROP TABLE IF EXISTS feedback;\nDROP TABLE IF EXISTS referral_codes;\nDROP TABLE IF EXISTS referral_stats;\nDROP TABLE IF EXISTS drizzle_migrations;\nDROP TABLE IF EXISTS _drizzle_migrations;\nDROP TABLE IF EXISTS migrations;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute DROP TABLE IF EXISTS admin_users;\nDROP TABLE IF EXISTS appointments_old;\nDROP TABLE IF EXISTS ebookDownloads;\nDROP TABLE IF EXISTS ebooks;\nDROP TABLE IF EXISTS masterclasses;\nDROP TABLE IF EXISTS masterclass_registrations;\nDROP TABLE IF EXISTS newsletter_subscribers;\nDROP TABLE IF EXISTS contact_messages;\nDROP TABLE IF EXISTS page_views;\nDROP TABLE IF EXISTS analytics;\nDROP TABLE IF EXISTS feedback;\nDROP TABLE IF EXISTS referral_codes;\nDROP TABLE IF EXISTS referral_stats;\nDROP TABLE IF EXISTS drizzle_migrations;\nDROP TABLE IF EXISTS _drizzle_migrations;\nDROP TABLE IF EXISTS migrations;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 3730 (HY000) at line 4: Cannot drop table 'ebooks' referenced by a foreign key constraint 'fk_2' on table 'ebook_views'."
-  ]
-}

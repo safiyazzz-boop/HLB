@@ -1,9 +1,0 @@
-{
-  "query": "SET FOREIGN_KEY_CHECKS = 0;\n\nDROP TABLE IF EXISTS admin_users;\nDROP TABLE IF EXISTS appointments_old;\nDROP TABLE IF EXISTS ebookDownloads;\nDROP TABLE IF EXISTS ebook_views;\nDROP TABLE IF EXISTS ebooks;\nDROP TABLE IF EXISTS masterclasses;\nDROP TABLE IF EXISTS masterclass_registrations;\nDROP TABLE IF EXISTS newsletter_subscribers;\nDROP TABLE IF EXISTS contact_messages;\nDROP TABLE IF EXISTS page_views;\nDROP TABLE IF EXISTS analytics;\nDROP TABLE IF EXISTS feedback;\nDROP TABLE IF EXISTS referral_codes;\nDROP TABLE IF EXISTS referral_stats;\nDROP TABLE IF EXISTS drizzle_migrations;\nDROP TABLE IF EXISTS _drizzle_migrations;\nDROP TABLE IF EXISTS migrations;\n\nSET FOREIGN_KEY_CHECKS = 1;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SET FOREIGN_KEY_CHECKS = 0;\n\nDROP TABLE IF EXISTS admin_users;\nDROP TABLE IF EXISTS appointments_old;\nDROP TABLE IF EXISTS ebookDownloads;\nDROP TABLE IF EXISTS ebook_views;\nDROP TABLE IF EXISTS ebooks;\nDROP TABLE IF EXISTS masterclasses;\nDROP TABLE IF EXISTS masterclass_registrations;\nDROP TABLE IF EXISTS newsletter_subscribers;\nDROP TABLE IF EXISTS contact_messages;\nDROP TABLE IF EXISTS page_views;\nDROP TABLE IF EXISTS analytics;\nDROP TABLE IF EXISTS feedback;\nDROP TABLE IF EXISTS referral_codes;\nDROP TABLE IF EXISTS referral_stats;\nDROP TABLE IF EXISTS drizzle_migrations;\nDROP TABLE IF EXISTS _drizzle_migrations;\nDROP TABLE IF EXISTS migrations;\n\nSET FOREIGN_KEY_CHECKS = 1;",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 3065
-}
