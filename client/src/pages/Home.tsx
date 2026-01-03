@@ -408,7 +408,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#004c85] text-white py-16 md:py-20">
         <div className="container px-4 md:px-0">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-16 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-16 md:gap-8 mb-12">
             {/* Logo and Tagline - Centered */}
             <div className="flex flex-col items-center md:col-span-1">
               <img src="/logo-colored.png" alt="High Level Business" className="h-28 md:h-32 w-auto mb-4" />
