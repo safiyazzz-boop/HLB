@@ -94,9 +94,9 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 pt-2">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-2 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center leading-none"
                 >
-                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
+                  Découvrir les masterclass <ArrowRight className="ml-2 w-4 h-4" />
                 </a>
                 <button
                   onClick={() => setRdvOpen(true)}
