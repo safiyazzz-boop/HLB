@@ -419,3 +419,9 @@
 - [ ] Documenter flux de paiement
 - [ ] Documenter configuration Stripe
 - [ ] Documenter webhook setup
+
+
+## Phase 47 - Correction Modal Masterclass (Taille et Scroll)
+- [x] Corriger la taille du modal de masterclass (trop gros)
+- [x] Ajouter le scroll au modal
+- [x] Tester sur desktop et mobile
