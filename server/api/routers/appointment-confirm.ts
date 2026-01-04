@@ -5,7 +5,9 @@ import { appointmentSlots, appointments } from '../../../drizzle/schema';
 import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
 import { getDb } from '../../db';
-import { formatInTimeZone, BUSINESS_TZ } from '../../utils/timezoneHelpers';
+import { formatInTimeZone } from '../../utils/datetime';
+
+const BUSINESS_TZ = 'America/Martinique';
 
 export const appointmentConfirmRouter = router({
   /**
@@ -48,17 +50,17 @@ export const appointmentConfirmRouter = router({
 
         // Générer le lien Teams
         const teamsLink = await generateTeamsMeetingLink({
-          subject: `Rendez-vous exploratoire - ${apt.firstName} ${apt.lastName}`,
-          startTime: new Date(slot[0].startTime),
-          endTime: new Date(slot[0].endTime),
+          subject: `Rendez-vous exploratoire - ${apt.name}`,
+          startTime: new Date(apt.clientTimezone ? 
+            new Date(slot[0].startTime.replace(" ", "T") + "Z").toLocaleString('en-US', { timeZone: apt.clientTimezone }) 
+            : slot[0].startTime),
+          endTime: new Date(apt.clientTimezone ? 
+            new Date(slot[0].endTime.replace(" ", "T") + "Z").toLocaleString('en-US', { timeZone: apt.clientTimezone }) 
+            : slot[0].endTime),
           organizerEmail: process.env.SAMANTHA_EMAIL || 'samantha@highlevel.business',
           attendeeEmail: apt.email,
-          attendeeName: `${apt.firstName} ${apt.lastName}`,
+          attendeeName: apt.name,
         });
-
-        // Note: Les colonnes status, teamsLink, stripeSessionId, stripePaymentStatus
-        // ne sont plus dans le schéma appointments. Elles doivent être stockées
-        // dans une table séparée ou dans stripePayments si nécessaire.
 
         // Formater la date et l'heure avec le timezone du client ou par défaut Martinique
         const clientTz = apt.clientTimezone || BUSINESS_TZ;
@@ -88,12 +90,13 @@ export const appointmentConfirmRouter = router({
       <h2>✅ Rendez-vous confirmé !</h2>
     </div>
     <div class="content">
-      <p>Bonjour ${apt.firstName},</p>
+      <p>Bonjour ${apt.name || "Bonjour"},</p>
       <p>Votre paiement a été reçu avec succès. Votre rendez-vous exploratoire est maintenant confirmé !</p>
       <div class="info-box">
         <strong>Date et heure :</strong> ${formattedDateTime}<br><br>
-        <strong>Lien Teams :</strong> <a href="${teamsLink}" style="color: #0055A5; text-decoration: underline;">Rejoindre la réunion</a><br><br>
-        <strong>Lien de paiement :</strong> <a href="https://checkout.stripe.com/pay/${input.stripeSessionId}" style="color: #0055A5; text-decoration: underline;">Accéder au paiement</a>
+        <strong>Heure locale :</strong> ${clientTz}<br><br>
+        ${apt.subject ? `<strong>Sujet :</strong> ${apt.subject}<br><br>` : ''}
+        <strong>Lien Teams :</strong> <a href="${teamsLink}" style="color: #0055A5; text-decoration: underline;">Rejoindre la réunion</a>
       </div>
       <p><strong>Prochaines étapes :</strong></p>
       <ul>
@@ -120,11 +123,11 @@ export const appointmentConfirmRouter = router({
 
         // Envoyer une notification à l'admin (avec timezone métier Martinique)
         const adminFormattedDateTime = formatInTimeZone(slot[0].startTime, BUSINESS_TZ);
-        const notificationHtml = `Rendez-vous payé et confirmé\n\nNom: ${apt.firstName} ${apt.lastName}\nEmail: ${apt.email}\nTéléphone: ${apt.phone || 'Non fourni'}\nType d'entreprise: ${apt.companyType || 'Non spécifié'}\nSujet: ${apt.subject || 'Aucun'}\nDate et heure: ${adminFormattedDateTime}\nLien Teams: ${teamsLink}`;
+        const notificationHtml = `Rendez-vous payé et confirmé\n\nNom: ${apt.name}\nEmail: ${apt.email}\nSujet: ${apt.subject || 'Aucun'}\nDate et heure: ${adminFormattedDateTime}\nLien Teams: ${teamsLink}`;
 
         await sendNotificationEmail({
           to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],
-          subject: `Rendez-vous payé - ${apt.firstName} ${apt.lastName}`,
+          subject: `Rendez-vous payé - ${apt.name}`,
           html: `<p>${notificationHtml.replace(/\n/g, '<br>')}</p>`
         });
 

@@ -7,7 +7,8 @@ import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
 import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 import { scheduleReminder } from '../services/reminderService';
-import { formatInTimeZone, BUSINESS_TZ } from '../../utils/timezoneHelpers';
+import { formatInTimeZone } from '../../utils/datetime';
+const BUSINESS_TZ = 'America/Martinique';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 

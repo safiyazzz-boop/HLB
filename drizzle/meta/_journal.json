@@ -36,6 +36,13 @@
       "when": 1767536653479,
       "tag": "0004_large_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1767538003423,
+      "tag": "0005_keen_ulik",
+      "breakpoints": true
     }
   ]
 }

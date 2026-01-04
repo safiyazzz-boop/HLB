@@ -4,7 +4,9 @@ import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
-import { formatInTimeZone, formatInMartinique, BUSINESS_TZ } from '../../utils/timezoneHelpers';
+import { formatInTimeZone } from '../../utils/datetime';
+import { toMysqlDateTimeUTC } from '../../utils/datetime';
+const BUSINESS_TZ = 'America/Martinique';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -120,6 +122,9 @@ export const appointmentRouter = router({
       const from = new Date(input.from);
       const to = new Date(input.to);
       console.log('[getSlotsInRange] from/to', from.toISOString(), to.toISOString());
+      const fromStr = toMysqlDateTimeUTC(from);
+      const toStr = toMysqlDateTimeUTC(to);
+      console.log('[getSlotsInRange] fromStr/toStr', fromStr, toStr);
 
       // Comptage SQL pour diagnostic
       const [cnt] = await ctx.db
@@ -130,8 +135,8 @@ export const appointmentRouter = router({
         .where(
           and(
             eq(appointmentSlots.isAvailable, 1),
-            gte(appointmentSlots.startTime, from),
-            lt(appointmentSlots.startTime, to)
+            gte(appointmentSlots.startTime, fromStr),
+            lt(appointmentSlots.startTime, toStr)
           )
         );
       console.log('[getSlotsInRange] count(*) =', cnt?.c);
@@ -147,8 +152,8 @@ export const appointmentRouter = router({
         .where(
           and(
             eq(appointmentSlots.isAvailable, 1),
-            gte(appointmentSlots.startTime, from),
-            lt(appointmentSlots.startTime, to)
+            gte(appointmentSlots.startTime, fromStr),
+            lt(appointmentSlots.startTime, toStr)
           )
         )
         .orderBy(asc(appointmentSlots.startTime));
@@ -162,21 +167,22 @@ export const appointmentRouter = router({
     .input(getAvailableSlotsSchema)
     .query(async ({ ctx, input }) => {
       const [y, m, d] = input.date.split('-').map(Number);
-      // ✅ Construire la plage en UTC avec décalage Martinique (UTC-4)
-      // 00:00 Martinique = 04:00 UTC
       const startOfDay = new Date(Date.UTC(y, m - 1, d, 4, 0, 0));
       const endOfDay = new Date(Date.UTC(y, m - 1, d + 1, 4, 0, 0));
+      const startStr = toMysqlDateTimeUTC(startOfDay);
+      const endStr = toMysqlDateTimeUTC(endOfDay);
 
       console.log('[getAvailableSlots] input.date:', input.date);
       console.log('[getAvailableSlots] range:', startOfDay.toISOString(), '-', endOfDay.toISOString());
+      console.log('[getAvailableSlots] rangeStr:', startStr, '-', endStr);
 
       const slots = await ctx.db
         .select()
         .from(appointmentSlots)
         .where(
           and(
-            gte(appointmentSlots.startTime, startOfDay),
-            lt(appointmentSlots.startTime, endOfDay),
+            gte(appointmentSlots.startTime, startStr),
+            lt(appointmentSlots.startTime, endStr),
             eq(appointmentSlots.isAvailable, 1)
           )
         )
@@ -193,14 +199,16 @@ export const appointmentRouter = router({
       const startDate = new Date(input.startDate);
       const endDate = new Date(startDate);
       endDate.setDate(endDate.getDate() + 7);
+      const startStr = toMysqlDateTimeUTC(startDate);
+      const endStr = toMysqlDateTimeUTC(endDate);
 
       const slots = await ctx.db
         .select()
         .from(appointmentSlots)
         .where(
           and(
-            gte(appointmentSlots.startTime, startDate),
-            lte(appointmentSlots.startTime, endDate),
+            gte(appointmentSlots.startTime, startStr),
+            lte(appointmentSlots.startTime, endStr),
             eq(appointmentSlots.isAvailable, 1)
           )
         )
