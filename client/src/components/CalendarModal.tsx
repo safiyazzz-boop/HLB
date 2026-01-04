@@ -45,75 +45,63 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
   const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
-  const [showStaleWarning, setShowStaleWarning] = useState(false);
 
   const thirtyDaysFromNow = addDays(TODAY, 30);
   const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
 
-  const { data: slotsData, refetch: refetchSlots } = trpc.appointment.getSlotsInRange.useQuery(
-    {
-      from: TODAY.toISOString(),
-      to: thirtyDaysFromNow.toISOString(),
-    },
-    {
-      enabled: isOpen,
-      staleTime: 0,
-      refetchOnMount: 'always',
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-    }
-  );
+  const { data: slotsData, refetch: refetchSlots, isFetching } =
+    trpc.appointment.getSlotsInRange.useQuery(
+      {
+        from: TODAY.toISOString(),
+        to: thirtyDaysFromNow.toISOString(),
+      },
+      {
+        enabled: isOpen,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
+      }
+    );
 
-  // Query pour vérifier si un slot est toujours dispo (anti-stale)
-  const slotQuery = trpc.appointment.getSlotById.useQuery(
-    { slotId: selectedSlotId! },
-    {
-      enabled: isOpen && !!selectedSlotId,
-      refetchOnMount: 'always',
-      staleTime: 0,
-    }
-  );
-
-  // Forcer le refetch quand le modal s'ouvre
+  // Reset + refetch à l'ouverture (évite état "stale" qui traîne)
   useEffect(() => {
-    if (isOpen) {
-      refetchSlots();
-    }
+    if (!isOpen) return;
+    setSelectedDate(null);
+    setSelectedSlotId(null);
+    setCurrentMonth(TODAY);
+    void refetchSlots();
   }, [isOpen, refetchSlots]);
-
-  // Effet anti-stale : si le slot sélectionné n'est plus dispo, fermer le modal
-  useEffect(() => {
-    if (!isOpen || !selectedSlotId) return;
-    if (!slotQuery.isFetched) return;
-
-    // slot inexistant ou déjà pris
-    if (!slotQuery.data || slotQuery.data.isAvailable !== 1) {
-      toast.error('Ce créneau n\'est plus disponible. Merci d\'en choisir un autre.');
-      setShowStaleWarning(true);
-      setSelectedSlotId(null);
-      setSelectedDate(null);
-    }
-  }, [isOpen, selectedSlotId, slotQuery.isFetched, slotQuery.data]);
 
   // Map: dayKey(local) -> slots disponibles (triés)
   const slotsByDay = useMemo(() => {
     const map = new Map<string, { id: number; startTime: string; endTime: string }[]>();
+
     for (const s of slotsData ?? []) {
-      // Filtrer strictement isAvailable === 1 (anti-stale)
-      if (s.isAvailable !== 1) continue;
-      const dt = parseMysqlUtc(s.startTime);
+      // ✅ robuste : "1" / 1 / true
+      const available = Number((s as any).isAvailable) === 1;
+      if (!available) continue;
+
+      const dt = parseMysqlUtc((s as any).startTime);
       const key = toLocalDateKey(dt);
+
       const arr = map.get(key) ?? [];
-      arr.push({ id: s.id, startTime: s.startTime, endTime: s.endTime });
+      arr.push({
+        id: (s as any).id,
+        startTime: (s as any).startTime,
+        endTime: (s as any).endTime,
+      });
       map.set(key, arr);
     }
-    // tri par startTime
-    const sortedMap = new Map(map);
-    for (const [k, arr] of Array.from(sortedMap.entries())) {
-      arr.sort((a: any, b: any) => parseMysqlUtc(a.startTime).getTime() - parseMysqlUtc(b.startTime).getTime());
-      sortedMap.set(k, arr);
+
+    for (const [k, arr] of Array.from(map.entries())) {
+      arr.sort(
+        (a: any, b: any) => parseMysqlUtc(a.startTime).getTime() - parseMysqlUtc(b.startTime).getTime()
+      );
+      map.set(k, arr);
     }
-    return sortedMap;
+
+    return map;
   }, [slotsData]);
 
   const isDateBlocked = (date: Date) => BLOCKED_DATES.some((blocked) => isSameDay(blocked, date));
@@ -147,14 +135,7 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
     return slotsForSelectedDate.find((s) => s.id === selectedSlotId) ?? null;
   }, [selectedSlotId, slotsForSelectedDate]);
 
-  // Reset quand on ferme
-  useEffect(() => {
-    if (!isOpen) {
-      setSelectedDate(null);
-      setSelectedSlotId(null);
-      setCurrentMonth(TODAY);
-    }
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   if (!isOpen) return null;
 
@@ -271,7 +252,9 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
           <h3 className="text-lg font-semibold text-gray-800 mb-4">Créneaux disponibles</h3>
           <p className="text-sm text-gray-500 mb-4">Heure locale ({tzLabel})</p>
 
-          {selectedDate ? (
+          {isFetching ? (
+            <p className="text-center text-gray-500 py-4">Chargement…</p>
+          ) : selectedDate ? (
             slotsForSelectedDate.length > 0 ? (
               <div className="grid grid-cols-3 gap-3 mb-6">
                 {slotsForSelectedDate.map((slot) => (
@@ -314,14 +297,10 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
               disabled={!selectedDate || !selectedSlotId}
               onClick={() => {
                 if (selectedDate && selectedSlot && selectedSlotId && onSlotSelected) {
-                  // Passer les données au BookingModal
-                  onSlotSelected({
-                    slotId: selectedSlotId,
-                    date: selectedDate,
-                    slot: selectedSlot,
-                  });
-                  // Fermer le CalendarModal
+                  onSlotSelected({ slotId: selectedSlotId, date: selectedDate, slot: selectedSlot });
                   onClose();
+                } else {
+                  toast.error('Veuillez sélectionner un créneau.');
                 }
               }}
               className="flex-1 py-3 px-6 rounded-lg font-semibold transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:text-gray-500 text-white bg-[#003366] hover:bg-[#002244]"

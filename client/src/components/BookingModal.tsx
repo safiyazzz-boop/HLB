@@ -22,19 +22,25 @@ const COMPANY_TYPES = [
   { value: 'Autre', label: 'Autre' },
 ];
 
+function parseMysqlUtc(mysqlUtc: string): Date {
+  return new Date(mysqlUtc.replace(' ', 'T') + 'Z');
+}
+
 // Format time in client's local timezone
 function formatLocalTime(mysqlUtc: string): string {
-  const d = new Date(mysqlUtc.replace(' ', 'T') + 'Z');
+  const d = parseMysqlUtc(mysqlUtc);
   return new Intl.DateTimeFormat('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  }).format(d).replace(':', 'h');
+  })
+    .format(d)
+    .replace(':', 'h');
 }
 
 // Format date in French
-function formatDateFrench(date: string): string {
-  const d = new Date(date.replace(' ', 'T') + 'Z');
+function formatDateFrench(mysqlUtc: string): string {
+  const d = parseMysqlUtc(mysqlUtc);
   return new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
     year: 'numeric',
@@ -72,22 +78,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const bookSlotMutation = trpc.appointment.bookSlot.useMutation({
     onSuccess: async () => {
-      // Invalider avec les mêmes paramètres pour matcher exactement les queries
-      const today = new Date();
-      const thirtyDaysFromNow = new Date(today);
-      thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
-      
-      const from = today.toISOString();
-      const to = thirtyDaysFromNow.toISOString();
-      
-      // Invalider getSlotsInRange avec les parametres exacts
-      await utils.appointment.getSlotsInRange.invalidate({ from, to });
-      // Optionnel mais radical : refetch immediatement
-      await utils.appointment.getSlotsInRange.refetch({ from, to });
-      
-      // Invalider aussi les autres queries
+      // ✅ invalidations simples (pas de paramètres fragiles)
+      await utils.appointment.getSlotsInRange.invalidate();
       await utils.appointment.getAvailableSlots.invalidate();
       await utils.appointment.getWeekSlots.invalidate();
+      await utils.appointment.getSlotById.invalidate();
     },
   });
 
@@ -101,7 +96,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
   );
 
-  // Effet : reset des erreurs quand le modal s'ouvre ou que slotId change
   useEffect(() => {
     if (!open) return;
     setErrorMsg(null);
@@ -109,26 +103,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setIsSubmitting(false);
   }, [open, slotId]);
 
-  // Effet anti-stale : si le slot n'est plus dispo, afficher un message
+  // si slot déjà indispo dès l'ouverture
   useEffect(() => {
     if (!open || !slotId) return;
     if (!slotQuery.isFetched) return;
 
-    // slot inexistant ou déjà pris
-    if (!slotQuery.data || slotQuery.data.isAvailable !== 1) {
+    const available = slotQuery.data && Number((slotQuery.data as any).isAvailable) === 1;
+    if (!available) {
       setErrorMsg("Ce créneau n'est plus disponible. Merci d'en choisir un autre.");
     }
   }, [open, slotId, slotQuery.isFetched, slotQuery.data]);
-  
-  // Debug logging
-  useEffect(() => {
-    console.log('[BookingModal] mounted');
-    return () => console.log('[BookingModal] unmounted');
-  }, []);
-  
-  useEffect(() => {
-    console.log('[BookingModal] open changed to:', open, 'slotId:', slotId);
-  }, [open, slotId]);
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -140,23 +124,34 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!slotId || !slotQuery.data) {
+
+    if (!slotId) {
       setErrorMsg('Veuillez sélectionner un créneau');
       return;
     }
 
-    // Validate form
-    if (!formData.firstName || !formData.lastName || !formData.email) {
+    // Champs obligatoires
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.subject) {
       setErrorMsg('Veuillez remplir tous les champs obligatoires');
       return;
     }
 
     setErrorMsg(null);
     setIsSubmitting(true);
+
     try {
-      const result = await bookSlotMutation.mutateAsync({
-        slotId: slotId,
+      // ✅ revalidation juste avant submit (anti-stale "vraie")
+      const latest = await slotQuery.refetch();
+      const latestData = latest.data;
+      const stillAvailable = latestData && Number((latestData as any).isAvailable) === 1;
+
+      if (!stillAvailable) {
+        setErrorMsg("Ce créneau n'est plus disponible. Merci d'en choisir un autre.");
+        return;
+      }
+
+      await bookSlotMutation.mutateAsync({
+        slotId,
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -171,38 +166,38 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           "Pré-réservation confirmée ✅ Vous allez recevoir un email avec le lien de paiement pour confirmer.",
       });
 
-      // ✅ invalider le calendrier pour que le slot disparaisse
-      await utils.appointment.getSlotsInRange.invalidate();
-      await utils.appointment.getAvailableSlots.invalidate();
-      await utils.appointment.getWeekSlots.invalidate();
+      showToast('Pré-réservation confirmée ✅', 'success');
 
-      // Call the callback if provided
-      if (onBookingComplete && slotQuery.data) {
-        const slotDate = new Date(slotQuery.data.startTime.replace(' ', 'T') + 'Z');
+      // callback si besoin
+      if (onBookingComplete && latestData) {
+        const slotDate = parseMysqlUtc((latestData as any).startTime);
         onBookingComplete({
           date: slotDate,
-          time: formatLocalTime(slotQuery.data.startTime),
+          time: formatLocalTime((latestData as any).startTime),
           email: formData.email,
         });
       }
-      
+
       // ✅ fermer après 1.5s
-      setTimeout(() => {
-        onOpenChange(false);
-      }, 1500);
+      setTimeout(() => onOpenChange(false), 1500);
     } catch (error: any) {
-      console.error('Error booking slot:', error);
-      const errorMessage = error?.data?.code === 'CONFLICT' 
-        ? error.message 
-        : error.message || 'Erreur lors de la réservation';
-      setErrorMsg(errorMessage);
+      const isConflict = error?.data?.code === 'CONFLICT';
+      const msg =
+        isConflict
+          ? "Ce créneau vient d'être réservé par quelqu'un d'autre. Merci d'en choisir un autre."
+          : error?.message || 'Erreur lors de la réservation';
+
+      setErrorMsg(msg);
+
+      if (isConflict) {
+        showToast(msg, 'error');
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
-    console.log('[BookingModal] handleClose called');
     setFormData({
       firstName: '',
       lastName: '',
@@ -253,7 +248,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   }
 
   const slot = slotQuery.data;
-  const isSlotUnavailable = !slot || slot.isAvailable !== 1;
+  const isSlotUnavailable = !slot || Number((slot as any).isAvailable) !== 1;
 
   return (
     <div
@@ -283,38 +278,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         {/* Content */}
         <div className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Slot Unavailable Message */}
-            {isSlotUnavailable && (
+            {errorMsg && (
               <div className="rounded-md bg-red-50 text-red-700 p-3 text-sm">
-                Ce créneau n'est plus disponible. Merci d'en choisir un autre.
+                {errorMsg}
                 <div className="mt-2">
-                  <button 
-                    type="button" 
-                    className="underline font-semibold"
-                    onClick={onBackToCalendar}
-                  >
+                  <button type="button" className="underline font-semibold" onClick={onBackToCalendar}>
                     Retour au calendrier
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Error Message */}
-            {errorMsg && !isSlotUnavailable && (
-              <div className="rounded-md bg-red-50 text-red-700 p-3 text-sm">
-                {errorMsg}
-                {errorMsg.includes("n'est plus disponible") && (
-                  <div className="mt-2">
-                    <button 
-                      type="button" 
-                      className="underline font-semibold"
-                      onClick={onBackToCalendar}
-                    >
-                      Retour au calendrier
-                    </button>
-                  </div>
-                )}
-              </div>
+            {success && (
+              <div className="rounded-md bg-green-50 text-green-700 p-3 text-sm">{success.message}</div>
             )}
 
             {/* Success Message */}
@@ -423,16 +399,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </select>
             </div>
 
-            {/* Subject */}
+            {/* ✅ Sujet obligatoire */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Sujet de votre demande
+                Sujet de votre demande <span className="text-red-500">*</span>
               </label>
               <textarea
                 name="subject"
                 value={formData.subject}
                 onChange={handleFormChange}
                 disabled={isSlotUnavailable}
+                required
                 rows={4}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Décrivez brièvement votre demande..."
@@ -450,15 +427,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || isSlotUnavailable || !!errorMsg}
-                className={`
-                  flex-1 px-4 py-2 font-semibold rounded-lg transition-colors
-                  ${
-                    isSubmitting || isSlotUnavailable || errorMsg
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : 'bg-[#1e4b80] text-white hover:bg-[#153a5f] cursor-pointer'
-                  }
-                `}
+                disabled={isSubmitting || isSlotUnavailable}
+                className={`flex-1 px-4 py-2 font-semibold rounded-lg transition-colors ${
+                  isSubmitting || isSlotUnavailable
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-[#1e4b80] text-white hover:bg-[#153a5f] cursor-pointer'
+                }`}
               >
                 {isSubmitting ? 'Traitement...' : 'Confirmer la pré-réservation'}
               </button>
