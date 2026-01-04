@@ -240,13 +240,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-700 to-blue-600 text-white p-6 rounded-t-2xl flex items-center justify-between sticky top-0">
+        <div className="bg-gradient-to-r from-[#1e4b80] to-[#2d5fa3] text-white p-6 rounded-t-2xl flex items-center justify-between sticky top-0">
           <h2 className="text-xl font-bold">
             {step === 'calendar' ? title : 'Vos informations'}
           </h2>
           <button
             onClick={handleClose}
-            className="p-1 hover:bg-blue-500 rounded-lg transition-colors"
+            className="p-1 hover:bg-[#1e4b80]/80 rounded-lg transition-colors"
             aria-label="Fermer"
           >
             <X className="w-6 h-6" />
@@ -301,8 +301,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                             px-4 py-2 rounded-lg font-medium text-sm transition-all
                             ${
                               selectedSlot?.id === slot.id
-                                ? 'bg-blue-500 text-white shadow-md ring-2 ring-blue-300'
-                                : 'bg-blue-100 text-gray-800 hover:bg-blue-200 cursor-pointer border border-blue-200'
+                                ? 'bg-[#1e4b80] text-white shadow-md ring-2 ring-[#1e4b80]/30'
+                                : 'bg-[#f0f7ff] text-gray-800 hover:bg-[#e0eef9] cursor-pointer border border-[#1e4b80]/20'
                             }
                           `}
                         >
@@ -316,7 +316,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               {/* Selected Info */}
               {selectedDate && selectedSlot && (
-                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <div className="bg-[#f0f7ff] p-4 rounded-lg border border-[#1e4b80]/20">
                   <p className="text-sm text-gray-700">
                     <span className="font-semibold">Date sélectionnée :</span>{' '}
                     {selectedDate.toLocaleDateString('fr-FR', {
@@ -354,7 +354,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       console.log('[BookingModal] Continuer button clicked, setting step to form');
                       setStep('form');
                     }}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+                    className="flex-1 px-4 py-2 bg-[#1e4b80] text-white font-semibold rounded-lg hover:bg-[#153a5f] transition-colors"
                   >
                     Continuer
                   </button>
@@ -364,7 +364,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           ) : (
             // Form Step
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+              <div className="bg-[#f0f7ff] p-4 rounded-lg border border-[#1e4b80]/20 mb-6">
                 <p className="text-sm text-gray-700">
                   <span className="font-semibold">Créneau sélectionné :</span> {' '}
                   {selectedDate?.toLocaleDateString('fr-FR', {
@@ -492,7 +492,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     ${
                       isSubmitting
                         ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
+                        : 'bg-[#1e4b80] text-white hover:bg-[#153a5f] cursor-pointer'
                     }
                   `}
                 >
