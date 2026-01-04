@@ -262,54 +262,66 @@ export const appointmentRouter = router({
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pré-réservation confirmée</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1a1a1a; }
-    .container { max-width: 620px; margin: 40px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
-    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
-    .header img { max-width: 250px; height: auto; display: block; margin: 0 auto 20px; }
-    .header h2 { margin: 0; font-size: 32px; font-weight: bold; }
-    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; }
-    .btn { display: inline-block; background: #8DC63F; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 18px; margin: 20px 0; box-shadow: 0 4px 12px rgba(141,198,63,0.3); }
-    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 30px 0; border-radius: 0 12px 12px 0; }
-    .info-box strong { color: #0055A5; }
-    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
-    .footer a { color: #8DC63F; text-decoration: none; font-weight: bold; }
-    .footer .social { margin: 20px 0; }
-    .footer .social a { margin: 0 15px; font-size: 16px; }
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
+    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
+    .content { background-color: white; padding: 40px 30px; }
+    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
+    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
+    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 30px 0; }
+    .info-box { background-color: #f5f5f5; padding: 20px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #004c85; }
+    .info-box strong { color: #004c85; }
+    .info-box p { margin: 8px 0; color: #555; }
+    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
+    .footer a { color: #00c4ea; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <img src="https://3000-icheh9bsx5hzltp2kw4wt-d314c9fc.us1.manus.computer/logo-coloredhighlevelbusinessok.png" alt="High Level Business" />
-      <h2>Pré-réservation confirmée !</h2>
+      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Pré-réservation confirmée ! 🎉</h2>
     </div>
+    
     <div class="content">
-      <p>Bonjour ${input.firstName},</p>
-      <p>Merci ! Votre demande de rendez-vous exploratoire a bien été prise en compte et votre créneau est réservé.</p>
+      <h1>Merci ${input.firstName} !</h1>
+      
+      <p>Votre demande de rendez-vous exploratoire a bien été prise en compte et votre créneau est réservé.</p>
+      
       <p>Voici le récapitulatif de vos informations :</p>
+      
       <div class="info-box">
-        <strong>Nom :</strong> ${fullName}<br>
-        <strong>Email :</strong> ${input.email}<br>
-        <strong>Type d'entreprise :</strong> ${input.companyType || 'Non spécifié'}<br>
-        <strong>Date et heure choisie :</strong> ${formattedDateTime}<br>
-        <strong>Sujet :</strong> ${input.subject || 'Aucun'}
+        <p><strong>Nom :</strong> ${fullName}</p>
+        <p><strong>Email :</strong> ${input.email}</p>
+        <p><strong>Type d'entreprise :</strong> ${input.companyType || 'Non spécifié'}</p>
+        <p><strong>Date et heure choisie :</strong> ${formattedDateTime}</p>
+        <p><strong>Sujet :</strong> ${input.subject || 'Aucun'}</p>
       </div>
+      
       <p><strong>Prochaines étapes :</strong></p>
       <ul>
         <li>Je vais personnellement vous envoyer le lien de paiement sécurisé dans les prochaines heures pour valider définitivement votre réservation.</li>
         <li>Dès réception du paiement, je vous enverrai la confirmation finale avec le lien Teams.</li>
       </ul>
+      
       <p>Je traite les demandes dans l'ordre d'arrivée et je reviens vers vous très rapidement.</p>
-      <a href="https://highlevel.business/masterclass" class="btn">Voir les Masterclass</a>
+      
+      <p style="text-align: center;">
+        <a href="https://highlevel.business/masterclass" class="cta-button">Voir les Masterclass</a>
+      </p>
+      
+      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
+        <strong>Besoin d'aller plus loin ?</strong><br>
+        Découvrez nos services d'optimisation fiscale et de financement d'entreprise.
+      </p>
     </div>
+    
     <div class="footer">
-      <p style="margin: 0 0 20px; font-size: 18px; font-weight: 600;">Prêt.e à passer au niveau supérieur ?</p>
-      <a href="https://highlevel.business" style="display: inline-block; background: #8DC63F; color: white; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; margin-bottom: 30px;">Découvrir HighLevel Business</a>
-      <div class="social">
-        <a href="https://www.instagram.com/highlevelbusinessfr">Instagram</a>
-        <a href="https://www.linkedin.com/in/samantha-pierre-leandre/">LinkedIn</a>
-      </div>
-      <p style="margin: 20px 0 0; opacity: 0.8;">© 2026 HighLevel Business • Tous droits réservés</p>
+      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
+      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
+      <p style="margin: 0;">
+        <a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | 
+        <a href="tel:+33749028341">+33 7 49 02 83 41</a>
+      </p>
     </div>
   </div>
 </body>

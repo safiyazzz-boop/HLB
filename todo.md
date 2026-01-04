@@ -458,3 +458,8 @@
 - [x] Tester le workflow complet de pré-réservation (formulaire → base de données → email admin → créneau disparu)
 - [ ] Créer une procédure pour confirmer la réservation après paiement (vous générez le lien Teams manuellement)
 - [ ] Implémenter l'envoi de l'email de confirmation avec le lien Teams à l'utilisateur
+
+## Phase 25 - Correction Heure et Design Email Pré-réservation
+- [x] Corriger la conversion timezone (9h Martinique au lieu de 5h UTC)
+- [x] Mettre à jour le template email avec le design ebook (logo, couleurs, layout)
+- [ ] Tester l'envoi d'email avec la bonne heure et le bon design

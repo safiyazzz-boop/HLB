@@ -27,6 +27,9 @@ async function generateSlots() {
     let current = new Date(start);
     let count = 0;
 
+    // Décalage Martinique : UTC-4 (donc +4 heures pour convertir Martinique → UTC)
+    const MARTINIQUE_OFFSET_HOURS = 4;
+
     while (current <= end) {
       const day = current.getDay(); // 0=dimanche, 1=lundi...
 
@@ -38,15 +41,25 @@ async function generateSlots() {
       }
 
       for (const hour of hours) {
+        // Créer un slot à l'heure Martinique demandée
         const startTime = new Date(current);
         startTime.setHours(hour, 0, 0, 0);
 
-        const endTime = new Date(startTime);
-        endTime.setHours(hour + 1, 0, 0, 0);
+        // Convertir en UTC en ajoutant le décalage Martinique
+        const startTimeUTC = new Date(startTime.getTime() + MARTINIQUE_OFFSET_HOURS * 60 * 60 * 1000);
+
+        const endTime = new Date(startTimeUTC);
+        endTime.setHours(endTime.getHours() + 1, 0, 0, 0);
+
+        // Formater les dates en MySQL DATETIME string
+        const formatDateTime = (date) => {
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
+        };
 
         await connection.execute(
-          'INSERT INTO appointment_slots (startTime, endTime, isAvailable) VALUES (?, ?, 1)',
-          [startTime, endTime]
+          'INSERT INTO appointment_slots (start_time, end_time, is_available) VALUES (?, ?, 1)',
+          [formatDateTime(startTimeUTC), formatDateTime(endTime)]
         );
         count++;
       }
@@ -54,7 +67,7 @@ async function generateSlots() {
       current.setDate(current.getDate() + 1);
     }
 
-    console.log(`✅ ${count} créneaux RDV générés pour 2026 !`);
+    console.log(`✅ ${count} créneaux RDV générés pour 2026 en UTC (Martinique UTC-4) !`);
   } catch (error) {
     console.error('❌ Erreur lors de la génération des créneaux:', error);
   } finally {
