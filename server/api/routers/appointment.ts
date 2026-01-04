@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { sql, eq, gte, lte, lt, and, asc, isNull } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
@@ -222,40 +223,73 @@ export const appointmentRouter = router({
   bookSlot: publicProcedure
     .input(bookAppointmentSchema)
     .mutation(async ({ ctx, input }) => {
-      // Vérifier que le créneau existe et est disponible
-      const slot = await ctx.db
-        .select()
-        .from(appointmentSlots)
-        .where(eq(appointmentSlots.id, input.slotId))
-        .limit(1);
-
-      if (!slot || slot.length === 0 || slot[0].isAvailable !== 1) {
-        throw new Error('Créneau non disponible');
-      }
-
-      // Créer la réservation
       const fullName = `${input.firstName ?? ""} ${input.lastName ?? ""}`.trim();
+      let slot: any = null;
 
-      await ctx.db.insert(appointments).values({
-        slotId: input.slotId,
-        name: fullName,
-        email: input.email,
-        subject: input.subject || null,
-        clientTimezone: input.clientTimezone || null,
+      // Transaction atomique avec update conditionnel
+      await ctx.db.transaction(async (tx) => {
+        // 1) Tentative de verrouillage du slot (atomique)
+        const updateRes = await tx
+          .update(appointmentSlots)
+          .set({ isAvailable: 0 })
+          .where(
+            and(
+              eq(appointmentSlots.id, input.slotId),
+              eq(appointmentSlots.isAvailable, 1)
+            )
+          );
+
+        // Adapter le champ affectedRows selon le driver mysql2
+        const affected =
+          // @ts-ignore
+          updateRes?.rowsAffected ??
+          // @ts-ignore
+          updateRes?.affectedRows ??
+          // drizzle mysql2 renvoie parfois un ResultSetHeader-like
+          // @ts-ignore
+          updateRes?.[0]?.affectedRows ??
+          0;
+
+        if (!affected) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Ce créneau n'est plus disponible. Merci d'en choisir un autre.",
+          });
+        }
+
+        // 2) Récupérer les infos du slot pour les emails
+        const slotData = await tx
+          .select()
+          .from(appointmentSlots)
+          .where(eq(appointmentSlots.id, input.slotId))
+          .limit(1);
+
+        if (!slotData || slotData.length === 0) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Impossible de récupérer les informations du créneau.",
+          });
+        }
+
+        slot = slotData[0];
+
+        // 3) Créer la pré-réservation
+        await tx.insert(appointments).values({
+          slotId: input.slotId,
+          name: fullName,
+          email: input.email,
+          subject: input.subject || null,
+          clientTimezone: input.clientTimezone || null,
+        });
       });
 
-      // Marquer le créneau comme non disponible
-      await ctx.db
-        .update(appointmentSlots)
-        .set({ isAvailable: 0 })
-        .where(eq(appointmentSlots.id, input.slotId));
-
       // Formater la date et l'heure en Martinique (source de vérité métier)
-      const formattedDateTime = formatInTimeZone(slot[0].startTime, BUSINESS_TZ);
+      const formattedDateTime = formatInTimeZone(slot!.startTime, BUSINESS_TZ);
       
       // Formater aussi pour le client (si timezone fourni)
       const clientTz = input.clientTimezone || BUSINESS_TZ;
-      const formattedDateTimeForClient = formatInTimeZone(slot[0].startTime, clientTz);
+      const formattedDateTimeForClient = formatInTimeZone(slot!.startTime, clientTz);
+
 
       // Envoyer l'email de pré-réservation (admin + Samantha)
       try {

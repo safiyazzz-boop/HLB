@@ -47,7 +47,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   subtitle = 'Sélectionnez une date',
 }) => {
   const { showToast } = useToast();
-  const bookSlotMutation = trpc.appointment.bookSlot.useMutation();
+  const utils = trpc.useUtils();
+  
+  const bookSlotMutation = trpc.appointment.bookSlot.useMutation({
+    onSuccess: async () => {
+      // Invalider les queries pour forcer le rechargement des créneaux
+      await utils.appointment.getSlotsInRange.invalidate();
+      await utils.appointment.getAvailableSlots.invalidate();
+      await utils.appointment.getWeekSlots.invalidate();
+    },
+  });
   
   const [step, setStep] = useState<'calendar' | 'form'>('calendar');
   
@@ -202,7 +211,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       onOpenChange(false);
     } catch (error: any) {
       console.error('Error booking slot:', error);
-      showToast(error.message || 'Erreur lors de la réservation', 'error');
+      const errorMessage = error?.data?.code === 'CONFLICT' 
+        ? error.message 
+        : error.message || 'Erreur lors de la réservation';
+      showToast(errorMessage, 'error');
     } finally {
       setIsSubmitting(false);
     }
