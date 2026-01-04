@@ -45,6 +45,7 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
+  const [showStaleWarning, setShowStaleWarning] = useState(false);
 
   const thirtyDaysFromNow = addDays(TODAY, 30);
   const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
@@ -63,6 +64,16 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
     }
   );
 
+  // Query pour vérifier si un slot est toujours dispo (anti-stale)
+  const slotQuery = trpc.appointment.getSlotById.useQuery(
+    { slotId: selectedSlotId! },
+    {
+      enabled: isOpen && !!selectedSlotId,
+      refetchOnMount: 'always',
+      staleTime: 0,
+    }
+  );
+
   // Forcer le refetch quand le modal s'ouvre
   useEffect(() => {
     if (isOpen) {
@@ -70,11 +81,26 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
     }
   }, [isOpen, refetchSlots]);
 
+  // Effet anti-stale : si le slot sélectionné n'est plus dispo, fermer le modal
+  useEffect(() => {
+    if (!isOpen || !selectedSlotId) return;
+    if (!slotQuery.isFetched) return;
+
+    // slot inexistant ou déjà pris
+    if (!slotQuery.data || slotQuery.data.isAvailable !== 1) {
+      toast.error('Ce créneau n\'est plus disponible. Merci d\'en choisir un autre.');
+      setShowStaleWarning(true);
+      setSelectedSlotId(null);
+      setSelectedDate(null);
+    }
+  }, [isOpen, selectedSlotId, slotQuery.isFetched, slotQuery.data]);
+
   // Map: dayKey(local) -> slots disponibles (triés)
   const slotsByDay = useMemo(() => {
     const map = new Map<string, { id: number; startTime: string; endTime: string }[]>();
     for (const s of slotsData ?? []) {
-      // Important: slotsData doit déjà être "disponibles" (isAvailable=1)
+      // Filtrer strictement isAvailable === 1 (anti-stale)
+      if (s.isAvailable !== 1) continue;
       const dt = parseMysqlUtc(s.startTime);
       const key = toLocalDateKey(dt);
       const arr = map.get(key) ?? [];

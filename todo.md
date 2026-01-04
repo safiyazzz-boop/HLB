@@ -507,3 +507,15 @@
 - [x] Mettre en évidence le jour actuel en vert (#59c13a) dans Calendar.tsx
 - [x] Ajouter les helpers (isSameDay, isClosedWeekday, isDateDisabled, isDateToday)
 - [x] Appliquer les styles CSS pour les états désactivés et aujourd'hui
+
+
+## Phase 25 - Patch Anti-Stale pour Réservations de Créneaux
+- [x] Ajouter la procédure getSlotById au routeur appointment (vérifier si un slot est toujours dispo)
+- [x] Intégrer la query getSlotById dans CalendarModal avec effet anti-stale
+- [x] Filtrer strictement isAvailable === 1 dans CalendarModal (slotsByDay)
+- [x] Intégrer la query getSlotById dans BookingModal avec effet anti-stale
+- [x] Ajouter handleSlotSelect pour trigger la vérification anti-stale
+- [x] Intégrer BookingModal dans Home.tsx avec workflow complet
+- [x] Implémenter la réouverture automatique de CalendarModal après fermeture BookingModal
+- [x] Créer les tests vitest pour getSlotById (4 tests passent)
+- [x] Tester le flux complet : sélection slot → détection stale → fermeture → retour calendrier

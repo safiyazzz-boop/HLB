@@ -220,6 +220,24 @@ export const appointmentRouter = router({
       return slots;
     }),
 
+  // Vérifier si un slot est toujours dispo (anti-stale)
+  getSlotById: publicProcedure
+    .input(z.object({ slotId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      const slot = await ctx.db
+        .select({
+          id: appointmentSlots.id,
+          startTime: appointmentSlots.startTime,
+          endTime: appointmentSlots.endTime,
+          isAvailable: appointmentSlots.isAvailable,
+        })
+        .from(appointmentSlots)
+        .where(eq(appointmentSlots.id, input.slotId))
+        .limit(1);
+
+      return slot[0] ?? null;
+    }),
+
   // Réserver un créneau
   bookSlot: publicProcedure
     .input(bookAppointmentSchema)

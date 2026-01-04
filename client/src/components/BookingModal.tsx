@@ -69,6 +69,30 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       await utils.appointment.getWeekSlots.invalidate();
     },
   });
+
+  // Query pour vérifier si un slot est toujours dispo (anti-stale)
+  const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
+  const slotQuery = trpc.appointment.getSlotById.useQuery(
+    { slotId: selectedSlotId! },
+    {
+      enabled: open && !!selectedSlotId,
+      refetchOnMount: 'always',
+      staleTime: 0,
+    }
+  );
+
+  // Effet anti-stale : si le slot sélectionné n'est plus dispo, fermer le modal
+  useEffect(() => {
+    if (!open || !selectedSlotId) return;
+    if (!slotQuery.isFetched) return;
+
+    // slot inexistant ou déjà pris
+    if (!slotQuery.data || slotQuery.data.isAvailable !== 1) {
+      showToast('Ce créneau n\'est plus disponible. Merci d\'en choisir un autre.', 'error');
+      setSelectedSlotId(null);
+      onOpenChange(false);
+    }
+  }, [open, selectedSlotId, slotQuery.isFetched, slotQuery.data, onOpenChange, showToast]);
   
   const [step, setStep] = useState<'calendar' | 'form'>('calendar');
   
@@ -159,6 +183,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const handleSlotSelect = (slot: any) => {
     console.log('[BookingModal] handleSlotSelect called with slot:', slot);
     setSelectedSlot(slot);
+    setSelectedSlotId(slot.id); // Trigger anti-stale check
     setStep('form');
   };
 
