@@ -53,6 +53,7 @@ export const masterclasses = mysqlTable('masterclasses', {
   priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
   placesTotal: int('places_total').default(20),
   placesAvailable: int('places_available').default(20),
+  teamsLink: varchar('teams_link', { length: 500 }),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -67,8 +68,7 @@ export const masterclassRegistrations = mysqlTable('masterclass_registrations', 
   phone: varchar('phone', { length: 50 }),
   email: varchar('email', { length: 255 }).notNull(),
   companyType: varchar('company_type', { length: 255 }),
-  stripeSessionId: varchar('stripe_session_id', { length: 255 }),
-  stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
+  status: varchar('status', { length: 32 }).notNull().default('pending'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
