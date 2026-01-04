@@ -484,3 +484,13 @@
 - [x] Corriger la conversion timezone (9h Martinique au lieu de 5h UTC)
 - [x] Mettre à jour le template email avec le design ebook (logo, couleurs, layout)
 - [ ] Tester l'envoi d'email avec la bonne heure et le bon design
+
+
+## Phase 53 - Intégration CalendarModal Corrigé
+- [x] Copier CalendarModal.tsx corrigé dans client/src/components/
+- [x] Vérifier les imports et dépendances (date-fns, lucide-react, sonner)
+- [ ] Tester le composant CalendarModal dans Home.tsx
+- [ ] Valider les fixes appliqués (créneaux, jours fermés, couleurs)
+- [ ] Intégrer les procédures tRPC pour getSlotsInRange
+- [ ] Tester le flux complet de réservation
+- [ ] Sauvegarder le checkpoint

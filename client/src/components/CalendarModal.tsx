@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isWithinInterval, isBefore, isAfter } from 'date-fns';
+import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { trpc } from '@/lib/trpc';
 
-const TODAY = new Date(2026, 0, 4); // 4 janvier 2026 - date actuelle fixée
+const TODAY = new Date(); // Date du jour (client)
 
 // Format time in client's local timezone
 function formatLocalTime(mysqlUtc: string): string {
@@ -24,20 +24,40 @@ function getClientTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+// Convertit un slot '9h00' -> '09:00' pour comparer facilement avec des dates
+function slotToHHMM(slot: string): string {
+  const [h, m] = slot.split('h');
+  const hh = h.padStart(2, '0');
+  const mm = (m ?? '00').padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
 // Dates facilement bloquables depuis un dashboard (ex: vacances, congés)
 const BLOCKED_DATES: Date[] = [
   // new Date(2026, 0, 10), // exemple : 10 janvier 2026 bloqué
   // new Date(2026, 0, 20),
 ];
 
-const SLOTS_BY_WEEKDAY = {
-  1: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '15h00'], // Lundi: 9h-15h + 15h
-  2: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '15h00'], // Mardi: 9h-15h + 15h
-  3: [],                                                     // Mercredi → fermé
-  4: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '15h00'], // Jeudi: 9h-15h + 15h
+// ✅ FIX #1: Créneaux corrigés (15h00 pour Lun/Mar/Jeu, sans doublons)
+const SLOTS_BY_WEEKDAY: Record<number, string[]> = {
+  1: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Lundi: 9h-15h
+  2: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Mardi: 9h-15h
+  3: [],                                           // Mercredi → fermé
+  4: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Jeudi: 9h-15h
   5: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '17h00', '18h00'], // Vendredi: 9h-12h et 15h-18h
-  6: [],                                                     // Samedi → fermé
-  0: [],                                                     // Dimanche → fermé
+  6: [],                                           // Samedi → fermé
+  0: [],                                           // Dimanche → fermé
+};
+
+// ✅ FIX #2: Helpers pour désactiver les jours fermés et sans dispo
+const isSameDay2 = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+const isClosedWeekday = (date: Date) => {
+  const weekday = date.getDay(); // 0=dimanche ... 6=samedi
+  return (SLOTS_BY_WEEKDAY[weekday] ?? []).length === 0;
 };
 
 export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -77,9 +97,10 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
           // Si le créneau n'est pas trouvé dans les disponibles, il est réservé
           const isBooked = !slotsData.some(s => {
             const slotDate = new Date(s.startTime);
-            const startTimeStr = typeof s.startTime === 'string' ? s.startTime : new Date(s.startTime).toISOString();
-            return format(slotDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd') &&
-                   startTimeStr.includes(slot.replace('h', ':'));
+            return (
+              format(slotDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd') &&
+              format(slotDate, 'HH:mm') === slotToHHMM(slot)
+            );
           });
           if (isBooked) {
             reserved.add(slotKey);
@@ -117,11 +138,16 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
     return BLOCKED_DATES.some(blocked => isSameDay(blocked, date));
   };
 
-  const isDateAvailable = (date: Date) => {
+  // ✅ FIX #2: Vérifier si jour fermé OU pas de créneaux dispo
+  const isDateDisabled = (date: Date) => {
+    if (isClosedWeekday(date)) return true; // Jour fermé
+    if (isDateBlocked(date)) return true; // Jour bloqué
+    
     const dayOfWeek = date.getDay();
     const possibleSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
-    const inRange = isWithinInterval(date, allowedRange) || isAfter(date, allowedRange.start);
-    const notBlocked = !isDateBlocked(date);
+    const inRange = isWithinInterval(date, allowedRange);
+    
+    if (!inRange) return true; // Hors plage
     
     // Vérifier s'il y a au moins un créneau disponible pour cette date
     const hasAvailableSlots = possibleSlots.some(slot => {
@@ -129,7 +155,11 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
       return !bookedSlots.has(slotKey);
     });
     
-    return hasAvailableSlots && inRange && notBlocked;
+    return !hasAvailableSlots;
+  };
+
+  const isDateAvailable = (date: Date) => {
+    return !isDateDisabled(date);
   };
 
   const handleDateClick = (date: Date) => {
@@ -161,8 +191,11 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
       <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
           {/* Header */}
-          <div className="bg-[#003366] text-white text-center py-5 px-6">
-            <h2 className="text-xl font-semibold">Réservez votre rendez-vous</h2>
+          <div className="bg-[#003366] text-white text-center py-5 px-6 flex justify-between items-center">
+            <h2 className="text-xl font-semibold flex-1">Réservez votre rendez-vous</h2>
+            <button onClick={onClose} className="p-1 hover:bg-white/20 rounded">
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Body */}
@@ -206,31 +239,33 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
               {/* Jours du mois */}
               {monthDays.map(date => {
-                const available = isDateAvailable(date);
-                const blocked = isDateBlocked(date);
-                const isToday = isSameDay(date, TODAY);
-                const isSelected = selectedDate && isSameDay(date, selectedDate);
+                const disabled = isDateDisabled(date);
+                const isToday = isSameDay2(date, TODAY);
+                const isSelected = selectedDate && isSameDay2(date, selectedDate);
 
-                let className = 'aspect-square flex items-center justify-center rounded-lg text-sm font-medium cursor-pointer transition';
+                let className = 'aspect-square flex items-center justify-center rounded-lg text-sm font-medium transition';
 
-                if (!available || blocked) {
-                  className += ' bg-[#e8e8e8] text-gray-500 cursor-not-allowed';
+                // ✅ FIX #2: Appliquer la classe disabled si jour fermé ou pas de dispo
+                if (disabled) {
+                  className += ' bg-[#e8e8e8] text-gray-500 cursor-not-allowed opacity-60';
                 } else if (isSelected) {
-                  className += ' bg-[#003366] text-white';
+                  className += ' bg-[#003366] text-white cursor-pointer hover:bg-[#002244]';
                 } else if (isToday) {
-                  className += ' bg-[#002c59] text-white ring-4 ring-[#93c5fd] ring-inset';
+                  // ✅ FIX #3: Jour actuel en vert (couleur du logo)
+                  className += ' bg-[#59c13a] text-white border-2 border-[#4a9d2f] cursor-pointer hover:bg-[#4fb530]';
                 } else {
-                  className += ' bg-[#4A90E2] text-white hover:bg-[#357abd]';
+                  className += ' bg-[#4A90E2] text-white cursor-pointer hover:bg-[#357abd]';
                 }
 
                 return (
-                  <div
+                  <button
                     key={date.toISOString()}
                     onClick={() => handleDateClick(date)}
+                    disabled={disabled}
                     className={className}
                   >
                     {format(date, 'd')}
-                  </div>
+                  </button>
                 );
               })}
 
