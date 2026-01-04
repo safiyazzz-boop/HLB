@@ -4,6 +4,7 @@ import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
+import { formatMysqlUtcStringInMartinique } from '../../utils/datetime';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -26,18 +27,7 @@ import { ENV } from '../../_core/env';
  * This ensures consistency across slot availability, emails, and integrations.
  */
 
-// Formater une date dans un fuseau horaire spécifique
-function formatDateInTimezone(date: Date, timezone: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: timezone,
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
+
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
@@ -256,8 +246,8 @@ export const appointmentRouter = router({
         .set({ isAvailable: 0 })
         .where(eq(appointmentSlots.id, input.slotId));
 
-      // Formater la date et l'heure dans le fuseau du visiteur
-      const formattedDateTime = formatDateInTimezone(new Date(slot[0].startTime), input.timezone);
+      // Formater la date et l'heure en Martinique (source de vérité métier)
+      const formattedDateTime = formatMysqlUtcStringInMartinique(slot[0].startTime);
 
       // Envoyer l'email de pré-réservation
       try {
