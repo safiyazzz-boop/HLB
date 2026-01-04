@@ -88,6 +88,22 @@ async function startServer() {
   // Webhook Stripe (doit être avant express.json pour accéder au raw body)
   app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleStripeWebhook);
   
+  // Test email endpoint (dev only)
+  app.get('/api/dev/test-email', async (_req, res) => {
+    try {
+      const { sendNotificationEmail } = await import('../email');
+      await sendNotificationEmail({
+        to: process.env.ADMIN_EMAIL!,
+        subject: 'Test Brevo - High Level Business',
+        html: '<p>Test OK - Brevo is working!</p>'
+      });
+      res.json({ ok: true, message: 'Email sent successfully' });
+    } catch (err: any) {
+      console.error('[test-email] error:', err);
+      res.status(500).json({ ok: false, error: String(err?.message ?? err) });
+    }
+  });
+  
   // tRPC API
   app.use(
     "/api/trpc",

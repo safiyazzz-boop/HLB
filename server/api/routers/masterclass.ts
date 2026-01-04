@@ -313,11 +313,11 @@ export const masterclassRouter = router({
 </body>
 </html>`;
 
-          await sendNotificationEmail(
-            `Nouvelle inscription - ${masterclass.title}`,
-            `Nouvelle inscription à la masterclass ${masterclass.title}`,
-            notificationHtml
-          );
+          await sendNotificationEmail({
+            to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],
+            subject: `Nouvelle inscription - ${masterclass.title}`,
+            html: notificationHtml
+          });
         }
 
         return {

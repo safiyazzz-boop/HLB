@@ -7,6 +7,16 @@ export const BookingDemo: React.FC = () => {
     date: Date;
     time: string;
   } | null>(null);
+  
+  // Debug logging
+  React.useEffect(() => {
+    console.log('[BookingDemo] isModalOpen =', isModalOpen);
+  }, [isModalOpen]);
+  
+  const handleOpenChange = (next: boolean) => {
+    console.log('[BookingDemo] onOpenChange ->', next, 'stack:', new Error().stack);
+    setIsModalOpen(next);
+  };
 
   const handleBookingConfirm = (date: Date, time: string) => {
     setSelectedBooking({ date, time });
@@ -63,9 +73,11 @@ export const BookingDemo: React.FC = () => {
 
         {/* Modal */}
         <BookingModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onConfirm={handleBookingConfirm}
+          open={isModalOpen}
+          onOpenChange={handleOpenChange}
+          onBookingComplete={(data) => {
+            setSelectedBooking({ date: data.date, time: data.time });
+          }}
         />
       </div>
     </div>

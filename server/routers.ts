@@ -3,6 +3,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { appointmentRouter } from "./api/routers/appointment";
+import { appointmentConfirmRouter } from "./api/routers/appointment-confirm";
 import { ebookRouter } from "./api/routers/ebook";
 import { masterclassRouter } from "./api/routers/masterclass";
 
@@ -19,6 +20,7 @@ export const appRouter = router({
     }),
   }),
   appointment: appointmentRouter,
+  appointmentConfirm: appointmentConfirmRouter,
   ebook: ebookRouter,
   masterclass: masterclassRouter,
 });

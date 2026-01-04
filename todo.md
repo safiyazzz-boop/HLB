@@ -434,3 +434,27 @@
 - [x] Ajouter la logique de sélection date + horaire
 - [x] Tester l'interface complète
 - [x] Valider le design avec le layout proposé
+
+
+## Workflow de Réservation - Nouvelles Tâches
+- [ ] Créer formulaire de pré-réservation dans BookingModal (firstName, lastName, email, companyType, subject)
+- [ ] Implémenter procédure tRPC createPreReservation (pré-réserver + envoyer emails)
+- [ ] Implémenter procédure tRPC confirmPayment (créer lien Teams + envoyer email final)
+- [ ] Intégrer API Teams pour générer les liens de réunion
+- [ ] Créer templates d'emails pour pré-réservation et confirmation
+- [ ] Configurer SendGrid pour l'envoi d'emails
+- [ ] Faire disparaître les créneaux pré-réservés du calendrier
+- [ ] Griser les dates sans créneaux disponibles
+- [ ] Tester le workflow complet (pré-réservation → paiement → confirmation)
+- [ ] Vérifier que les notifications admin vont à samantha@highlevel.business
+
+
+## Phase 22 - Workflow Complet de Réservation avec Pré-réservation et Paiement
+- [x] Créer le formulaire de pré-réservation dans BookingModal (prénom, nom, email, téléphone, type d'entreprise, sujet)
+- [x] Implémenter la procédure bookSlot pour créer la pré-réservation en base de données
+- [x] Implémenter la notification admin à samantha@highlevel.business avec tous les détails
+- [x] Vérifier que le créneau disparaît du calendrier après la pré-réservation
+- [x] Corriger la signature de sendNotificationEmail pour une meilleure robustesse TypeScript
+- [x] Tester le workflow complet de pré-réservation (formulaire → base de données → email admin → créneau disparu)
+- [ ] Créer une procédure pour confirmer la réservation après paiement (vous générez le lien Teams manuellement)
+- [ ] Implémenter l'envoi de l'email de confirmation avec le lien Teams à l'utilisateur

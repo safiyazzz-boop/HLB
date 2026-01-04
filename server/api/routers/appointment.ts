@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { sql, eq, gte, lte, lt, and, asc } from 'drizzle-orm';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
-import { sendNotificationEmail } from '../../email';
+import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
+import { generateTeamsMeetingLink } from '../../_core/teams';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -39,9 +40,11 @@ const getAvailableSlotsSchema = z.object({
 
 const bookAppointmentSchema = z.object({
   slotId: z.number(),
-  name: z.string().min(1),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
   email: z.string().email(),
   phone: z.string().optional(),
+  companyType: z.string().optional(),
   subject: z.string().optional(),
   timezone: z.string().default('Europe/Paris'), // Fuseau horaire du visiteur
 });
@@ -162,14 +165,18 @@ export const appointmentRouter = router({
       }
 
       // Créer la réservation
+      const fullName = `${input.firstName} ${input.lastName}`;
       const appointment = await ctx.db
         .insert(appointments)
         .values({
           slotId: input.slotId,
-          name: input.name,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          name: fullName,
           email: input.email,
           phone: input.phone || null,
-          message: input.subject || null,
+          companyType: input.companyType || null,
+          subject: input.subject || null,
           timezone: input.timezone,
         });
 
@@ -184,9 +191,10 @@ export const appointmentRouter = router({
 
       // Envoyer l'email de pré-réservation
       try {
-        await sendNotificationEmail(
-          `Pré-réservation RDV - ${input.name}`,
-          `Nouvelle pré-réservation :\n\nNom : ${input.name}\nEmail : ${input.email}\nCréneau : ${formattedDateTime}\nMessage : ${input.subject || 'Aucun'}\n\nLe lien de paiement sera envoyé manuellement.`,
+        await sendNotificationEmail({
+          to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],
+          subject: `Pré-réservation RDV - ${fullName}`,
+          html:
           `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -216,14 +224,15 @@ export const appointmentRouter = router({
       <h2>Pré-réservation confirmée !</h2>
     </div>
     <div class="content">
-      <p>Bonjour ${input.name},</p>
+      <p>Bonjour ${input.firstName},</p>
       <p>Merci ! Votre demande de rendez-vous exploratoire a bien été prise en compte et votre créneau est réservé.</p>
       <p>Voici le récapitulatif de vos informations :</p>
       <div class="info-box">
-        <strong>Nom :</strong> ${input.name}<br>
+        <strong>Nom :</strong> ${fullName}<br>
         <strong>Email :</strong> ${input.email}<br>
+        <strong>Type d'entreprise :</strong> ${input.companyType || 'Non spécifié'}<br>
         <strong>Date et heure choisie :</strong> ${formattedDateTime}<br>
-        <strong>Message :</strong> ${input.subject || 'Aucun'}
+        <strong>Sujet :</strong> ${input.subject || 'Aucun'}
       </div>
       <p><strong>Prochaines étapes :</strong></p>
       <ul>
@@ -245,7 +254,7 @@ export const appointmentRouter = router({
   </div>
 </body>
 </html>`
-        );
+        });
       } catch (error) {
         console.error('Erreur lors de l\'envoi de l\'email de pré-réservation:', error);
       }

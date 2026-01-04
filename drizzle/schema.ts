@@ -16,14 +16,21 @@ export type InsertAppointmentSlot = typeof appointmentSlots.$inferInsert;
 export const appointments = mysqlTable('appointments', {
   id: serial('id').primaryKey(),
   slotId: int('slot_id').notNull(),
+  firstName: varchar('first_name', { length: 255 }).notNull(),
+  lastName: varchar('last_name', { length: 255 }).notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   email: varchar('email', { length: 255 }).notNull(),
   phone: varchar('phone', { length: 50 }),
+  companyType: varchar('company_type', { length: 100 }), // EI, EURL, SARL, SASU, SAS, Autre
+  subject: text('subject'),
   message: text('message'),
+  status: varchar('status', { length: 50 }).default('pre-reserved'), // pre-reserved, paid, confirmed
   stripeSessionId: varchar('stripe_session_id', { length: 255 }),
   stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
+  teamsLink: varchar('teams_link', { length: 500 }),
   timezone: varchar('timezone', { length: 100 }).default('Europe/Paris'), // Fuseau horaire du visiteur
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
 export type Appointment = typeof appointments.$inferSelect;

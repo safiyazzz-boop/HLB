@@ -93,15 +93,9 @@ export async function sendPendingReminders() {
         }
 
         // Envoyer l'email de rappel
-        await sendReminderEmail({
-          email: reminder.email,
-          firstName: registration.firstName,
-          lastName: registration.lastName,
-          masterclassTitle: masterclass.title,
-          masterclassDate: new Date(masterclass.date),
-          teamsLink: masterclass.teamsLink || 'https://teams.microsoft.com',
-          timezone: registration.timezone || 'Europe/Paris',
-        });
+        const subject = `Rappel: ${masterclass.title} demain`;
+        const html = `<p>Bonjour ${registration.firstName},</p><p>Ceci est un rappel que votre masterclass <strong>${masterclass.title}</strong> aura lieu demain.</p>`;
+        await sendReminderEmail(reminder.email, subject, html);
 
         // Marquer comme envoyé
         await db

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { CalendarModal } from "@/components/CalendarModal";
+import { BookingModal } from "@/components/BookingModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 
@@ -421,7 +421,7 @@ export default function Home() {
           <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
             La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
           </p>
-          <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+          <button onClick={() => setRdvOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
             Prendre un rendez-vous
           </button>
         </div>
@@ -522,8 +522,8 @@ export default function Home() {
         </div>
        </footer>
 
-      {/* Calendar Modal */}
-      <CalendarModal isOpen={rdvOpen} onClose={() => setRdvOpen(false)} />
+      {/* Booking Modal */}
+      <BookingModal open={rdvOpen} onOpenChange={setRdvOpen} />
       
       {/* Ebook Modal */}
       <EbookModal isOpen={ebookOpen} onClose={() => setEbookOpen(false)} />

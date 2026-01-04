@@ -1,5 +1,8 @@
 import { TransactionalEmailsApi, TransactionalEmailsApiApiKeys, SendSmtpEmail } from '@getbrevo/brevo';
 
+console.log('[env] BREVO_API_KEY present?', Boolean(process.env.BREVO_API_KEY));
+console.log('[env] ADMIN_EMAIL =', process.env.ADMIN_EMAIL);
+console.log('[env] SAMANTHA_EMAIL =', process.env.SAMANTHA_EMAIL);
 console.log('📧 Brevo Configuration:');
 console.log('  API_KEY:', process.env.BREVO_API_KEY ? '✅ Configured' : '❌ Missing');
 console.log('  ADMIN_EMAIL:', process.env.ADMIN_EMAIL);
@@ -65,172 +68,78 @@ export const EMAIL_FOOTER = `
   </div>
 `;
 
-export const sendNotificationEmail = async (subject: string, text: string, html: string) => {
-  try {
-    console.log(`📧 Sending notification email via Brevo`);
-    console.log(`   To: ${process.env.ADMIN_EMAIL}`);
-    console.log(`   CC: ${process.env.SAMANTHA_EMAIL}`);
-    console.log(`   Subject: ${subject}`);
-    console.log(`   From: ${SENDER.name} <${SENDER.email}>`);
-
-    const sendSmtpEmail = new SendSmtpEmail();
-    sendSmtpEmail.subject = subject;
-    sendSmtpEmail.to = [{ email: process.env.ADMIN_EMAIL! }];
-    sendSmtpEmail.cc = [{ email: process.env.SAMANTHA_EMAIL! }];
-    sendSmtpEmail.sender = SENDER;
-    sendSmtpEmail.textContent = text;
-    sendSmtpEmail.htmlContent = html;
-
-    console.log('📤 Calling Brevo API...');
-    const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
-    
-    console.log(`✅ Notification email sent successfully`);
-    console.log(`   Response:`, result);
-    return result;
-  } catch (error) {
-    console.error(`❌ Failed to send notification email: ${subject}`);
-    if (error instanceof Error) {
-      console.error(`   Error Message: ${error.message}`);
-      console.error(`   Stack: ${error.stack}`);
-    } else {
-      console.error(`   Error: ${String(error)}`);
-    }
-    throw error;
-  }
+// Type pour les paramètres d'envoi d'email
+export type SendEmailInput = {
+  to: string | string[];
+  subject: string;
+  html?: string;
+  text?: string;
+  cc?: string | string[];
+  replyTo?: string;
+  tags?: string[];
 };
 
-export const sendConfirmationEmail = async (to: string, subject: string, html: string) => {
+/**
+ * Fonction générique d'envoi d'email via Brevo
+ * Signature unique et claire pour éviter les erreurs TypeScript
+ */
+export async function sendNotificationEmail(input: SendEmailInput) {
   try {
-    console.log(`📧 Sending confirmation email via Brevo`);
-    console.log(`   To: ${to}`);
-    console.log(`   Subject: ${subject}`);
-    console.log(`   From: ${SENDER.name} <${SENDER.email}>`);
+    // Convertir les emails en tableaux s'ils sont des strings
+    const toList = Array.isArray(input.to) ? input.to : [input.to];
+    const ccList = input.cc ? (Array.isArray(input.cc) ? input.cc : [input.cc]) : [];
+
+    // Validation
+    if (!toList.length) throw new Error('sendNotificationEmail: missing to');
+    if (!input.subject) throw new Error('sendNotificationEmail: missing subject');
+    if (!input.html && !input.text) throw new Error('sendNotificationEmail: missing html/text');
+
+    console.log('[brevo] Sending email');
+    console.log('[brevo] To:', toList);
+    console.log('[brevo] CC:', ccList);
+    console.log('[brevo] Subject:', input.subject);
 
     const sendSmtpEmail = new SendSmtpEmail();
-    sendSmtpEmail.subject = subject;
-    sendSmtpEmail.to = [{ email: to }];
-    sendSmtpEmail.sender = SENDER;
-    sendSmtpEmail.htmlContent = html;
-
-    console.log('📤 Calling Brevo API...');
-    const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
-    
-    console.log(`✅ Confirmation email sent successfully to: ${to}`);
-    console.log(`   Response:`, result);
-    return result;
-  } catch (error) {
-    console.error(`❌ Failed to send confirmation email to: ${to}`);
-    if (error instanceof Error) {
-      console.error(`   Error Message: ${error.message}`);
-      console.error(`   Stack: ${error.stack}`);
-    } else {
-      console.error(`   Error: ${String(error)}`);
+    sendSmtpEmail.subject = input.subject;
+    sendSmtpEmail.to = toList.map(email => ({ email }));
+    if (ccList.length) {
+      sendSmtpEmail.cc = ccList.map(email => ({ email }));
     }
+    sendSmtpEmail.sender = SENDER;
+    if (input.text) sendSmtpEmail.textContent = input.text;
+    if (input.html) sendSmtpEmail.htmlContent = input.html;
+    if (input.replyTo) sendSmtpEmail.replyTo = { email: input.replyTo };
+    if (input.tags) sendSmtpEmail.tags = input.tags;
+
+    console.log('[brevo] Calling Brevo API...');
+    const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
+
+    console.log('[brevo] send ok', result);
+    return { ok: true };
+  } catch (error) {
+    console.error('[brevo] send failed', error);
     throw error;
   }
-};
-
-// Formater une date dans un fuseau horaire spécifique
-function formatDateInTimezone(date: Date, timezone: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: timezone,
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
 }
 
-export const sendReminderEmail = async (data: {
-  email: string;
-  firstName: string;
-  lastName: string;
-  masterclassTitle: string;
-  masterclassDate: Date;
-  teamsLink: string;
-  timezone?: string; // Fuseau horaire du visiteur
-}) => {
-  try {
-    const tz = data.timezone || 'Europe/Paris';
-    const formattedDate = formatDateInTimezone(data.masterclassDate, tz);
+/**
+ * Alias pour envoyer un email de confirmation à un utilisateur
+ */
+export async function sendConfirmationEmail(to: string, subject: string, html: string) {
+  return sendNotificationEmail({
+    to,
+    subject,
+    html,
+  });
+}
 
-    const html = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rappel - Masterclass demain</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1a1a1a; }
-    .container { max-width: 620px; margin: 40px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
-    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
-    .header h2 { margin: 0; font-size: 32px; font-weight: bold; }
-    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; }
-    .btn { display: inline-block; background: #8DC63F; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 18px; margin: 20px 0; box-shadow: 0 4px 12px rgba(141,198,63,0.3); }
-    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 30px 0; border-radius: 0 12px 12px 0; }
-    .info-box strong { color: #0055A5; }
-    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
-    .footer a { color: #8DC63F; text-decoration: none; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2>⏰ Rappel - Demain !</h2>
-    </div>
-    <div class="content">
-      <p>Bonjour ${data.firstName},</p>
-      
-      <p>Nous vous rappelons que votre masterclass commence <strong>demain</strong> !</p>
-      
-      <div class="info-box">
-        <p><strong>Masterclass :</strong> ${data.masterclassTitle}</p>
-        <p><strong>Date et heure :</strong> ${formattedDate}</p>
-      </div>
-      
-      <p>Assurez-vous d'avoir une bonne connexion Internet et de rejoindre la masterclass quelques minutes avant l'heure de début.</p>
-      
-      <p style="text-align: center;">
-        <a href="${data.teamsLink}" class="btn">Rejoindre la masterclass</a>
-      </p>
-      
-      <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>
-      
-      <p>À demain !</p>
-      <p><strong>Samantha</strong></p>
-    </div>
-    ${EMAIL_FOOTER}
-  </div>
-</body>
-</html>`;
-
-    console.log(`📧 Sending reminder email via Brevo`);
-    console.log(`   To: ${data.email}`);
-    console.log(`   Subject: Rappel - ${data.masterclassTitle} demain`);
-    console.log(`   From: ${SENDER.name} <${SENDER.email}>`);
-
-    const sendSmtpEmail = new SendSmtpEmail();
-    sendSmtpEmail.subject = `Rappel - ${data.masterclassTitle} demain`;
-    sendSmtpEmail.to = [{ email: data.email }];
-    sendSmtpEmail.sender = SENDER;
-    sendSmtpEmail.htmlContent = html;
-
-    console.log('📤 Calling Brevo API...');
-    const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
-    
-    console.log(`✅ Reminder email sent successfully to: ${data.email}`);
-    console.log(`   Response:`, result);
-    return result;
-  } catch (error) {
-    console.error(`❌ Failed to send reminder email to: ${data.email}`);
-    if (error instanceof Error) {
-      console.error(`   Error Message: ${error.message}`);
-      console.error(`   Stack: ${error.stack}`);
-    } else {
-      console.error(`   Error: ${String(error)}`);
-    }
-    throw error;
-  }
-};
+/**
+ * Alias pour envoyer un email de rappel
+ */
+export async function sendReminderEmail(to: string, subject: string, html: string) {
+  return sendNotificationEmail({
+    to,
+    subject,
+    html,
+  });
+}

@@ -1,12 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { Calendar } from './Calendar';
-import { TimeSlots } from './TimeSlots';
+import { trpc } from '../lib/trpc';
+import { useToast } from '../contexts/ToastContext';
 
 interface BookingModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: (date: Date, time: string) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onBookingComplete?: (data: { date: Date; time: string; email: string }) => void;
   title?: string;
   subtitle?: string;
 }
@@ -14,18 +15,78 @@ interface BookingModalProps {
 // Define available days of the week (0 = Monday, 6 = Sunday)
 const AVAILABLE_DAYS = [0, 1, 3, 4]; // Monday, Tuesday, Thursday, Friday
 
-// Define available time slots
-const TIME_SLOTS = ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'];
+const COMPANY_TYPES = [
+  { value: 'EI', label: 'Entreprise Individuelle' },
+  { value: 'EURL', label: 'EURL' },
+  { value: 'SARL', label: 'SARL' },
+  { value: 'SASU', label: 'SASU' },
+  { value: 'SAS', label: 'SAS' },
+  { value: 'Autre', label: 'Autre' },
+];
+
+// Helper to format hour from Date
+function formatHour(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}h${minutes}`;
+}
 
 export const BookingModal: React.FC<BookingModalProps> = ({
-  isOpen,
-  onClose,
-  onConfirm,
+  open,
+  onOpenChange,
+  onBookingComplete,
   title = 'Réservez votre rendez-vous',
   subtitle = 'Sélectionnez une date',
 }) => {
+  const { showToast } = useToast();
+  const bookSlotMutation = trpc.appointment.bookSlot.useMutation();
+  
+  const [step, setStep] = useState<'calendar' | 'form'>('calendar');
+  
+  // Debug logging
+  useEffect(() => {
+    console.log('[BookingModal] mounted');
+    return () => console.log('[BookingModal] unmounted');
+  }, []);
+  
+  useEffect(() => {
+    console.log('[BookingModal] open changed to:', open, 'step:', step);
+  }, [open]);
+  
+  useEffect(() => {
+    console.log('[BookingModal] step changed to:', step);
+  }, [step]);
+
+  // Track if this is the first time the modal opens
+  const firstOpenRef = React.useRef(true);
+  
+  // Reset step and form ONLY when modal opens for the first time
+  useEffect(() => {
+    if (open && firstOpenRef.current) {
+      firstOpenRef.current = false;
+      setStep('calendar');
+      setSelectedDate(null);
+      setSelectedSlot(null);
+    } else if (!open) {
+      // Reset the ref when modal closes so it can reset again on next open
+      firstOpenRef.current = true;
+    }
+  }, [open]);
+
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<any>(null);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    companyType: '',
+    subject: '',
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Generate available dates for the next 30 days
   const availableDates = useMemo(() => {
@@ -49,28 +110,125 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     return dates;
   }, []);
 
-  const handleConfirm = () => {
-    if (selectedDate && selectedTime) {
-      onConfirm(selectedDate, selectedTime);
+  // Fetch slots for selected date
+  const slotsQuery = trpc.appointment.getAvailableSlots.useQuery(
+    selectedDate ? { date: selectedDate.toISOString() } : { date: new Date().toISOString() },
+    { enabled: !!selectedDate }
+  );
+
+  const availableSlots = slotsQuery.data ?? [];
+  const isLoadingSlots = slotsQuery.isLoading || slotsQuery.isFetching;
+
+  // Option 1: Pass slot object directly to the handler
+  const handleSlotSelect = (slot: any) => {
+    console.log('[BookingModal] handleSlotSelect called with slot:', slot);
+    setSelectedSlot(slot);
+    setStep('form');
+  };
+
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!selectedSlot) {
+      showToast('Veuillez sélectionner un créneau', 'error');
+      return;
+    }
+
+    // Validate form
+    if (!formData.firstName || !formData.lastName || !formData.email) {
+      showToast('Veuillez remplir tous les champs obligatoires', 'error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await bookSlotMutation.mutateAsync({
+        slotId: selectedSlot.id,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone || undefined,
+        companyType: formData.companyType || undefined,
+        subject: formData.subject || undefined,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+
+      showToast('✅ Créneau pré-réservé ! Un lien de paiement vous sera envoyé par email.', 'success');
+      
+      // Call the callback if provided
+      if (onBookingComplete && selectedDate && selectedSlot) {
+        onBookingComplete({
+          date: selectedDate,
+          time: formatHour(new Date(selectedSlot.startTime)),
+          email: formData.email,
+        });
+      }
+      
+      // Reset form
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        companyType: '',
+        subject: '',
+      });
       setSelectedDate(null);
-      setSelectedTime(null);
+      setSelectedSlot(null);
+      setStep('calendar');
+      onOpenChange(false);
+    } catch (error: any) {
+      console.error('Error booking slot:', error);
+      showToast(error.message || 'Erreur lors de la réservation', 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
+    console.log('[BookingModal] handleClose called', new Error().stack);
+    setFormData({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      companyType: '',
+      subject: '',
+    });
     setSelectedDate(null);
-    setSelectedTime(null);
-    onClose();
+    setSelectedSlot(null);
+    setStep('calendar');
+    onOpenChange(false);
   };
 
-  if (!isOpen) return null;
+  if (!open) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      onMouseDown={(e) => {
+        // Fermer seulement si on clique l'overlay, pas le contenu
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        className="w-full max-w-2xl rounded-2xl bg-white shadow-xl max-h-[90vh] overflow-y-auto"
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-700 to-blue-600 text-white p-6 rounded-t-2xl flex items-center justify-between">
-          <h2 className="text-xl font-bold">{title}</h2>
+        <div className="bg-gradient-to-r from-blue-700 to-blue-600 text-white p-6 rounded-t-2xl flex items-center justify-between sticky top-0">
+          <h2 className="text-xl font-bold">
+            {step === 'calendar' ? title : 'Vos informations'}
+          </h2>
           <button
             onClick={handleClose}
             className="p-1 hover:bg-blue-500 rounded-lg transition-colors"
@@ -81,71 +239,250 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* Calendar Section */}
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              {subtitle}
-            </h3>
-            <Calendar
-              onDateSelect={setSelectedDate}
-              selectedDate={selectedDate}
-              availableDates={availableDates}
-              minDate={new Date()}
-            />
-          </div>
+        <div className="p-6">
+          {step === 'calendar' ? (
+            // Calendar Step
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                  {subtitle}
+                </h3>
+                <Calendar
+                  onDateSelect={(date) => {
+                    setSelectedDate(date);
+                  }}
+                  selectedDate={selectedDate}
+                  availableDates={availableDates}
+                  minDate={new Date()}
+                />
+              </div>
 
-          {/* Time Slots Section */}
-          {selectedDate && (
-            <TimeSlots
-              timeSlots={TIME_SLOTS}
-              selectedTime={selectedTime}
-              onTimeSelect={setSelectedTime}
-            />
-          )}
+              {/* Time Slots Section - Option 1: Render directly from availableSlots */}
+              {selectedDate && (
+                <div className="w-full">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                    Créneaux disponibles
+                  </h3>
+                  
+                  {isLoadingSlots ? (
+                    <div className="text-center py-4 text-gray-600">
+                      Chargement des créneaux...
+                    </div>
+                  ) : availableSlots.length === 0 ? (
+                    <div className="text-center py-4 text-gray-600">
+                      Aucun créneau disponible pour cette date
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-3">
+                      {availableSlots.map((slot: any) => (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          onClick={() => handleSlotSelect(slot)}
+                          className={`
+                            px-4 py-2 rounded-lg font-medium text-sm transition-all
+                            ${
+                              selectedSlot?.id === slot.id
+                                ? 'bg-blue-500 text-white shadow-md ring-2 ring-blue-300'
+                                : 'bg-blue-100 text-gray-800 hover:bg-blue-200 cursor-pointer border border-blue-200'
+                            }
+                          `}
+                        >
+                          {formatHour(new Date(slot.startTime))}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
-          {/* Selected Info */}
-          {selectedDate && selectedTime && (
-            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-              <p className="text-sm text-gray-700">
-                <span className="font-semibold">Date sélectionnée :</span>{' '}
-                {selectedDate.toLocaleDateString('fr-FR', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </p>
-              <p className="text-sm text-gray-700 mt-2">
-                <span className="font-semibold">Horaire sélectionné :</span>{' '}
-                {selectedTime}
-              </p>
+              {/* Selected Info */}
+              {selectedDate && selectedSlot && (
+                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                  <p className="text-sm text-gray-700">
+                    <span className="font-semibold">Date sélectionnée :</span>{' '}
+                    {selectedDate.toLocaleDateString('fr-FR', {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </p>
+                  <p className="text-sm text-gray-700 mt-2">
+                    <span className="font-semibold">Horaire sélectionné :</span>{' '}
+                    {formatHour(new Date(selectedSlot.startTime))}
+                  </p>
+                </div>
+              )}
+
+              {/* Continue Button */}
+              {selectedDate && selectedSlot && (
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlot(null);
+                      setSelectedDate(null);
+                    }}
+                    className="flex-1 px-4 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      console.log('[BookingModal] Continuer button clicked, setting step to form');
+                      setStep('form');
+                    }}
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    Continuer
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          ) : (
+            // Form Step
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+                <p className="text-sm text-gray-700">
+                  <span className="font-semibold">Créneau sélectionné :</span> {' '}
+                  {selectedDate?.toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}{' '}
+                  à {selectedSlot && formatHour(new Date(selectedSlot.startTime))}
+                </p>
+              </div>
 
-        {/* Footer */}
-        <div className="bg-gray-50 px-6 py-4 flex gap-3 rounded-b-2xl border-t border-gray-200">
-          <button
-            onClick={handleClose}
-            className="flex-1 px-4 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors"
-          >
-            Annuler
-          </button>
-          <button
-            onClick={handleConfirm}
-            disabled={!selectedDate || !selectedTime}
-            className={`
-              flex-1 px-4 py-2 font-semibold rounded-lg transition-colors
-              ${
-                selectedDate && selectedTime
-                  ? 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }
-            `}
-          >
-            Continuer
-          </button>
+              {/* First Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Prénom <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={handleFormChange}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                  placeholder="Votre prénom"
+                />
+              </div>
+
+              {/* Last Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="lastName"
+                  value={formData.lastName}
+                  onChange={handleFormChange}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                  placeholder="Votre nom"
+                />
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Email <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleFormChange}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                  placeholder="votre.email@exemple.com"
+                />
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Téléphone
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleFormChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                  placeholder="+33 6 XX XX XX XX"
+                />
+              </div>
+
+              {/* Company Type */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Type d'entreprise
+                </label>
+                <select
+                  name="companyType"
+                  value={formData.companyType}
+                  onChange={handleFormChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                >
+                  <option value="">Sélectionnez un type</option>
+                  {COMPANY_TYPES.map(type => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Subject */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Sujet de votre demande
+                </label>
+                <textarea
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleFormChange}
+                  rows={4}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition resize-none"
+                  placeholder="Décrivez brièvement votre demande..."
+                />
+              </div>
+
+              {/* Footer */}
+              <div className="bg-gray-50 -mx-6 -mb-6 px-6 py-4 flex gap-3 rounded-b-2xl border-t border-gray-200">
+                <button
+                  type="button"
+                  onClick={() => setStep('calendar')}
+                  className="flex-1 px-4 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors"
+                >
+                  Retour
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`
+                    flex-1 px-4 py-2 font-semibold rounded-lg transition-colors
+                    ${
+                      isSubmitting
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
+                    }
+                  `}
+                >
+                  {isSubmitting ? 'Traitement...' : 'Confirmer la pré-réservation'}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
