@@ -331,6 +331,9 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
+## Phase 47 - Correction Alert() Debug
+- [x] Remplacer alert() par un toast Sonner dans CalendarModal.tsx
+
 ## Phase 46 - Corrections Emails et Rappels (Heure Locale)
 - [x] Corriger email de confirmation rendez-vous pour afficher heure locale du visiteur
 - [x] Ajouter support du fuseau horaire dans les rappels 24h avant

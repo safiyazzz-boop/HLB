@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isWithinInterval, isBefore, isAfter } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
 import { trpc } from '@/lib/trpc';
 
 const TODAY = new Date(2026, 0, 4); // 4 janvier 2026 - date actuelle fixée
@@ -279,7 +280,7 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
                 disabled={!selectedDate || !selectedSlot}
                 onClick={() => {
                   if (selectedDate && selectedSlot) {
-                    alert(`Réservation confirmée :\n${format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })} à ${selectedSlot}`);
+                    toast.success(`Réservation confirmée : ${format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })} à ${selectedSlot}`);
                     onClose();
                   }
                 }}
