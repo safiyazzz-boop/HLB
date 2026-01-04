@@ -419,3 +419,15 @@
 - [ ] Documenter flux de paiement
 - [ ] Documenter configuration Stripe
 - [ ] Documenter webhook setup
+
+
+## Phase 47 - Calendrier de Réservation Interactif
+- [x] Créer le composant Calendar avec grille des jours de la semaine
+- [x] Ajouter la navigation mois (flèches précédent/suivant)
+- [x] Implémenter la logique de dates disponibles/indisponibles
+- [x] Ajouter les styles (bleu clair pour disponible, gris pour indisponible)
+- [x] Créer le composant TimeSlots pour affichage des créneaux horaires
+- [x] Intégrer le calendrier au modal de réservation existant
+- [x] Ajouter la logique de sélection date + horaire
+- [x] Tester l'interface complète
+- [x] Valider le design avec le layout proposé
