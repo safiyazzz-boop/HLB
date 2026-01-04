@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { sql, eq, gte, lte, lt, and, asc, isNull } from 'drizzle-orm';
 import { TRPCError } from '@trpc/server';
+import type { ResultSetHeader } from 'mysql2';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
@@ -228,8 +229,8 @@ export const appointmentRouter = router({
 
       // Transaction atomique avec update conditionnel
       await ctx.db.transaction(async (tx) => {
-        // 1) Tentative de verrouillage du slot (atomique)
-        const updateRes = await tx
+        // 1) Lock atomique : on met le slot à 0 seulement s'il est encore dispo (isAvailable=1)
+        const res = await tx
           .update(appointmentSlots)
           .set({ isAvailable: 0 })
           .where(
@@ -239,18 +240,10 @@ export const appointmentRouter = router({
             )
           );
 
-        // Adapter le champ affectedRows selon le driver mysql2
-        const affected =
-          // @ts-ignore
-          updateRes?.rowsAffected ??
-          // @ts-ignore
-          updateRes?.affectedRows ??
-          // drizzle mysql2 renvoie parfois un ResultSetHeader-like
-          // @ts-ignore
-          updateRes?.[0]?.affectedRows ??
-          0;
+        // drizzle + mysql2: res est souvent un ResultSetHeader
+        const affected = (res as unknown as ResultSetHeader).affectedRows ?? 0;
 
-        if (!affected) {
+        if (affected === 0) {
           throw new TRPCError({
             code: "CONFLICT",
             message: "Ce créneau n'est plus disponible. Merci d'en choisir un autre.",

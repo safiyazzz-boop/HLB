@@ -19,7 +19,7 @@ describe('bookSlot - Transaction Atomique', () => {
           update: vi.fn().mockReturnValue({
             set: vi.fn().mockReturnValue({
               where: vi.fn().mockResolvedValue({
-                rowsAffected: 0, // Aucune ligne affectée = slot déjà pris
+                affectedRows: 0, // Aucune ligne affectée = slot déjà pris
               }),
             }),
           }),
@@ -71,7 +71,7 @@ describe('bookSlot - Transaction Atomique', () => {
                   whereConditionCalled = true;
                   // Vérifier que la condition inclut isAvailable = 1
                   return Promise.resolve({
-                    rowsAffected: 0,
+                    affectedRows: 0,
                   });
                 }),
               };
@@ -117,7 +117,7 @@ describe('bookSlot - Transaction Atomique', () => {
           update: vi.fn().mockReturnValue({
             set: vi.fn().mockReturnValue({
               where: vi.fn().mockResolvedValue({
-                rowsAffected: 0, // Aucune ligne affectée = slot déjà pris
+                affectedRows: 0, // Aucune ligne affectée = slot déjà pris
               }),
             }),
           }),
@@ -161,7 +161,7 @@ describe('bookSlot - Transaction Atomique', () => {
           update: vi.fn().mockReturnValue({
             set: vi.fn().mockReturnValue({
               where: vi.fn().mockResolvedValue({
-                rowsAffected: 1,
+                affectedRows: 1,
               }),
             }),
           }),
@@ -230,7 +230,7 @@ describe('bookSlot - Transaction Atomique', () => {
           update: vi.fn().mockReturnValue({
             set: vi.fn().mockReturnValue({
               where: vi.fn().mockResolvedValue({
-                rowsAffected: 1, // Une ligne affectée = succès
+                affectedRows: 1, // Une ligne affectée = succès
               }),
             }),
           }),
