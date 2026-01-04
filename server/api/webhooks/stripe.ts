@@ -139,14 +139,10 @@ export async function handleStripeWebhook(req: Request, res: Response) {
               console.error('❌ Erreur envoi email confirmation:', emailError);
             }
           } else if (metadata.type === 'appointment') {
-            // Mettre à jour l'appointment avec le statut de paiement
-            await db
-              .update(appointments)
-              .set({
-                stripeSessionId: session.id,
-                stripePaymentStatus: 'completed',
-              })
-              .where(eq(appointments.id, metadata.appointmentId));
+            // Note: Les colonnes stripeSessionId et stripePaymentStatus
+            // ne sont plus dans le schéma appointments.
+            // Le paiement est déjà stocké dans stripePayments.
+            // Pas besoin de mettre à jour appointments.
 
             console.log('✅ Rendez-vous payé:', metadata.appointmentId);
 

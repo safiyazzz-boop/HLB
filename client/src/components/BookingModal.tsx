@@ -24,11 +24,16 @@ const COMPANY_TYPES = [
   { value: 'Autre', label: 'Autre' },
 ];
 
-// Helper to format hour from Date
+// Helper to format hour from Date in Martinique timezone
 function formatHour(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${hours}h${minutes}`;
+  const formatter = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'America/Martinique',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const formatted = formatter.format(date);
+  return formatted.replace(':', 'h');
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({
@@ -111,8 +116,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   }, []);
 
   // Fetch slots for selected date
+  const formatDateForAPI = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const slotsQuery = trpc.appointment.getAvailableSlots.useQuery(
-    selectedDate ? { date: selectedDate.toISOString() } : { date: new Date().toISOString() },
+    selectedDate ? { date: formatDateForAPI(selectedDate) } : { date: formatDateForAPI(new Date()) },
     { enabled: !!selectedDate }
   );
 

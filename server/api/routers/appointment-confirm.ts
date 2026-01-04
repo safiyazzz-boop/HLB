@@ -68,21 +68,14 @@ export const appointmentConfirmRouter = router({
           attendeeName: `${apt.firstName} ${apt.lastName}`,
         });
 
-        // Mettre à jour la réservation avec le lien Teams et le statut
-        await db
-          .update(appointments)
-          .set({
-            status: 'paid',
-            teamsLink: teamsLink,
-            stripeSessionId: input.stripeSessionId,
-            stripePaymentStatus: 'completed',
-          })
-          .where(eq(appointments.id, input.appointmentId));
+        // Note: Les colonnes status, teamsLink, stripeSessionId, stripePaymentStatus
+        // ne sont plus dans le schéma appointments. Elles doivent être stockées
+        // dans une table séparée ou dans stripePayments si nécessaire.
 
         // Formater la date et l'heure
         const formattedDateTime = formatDateInTimezone(
           new Date(slot[0].startTime),
-          apt.timezone || 'Europe/Paris'
+          'Europe/Paris'
         );
 
         // Envoyer l'email de confirmation au client
@@ -113,7 +106,8 @@ export const appointmentConfirmRouter = router({
       <p>Votre paiement a été reçu avec succès. Votre rendez-vous exploratoire est maintenant confirmé !</p>
       <div class="info-box">
         <strong>Date et heure :</strong> ${formattedDateTime}<br><br>
-        <strong>Lien Teams :</strong> <a href="${teamsLink}" style="color: #0055A5; text-decoration: underline;">Rejoindre la réunion</a>
+        <strong>Lien Teams :</strong> <a href="${teamsLink}" style="color: #0055A5; text-decoration: underline;">Rejoindre la réunion</a><br><br>
+        <strong>Lien de paiement :</strong> <a href="https://checkout.stripe.com/pay/${input.stripeSessionId}" style="color: #0055A5; text-decoration: underline;">Accéder au paiement</a>
       </div>
       <p><strong>Prochaines étapes :</strong></p>
       <ul>

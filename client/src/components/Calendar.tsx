@@ -121,9 +121,9 @@ export const Calendar: React.FC<CalendarProps> = ({
 
       {/* Days of Week Header */}
       <div className="grid grid-cols-7 gap-2 mb-4">
-        {daysOfWeek.map((day) => (
+        {daysOfWeek.map((day, index) => (
           <div
-            key={day}
+            key={`day-${index}`}
             className="text-center font-semibold text-gray-600 text-sm py-2"
           >
             {day}

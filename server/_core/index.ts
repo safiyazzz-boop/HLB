@@ -15,6 +15,11 @@ import fs from "fs";
 import { handleStripeWebhook } from "../api/webhooks/stripe";
 import { initializeCronJobs } from "../api/services/cronJobs";
 
+// Add error handlers at the top level
+process.on("unhandledRejection", (err) => console.error("[unhandledRejection]", err));
+process.on("uncaughtException", (err) => console.error("[uncaughtException]", err));
+console.log("[boot] starting server...");
+
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
@@ -35,8 +40,11 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
-  const app = express();
-  const server = createServer(app);
+  try {
+    console.log("[boot] initializing express app...");
+    const app = express();
+    const server = createServer(app);
+    console.log("[boot] express app created");
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
@@ -127,8 +135,12 @@ async function startServer() {
   }
 
   server.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}/`);
+    console.log(`[boot] Server running on http://localhost:${port}/`);
   });
+  } catch (error) {
+    console.error("[boot] Fatal error during startup:", error);
+    process.exit(1);
+  }
 }
 
 startServer().catch(console.error);

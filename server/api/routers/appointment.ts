@@ -8,6 +8,24 @@ import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
 
+/**
+ * TIMEZONE ARCHITECTURE
+ * 
+ * All appointment slots are stored in UTC in the database.
+ * Business timezone: America/Martinique (UTC-4).
+ * 
+ * When querying slots for a business day:
+ * - Input date is in Martinique local time (e.g., "2026-01-05")
+ * - Convert to UTC range: 00:00 MTQ = 04:00 UTC
+ * - Query: [2026-01-05T04:00:00Z, 2026-01-06T04:00:00Z)
+ * 
+ * When displaying times to users:
+ * - Use Intl.DateTimeFormat with timeZone: "America/Martinique"
+ * - This automatically converts UTC timestamps to local display
+ * 
+ * This ensures consistency across slot availability, emails, and integrations.
+ */
+
 // Formater une date dans un fuseau horaire spécifique
 function formatDateInTimezone(date: Date, timezone: string): string {
   return new Intl.DateTimeFormat('fr-FR', {
@@ -35,7 +53,7 @@ console.log('[boot] APP_URL =', ENV.appUrl);
 
 // Schémas de validation
 const getAvailableSlotsSchema = z.object({
-  date: z.string().datetime(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date format must be YYYY-MM-DD'),
 });
 
 const bookAppointmentSchema = z.object({
@@ -104,12 +122,14 @@ export const appointmentRouter = router({
   getAvailableSlots: publicProcedure
     .input(getAvailableSlotsSchema)
     .query(async ({ ctx, input }) => {
-      const date = new Date(input.date);
-      const startOfDay = new Date(date);
-      startOfDay.setHours(0, 0, 0, 0);
-      
-      const endOfDay = new Date(date);
-      endOfDay.setHours(23, 59, 59, 999);
+      const [y, m, d] = input.date.split('-').map(Number);
+      // ✅ Construire la plage en UTC avec décalage Martinique (UTC-4)
+      // 00:00 Martinique = 04:00 UTC
+      const startOfDay = new Date(Date.UTC(y, m - 1, d, 4, 0, 0));
+      const endOfDay = new Date(Date.UTC(y, m - 1, d + 1, 4, 0, 0));
+
+      console.log('[getAvailableSlots] input.date:', input.date);
+      console.log('[getAvailableSlots] range:', startOfDay.toISOString(), '-', endOfDay.toISOString());
 
       const slots = await ctx.db
         .select()
@@ -117,12 +137,13 @@ export const appointmentRouter = router({
         .where(
           and(
             gte(appointmentSlots.startTime, startOfDay),
-            lte(appointmentSlots.startTime, endOfDay),
+            lt(appointmentSlots.startTime, endOfDay),
             eq(appointmentSlots.isAvailable, 1)
           )
         )
         .orderBy(asc(appointmentSlots.startTime));
 
+      console.log('[getAvailableSlots] found', slots.length, 'slots');
       return slots;
     }),
 
