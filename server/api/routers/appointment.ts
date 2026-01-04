@@ -260,7 +260,7 @@ export const appointmentRouter = router({
       // Envoyer l'email de pré-réservation
       try {
         await sendNotificationEmail({
-          to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],
+          to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!, input.email],
           subject: `Pré-réservation RDV - ${fullName}`,
           html:
           `<!DOCTYPE html>
@@ -354,239 +354,6 @@ export const appointmentRouter = router({
         </div>` : '';
         
         const clientEmailHtml = `
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pré-réservation confirmée</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { 
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-      background: #f5f5f5; 
-      padding: 20px;
-    }
-    .email-container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    
-    /* HEADER */
-    .header {
-      background: #1e4b80;
-      color: white;
-      padding: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-    }
-    .header-logo {
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-    }
-    .header-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      margin: 0;
-    }
-    
-    /* CONTENT */
-    .content {
-      padding: 40px 30px;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #333;
-    }
-    .content p {
-      margin-bottom: 16px;
-    }
-    
-    /* CONFIRMATION BOX */
-    .confirmation-box {
-      background: #f0f7ff;
-      border-left: 4px solid #53982b;
-      padding: 20px;
-      margin: 24px 0;
-      border-radius: 4px;
-    }
-    .confirmation-box .label {
-      font-size: 12px;
-      color: #666;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-    .confirmation-box .value {
-      font-size: 18px;
-      font-weight: 600;
-      color: #1e4b80;
-      margin-bottom: 12px;
-    }
-    .confirmation-box .timezone {
-      font-size: 13px;
-      color: #666;
-      margin-top: 8px;
-    }
-    
-    /* DETAILS SECTION */
-    .details-section {
-      background: #f9f9f9;
-      padding: 20px;
-      border-radius: 6px;
-      margin: 24px 0;
-    }
-    .details-section h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: #1e4b80;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid #e5e5e5;
-      font-size: 14px;
-    }
-    .detail-row:last-child {
-      border-bottom: none;
-    }
-    .detail-label {
-      color: #666;
-      font-weight: 500;
-    }
-    .detail-value {
-      color: #333;
-      font-weight: 600;
-    }
-    
-    /* NEXT STEPS */
-    .next-steps {
-      background: #fff3cd;
-      border-left: 4px solid #ffc107;
-      padding: 20px;
-      margin: 24px 0;
-      border-radius: 4px;
-    }
-    .next-steps h3 {
-      font-size: 14px;
-      font-weight: 600;
-      color: #856404;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .next-steps ol {
-      margin-left: 20px;
-      color: #333;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-    .next-steps li {
-      margin-bottom: 8px;
-    }
-    
-    /* FOOTER */
-    .footer {
-      background: #1e4b80;
-      color: white;
-      padding: 40px 30px;
-      text-align: center;
-    }
-    .footer-cta {
-      margin-bottom: 30px;
-    }
-    .footer-cta p {
-      margin: 0 0 20px;
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .footer-logo {
-      width: 200px;
-      height: 60px;
-      margin: 20px auto;
-    }
-    .footer-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .footer-sections {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      margin: 30px 0;
-      padding: 30px 0;
-      border-top: 1px solid rgba(255,255,255,0.2);
-      border-bottom: 1px solid rgba(255,255,255,0.2);
-    }
-    .footer-section {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .footer-section a {
-      color: white;
-      text-decoration: underline;
-      font-size: 14px;
-      margin-bottom: 12px;
-      transition: color 0.2s;
-    }
-    .footer-section a:hover {
-      color: #53982b;
-    }
-    .social-icons {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-    }
-    .social-icons a {
-      display: inline-flex;
-      width: 36px;
-      height: 36px;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border-radius: 0;
-      margin: 0;
-    }
-    .social-icons svg {
-      width: 24px;
-      height: 24px;
-    }
-    .footer-bottom {
-      text-align: center;
-      padding-top: 20px;
-      font-size: 12px;
-      opacity: 0.9;
-    }
-    .footer-bottom p {
-      margin: 8px 0;
-    }
-    .footer-bottom a {
-      color: white;
-      text-decoration: underline;
-    }
-    .footer-bottom a:hover {
-      color: #53982b;
-    }
-  </style>
-</head>
 <body>
   <div class="email-container">
     <!-- HEADER -->
@@ -594,69 +361,57 @@ export const appointmentRouter = router({
       <div class="header-logo">
         <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/vUTJVTuOrVAuBzxg.png" alt="High Level Business" />
       </div>
-      <h1>Pré-réservation confirmée</h1>
+      <h1>Pré-réservation confirmée !</h1>
     </div>
     
     <!-- CONTENT -->
     <div class="content">
       <p>Bonjour ${input.firstName},</p>
       
-      <p>Merci pour votre intérêt ! Nous avons bien reçu votre demande de rendez-vous avec Samantha.</p>
+      <p>Nous avons bien reçu votre demande de rendez-vous.</p>
       
-      <!-- CONFIRMATION BOX -->
-      <div class="confirmation-box">
-        <div class="label">📅 Date et heure</div>
-        <div class="value">${formattedDateTimeForClient}</div>
-        <div class="timezone">Heure locale : ${clientTzLabel}</div>
+      <!-- BOOKING DETAILS -->
+      <div class="booking-details">
+        <p><strong>Date & heure :</strong> ${formattedDateTimeForClient}</p>
+        <p><strong>Heure locale :</strong> ${clientTzLabel}</p>
+        {{#if SUBJECT}}<p><strong>Sujet :</strong> ${input.subject}</p>{{/if}}
       </div>
       
-      <!-- DETAILS SECTION -->
-      <div class="details-section">
-        <h3>Détails de votre réservation</h3>
-        <div class="detail-row">
-          <span class="detail-label">Nom</span>
-          <span class="detail-value">${input.firstName} ${input.lastName}</span>
-        </div>
-        ${subjectRow}
-        ${companyTypeRow}
-        <div class="detail-row">
-          <span class="detail-label">Durée</span>
-          <span class="detail-value">45 minutes</span>
-        </div>
+      <p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
+      
+      <!-- 48H DEADLINE ALERT -->
+      <div class="alert-box">
+        <p>⚠️ ATTENTION, une fois le lien de paiement envoyé, finalisez votre réservation dans les 48 heures pour confirmer votre participation.</p>
       </div>
       
       <!-- NEXT STEPS -->
       <div class="next-steps">
-        <h3>⏭️ Prochaines étapes</h3>
+        <h3>Prochaines étapes :</h3>
         <ol>
-          <li><strong>Paiement :</strong> Vous recevrez un lien de paiement Stripe par email. Le rendez-vous sera confirmé après paiement.</li>
-          <li><strong>Confirmation :</strong> Nous vous enverrons un email de confirmation avec le lien de visioconférence (Teams).</li>
-          <li><strong>Rappel :</strong> Vous recevrez un rappel 24h avant le rendez-vous.</li>
+          <li>Vous recevrez un lien de paiement Stripe par email.</li>
+          <li>Après paiement, nous vous confirmerons le rendez-vous et vous recevrez le lien visio (Teams).</li>
         </ol>
       </div>
       
-      <p style="color: #666; font-size: 13px; margin-top: 24px;">
-        Si vous avez des questions ou souhaitez modifier votre rendez-vous, n'hésitez pas à nous contacter.
-      </p>
+      <p>À bientôt,<br><strong>Samantha</strong></p>
     </div>
     
     <!-- FOOTER -->
     <div class="footer">
-      <!-- CTA Section -->
       <div class="footer-cta">
         <p>Prêt.e à passer au niveau supérieur ?</p>
         <div class="footer-logo">
-          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" />
+          <a href="https://highlevel.business" title="Aller sur le site">
+            <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/RCmfYRrHyHQULFfw.png" alt="High Level Business" />
+          </a>
         </div>
       </div>
       
-      <!-- Contact & Social -->
       <div class="footer-sections">
         <div class="footer-section">
           <a href="mailto:samantha@highlevel.business">Envoyer un message</a>
           <a href="https://calendly.com/samantha">Prendre rendez-vous</a>
         </div>
-        
         <div class="footer-section">
           <div class="social-icons">
             <a href="https://www.instagram.com/highlevelbusinessfr" title="Instagram">
@@ -674,7 +429,6 @@ export const appointmentRouter = router({
         </div>
       </div>
       
-      <!-- Bottom -->
       <div class="footer-bottom">
         <p><a href="https://highlevel.business">www.highlevel.business</a></p>
         <p>© 2024 High Level Business. Tous droits réservés.</p>
@@ -682,8 +436,7 @@ export const appointmentRouter = router({
     </div>
   </div>
 </body>
-</html>
-        `;
+`;
         
         await sendNotificationEmail({
           to: input.email,
