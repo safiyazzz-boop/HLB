@@ -20,6 +20,7 @@ export default function Home() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [ebookOpen, setEbookOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
+  const [selectedSlotData, setSelectedSlotData] = useState<{ slotId: number; date: Date; slot: { id: number; startTime: string; endTime: string } } | null>(null);
 
   const faqItems = [
     {
@@ -525,7 +526,14 @@ export default function Home() {
        </footer>
 
       {/* Calendar Modal */}
-      <CalendarModal isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} />
+      <CalendarModal 
+        isOpen={calendarOpen} 
+        onClose={() => setCalendarOpen(false)}
+        onSlotSelected={(data) => {
+          setSelectedSlotData(data);
+          setBookingOpen(true);
+        }}
+      />
       
       {/* Booking Modal */}
       <BookingModal
@@ -533,7 +541,8 @@ export default function Home() {
         onOpenChange={(v) => {
           setBookingOpen(v);
           if (!v) {
-            setCalendarOpen(true);
+            setCalendarOpen(false);
+            setSelectedSlotData(null);
           }
         }}
       />

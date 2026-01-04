@@ -41,7 +41,7 @@ function formatLocalTime(mysqlUtc: string): string {
     .replace(':', 'h');
 }
 
-export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boolean; onClose: () => void; onSlotSelected?: (data: { slotId: number; date: Date; slot: { id: number; startTime: string; endTime: string } }) => void }) {
   const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
@@ -313,12 +313,14 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
             <button
               disabled={!selectedDate || !selectedSlotId}
               onClick={() => {
-                if (selectedDate && selectedSlot) {
-                  toast.success(
-                    `Créneau sélectionné : ${format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })} à ${formatLocalTime(
-                      selectedSlot.startTime
-                    )}`
-                  );
+                if (selectedDate && selectedSlot && selectedSlotId && onSlotSelected) {
+                  // Passer les données au BookingModal
+                  onSlotSelected({
+                    slotId: selectedSlotId,
+                    date: selectedDate,
+                    slot: selectedSlot,
+                  });
+                  // Fermer le CalendarModal
                   onClose();
                 }
               }}

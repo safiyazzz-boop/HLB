@@ -90,18 +90,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   });
 
   // Query pour vérifier si un slot est toujours dispo (anti-stale)
+  // ✅ Disabled pendant la transition vers le formulaire pour éviter les refetch intempestifs
   const slotQuery = trpc.appointment.getSlotById.useQuery(
     { slotId: selectedSlotId! },
     {
-      enabled: open && !!selectedSlotId,
+      enabled: open && !!selectedSlotId && step === 'calendar',  // ✅ Désactivé pendant le formulaire
       refetchOnMount: 'always',
       staleTime: 0,
     }
   );
 
   // Effet anti-stale : si le slot sélectionné n'est plus dispo, afficher un message
+  // ✅ IMPORTANT : ne se déclenche que sur l'étape calendrier
   useEffect(() => {
-    if (!open || !selectedSlotId) return;
+    if (!open || !selectedSlotId || step !== 'calendar') return;
     if (isSubmitting) return;          // ✅ IMPORTANT : ne pas fermer pendant la soumission
     if (!slotQuery.isFetched) return;
 
@@ -111,7 +113,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       // ⚠️ au lieu de fermer brutalement, on laisse l'utilisateur voir le message
       // et on propose "Retour au calendrier"
     }
-  }, [open, selectedSlotId, slotQuery.isFetched, slotQuery.data, isSubmitting]);
+  }, [open, selectedSlotId, slotQuery.isFetched, slotQuery.data, isSubmitting, step]);
   
   // Debug logging
   useEffect(() => {
