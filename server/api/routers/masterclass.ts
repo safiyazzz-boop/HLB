@@ -61,24 +61,23 @@ export const masterclassRouter = router({
 
       // Créer l'enregistrement de paiement Stripe
       const db = await getDb();
-      const [payment] = await db
-        .insert(stripePayments)
-        .values({
-          email: input.email,
-          amount: (priceTtc / 100).toString(),
-          currency: 'EUR',
-          status: 'pending',
+      const res = await db.insert(stripePayments).values({
+        email: input.email,
+        amount: (priceTtc / 100).toString(),
+        currency: "EUR",
+        status: "pending",
         metadata: JSON.stringify({
-          type: 'masterclass',
+          type: "masterclass",
           masterclassId: input.masterclassId,
           firstName: input.firstName,
           lastName: input.lastName,
-          phone: input.phone || '',
-          companyType: input.companyType || '',
+          phone: input.phone || "",
+          companyType: input.companyType || "",
           timezone: input.timezone,
         }),
-        })
-        .$returningId();
+      });
+
+      const paymentId = Number((res as any).insertId);
 
       // Créer la session Stripe
       console.log('[DEBUG] process.env.APP_URL =', process.env.APP_URL);
@@ -114,7 +113,7 @@ export const masterclassRouter = router({
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
-          paymentId: payment.id.toString(),
+          paymentId: paymentId.toString(),
           type: 'masterclass',
           masterclassId: input.masterclassId.toString(),
         },
@@ -124,7 +123,7 @@ export const masterclassRouter = router({
       await db
         .update(stripePayments)
         .set({ sessionId: session.id })
-        .where(eq(stripePayments.id, payment.id));
+        .where(eq(stripePayments.id, paymentId));
 
       return { 
         url: session.url,
@@ -204,23 +203,22 @@ export const masterclassRouter = router({
           }
 
           // Créer l'enregistrement de participation
-          const [registration] = await db
-            .insert(masterclassRegistrations)
-            .values({
-              masterclassId: metadata.masterclassId,
-              firstName: metadata.firstName,
-              lastName: metadata.lastName,
-              email: payment.email,
-              phone: metadata.phone || null,
-              companyType: metadata.companyType || null,
-              status: 'confirmed',
-              timezone: metadata.timezone,
-            })
-            .$returningId();
-          
+          const res = await db.insert(masterclassRegistrations).values({
+            masterclassId: metadata.masterclassId,
+            firstName: metadata.firstName,
+            lastName: metadata.lastName,
+            email: payment.email,
+            phone: metadata.phone || null,
+            companyType: metadata.companyType || null,
+            status: "confirmed",
+            // timezone: metadata.timezone, // ❌ enlever si colonne inexistante
+          });
+
+          const registrationId = Number((res as any).insertId);
+
           // Planifier le rappel 24h avant
-          if (registration && registration.id) {
-            await scheduleReminder(registration.id, metadata.masterclassId, payment.email);
+          if (registrationId) {
+            await scheduleReminder(registrationId, metadata.masterclassId, payment.email);
           }
 
           // Récupérer le lien Teams

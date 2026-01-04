@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { getDb } from '../../db';
 import { ebookDownloads } from '../../../drizzle/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 export async function downloadEbookHandler(req: Request, res: Response) {
   const { token } = req.query;
@@ -15,7 +15,7 @@ export async function downloadEbookHandler(req: Request, res: Response) {
 
     // Tracker l'ouverture du lien
     await db.update(ebookDownloads)
-      .set({ downloadedAt: new Date() })
+      .set({ downloadedAt: sql`NOW()` })
       .where(eq(ebookDownloads.token, token));
 
     // Rediriger vers le PDF

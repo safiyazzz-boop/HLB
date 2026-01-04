@@ -6,10 +6,11 @@ import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
 import { formatInTimeZone } from '../../utils/datetime';
 import { toMysqlDateTimeUTC } from '../../utils/datetime';
-const BUSINESS_TZ = 'America/Martinique';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
+
+const BUSINESS_TZ = 'America/Martinique';
 
 /**
  * TIMEZONE ARCHITECTURE
@@ -233,20 +234,15 @@ export const appointmentRouter = router({
       }
 
       // Créer la réservation
-      const fullName = `${input.firstName} ${input.lastName}`;
-      const appointment = await ctx.db
-        .insert(appointments)
-        .values({
-          slotId: input.slotId,
-          firstName: input.firstName,
-          lastName: input.lastName,
-          name: fullName,
-          email: input.email,
-          phone: input.phone || null,
-          companyType: input.companyType || null,
-          subject: input.subject || null,
-          clientTimezone: input.clientTimezone || null,
-        });
+      const fullName = `${input.firstName ?? ""} ${input.lastName ?? ""}`.trim();
+
+      await ctx.db.insert(appointments).values({
+        slotId: input.slotId,
+        name: fullName,
+        email: input.email,
+        subject: input.subject || null,
+        clientTimezone: input.clientTimezone || null,
+      });
 
       // Marquer le créneau comme non disponible
       await ctx.db
@@ -255,7 +251,7 @@ export const appointmentRouter = router({
         .where(eq(appointmentSlots.id, input.slotId));
 
       // Formater la date et l'heure en Martinique (source de vérité métier)
-      const formattedDateTime = formatInMartinique(slot[0].startTime);
+      const formattedDateTime = formatInTimeZone(slot[0].startTime, BUSINESS_TZ);
       
       // Formater aussi pour le client (si timezone fourni)
       const clientTz = input.clientTimezone || BUSINESS_TZ;
@@ -422,21 +418,20 @@ export const appointmentRouter = router({
 
         // Créer l'enregistrement de paiement Stripe
         const db = await getDb();
-        const [payment] = await db
-          .insert(stripePayments)
-          .values({
-            email: input.email,
-            amount: (priceTtc / 100).toString(),
-            currency: 'EUR',
-            status: 'pending',
-            metadata: JSON.stringify({
-              type: 'appointment',
-              appointmentId: input.appointmentId,
-              name: input.name,
-              phone: input.phone || '',
-            }),
-          })
-          .$returningId();
+        const res = await db.insert(stripePayments).values({
+          email: input.email,
+          amount: (priceTtc / 100).toString(),
+          currency: "EUR",
+          status: "pending",
+          metadata: JSON.stringify({
+            type: "appointment",
+            appointmentId: input.appointmentId,
+            name: input.name,
+            phone: input.phone || "",
+          }),
+        });
+
+        const paymentId = Number((res as any).insertId);
 
         // Créer la session Stripe
         console.log('[DEBUG] process.env.APP_URL =', process.env.APP_URL);
@@ -472,7 +467,7 @@ export const appointmentRouter = router({
           success_url: successUrl,
           cancel_url: cancelUrl,
           metadata: {
-            paymentId: payment.id.toString(),
+            paymentId: paymentId.toString(),
             type: 'appointment',
             appointmentId: input.appointmentId.toString(),
           },
@@ -482,7 +477,7 @@ export const appointmentRouter = router({
         await db
           .update(stripePayments)
           .set({ sessionId: session.id })
-          .where(eq(stripePayments.id, payment.id));
+          .where(eq(stripePayments.id, paymentId));
 
         return {
           sessionId: session.id,

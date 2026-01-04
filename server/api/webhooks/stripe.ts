@@ -67,20 +67,19 @@ export async function handleStripeWebhook(req: Request, res: Response) {
 
           if (metadata.type === 'masterclass') {
             // Créer l'enregistrement masterclass
-            const [registration] = await db
-              .insert(masterclassRegistrations)
-              .values({
-                masterclassId: metadata.masterclassId,
-                firstName: metadata.firstName,
-                lastName: metadata.lastName,
-                phone: metadata.phone || null,
-                email: payment.email,
-                companyType: metadata.companyType || null,
-                status: 'confirmed',
-              })
-              .$returningId();
+            const res = await db.insert(masterclassRegistrations).values({
+              masterclassId: metadata.masterclassId,
+              firstName: metadata.firstName,
+              lastName: metadata.lastName,
+              phone: metadata.phone || null,
+              email: payment.email,
+              companyType: metadata.companyType || null,
+              status: 'confirmed',
+            });
 
-            console.log('✅ Inscription masterclass créée:', registration?.id);
+            const registrationId = Number((res as any).insertId);
+
+            console.log('✅ Inscription masterclass créée:', registrationId);
 
             // Récupérer les détails de la masterclass
             const db2 = await getDb();

@@ -9,7 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { getDb } from "../db";
 import { ebookDownloads } from "../../drizzle/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import path from "path";
 import fs from "fs";
 import { handleStripeWebhook } from "../api/webhooks/stripe";
@@ -74,7 +74,7 @@ async function startServer() {
 
       // Mettre à jour la date de téléchargement
       await db.update(ebookDownloads)
-        .set({ downloadedAt: new Date() })
+        .set({ downloadedAt: sql`NOW()` })
         .where(eq(ebookDownloads.token, token));
 
       // Chemin du fichier PDF
