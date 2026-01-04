@@ -21,7 +21,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   onClose,
   onConfirm,
-  title = 'Réservez votre rendez-vous exploratoire',
+  title = 'Réservez votre rendez-vous',
   subtitle = 'Sélectionnez une date',
 }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);

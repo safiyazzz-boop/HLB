@@ -1,264 +1,230 @@
-import { useState, useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { trpc } from '@/lib/trpc';
-import { format } from 'date-fns';
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isWithinInterval, isBefore, isAfter } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import './Modal.css';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface CalendarModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+const TODAY = new Date(2026, 0, 4); // 4 janvier 2026 - date actuelle fixée
 
-// Helper pour créer une clé de jour YYYY-MM-DD
-const dayKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Dates facilement bloquables depuis un dashboard (ex: vacances, congés)
+const BLOCKED_DATES: Date[] = [
+  // new Date(2026, 0, 10), // exemple : 10 janvier 2026 bloqué
+  // new Date(2026, 0, 20),
+];
 
-// Helper pour recréer une date locale à partir d'une clé YYYY-MM-DD
-const fromDayKey = (key: string) => {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d);
+const SLOTS_BY_WEEKDAY = {
+  1: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Lundi
+  2: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Mardi
+  3: [],                                                             // Mercredi → fermé
+  4: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Jeudi
+  5: ['9h00', '9h45', '10h30', '11h15', '15h00', '15h45', '16h30', '17h15'], // Vendredi spécial
+  6: [],                                                             // Samedi → fermé
+  0: [],                                                             // Dimanche → fermé
 };
 
-export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
-  const [step, setStep] = useState<'date' | 'slot' | 'form' | 'confirmation'>('date');
+export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<any | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-  });
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
-  // Calculer la plage de dates (30 jours)
-  const from = new Date();
-  from.setHours(0, 0, 0, 0);
+  const thirtyDaysFromNow = addDays(TODAY, 30);
+  const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
 
-  const to = new Date(from);
-  to.setDate(to.getDate() + 30);
+  // Générer les jours du mois affiché
+  const monthStart = startOfMonth(currentMonth);
+  const monthEnd = endOfMonth(currentMonth);
+  const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
-  // Récupérer tous les créneaux pour les 30 prochains jours
-  const { data: slots = [], isLoading: slotsLoading } = trpc.appointment.getSlotsInRange.useQuery({
-    from: from.toISOString(),
-    to: to.toISOString(),
-  });
+  // Premier jour du calendrier (lundi = début)
+  const startDayOfWeek = monthStart.getDay(); // 0=dimanche → on veut lundi en premier
+  const adjustedStartOffset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
 
-  // Réserver un créneau
-  const bookMutation = trpc.appointment.bookSlot.useMutation();
+  // Jours à afficher avant le 1er du mois
+  const prevMonthDays = [];
+  const prevMonthLastDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 0).getDate();
+  for (let i = adjustedStartOffset - 1; i >= 0; i--) {
+    prevMonthDays.push(prevMonthLastDay - i);
+  }
 
-  const handleDateSelect = (date: Date): void => {
-    setSelectedDate(date);
-    setStep('slot');
+  // Jours à afficher après la fin du mois (pour remplir la grille)
+  const totalCellsSoFar = prevMonthDays.length + monthDays.length + 7; // +7 pour les headers
+  const remainingCells = Math.max(0, 42 - totalCellsSoFar); // 6 lignes max
+
+  const isDateBlocked = (date: Date) => {
+    return BLOCKED_DATES.some(blocked => isSameDay(blocked, date));
   };
 
-  const handleSlotSelect = (slot: any): void => {
-    setSelectedSlot(slot);
-    setStep('form');
+  const isDateAvailable = (date: Date) => {
+    const dayOfWeek = date.getDay();
+    const hasSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY].length > 0;
+    const inRange = isWithinInterval(date, allowedRange) || isAfter(date, allowedRange.start);
+    const notBlocked = !isDateBlocked(date);
+    return hasSlots && inRange && notBlocked;
   };
 
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault();
-    if (!selectedSlot) return;
-
-    try {
-      // Capturer le fuseau horaire du visiteur
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      
-      const result = await bookMutation.mutateAsync({
-        slotId: selectedSlot.id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        subject: formData.subject,
-        timezone,
-      });
-      if (result.success) {
-        setStep('confirmation');
-      }
-    } catch (error) {
-      console.error('Erreur lors de la réservation:', error);
-      alert('Erreur lors de la réservation. Veuillez réessayer.');
+  const handleDateClick = (date: Date) => {
+    if (isDateAvailable(date)) {
+      setSelectedDate(date);
+      setSelectedSlot(null); // reset slot quand on change de date
     }
   };
 
-  const handleClose = (): void => {
-    setStep('date');
-    setSelectedDate(null);
-    setSelectedSlot(null);
-    setFormData({ name: '', email: '', phone: '', subject: '' });
-    onClose();
+  const handleSlotClick = (slot: string) => {
+    setSelectedSlot(slot);
   };
 
-  // Construire les jours "actifs" (jours qui ont des créneaux)
-  const availableDates = useMemo(() => {
-    if (!slots || slots.length === 0) return [];
-
-    const availableDayKeys = new Set(slots.map(s => dayKey(new Date(s.startTime))));
-    return Array.from(availableDayKeys)
-      .sort()
-      .map(fromDayKey);
-  }, [slots]);
-
-  // Quand on clique un jour → afficher les heures de ce jour
-  const selectedKey = selectedDate ? dayKey(selectedDate) : null;
-  const daySlots = selectedKey
-    ? slots.filter(s => dayKey(new Date(s.startTime)) === selectedKey)
-    : [];
+  const getSlotsForDate = () => {
+    if (!selectedDate) return [];
+    const dayOfWeek = selectedDate.getDay();
+    return SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h2>Réservez votre rendez-vous exploratoire</h2>
-        </div>
-        <div className="modal-body">
-          {/* Étape date */}
-          {step === 'date' && (
-            <>
-              <h3>Sélectionnez une date</h3>
-              {slotsLoading ? (
-                <p style={{ textAlign: 'center', color: '#666', marginBottom: '32px' }}>Chargement des dates disponibles...</p>
-              ) : availableDates.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', maxHeight: '300px', overflowY: 'auto', marginBottom: '32px' }}>
-                  {availableDates.map(date => (
-                    <button
-                      key={dayKey(date)}
-                      onClick={() => handleDateSelect(date)}
-                      style={{
-                        padding: '12px',
-                        borderRadius: '12px',
-                        border: selectedDate?.toDateString() === date.toDateString() ? '2px solid #00D4B5' : '2px solid #e0e0e0',
-                        background: selectedDate?.toDateString() === date.toDateString() ? '#e8f9f7' : 'white',
-                        cursor: 'pointer',
-                        fontSize: '14px',
-                        fontWeight: '500',
-                        transition: 'all 0.3s',
-                      }}
-                    >
-                      {format(date, 'd MMM', { locale: fr })}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ textAlign: 'center', color: '#666', marginBottom: '32px' }}>Aucune date disponible pour le moment</p>
-              )}
-              <div className="modal-footer">
-                <button onClick={handleClose} className="btn-secondary">Annuler</button>
-                <button onClick={() => setStep('slot')} disabled={!selectedDate} className="btn-primary" style={{ opacity: !selectedDate ? 0.5 : 1 }}>
-                  Continuer
-                </button>
-              </div>
-            </>
-          )}
+    <>
+      <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          {/* Header */}
+          <div className="bg-[#003366] text-white text-center py-5 px-6">
+            <h2 className="text-xl font-semibold">Réservez votre rendez-vous</h2>
+          </div>
 
-          {/* Étape slot */}
-          {step === 'slot' && (
-            <>
-              <h3>Sélectionnez un créneau</h3>
-              {daySlots && daySlots.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '32px' }}>
-                  {daySlots.map((slot: any) => (
-                    <button
-                      key={slot.id}
-                      onClick={() => handleSlotSelect(slot)}
-                      style={{
-                        padding: '16px',
-                        borderRadius: '12px',
-                        border: selectedSlot?.id === slot.id ? '2px solid #00D4B5' : '2px solid #e0e0e0',
-                        background: selectedSlot?.id === slot.id ? '#e8f9f7' : 'white',
-                        cursor: 'pointer',
-                        fontSize: '16px',
-                        fontWeight: '500',
-                        transition: 'all 0.3s',
-                      }}
-                    >
-                      {format(new Date(slot.startTime), 'HH:mm', { locale: fr })}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ textAlign: 'center', color: '#666', marginBottom: '32px' }}>Aucun créneau disponible pour cette date</p>
-              )}
-              <div className="modal-footer">
-                <button onClick={() => setStep('date')} className="btn-secondary">Retour</button>
-                <button onClick={() => setStep('form')} disabled={!selectedSlot} className="btn-primary" style={{ opacity: !selectedSlot ? 0.5 : 1 }}>
-                  Continuer
-                </button>
-              </div>
-            </>
-          )}
+          {/* Body */}
+          <div className="p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Sélectionnez une date</h3>
 
-          {/* Étape form */}
-          {step === 'form' && (
-            <form onSubmit={handleSubmit}>
-              <h3>Vos informations</h3>
-              <label>Prénom et nom *</label>
-              <Input
-                name="name"
-                value={formData.name}
-                onChange={handleFormChange}
-                placeholder="Prénom et nom"
-                required
-              />
-              <label>Email *</label>
-              <Input
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleFormChange}
-                placeholder="Email"
-                required
-              />
-              <label>Téléphone (optionnel)</label>
-              <Input
-                name="phone"
-                value={formData.phone}
-                onChange={handleFormChange}
-                placeholder="Téléphone"
-              />
-              <label>Sujet de votre rendez-vous (optionnel)</label>
-              <Textarea
-                name="subject"
-                value={formData.subject}
-                onChange={handleFormChange}
-                placeholder="Sujet de votre rendez-vous"
-              />
-              <div className="modal-footer">
-                <button type="button" onClick={() => setStep('slot')} className="btn-secondary">
-                  Retour
-                </button>
-                <button type="submit" className="btn-primary">
-                  Confirmer
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Étape confirmation */}
-          {step === 'confirmation' && (
-            <div className="confirmation">
-              <h2>✓ Rendez-vous confirmé !</h2>
-              <p>Votre rendez-vous a été réservé pour le <strong>{selectedSlot && format(new Date(selectedSlot.startTime), 'EEEE d MMMM yyyy à HH:mm', { locale: fr })}</strong>.</p>
-
-              <p style={{ marginTop: '24px', fontSize: '18px', fontWeight: '600', color: '#0055A5' }}>Prochaines étapes :</p>
-              <p>Je vous enverrai le lien de paiement dans les prochaines heures.<br />Dès réception du paiement, je vous transmettrai le lien Teams pour votre rendez-vous.</p>
-              <button onClick={handleClose} className="btn-primary" style={{ marginTop: '32px' }}>
-                Fermer
+            {/* Navigation mois */}
+            <div className="flex justify-between items-center mb-4">
+              <button
+                onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1))}
+                className="p-2 hover:bg-gray-100 rounded"
+              >
+                <ChevronLeft className="w-6 h-6 text-gray-600" />
+              </button>
+              <span className="text-lg font-semibold">
+                {format(currentMonth, 'MMMM yyyy', { locale: fr })}
+              </span>
+              <button
+                onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1))}
+                className="p-2 hover:bg-gray-100 rounded"
+              >
+                <ChevronRight className="w-6 h-6 text-gray-600" />
               </button>
             </div>
-          )}
+
+            {/* Grille calendrier */}
+            <div className="grid grid-cols-7 gap-2 mb-8">
+              {/* Headers */}
+              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(day => (
+                <div key={day} className="text-center text-sm font-semibold text-gray-600 py-1">
+                  {day}
+                </div>
+              ))}
+
+              {/* Jours mois précédent */}
+              {prevMonthDays.map((day, i) => (
+                <div key={`prev-${i}`} className="aspect-square flex items-center justify-center rounded-lg bg-gray-200 text-gray-500 text-sm">
+                  {day}
+                </div>
+              ))}
+
+              {/* Jours du mois */}
+              {monthDays.map(date => {
+                const available = isDateAvailable(date);
+                const blocked = isDateBlocked(date);
+                const isToday = isSameDay(date, TODAY);
+                const isSelected = selectedDate && isSameDay(date, selectedDate);
+
+                let className = 'aspect-square flex items-center justify-center rounded-lg text-sm font-medium cursor-pointer transition';
+
+                if (!available || blocked) {
+                  className += ' bg-[#e8e8e8] text-gray-500 cursor-not-allowed';
+                } else if (isSelected) {
+                  className += ' bg-[#003366] text-white';
+                } else if (isToday) {
+                  className += ' bg-[#002c59] text-white ring-4 ring-[#93c5fd] ring-inset';
+                } else {
+                  className += ' bg-[#4A90E2] text-white hover:bg-[#357abd]';
+                }
+
+                return (
+                  <div
+                    key={date.toISOString()}
+                    onClick={() => handleDateClick(date)}
+                    className={className}
+                  >
+                    {format(date, 'd')}
+                  </div>
+                );
+              })}
+
+              {/* Jours mois suivant pour remplir */}
+              {Array.from({ length: remainingCells }, (_, i) => (
+                <div key={`next-${i}`} className="aspect-square flex items-center justify-center rounded-lg bg-gray-200 text-gray-500 text-sm">
+                  {i + 1}
+                </div>
+              ))}
+            </div>
+
+            {/* Info sélection */}
+            {selectedDate && selectedSlot && (
+              <div className="bg-gray-50 rounded-lg p-3 mb-6 text-sm text-gray-700">
+                Vous avez sélectionné : <strong>{format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })}</strong> à <strong>{selectedSlot}</strong>
+              </div>
+            )}
+
+            {/* Créneaux horaires */}
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Créneaux disponibles</h3>
+            {selectedDate ? (
+              getSlotsForDate().length > 0 ? (
+                <div className="grid grid-cols-3 gap-3 mb-8">
+                  {getSlotsForDate().map(slot => (
+                    <button
+                      key={slot}
+                      onClick={() => handleSlotClick(slot)}
+                      className={`py-3 px-4 rounded-full font-medium transition border-2 ${
+                        selectedSlot === slot
+                          ? 'bg-[#4A90E2] text-white border-[#4A90E2]'
+                          : 'bg-white text-[#4A90E2] border-[#4A90E2] hover:bg-[#f0f8ff]'
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-gray-500 py-4">Aucun créneau disponible ce jour</p>
+              )
+            ) : (
+              <p className="text-center text-gray-500 py-4">Veuillez d'abord sélectionner une date</p>
+            )}
+
+            {/* Boutons */}
+            <div className="flex gap-4">
+              <button 
+                onClick={onClose}
+                className="flex-1 py-3 px-6 bg-gray-200 text-gray-800 rounded-lg font-semibold hover:bg-gray-300 transition"
+              >
+                Annuler
+              </button>
+              <button
+                disabled={!selectedDate || !selectedSlot}
+                onClick={() => {
+                  if (selectedDate && selectedSlot) {
+                    alert(`Réservation confirmée :\n${format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })} à ${selectedSlot}`);
+                    onClose();
+                  }
+                }}
+                className="flex-1 py-3 px-6 rounded-lg font-semibold transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:text-gray-500 text-white bg-[#003366] hover:bg-[#002244]"
+              >
+                Continuer
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
