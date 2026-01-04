@@ -21,7 +21,7 @@ if (process.env.BREVO_API_KEY) {
 // Expéditeur pour tous les emails
 const SENDER = {
   name: 'High Level Business',
-  email: 'highlevelbusiness.noreply@gmail.com'
+  email: 'noreply@highlevel.business'
 };
 
 console.log('📧 Sender Info:', SENDER);
