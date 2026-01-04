@@ -242,6 +242,7 @@ export const appointmentRouter = router({
 
         // drizzle + mysql2: res est souvent un ResultSetHeader
         const affected = (res as unknown as ResultSetHeader).affectedRows ?? 0;
+        console.log('[bookSlot] slotId', input.slotId, 'affectedRows', affected);
 
         if (affected === 0) {
           throw new TRPCError({
@@ -265,6 +266,7 @@ export const appointmentRouter = router({
         }
 
         slot = slotData[0];
+        console.log('[bookSlot] slot after update', { id: slot.id, isAvailable: slot.isAvailable, startTime: slot.startTime });
 
         // 3) Créer la pré-réservation
         await tx.insert(appointments).values({

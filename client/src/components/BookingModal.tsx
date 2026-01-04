@@ -51,8 +51,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   
   const bookSlotMutation = trpc.appointment.bookSlot.useMutation({
     onSuccess: async () => {
-      // Invalider les queries pour forcer le rechargement des créneaux
-      await utils.appointment.getSlotsInRange.invalidate();
+      // Invalider avec les mêmes paramètres pour matcher exactement les queries
+      const today = new Date();
+      const thirtyDaysFromNow = new Date(today);
+      thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+      
+      const from = today.toISOString();
+      const to = thirtyDaysFromNow.toISOString();
+      
+      // Invalider getSlotsInRange avec les parametres exacts
+      await utils.appointment.getSlotsInRange.invalidate({ from, to });
+      // Optionnel mais radical : refetch immediatement
+      await utils.appointment.getSlotsInRange.refetch({ from, to });
+      
+      // Invalider aussi les autres queries
       await utils.appointment.getAvailableSlots.invalidate();
       await utils.appointment.getWeekSlots.invalidate();
     },

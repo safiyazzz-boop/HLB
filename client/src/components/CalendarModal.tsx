@@ -49,13 +49,26 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const thirtyDaysFromNow = addDays(TODAY, 30);
   const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
 
-  const { data: slotsData } = trpc.appointment.getSlotsInRange.useQuery(
+  const { data: slotsData, refetch: refetchSlots } = trpc.appointment.getSlotsInRange.useQuery(
     {
       from: TODAY.toISOString(),
       to: thirtyDaysFromNow.toISOString(),
     },
-    { enabled: isOpen }
+    {
+      enabled: isOpen,
+      staleTime: 0,
+      refetchOnMount: 'always',
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    }
   );
+
+  // Forcer le refetch quand le modal s'ouvre
+  useEffect(() => {
+    if (isOpen) {
+      refetchSlots();
+    }
+  }, [isOpen, refetchSlots]);
 
   // Map: dayKey(local) -> slots disponibles (triés)
   const slotsByDay = useMemo(() => {
@@ -115,7 +128,7 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
       setSelectedSlotId(null);
       setCurrentMonth(TODAY);
     }
-  }, [isOpen]);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 
