@@ -16,6 +16,7 @@ export const appointments = mysqlTable("appointments", {
 	name: varchar({ length: 255 }).notNull(),
 	email: varchar({ length: 255 }).notNull(),
 	message: text(),
+	reminder24hSentAt: datetime("reminder_24h_sent_at"),
 	createdAt: timestamp("created_at", { mode: 'string' }).default('CURRENT_TIMESTAMP'),
 });
 

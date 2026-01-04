@@ -1,8 +1,11 @@
 import cron from 'node-cron';
 import { sendPendingReminders, cleanupOldReminders } from './reminderService';
+import { initAppointmentReminderCron } from './appointmentReminderCron';
+import { getDb } from '../../db';
 
 let reminderJobStarted = false;
 let cleanupJobStarted = false;
+let appointmentReminderJobStarted = false;
 
 /**
  * Initialiser les tâches cron
@@ -39,6 +42,17 @@ export function initializeCronJobs() {
     console.log('[Cron] ✅ Cleanup job scheduled (daily at 2 AM)');
   }
 
+  // Tâche de rappel 24h pour rendez-vous : toutes les 5 minutes
+  if (!appointmentReminderJobStarted) {
+    appointmentReminderJobStarted = true;
+    getDb().then((db: any) => {
+      initAppointmentReminderCron({ db });
+      console.log('[Cron] ✅ Appointment reminder job scheduled (every 5 minutes)');
+    }).catch((err: any) => {
+      console.error('[Cron] Failed to initialize appointment reminder job:', err);
+    });
+  }
+
   console.log('[Cron] All cron jobs initialized');
 }
 
@@ -50,5 +64,6 @@ export function stopCronJobs() {
   cron.getTasks().forEach(task => task.stop());
   reminderJobStarted = false;
   cleanupJobStarted = false;
+  appointmentReminderJobStarted = false;
   console.log('[Cron] All cron jobs stopped');
 }

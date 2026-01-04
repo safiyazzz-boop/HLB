@@ -22,6 +22,13 @@
       "when": 1767512344924,
       "tag": "0002_salty_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1767512766821,
+      "tag": "0003_ordinary_mongu",
+      "breakpoints": true
     }
   ]
 }
