@@ -1,0 +1,15 @@
+{
+  "query": "SELECT MIN(start_time) as min_date, MAX(start_time) as max_date, COUNT(*) as total FROM appointment_slots WHERE is_available = 1 LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT MIN(start_time) as min_date, MAX(start_time) as max_date, COUNT(*) as total FROM appointment_slots WHERE is_available = 1 LIMIT 1;",
+  "rows": [
+    {
+      "min_date": "2026-01-05 09:00:00",
+      "max_date": "2026-01-09 17:00:00",
+      "total": "18"
+    }
+  ],
+  "messages": [],
+  "stdout": "min_date\tmax_date\ttotal\n2026-01-05 09:00:00\t2026-01-09 17:00:00\t18\n",
+  "stderr": "",
+  "execution_time_ms": 149
+}

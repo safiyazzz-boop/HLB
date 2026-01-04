@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
-import { eq, gte, lte, and, asc } from 'drizzle-orm';
+import { eq, gte, lte, lt, and, asc } from 'drizzle-orm';
 import { sendNotificationEmail } from '../../email';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
@@ -33,6 +33,41 @@ const bookAppointmentSchema = z.object({
 });
 
 export const appointmentRouter = router({
+  // Récupérer les créneaux disponibles pour une plage de dates
+  getSlotsInRange: publicProcedure
+    .input(
+      z.object({
+        from: z.string().datetime(),
+        to: z.string().datetime(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      console.log('[getSlotsInRange] input', input);
+      const from = new Date(input.from);
+      const to = new Date(input.to);
+      console.log('[getSlotsInRange] from/to', from.toISOString(), to.toISOString());
+
+      const slots = await ctx.db
+        .select({
+          id: appointmentSlots.id,
+          startTime: appointmentSlots.startTime,
+          endTime: appointmentSlots.endTime,
+          isAvailable: appointmentSlots.isAvailable,
+        })
+        .from(appointmentSlots)
+        .where(
+          and(
+            eq(appointmentSlots.isAvailable, 1),
+            gte(appointmentSlots.startTime, from),
+            lt(appointmentSlots.startTime, to)
+          )
+        )
+        .orderBy(asc(appointmentSlots.startTime));
+
+      console.log('[getSlotsInRange] returned', slots.length);
+      return slots;
+    }),
+
   // Récupérer les créneaux disponibles pour une date
   getAvailableSlots: publicProcedure
     .input(getAvailableSlotsSchema)

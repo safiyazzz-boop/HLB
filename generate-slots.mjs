@@ -1,12 +1,13 @@
 import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
-import { sql } from 'drizzle-orm';
+import { appointmentSlots } from './drizzle/schema.ts';
+// Note: This will be transpiled at runtime
 
 // Créer la connexion
 const poolConnection = await mysql.createPool({
   connectionLimit: 1,
   uri: process.env.DATABASE_URL,
-  ssl: 'amazon',
+  ssl: { rejectUnauthorized: true },
 });
 
 const db = drizzle(poolConnection);
@@ -14,7 +15,7 @@ const db = drizzle(poolConnection);
 console.log('🔄 Génération des créneaux 2026...');
 
 // Vider la table
-await db.execute(sql`TRUNCATE TABLE appointment_slots`);
+await db.delete(appointmentSlots);
 
 const slots = [];
 const startDate = new Date('2026-01-01');
@@ -75,21 +76,21 @@ while (currentDate <= endDate) {
 
 console.log(`Total slots to insert: ${slots.length}`);
 
-// Insérer les créneaux par batch
-const batchSize = 100;
-for (let i = 0; i < slots.length; i += batchSize) {
-  const batch = slots.slice(i, i + batchSize);
-  await db.execute(
-    sql`INSERT IGNORE INTO appointment_slots (start_time, end_time, is_available) VALUES ${sql.raw(
-      batch.map(() => '(?, ?, ?)').join(','),
-      batch.flatMap(s => [s.startTime, s.endTime, s.isAvailable])
-    )}`
-  );
-  console.log(`✅ ${Math.min(i + batchSize, slots.length)} / ${slots.length} créneaux insérés`);
+// Insérer les créneaux un par un (plus robuste)
+let inserted = 0;
+for (const slot of slots) {
+  await db.insert(appointmentSlots).values({
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+    isAvailable: slot.isAvailable,
+  });
+  inserted++;
+  if (inserted % 100 === 0) {
+    console.log(`✅ ${inserted} / ${slots.length} créneaux insérés`);
+  }
 }
 
-// Vérifier le nombre de créneaux
-const result = await db.execute(sql`SELECT COUNT(*) as total FROM appointment_slots`);
-console.log(`\n✅ Total de créneaux générés : ${result[0][0].total}`);
+console.log(`\n✅ Total de créneaux générés : ${inserted}`);
 
+await poolConnection.end();
 process.exit(0);

@@ -1,0 +1,13 @@
+{
+  "query": "SELECT COUNT(*) AS in_next_30_days FROM appointment_slots WHERE is_available = 1 AND start_time >= NOW() AND start_time < DATE_ADD(NOW(), INTERVAL 30 DAY);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT COUNT(*) AS in_next_30_days FROM appointment_slots WHERE is_available = 1 AND start_time >= NOW() AND start_time < DATE_ADD(NOW(), INTERVAL 30 DAY);",
+  "rows": [
+    {
+      "in_next_30_days": "102"
+    }
+  ],
+  "messages": [],
+  "stdout": "in_next_30_days\n102\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}
