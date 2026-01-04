@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isWithinInterval, isBefore, isAfter } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
 
 const TODAY = new Date(2026, 0, 4); // 4 janvier 2026 - date actuelle fixée
 
@@ -27,6 +28,51 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
+
+  // Récupérer les créneaux réservés pour les 30 prochains jours
+  const { data: slotsData } = trpc.appointment.getSlotsInRange.useQuery(
+    {
+      from: TODAY.toISOString(),
+      to: addDays(TODAY, 30).toISOString(),
+    },
+    {
+      enabled: isOpen,
+    }
+  );
+
+  // Mettre à jour les créneaux réservés quand les données arrivent
+  useEffect(() => {
+    if (slotsData) {
+      // Les créneaux retournés sont les DISPONIBLES
+      // On doit calculer les créneaux réservés en comparant avec tous les créneaux possibles
+      const availableSlotIds = new Set(slotsData.map(s => s.id));
+      const reserved = new Set<string>();
+      
+      // Pour chaque jour de la plage, on vérifie quels créneaux sont réservés
+      for (let i = 0; i < 30; i++) {
+        const date = addDays(TODAY, i);
+        const dayOfWeek = date.getDay();
+        const possibleSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
+        
+        // Marquer les créneaux qui ne sont pas dans la liste des disponibles
+        possibleSlots.forEach(slot => {
+          const slotKey = `${format(date, 'yyyy-MM-dd')}-${slot}`;
+          // Si le créneau n'est pas trouvé dans les disponibles, il est réservé
+          const isBooked = !slotsData.some(s => {
+            const slotDate = new Date(s.startTime);
+            const startTimeStr = typeof s.startTime === 'string' ? s.startTime : new Date(s.startTime).toISOString();
+            return format(slotDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd') &&
+                   startTimeStr.includes(slot.replace('h', ':'));
+          });
+          if (isBooked) {
+            reserved.add(slotKey);
+          }
+        });
+      }
+      setBookedSlots(reserved);
+    }
+  }, [slotsData]);
 
   const thirtyDaysFromNow = addDays(TODAY, 30);
   const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
@@ -57,10 +103,17 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   const isDateAvailable = (date: Date) => {
     const dayOfWeek = date.getDay();
-    const hasSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY].length > 0;
+    const possibleSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
     const inRange = isWithinInterval(date, allowedRange) || isAfter(date, allowedRange.start);
     const notBlocked = !isDateBlocked(date);
-    return hasSlots && inRange && notBlocked;
+    
+    // Vérifier s'il y a au moins un créneau disponible pour cette date
+    const hasAvailableSlots = possibleSlots.some(slot => {
+      const slotKey = `${format(date, 'yyyy-MM-dd')}-${slot}`;
+      return !bookedSlots.has(slotKey);
+    });
+    
+    return hasAvailableSlots && inRange && notBlocked;
   };
 
   const handleDateClick = (date: Date) => {
@@ -77,7 +130,12 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const getSlotsForDate = () => {
     if (!selectedDate) return [];
     const dayOfWeek = selectedDate.getDay();
-    return SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
+    const allSlots = SLOTS_BY_WEEKDAY[dayOfWeek as keyof typeof SLOTS_BY_WEEKDAY];
+    // Filtrer les créneaux réservés
+    return allSlots.filter(slot => {
+      const slotKey = `${format(selectedDate, 'yyyy-MM-dd')}-${slot}`;
+      return !bookedSlots.has(slotKey);
+    });
   };
 
   if (!isOpen) return null;
@@ -117,8 +175,8 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
             {/* Grille calendrier */}
             <div className="grid grid-cols-7 gap-2 mb-8">
               {/* Headers */}
-              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(day => (
-                <div key={day} className="text-center text-sm font-semibold text-gray-600 py-1">
+              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
+                <div key={`day-${index}`} className="text-center text-sm font-semibold text-gray-600 py-1">
                   {day}
                 </div>
               ))}
@@ -180,19 +238,27 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
             {selectedDate ? (
               getSlotsForDate().length > 0 ? (
                 <div className="grid grid-cols-3 gap-3 mb-8">
-                  {getSlotsForDate().map(slot => (
-                    <button
-                      key={slot}
-                      onClick={() => handleSlotClick(slot)}
-                      className={`py-3 px-4 rounded-full font-medium transition border-2 ${
-                        selectedSlot === slot
-                          ? 'bg-[#4A90E2] text-white border-[#4A90E2]'
-                          : 'bg-white text-[#4A90E2] border-[#4A90E2] hover:bg-[#f0f8ff]'
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  ))}
+                  {getSlotsForDate().map(slot => {
+                    const slotKey = selectedDate ? `${format(selectedDate, 'yyyy-MM-dd')}-${slot}` : '';
+                    const isBooked = bookedSlots.has(slotKey);
+                    
+                    return (
+                      <button
+                        key={slot}
+                        onClick={() => !isBooked && handleSlotClick(slot)}
+                        disabled={isBooked}
+                        className={`py-3 px-4 rounded-full font-medium transition border-2 ${
+                          isBooked
+                            ? 'bg-gray-300 text-gray-500 border-gray-300 cursor-not-allowed opacity-50'
+                            : selectedSlot === slot
+                            ? 'bg-[#4A90E2] text-white border-[#4A90E2]'
+                            : 'bg-white text-[#4A90E2] border-[#4A90E2] hover:bg-[#f0f8ff]'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-center text-gray-500 py-4">Aucun créneau disponible ce jour</p>
