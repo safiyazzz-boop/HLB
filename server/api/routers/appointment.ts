@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sql, eq, gte, lte, lt, and, asc } from 'drizzle-orm';
+import { sql, eq, gte, lte, lt, and, asc, isNull } from 'drizzle-orm';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
@@ -68,6 +68,55 @@ const bookAppointmentSchema = z.object({
 });
 
 export const appointmentRouter = router({
+  // Query pour récupérer les rendez-vous nécessitant un rappel 24h
+  getAppointmentsNeeding24hReminder: publicProcedure
+    .input(
+      z.object({
+        now: z.string().datetime().optional(), // pour tester
+        windowMinutes: z.number().int().min(1).max(60).default(5),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const now = input.now ? new Date(input.now) : new Date();
+      const from = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      const to = new Date(from.getTime() + input.windowMinutes * 60 * 1000);
+
+      // Convertir en format MySQL DATETIME string (UTC) pour comparaison fiable
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const toMysqlDateTime = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+      
+      const fromStr = toMysqlDateTime(from);
+      const toStr = toMysqlDateTime(to);
+
+      console.log('[getAppointmentsNeeding24hReminder] now:', now.toISOString());
+      console.log('[getAppointmentsNeeding24hReminder] from:', fromStr);
+      console.log('[getAppointmentsNeeding24hReminder] to:', toStr);
+
+      const rows = await ctx.db
+        .select({
+          appointmentId: appointments.id,
+          name: appointments.name,
+          email: appointments.email,
+          message: appointments.message,
+          slotId: appointments.slotId,
+          slotStartTime: appointmentSlots.startTime,
+          slotEndTime: appointmentSlots.endTime,
+        })
+        .from(appointments)
+        .innerJoin(appointmentSlots, eq(appointments.slotId, appointmentSlots.id))
+        .where(
+          and(
+            isNull(appointments.reminder24hSentAt),
+            gte(appointmentSlots.startTime, fromStr),
+            lt(appointmentSlots.startTime, toStr)
+          )
+        )
+        .orderBy(asc(appointmentSlots.startTime));
+
+      console.log('[getAppointmentsNeeding24hReminder] found:', rows.length);
+      return rows;
+    }),
+
   // Récupérer les créneaux disponibles pour une plage de dates
   getSlotsInRange: publicProcedure
     .input(

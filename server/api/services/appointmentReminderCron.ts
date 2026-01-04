@@ -25,7 +25,13 @@ export function initAppointmentReminderCron(ctx: { db: any }) {
     const from = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     const to = new Date(from.getTime() + 5 * 60 * 1000);
 
-    console.log(`[AppointmentReminder] Cron running at ${now.toISOString()}, checking window [${from.toISOString()}, ${to.toISOString()})`);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const toMysqlDateTime = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    
+    const fromStr = toMysqlDateTime(from);
+    const toStr = toMysqlDateTime(to);
+
+    console.log(`[AppointmentReminder] Cron running at ${now.toISOString()}, checking window [${fromStr}, ${toStr})`);
 
     try {
       const candidates = await ctx.db
@@ -41,8 +47,8 @@ export function initAppointmentReminderCron(ctx: { db: any }) {
         .where(
           and(
             isNull(appointments.reminder24hSentAt),
-            gte(appointmentSlots.startTime, from),
-            lt(appointmentSlots.startTime, to)
+            gte(appointmentSlots.startTime, fromStr),
+            lt(appointmentSlots.startTime, toStr)
           )
         );
 
