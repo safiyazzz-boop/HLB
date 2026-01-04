@@ -440,7 +440,7 @@ export const appointmentRouter = router({
     <!-- HEADER -->
     <div class="header">
       <div class="header-logo">
-        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" />
+        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/vUTJVTuOrVAuBzxg.png" alt="High Level Business" />
       </div>
       <h1>Nouvelle pré-réservation 📋</h1>
     </div>
@@ -807,7 +807,7 @@ export const appointmentRouter = router({
     <!-- HEADER -->
     <div class="header">
       <div class="header-logo">
-        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" />
+        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/vUTJVTuOrVAuBzxg.png" alt="High Level Business" />
       </div>
       <h1>Pré-réservation confirmée ✅</h1>
       <p class="header-subtitle">Votre rendez-vous a été enregistré</p>

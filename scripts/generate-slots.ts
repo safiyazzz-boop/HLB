@@ -2,8 +2,8 @@ import { getDb } from '../server/db';
 import { appointmentSlots } from '../drizzle/schema';
 
 // Horaires Martinique (UTC-4)
-// Lundi, Mardi, Jeudi: 9h-12h (9h, 10h, 11h, 12h) + 15h
-// Vendredi: 9h-12h et 15h-18h (déjà ok)
+// Lundi, Mardi, Jeudi: 9h-15h
+// Vendredi: 9h-12h et 15h-18h
 // Créneaux de 45 minutes avec 15 minutes de pause
 
 const SLOT_DURATION = 45; // minutes
@@ -16,14 +16,11 @@ function getWorkingHours(dayOfWeek: number): { start: number; end: number }[] {
     case 1: // Lundi
     case 2: // Mardi
     case 4: // Jeudi
-      return [
-        { start: 9, end: 12 },
-        { start: 15, end: 16 }, // 15h00 - 15h45 (un seul créneau)
-      ];
+      return [{ start: 9, end: 15 }];
     case 5: // Vendredi
       return [
         { start: 9, end: 12 },
-        { start: 15, end: 18 }, // 15h-18h (déjà ok)
+        { start: 15, end: 18 },
       ];
     default:
       return []; // Fermé
