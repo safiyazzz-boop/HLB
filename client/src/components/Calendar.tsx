@@ -1,6 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+// Créneaux par jour de la semaine (0=dimanche, 1=lundi, ...)
+const SLOTS_BY_WEEKDAY: Record<number, string[]> = {
+  1: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Lundi
+  2: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Mardi
+  3: [],                                           // Mercredi → fermé
+  4: ['9h00', '10h00', '11h00', '14h00', '15h00'], // Jeudi
+  5: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '17h00', '18h00'], // Vendredi
+  6: [],                                           // Samedi → fermé
+  0: [],                                           // Dimanche → fermé
+};
+
 interface CalendarProps {
   onDateSelect: (date: Date) => void;
   selectedDate?: Date | null;
@@ -17,6 +28,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   maxDate,
 }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date(minDate));
+  const TODAY = new Date();
 
   const daysOfWeek = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -49,14 +61,33 @@ export const Calendar: React.FC<CalendarProps> = ({
     return days;
   }, [currentMonth]);
 
+  // Helper pour comparer deux dates
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  // Vérifier si un jour de la semaine est fermé (aucun créneau disponible)
+  const isClosedWeekday = (date: Date) => {
+    const weekday = date.getDay(); // 0=dimanche ... 6=samedi
+    return (SLOTS_BY_WEEKDAY[weekday] ?? []).length === 0;
+  };
+
+  // Vérifier si une date a au moins un créneau disponible
+  const hasAnyAvailabilityForDate = (date: Date) => {
+    return availableDates.some((d) => isSameDay(d, date));
+  };
+
+  // Vérifier si une date doit être désactivée
+  const isDateDisabled = (date: Date | null) => {
+    if (!date) return true;
+    if (isClosedWeekday(date)) return true; // Jour fermé
+    if (!hasAnyAvailabilityForDate(date)) return true; // Pas de disponibilité
+    return false;
+  };
+
   const isDateAvailable = (date: Date | null) => {
-    if (!date) return false;
-    return availableDates.some(
-      (d) =>
-        d.getFullYear() === date.getFullYear() &&
-        d.getMonth() === date.getMonth() &&
-        d.getDate() === date.getDate()
-    );
+    return !isDateDisabled(date);
   };
 
   const isDateInCurrentMonth = (date: Date | null) => {
@@ -66,11 +97,12 @@ export const Calendar: React.FC<CalendarProps> = ({
 
   const isDateSelected = (date: Date | null) => {
     if (!date || !selectedDate) return false;
-    return (
-      date.getFullYear() === selectedDate.getFullYear() &&
-      date.getMonth() === selectedDate.getMonth() &&
-      date.getDate() === selectedDate.getDate()
-    );
+    return isSameDay(date, selectedDate);
+  };
+
+  const isDateToday = (date: Date | null) => {
+    if (!date) return false;
+    return isSameDay(date, TODAY);
   };
 
   const handlePrevMonth = () => {
@@ -86,7 +118,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   };
 
   const handleDateClick = (date: Date | null) => {
-    if (date && isDateAvailable(date)) {
+    if (date && !isDateDisabled(date)) {
       onDateSelect(new Date(date));
     }
   };
@@ -135,14 +167,15 @@ export const Calendar: React.FC<CalendarProps> = ({
       <div className="grid grid-cols-7 gap-2">
         {calendarDays.map((date, index) => {
           const isCurrentMonth = isDateInCurrentMonth(date);
-          const isAvailable = isDateAvailable(date);
+          const isDisabled = isDateDisabled(date);
           const isSelected = isDateSelected(date);
+          const isToday = isDateToday(date);
 
           return (
             <button
               key={index}
               onClick={() => date && handleDateClick(date)}
-              disabled={!isAvailable}
+              disabled={isDisabled}
               className={`
                 aspect-square rounded-lg font-medium text-sm transition-all
                 ${
@@ -150,11 +183,13 @@ export const Calendar: React.FC<CalendarProps> = ({
                     ? 'bg-white text-transparent cursor-default'
                     : !isCurrentMonth
                       ? 'bg-gray-50 text-gray-300 cursor-default'
-                      : isAvailable
-                        ? isSelected
-                          ? 'bg-blue-500 text-white shadow-md ring-2 ring-blue-300'
-                          : 'bg-blue-100 text-gray-800 hover:bg-blue-200 cursor-pointer'
-                        : 'bg-gray-200 text-gray-500 cursor-default'
+                      : isDisabled
+                        ? 'bg-gray-200 text-gray-500 cursor-not-allowed opacity-60'
+                        : isSelected
+                          ? 'bg-blue-500 text-white shadow-md ring-2 ring-blue-300 hover:bg-blue-600'
+                          : isToday
+                            ? 'bg-[#59c13a] text-white border-2 border-[#4a9d2f] hover:bg-[#4fb530] cursor-pointer'
+                            : 'bg-blue-100 text-gray-800 hover:bg-blue-200 cursor-pointer'
                 }
               `}
             >

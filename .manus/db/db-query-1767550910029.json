@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, start_time, is_available FROM appointment_slots WHERE start_time >= '2026-01-06 13:00:00' AND start_time <= '2026-01-06 19:00:00' ORDER BY start_time;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, start_time, is_available FROM appointment_slots WHERE start_time >= '2026-01-06 13:00:00' AND start_time <= '2026-01-06 19:00:00' ORDER BY start_time;",
+  "rows": [
+    {
+      "id": "31267",
+      "start_time": "2026-01-06 13:00:00",
+      "is_available": "1"
+    },
+    {
+      "id": "31268",
+      "start_time": "2026-01-06 14:00:00",
+      "is_available": "0"
+    },
+    {
+      "id": "31269",
+      "start_time": "2026-01-06 15:00:00",
+      "is_available": "0"
+    },
+    {
+      "id": "31270",
+      "start_time": "2026-01-06 16:00:00",
+      "is_available": "1"
+    },
+    {
+      "id": "31271",
+      "start_time": "2026-01-06 17:00:00",
+      "is_available": "1"
+    },
+    {
+      "id": "31272",
+      "start_time": "2026-01-06 18:00:00",
+      "is_available": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstart_time\tis_available\n31267\t2026-01-06 13:00:00\t1\n31268\t2026-01-06 14:00:00\t0\n31269\t2026-01-06 15:00:00\t0\n31270\t2026-01-06 16:00:00\t1\n31271\t2026-01-06 17:00:00\t1\n31272\t2026-01-06 18:00:00\t1\n",
+  "stderr": "",
+  "execution_time_ms": 107
+}

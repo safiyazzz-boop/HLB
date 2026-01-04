@@ -486,11 +486,24 @@
 - [ ] Tester l'envoi d'email avec la bonne heure et le bon design
 
 
-## Phase 53 - Intégration CalendarModal Corrigé
+## Phase 53 - Intégration CalendarModal Corrigé (DB-only, stable)
 - [x] Copier CalendarModal.tsx corrigé dans client/src/components/
 - [x] Vérifier les imports et dépendances (date-fns, lucide-react, sonner)
-- [ ] Tester le composant CalendarModal dans Home.tsx
-- [ ] Valider les fixes appliqués (créneaux, jours fermés, couleurs)
-- [ ] Intégrer les procédures tRPC pour getSlotsInRange
-- [ ] Tester le flux complet de réservation
-- [ ] Sauvegarder le checkpoint
+- [x] Remplacer BookingModal par CalendarModal dans Home.tsx
+- [x] Implémenter la version DB-only (afficher uniquement les slots disponibles)
+- [x] Corriger la logique d'inversion (plus de bookedSlots calculés)
+- [x] Fixer la dépendance de slotKey sur selectedDate
+- [x] Intégrer les procédures tRPC pour getSlotsInRange
+- [x] Valider le jour du jour en vert (comparaison stable par dateKey)
+- [x] Ajouter ring vert pour le jour du jour (sans changer le fond)
+- [x] Corriger le script de génération des slots (end: 15.75 pour inclure 15h)
+- [x] Ajouter les slots 15h manquants en base de données
+- [x] Tester le flux complet de réservation
+- [x] Valider que le CalendarModal fonctionne correctement
+
+## Phase 24 - Amélioration du Composant Calendrier
+- [x] Ajouter la logique de désactivation des jours fermés dans Calendar.tsx
+- [x] Ajouter la logique de désactivation des jours sans disponibilité dans Calendar.tsx
+- [x] Mettre en évidence le jour actuel en vert (#59c13a) dans Calendar.tsx
+- [x] Ajouter les helpers (isSameDay, isClosedWeekday, isDateDisabled, isDateToday)
+- [x] Appliquer les styles CSS pour les états désactivés et aujourd'hui

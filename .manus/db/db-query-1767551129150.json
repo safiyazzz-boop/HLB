@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, start_time, is_available FROM appointment_slots WHERE start_time = '2026-01-06 19:00:00';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, start_time, is_available FROM appointment_slots WHERE start_time = '2026-01-06 19:00:00';",
+  "rows": [
+    {
+      "id": "60006",
+      "start_time": "2026-01-06 19:00:00",
+      "is_available": "1"
+    },
+    {
+      "id": "60014",
+      "start_time": "2026-01-06 19:00:00",
+      "is_available": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstart_time\tis_available\n60006\t2026-01-06 19:00:00\t1\n60014\t2026-01-06 19:00:00\t1\n",
+  "stderr": "",
+  "execution_time_ms": 70
+}

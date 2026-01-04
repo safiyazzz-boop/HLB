@@ -12,15 +12,17 @@ const START_DATE = new Date('2026-01-02'); // Vendredi 2 janvier 2026
 
 function getWorkingHours(dayOfWeek) {
   // dayOfWeek: 0 = dimanche, 1 = lundi, ..., 5 = vendredi, 6 = samedi
+  // end = heure limite où un créneau de 45min peut COMMENCER
+  // Pour 15h: end = 15.75 (15h45) pour que le créneau 15h00-15h45 rentre
   switch (dayOfWeek) {
     case 1: // Lundi
     case 2: // Mardi
     case 4: // Jeudi
-      return [{ start: 9, end: 15 }];
+      return [{ start: 9, end: 15.75 }]; // Permet 15h00-15h45
     case 5: // Vendredi
       return [
-        { start: 9, end: 12 },
-        { start: 15, end: 18 },
+        { start: 9, end: 12.75 }, // Permet 12h00-12h45
+        { start: 15, end: 18.75 }, // Permet 18h00-18h45
       ];
     default:
       return []; // Fermé

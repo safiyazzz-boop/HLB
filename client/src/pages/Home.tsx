@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { BookingModal } from "@/components/BookingModal";
+import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 
@@ -523,7 +523,7 @@ export default function Home() {
        </footer>
 
       {/* Booking Modal */}
-      <BookingModal open={rdvOpen} onOpenChange={setRdvOpen} />
+      <CalendarModal isOpen={rdvOpen} onClose={() => setRdvOpen(false)} />
       
       {/* Ebook Modal */}
       <EbookModal isOpen={ebookOpen} onClose={() => setEbookOpen(false)} />
