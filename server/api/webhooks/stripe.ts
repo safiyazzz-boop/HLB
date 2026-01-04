@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
-import { stripePayments, masterclassRegistrations, appointments } from '../../../drizzle/schema';
+import { stripePayments, masterclassRegistrations, appointments, masterclasses } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import { notifyOwner } from '../../_core/notification';
+import { sendConfirmationEmail } from '../../email';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
@@ -82,13 +83,62 @@ export async function handleStripeWebhook(req: Request, res: Response) {
 
             console.log('✅ Inscription masterclass créée:', registration.id);
 
+            // Récupérer les détails de la masterclass
+            const db2 = await getDb();
+            const [masterclass] = await db2
+              .select()
+              .from(masterclasses)
+              .where(eq(masterclasses.id, metadata.masterclassId));
+
             // Notifier le propriétaire
             await notifyOwner({
               title: 'Nouvelle inscription masterclass',
               content: `${metadata.firstName} ${metadata.lastName} (${payment.email}) s'est inscrit à la masterclass #${metadata.masterclassId}. Montant: ${payment.amount}€`,
             });
 
-            // TODO: Envoyer email de confirmation au client
+            // Envoyer email de confirmation au client
+            const masterclassDate = masterclass?.date ? new Date(masterclass.date).toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'America/Martinique'
+            }) : 'À confirmer';
+
+            const confirmationHtml = `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: #004c85; color: white; padding: 40px; text-align: center;">
+                  <h1 style="margin: 0; font-size: 28px;">Confirmation d'inscription 🎉</h1>
+                </div>
+                <div style="padding: 40px; background: #f9f9f9;">
+                  <p style="font-size: 16px; color: #333;">Bonjour ${metadata.firstName},</p>
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Merci pour votre inscription à notre masterclass ! Voici les détails de votre réservation :</p>
+                  
+                  <div style="background: white; border-left: 4px solid #379a00; padding: 20px; margin: 20px 0;">
+                    <p style="margin: 0 0 10px; font-weight: bold; color: #004c85;">Détails de la masterclass</p>
+                    <p style="margin: 5px 0; color: #333;"><strong>Date et heure :</strong> ${masterclassDate}</p>
+                    <p style="margin: 5px 0; color: #333;"><strong>Montant payé :</strong> ${(Number(payment.amount) / 100).toFixed(2)}€ TTC</p>
+                  </div>
+                  
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Vous recevrez un rappel 24 heures avant la masterclass avec tous les détails.</p>
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Des questions ? N'hésitez pas à nous contacter.</p>
+                  <p style="font-size: 16px; color: #333; margin-top: 30px;">À bientôt !<br><strong>Samantha PIERRE-LEANDRE</strong><br>High Level Business</p>
+                </div>
+              </div>
+            `;
+
+            try {
+              await sendConfirmationEmail(
+                payment.email,
+                '✅ Confirmation d\'inscription - Masterclass High Level Business',
+                confirmationHtml
+              );
+              console.log('✅ Email de confirmation envoyé à:', payment.email);
+            } catch (emailError) {
+              console.error('❌ Erreur envoi email confirmation:', emailError);
+            }
           } else if (metadata.type === 'appointment') {
             // Mettre à jour l'appointment avec le statut de paiement
             await db
@@ -107,7 +157,50 @@ export async function handleStripeWebhook(req: Request, res: Response) {
               content: `${metadata.name} (${payment.email}) a payé son rendez-vous exploratoire. Montant: ${payment.amount}€`,
             });
 
-            // TODO: Envoyer email de confirmation au client
+            // Envoyer email de confirmation au client
+            const appointmentDate = metadata.appointmentDate ? new Date(metadata.appointmentDate).toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'America/Martinique'
+            }) : 'À confirmer';
+
+            const appointmentConfirmationHtml = `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: #004c85; color: white; padding: 40px; text-align: center;">
+                  <h1 style="margin: 0; font-size: 28px;">Rendez-vous confirmé ✅</h1>
+                </div>
+                <div style="padding: 40px; background: #f9f9f9;">
+                  <p style="font-size: 16px; color: #333;">Bonjour ${metadata.name},</p>
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Merci d'avoir réservé un rendez-vous exploratoire ! Voici les détails de votre réservation :</p>
+                  
+                  <div style="background: white; border-left: 4px solid #379a00; padding: 20px; margin: 20px 0;">
+                    <p style="margin: 0 0 10px; font-weight: bold; color: #004c85;">Détails du rendez-vous</p>
+                    <p style="margin: 5px 0; color: #333;"><strong>Date et heure :</strong> ${appointmentDate}</p>
+                    <p style="margin: 5px 0; color: #333;"><strong>Durée :</strong> 45 minutes</p>
+                    <p style="margin: 5px 0; color: #333;"><strong>Montant payé :</strong> ${(Number(payment.amount) / 100).toFixed(2)}€ TTC</p>
+                  </div>
+                  
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Vous recevrez le lien de réunion Teams 24 heures avant le rendez-vous.</p>
+                  <p style="font-size: 16px; color: #333; line-height: 1.6;">Des questions ? N'hésitez pas à nous contacter au +33 7 49 02 83 41.</p>
+                  <p style="font-size: 16px; color: #333; margin-top: 30px;">À bientôt !<br><strong>Samantha PIERRE-LEANDRE</strong><br>High Level Business</p>
+                </div>
+              </div>
+            `;
+
+            try {
+              await sendConfirmationEmail(
+                payment.email,
+                '✅ Confirmation de rendez-vous - High Level Business',
+                appointmentConfirmationHtml
+              );
+              console.log('✅ Email de confirmation envoyé à:', payment.email);
+            } catch (emailError) {
+              console.error('❌ Erreur envoi email confirmation:', emailError);
+            }
           }
         }
 
