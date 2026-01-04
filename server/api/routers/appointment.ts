@@ -259,73 +259,274 @@ export const appointmentRouter = router({
 
       // Envoyer l'email de pré-réservation (admin + Samantha)
       try {
-        const adminEmailHtml = `<!DOCTYPE html>
+                const adminEmailHtml = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pré-réservation confirmée</title>
+  <title>Nouvelle pré-réservation - RDV</title>
   <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-    .container { max-width: 600px; margin: 0 auto; background-color: #f9f9f9; }
-    .header { background: linear-gradient(135deg, #004c85 0%, #0087b2 100%); color: white; padding: 40px 20px; text-align: center; }
-    .content { background-color: white; padding: 40px 30px; }
-    .content h1 { color: #004c85; font-size: 28px; margin: 0 0 20px 0; }
-    .content p { color: #555; margin-bottom: 15px; font-size: 16px; }
-    .cta-button { display: inline-block; background-color: #379a00; color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; margin: 30px 0; }
-    .info-box { background-color: #f5f5f5; padding: 20px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #004c85; }
-    .info-box strong { color: #004c85; }
-    .info-box p { margin: 8px 0; color: #555; }
-    .footer { background-color: #004c85; color: white; padding: 30px 20px; text-align: center; font-size: 14px; }
-    .footer a { color: #00c4ea; text-decoration: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      color: #1a1a1a;
+    }
+    .email-container {
+      max-width: 620px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+    }
+    .header {
+      background: #0055A5;
+      color: white;
+      padding: 50px 30px;
+      text-align: center;
+    }
+    .header-logo {
+      width: 120px;
+      height: 36px;
+      margin: 0 auto 20px;
+    }
+    .header-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .content {
+      padding: 40px 30px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .content h2 {
+      color: #0055A5;
+      font-size: 20px;
+      margin: 24px 0 16px 0;
+    }
+    .content p {
+      margin-bottom: 16px;
+      color: #555;
+    }
+    .info-box {
+      background: #f0f9ff;
+      border-left: 4px solid #00D4B5;
+      padding: 24px;
+      margin: 24px 0;
+      border-radius: 0 12px 12px 0;
+    }
+    .info-box strong {
+      color: #0055A5;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0,85,165,0.1);
+    }
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    .detail-label {
+      font-weight: 600;
+      color: #0055A5;
+    }
+    .detail-value {
+      color: #555;
+    }
+    .footer {
+      background: #1e4b80;
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .footer-cta {
+      margin-bottom: 24px;
+    }
+    .footer-cta p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .footer-logo {
+      width: 320px;
+      height: 96px;
+      margin: 16px auto;
+    }
+    .footer-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .footer-sections {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin: 24px 0;
+      padding: 24px 0;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .footer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .footer-section a {
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .social-icons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .social-icons a {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-radius: 0;
+      margin: 0;
+    }
+    .social-icons svg {
+      width: 20px;
+      height: 20px;
+    }
+    .footer-bottom {
+      text-align: center;
+      padding-top: 16px;
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .footer-bottom p {
+      margin: 6px 0;
+    }
+    .footer-bottom a {
+      color: white;
+      text-decoration: none;
+    }
+    @media (max-width: 600px) {
+      .content, .header, .footer {
+        padding: 24px 20px;
+      }
+      .footer-sections {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="email-container">
+    <!-- HEADER -->
     <div class="header">
-      <h2 style="margin: 0; font-size: 32px; font-weight: bold;">Pré-réservation confirmée ! 🎉</h2>
+      <div class="header-logo">
+        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/vUTJVTuOrVAuBzxg.png" alt="High Level Business" />
+      </div>
+      <h1>Nouvelle pré-réservation 📋</h1>
     </div>
     
+    <!-- CONTENT -->
     <div class="content">
-      <h1>Merci ${input.firstName} !</h1>
-      
-      <p>Votre demande de rendez-vous exploratoire a bien été prise en compte et votre créneau est réservé.</p>
-      
-      <p>Voici le récapitulatif de vos informations :</p>
-      
+      <h2>Détails du contact</h2>
       <div class="info-box">
-        <p><strong>Nom :</strong> ${fullName}</p>
-        <p><strong>Email :</strong> ${input.email}</p>
-        <p><strong>Type d'entreprise :</strong> ${input.companyType || 'Non spécifié'}</p>
-        <p><strong>Date et heure choisie :</strong> ${formattedDateTime}</p>
-        <p><strong>Sujet :</strong> ${input.subject || 'Aucun'}</p>
+        <div class="detail-row">
+          <span class="detail-label">Nom</span>
+          <span class="detail-value">${fullName}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <span class="detail-value">${input.email}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Téléphone</span>
+          <span class="detail-value">${input.phone || 'Non fourni'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Type d'entreprise</span>
+          <span class="detail-value">${input.companyType || 'Non spécifié'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Sujet</span>
+          <span class="detail-value">${input.subject || 'Non spécifié'}</span>
+        </div>
       </div>
       
-      <p><strong>Prochaines étapes :</strong></p>
-      <ul>
-        <li>Je vais personnellement vous envoyer le lien de paiement sécurisé dans les prochaines heures pour valider définitivement votre réservation.</li>
-        <li>Dès réception du paiement, je vous enverrai la confirmation finale avec le lien Teams.</li>
-      </ul>
+      <h2>Rendez-vous</h2>
+      <div class="info-box">
+        <div class="detail-row">
+          <span class="detail-label">Date et heure</span>
+          <span class="detail-value">${formattedDateTime}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Durée</span>
+          <span class="detail-value">45 minutes</span>
+        </div>
+      </div>
       
-      <p>Je traite les demandes dans l'ordre d'arrivée et je reviens vers vous très rapidement.</p>
-      
-      <p style="text-align: center;">
-        <a href="https://highlevel.business/masterclass" class="cta-button">Voir les Masterclass</a>
-      </p>
-      
-      <p style="color: #999; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
-        <strong>Besoin d'aller plus loin ?</strong><br>
-        Découvrez nos services d'optimisation fiscale et de financement d'entreprise.
+      <p style="color: #666; font-size: 14px; margin-top: 24px;">
+        <strong>Statut :</strong> Pré-réservation confirmée. En attente de paiement et confirmation.
       </p>
     </div>
     
+    <!-- FOOTER -->
     <div class="footer">
-      <p style="margin: 0; margin-bottom: 15px;"><strong>High Level Business</strong></p>
-      <p style="margin: 0; margin-bottom: 10px; color: #ccc; font-size: 13px;">Conseil en optimisation fiscale et financement d'entreprise</p>
-      <p style="margin: 0;">
-        <a href="mailto:direction@highlevel.business">direction@highlevel.business</a> | 
-        <a href="tel:+33749028341">+33 7 49 02 83 41</a>
-      </p>
+      <!-- CTA Section -->
+      <div class="footer-cta">
+        <p>Prêt.e à passer au niveau supérieur ?</p>
+        <div class="footer-logo">
+          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663224114885/yklAgMgjdlSWifbK.png" alt="High Level Business" />
+        </div>
+      </div>
+      
+      <!-- Contact & Social -->
+      <div class="footer-sections">
+        <div class="footer-section">
+          <a href="mailto:samantha@highlevel.business">Envoyer un message</a>
+          <a href="https://calendly.com/samantha">Prendre rendez-vous</a>
+        </div>
+        
+        <div class="footer-section">
+          <div class="social-icons">
+            <a href="https://www.instagram.com/highlevelbusinessfr" title="Instagram">
+              <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.057-1.645.069-4.849.069-3.204 0-3.584-.012-4.849-.069-3.259-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1 1 12.324 0 6.162 6.162 0 0 1-12.324 0zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm4.965-10.322a1.44 1.44 0 1 1 2.881.001 1.44 1.44 0 0 1-2.881-.001z"/>
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/samantha-pierre-leandre/" title="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.004 1.418-.103.249-.129.597-.129.946v5.441h-3.554s.05-8.736 0-9.646h3.554v1.348c-.009.015-.021.029-.033.042h.033v-.042c.537-.827 1.585-2.001 3.86-2.001 2.814 0 4.922 1.84 4.922 5.792v4.509zM5.337 8.855c-1.144 0-1.915-.758-1.915-1.704 0-.951.77-1.704 1.956-1.704 1.187 0 1.915.75 1.948 1.704 0 .946-.76 1.704-1.989 1.704zm1.582 11.597H3.635V9.861h3.284v10.591zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/>
+              </svg>
+            </a>
+          </div>
+          <a href="tel:+33749028341" style="margin-top: 10px;">Tél. : +33 7 49 02 83 41</a>
+        </div>
+      </div>
+      
+      <!-- Bottom -->
+      <div class="footer-bottom">
+        <p><a href="https://highlevel.business">www.highlevel.business</a></p>
+        <p>© 2024 High Level Business. Tous droits réservés.</p>
+      </div>
     </div>
   </div>
 </body>
@@ -515,8 +716,8 @@ export const appointmentRouter = router({
       font-weight: 600;
     }
     .footer-logo {
-      width: 180px;
-      height: 54px;
+      width: 320px;
+      height: 96px;
       margin: 16px auto;
     }
     .footer-logo img {
