@@ -49,6 +49,25 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const { showToast } = useToast();
   const utils = trpc.useUtils();
   
+  // États pour la soumission et les messages (déclarés en premier)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [success, setSuccess] = useState<null | { message: string }>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [step, setStep] = useState<'calendar' | 'form'>('calendar');
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<any>(null);
+  const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    companyType: '',
+    subject: '',
+  });
+
   const bookSlotMutation = trpc.appointment.bookSlot.useMutation({
     onSuccess: async () => {
       // Invalider avec les mêmes paramètres pour matcher exactement les queries
@@ -71,7 +90,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   });
 
   // Query pour vérifier si un slot est toujours dispo (anti-stale)
-  const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
   const slotQuery = trpc.appointment.getSlotById.useQuery(
     { slotId: selectedSlotId! },
     {
@@ -81,20 +99,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
   );
 
-  // Effet anti-stale : si le slot sélectionné n'est plus dispo, fermer le modal
+  // Effet anti-stale : si le slot sélectionné n'est plus dispo, afficher un message
   useEffect(() => {
     if (!open || !selectedSlotId) return;
+    if (isSubmitting) return;          // ✅ IMPORTANT : ne pas fermer pendant la soumission
     if (!slotQuery.isFetched) return;
 
     // slot inexistant ou déjà pris
     if (!slotQuery.data || slotQuery.data.isAvailable !== 1) {
-      showToast('Ce créneau n\'est plus disponible. Merci d\'en choisir un autre.', 'error');
-      setSelectedSlotId(null);
-      onOpenChange(false);
+      setErrorMsg("Ce créneau n'est plus disponible. Merci d'en choisir un autre.");
+      // ⚠️ au lieu de fermer brutalement, on laisse l'utilisateur voir le message
+      // et on propose "Retour au calendrier"
     }
-  }, [open, selectedSlotId, slotQuery.isFetched, slotQuery.data, onOpenChange, showToast]);
-  
-  const [step, setStep] = useState<'calendar' | 'form'>('calendar');
+  }, [open, selectedSlotId, slotQuery.isFetched, slotQuery.data, isSubmitting]);
   
   // Debug logging
   useEffect(() => {
@@ -126,20 +143,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
   }, [open]);
 
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<any>(null);
 
-  // Form state
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    companyType: '',
-    subject: '',
-  });
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Generate available dates for the next 30 days
   const availableDates = useMemo(() => {
@@ -199,16 +203,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     e.preventDefault();
     
     if (!selectedSlot) {
-      showToast('Veuillez sélectionner un créneau', 'error');
+      setErrorMsg('Veuillez sélectionner un créneau');
       return;
     }
 
     // Validate form
     if (!formData.firstName || !formData.lastName || !formData.email) {
-      showToast('Veuillez remplir tous les champs obligatoires', 'error');
+      setErrorMsg('Veuillez remplir tous les champs obligatoires');
       return;
     }
 
+    setErrorMsg(null);
     setIsSubmitting(true);
     try {
       const result = await bookSlotMutation.mutateAsync({
@@ -222,8 +227,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
-      showToast('✅ Créneau pré-réservé ! Un lien de paiement vous sera envoyé par email.', 'success');
-      
+      setSuccess({
+        message:
+          "Pré-réservation confirmée ✅ Vous allez recevoir un email avec le lien de paiement pour confirmer.",
+      });
+
+      // ✅ invalider le calendrier pour que le slot disparaisse
+      await utils.appointment.getSlotsInRange.invalidate();
+      await utils.appointment.getAvailableSlots.invalidate();
+      await utils.appointment.getWeekSlots.invalidate();
+
       // Call the callback if provided
       if (onBookingComplete && selectedDate && selectedSlot) {
         onBookingComplete({
@@ -233,25 +246,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         });
       }
       
-      // Reset form
-      setFormData({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        companyType: '',
-        subject: '',
-      });
-      setSelectedDate(null);
-      setSelectedSlot(null);
-      setStep('calendar');
-      onOpenChange(false);
+      // ✅ fermer après 1.5s (ou laisser un bouton "Fermer")
+      setTimeout(() => {
+        onOpenChange(false);
+      }, 1500);
     } catch (error: any) {
       console.error('Error booking slot:', error);
       const errorMessage = error?.data?.code === 'CONFLICT' 
         ? error.message 
         : error.message || 'Erreur lors de la réservation';
-      showToast(errorMessage, 'error');
+      setErrorMsg(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -413,6 +417,28 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           ) : (
             // Form Step
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Error Message */}
+              {errorMsg && (
+                <div className="rounded-md bg-red-50 text-red-700 p-3 text-sm">
+                  {errorMsg}
+                  <div className="mt-2">
+                    <button type="button" className="underline" onClick={() => {
+                      setErrorMsg(null);
+                      setStep('calendar');
+                    }}>
+                      Retour au calendrier
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Success Message */}
+              {success && (
+                <div className="rounded-md bg-green-50 text-green-700 p-3 text-sm">
+                  {success.message}
+                </div>
+              )}
+
               <div className="bg-[#f0f7ff] p-4 rounded-lg border border-[#1e4b80]/20 mb-6">
                 <p className="text-sm text-gray-700">
                   <span className="font-semibold">Créneau sélectionné :</span> {' '}
@@ -535,11 +561,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !!errorMsg}
                   className={`
                     flex-1 px-4 py-2 font-semibold rounded-lg transition-colors
                     ${
-                      isSubmitting
+                      isSubmitting || errorMsg
                         ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         : 'bg-[#1e4b80] text-white hover:bg-[#153a5f] cursor-pointer'
                     }
