@@ -9,6 +9,21 @@ import { trpc } from '@/lib/trpc';
 
 const TODAY = new Date(2026, 0, 4); // 4 janvier 2026 - date actuelle fixée
 
+// Format time in client's local timezone
+function formatLocalTime(mysqlUtc: string): string {
+  const d = new Date(mysqlUtc.replace(' ', 'T') + 'Z');
+  return new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d).replace(':', 'h');
+}
+
+// Get client's timezone
+function getClientTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 // Dates facilement bloquables depuis un dashboard (ex: vacances, congés)
 const BLOCKED_DATES: Date[] = [
   // new Date(2026, 0, 10), // exemple : 10 janvier 2026 bloqué
@@ -236,6 +251,9 @@ export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
             {/* Créneaux horaires */}
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Créneaux disponibles</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Heure locale ({getClientTimezone()})
+            </p>
             {selectedDate ? (
               getSlotsForDate().length > 0 ? (
                 <div className="grid grid-cols-3 gap-3 mb-8">

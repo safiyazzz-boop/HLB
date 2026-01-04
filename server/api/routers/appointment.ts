@@ -339,6 +339,40 @@ export const appointmentRouter = router({
         console.error('Erreur lors de l\'envoi de l\'email de pré-réservation:', error);
       }
 
+      // Envoyer l'email de confirmation au CLIENT
+      try {
+        const clientTzLabel = input.clientTimezone || 'UTC';
+        await sendNotificationEmail({
+          to: input.email,
+          subject: 'Pré-réservation reçue — High Level Business',
+          html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+              <h2>Pré-réservation reçue ✅</h2>
+              <p>Bonjour ${input.firstName},</p>
+
+              <p>Nous avons bien reçu votre demande de rendez-vous.</p>
+
+              <p><b>Date & heure :</b> ${formattedDateTimeForClient}</p>
+              <p style="color:#666;font-size:12px;margin-top:-8px;">Heure locale : ${clientTzLabel}</p>
+
+              <p><b>Sujet :</b> ${input.subject ?? '—'}</p>
+
+              <hr style="margin:16px 0;" />
+
+              <p><b>Prochaines étapes</b></p>
+              <ol>
+                <li>Vous recevrez un lien de paiement Stripe par email.</li>
+                <li>Après paiement, nous vous confirmerons le rendez-vous et vous recevrez le lien visio (Teams).</li>
+              </ol>
+
+              <p style="color:#666;font-size:12px;">Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
+            </div>
+          `,
+        });
+      } catch (error) {
+        console.error('Erreur lors de l\'envoi de l\'email client:', error);
+      }
+
       // Récupérer l'ID de la réservation créée
       const [row] = await ctx.db
         .select({ id: appointments.id })

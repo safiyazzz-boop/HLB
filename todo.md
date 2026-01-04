@@ -329,8 +329,20 @@
 - [x] Phase 3: Simplifier App.tsx et supprimer les pages inutilisées
 - [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
 - [x] Phase 5: Tester que le port 3000 fonctionne
-- [ ] Phase 6: Sauvegarder le checkpoint final## Phase 52 - Correction Système de Timezone
-- [x] Ajouter colonne `client_timezone` à la table `appointments`
+- [ ] Phase 6: Sauvegarder le checkpoint fin## Phase 52 - Correction Système de Timezone
+- [x] Ajouter colonne `client_timezone` à la table appointments
+- [x] Implémenter la détection de timezone côté client (Intl.DateTimeFormat)
+- [x] Sauvegarder le timezone dans la DB lors de la pré-réservation
+- [x] Afficher l'heure locale du client dans le BookingModal
+- [x] Valider le système en UTC (test réussi)
+
+## Phase 53 - Email de Confirmation de Pré-réservation
+- [x] Vérifier la fonction email existante (sendNotificationEmail ou Brevo)
+- [x] Implémenter l'envoi d'email au client après pré-réservation
+- [x] Email doit afficher l'heure en timezone du client (formatInTimeZone)
+- [x] Email doit inclure le label timezone (ex: UTC, Europe/Paris)
+- [x] Tester l'email avec une pré-réservation
+- [x] Vérifier que l'heure affichée dans l'email correspond à l'UI`
 - [x] Mettre à jour le schéma Drizzle avec `clientTimezone`
 - [x] Créer helpers centralisés : `timezoneHelpers.ts`
 - [x] Frontend : envoyer `clientTimezone` du client

@@ -24,16 +24,19 @@ const COMPANY_TYPES = [
   { value: 'Autre', label: 'Autre' },
 ];
 
-// Helper to format hour from Date in Martinique timezone
-function formatHour(date: Date): string {
-  const formatter = new Intl.DateTimeFormat('fr-FR', {
-    timeZone: 'America/Martinique',
+// Format time in client's local timezone
+function formatLocalTime(mysqlUtc: string): string {
+  const d = new Date(mysqlUtc.replace(' ', 'T') + 'Z');
+  return new Intl.DateTimeFormat('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  });
-  const formatted = formatter.format(date);
-  return formatted.replace(':', 'h');
+  }).format(d).replace(':', 'h');
+}
+
+// Get client's timezone
+function getClientTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({
@@ -179,7 +182,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       if (onBookingComplete && selectedDate && selectedSlot) {
         onBookingComplete({
           date: selectedDate,
-          time: formatHour(new Date(selectedSlot.startTime)),
+          time: formatLocalTime(selectedSlot.startTime),
           email: formData.email,
         });
       }
@@ -275,6 +278,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">
                     Créneaux disponibles
                   </h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    Heure locale ({getClientTimezone()})
+                  </p>
                   
                   {isLoadingSlots ? (
                     <div className="text-center py-4 text-gray-600">
@@ -300,7 +306,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                             }
                           `}
                         >
-                          {formatHour(new Date(slot.startTime))}
+                          {formatLocalTime(slot.startTime)}
                         </button>
                       ))}
                     </div>
@@ -322,7 +328,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </p>
                   <p className="text-sm text-gray-700 mt-2">
                     <span className="font-semibold">Horaire sélectionné :</span>{' '}
-                    {formatHour(new Date(selectedSlot.startTime))}
+                    {formatLocalTime(selectedSlot.startTime)}
                   </p>
                 </div>
               )}
@@ -367,7 +373,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     month: 'long',
                     day: 'numeric',
                   })}{' '}
-                  à {selectedSlot && formatHour(new Date(selectedSlot.startTime))}
+                  à {selectedSlot && formatLocalTime(selectedSlot.startTime)}
                 </p>
               </div>
 
