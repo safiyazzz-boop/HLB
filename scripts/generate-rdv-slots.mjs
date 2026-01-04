@@ -21,53 +21,56 @@ async function generateSlots() {
     await connection.execute('DELETE FROM appointment_slots');
     console.log('✅ Créneaux existants supprimés');
 
-    const start = new Date('2026-01-01');
-    const end = new Date('2026-12-31');
+    // Helper pour convertir une date UTC en string MySQL
+    function toMysqlDateTimeUTC(d) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    }
 
-    let current = new Date(start);
     let count = 0;
 
-    // Décalage Martinique : UTC-4 (donc +4 heures pour convertir Martinique → UTC)
-    const MARTINIQUE_OFFSET_HOURS = 4;
-
-    while (current <= end) {
-      const day = current.getDay(); // 0=dimanche, 1=lundi...
-
-      const hours = [];
-      if (day === 1 || day === 2 || day === 4) { // Lundi, mardi, jeudi
-        hours.push(...[9, 10, 11, 12, 13, 14]);
-      } else if (day === 5) { // Vendredi
-        hours.push(...[9, 10, 11, 15, 16, 17]);
+    // Générer les créneaux pour chaque jour de 2026
+    for (let month = 1; month <= 12; month++) {
+      for (let day = 1; day <= 31; day++) {
+        // Créer une date UTC pour ce jour
+        const dateUtc = new Date(Date.UTC(2026, month - 1, day, 0, 0, 0));
+        
+        // Vérifier que le jour existe dans ce mois
+        if (dateUtc.getUTCMonth() !== month - 1) break;
+        
+        const dayOfWeek = dateUtc.getUTCDay(); // 0=dimanche, 1=lundi...
+        
+        let hoursToGenerate = [];
+        if (dayOfWeek === 1 || dayOfWeek === 2 || dayOfWeek === 4) { // Lundi, mardi, jeudi
+          hoursToGenerate = [9, 10, 11, 12, 13, 14];
+        } else if (dayOfWeek === 5) { // Vendredi
+          hoursToGenerate = [9, 10, 11, 15, 16, 17];
+        }
+        
+        // Pour chaque heure Martinique, créer le slot UTC correspondant
+        for (const hourMTQ of hoursToGenerate) {
+          // hourMTQ: 9..15 (heure Martinique)
+          // UTC = MTQ + 4
+          const hourUTC = hourMTQ + 4;
+          
+          // Créer les instants UTC directement
+          const startUtc = new Date(Date.UTC(2026, month - 1, day, hourUTC, 0, 0));
+          const endUtc = new Date(Date.UTC(2026, month - 1, day, hourUTC + 1, 0, 0));
+          
+          const startTime = toMysqlDateTimeUTC(startUtc);
+          const endTime = toMysqlDateTimeUTC(endUtc);
+          
+          await connection.execute(
+            'INSERT INTO appointment_slots (start_time, end_time, is_available) VALUES (?, ?, 1)',
+            [startTime, endTime]
+          );
+          count++;
+        }
       }
-
-      for (const hour of hours) {
-        // Créer un slot à l'heure Martinique demandée
-        const startTime = new Date(current);
-        startTime.setHours(hour, 0, 0, 0);
-
-        // Convertir en UTC en ajoutant le décalage Martinique
-        const startTimeUTC = new Date(startTime.getTime() + MARTINIQUE_OFFSET_HOURS * 60 * 60 * 1000);
-
-        const endTime = new Date(startTimeUTC);
-        endTime.setHours(endTime.getHours() + 1, 0, 0, 0);
-
-        // Formater les dates en MySQL DATETIME string
-        const formatDateTime = (date) => {
-          const pad = (n) => String(n).padStart(2, '0');
-          return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
-        };
-
-        await connection.execute(
-          'INSERT INTO appointment_slots (start_time, end_time, is_available) VALUES (?, ?, 1)',
-          [formatDateTime(startTimeUTC), formatDateTime(endTime)]
-        );
-        count++;
-      }
-
-      current.setDate(current.getDate() + 1);
     }
 
     console.log(`✅ ${count} créneaux RDV générés pour 2026 en UTC (Martinique UTC-4) !`);
+    console.log('📝 Vérification : un slot "09:00 Martinique" est stocké "13:00 UTC"');
   } catch (error) {
     console.error('❌ Erreur lors de la génération des créneaux:', error);
   } finally {

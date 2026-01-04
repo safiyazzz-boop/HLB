@@ -4,7 +4,7 @@ import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
-import { formatMysqlUtcStringInMartinique } from '../../utils/datetime';
+import { formatInTimeZone, formatInMartinique, BUSINESS_TZ } from '../../utils/timezoneHelpers';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -54,7 +54,7 @@ const bookAppointmentSchema = z.object({
   phone: z.string().optional(),
   companyType: z.string().optional(),
   subject: z.string().optional(),
-  timezone: z.string().default('Europe/Paris'), // Fuseau horaire du visiteur
+  clientTimezone: z.string().optional(), // Fuseau horaire du client
 });
 
 export const appointmentRouter = router({
@@ -237,7 +237,7 @@ export const appointmentRouter = router({
           phone: input.phone || null,
           companyType: input.companyType || null,
           subject: input.subject || null,
-          timezone: input.timezone,
+          clientTimezone: input.clientTimezone || null,
         });
 
       // Marquer le créneau comme non disponible
@@ -247,7 +247,11 @@ export const appointmentRouter = router({
         .where(eq(appointmentSlots.id, input.slotId));
 
       // Formater la date et l'heure en Martinique (source de vérité métier)
-      const formattedDateTime = formatMysqlUtcStringInMartinique(slot[0].startTime);
+      const formattedDateTime = formatInMartinique(slot[0].startTime);
+      
+      // Formater aussi pour le client (si timezone fourni)
+      const clientTz = input.clientTimezone || BUSINESS_TZ;
+      const formattedDateTimeForClient = formatInTimeZone(slot[0].startTime, clientTz);
 
       // Envoyer l'email de pré-réservation
       try {

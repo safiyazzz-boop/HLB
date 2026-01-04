@@ -5,19 +5,7 @@ import { appointmentSlots, appointments } from '../../../drizzle/schema';
 import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 import { generateTeamsMeetingLink } from '../../_core/teams';
 import { getDb } from '../../db';
-
-// Formater une date dans un fuseau horaire spécifique
-function formatDateInTimezone(date: Date, timezone: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: timezone,
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
+import { formatInTimeZone, BUSINESS_TZ } from '../../utils/timezoneHelpers';
 
 export const appointmentConfirmRouter = router({
   /**
@@ -72,11 +60,9 @@ export const appointmentConfirmRouter = router({
         // ne sont plus dans le schéma appointments. Elles doivent être stockées
         // dans une table séparée ou dans stripePayments si nécessaire.
 
-        // Formater la date et l'heure
-        const formattedDateTime = formatDateInTimezone(
-          new Date(slot[0].startTime),
-          'Europe/Paris'
-        );
+        // Formater la date et l'heure avec le timezone du client ou par défaut Martinique
+        const clientTz = apt.clientTimezone || BUSINESS_TZ;
+        const formattedDateTime = formatInTimeZone(slot[0].startTime, clientTz);
 
         // Envoyer l'email de confirmation au client
         const confirmationHtml = `<!DOCTYPE html>
@@ -132,8 +118,9 @@ export const appointmentConfirmRouter = router({
           confirmationHtml
         );
 
-        // Envoyer une notification à l'admin
-        const notificationHtml = `Rendez-vous payé et confirmé\n\nNom: ${apt.firstName} ${apt.lastName}\nEmail: ${apt.email}\nTéléphone: ${apt.phone || 'Non fourni'}\nType d'entreprise: ${apt.companyType || 'Non spécifié'}\nSujet: ${apt.subject || 'Aucun'}\nDate et heure: ${formattedDateTime}\nLien Teams: ${teamsLink}`;
+        // Envoyer une notification à l'admin (avec timezone métier Martinique)
+        const adminFormattedDateTime = formatInTimeZone(slot[0].startTime, BUSINESS_TZ);
+        const notificationHtml = `Rendez-vous payé et confirmé\n\nNom: ${apt.firstName} ${apt.lastName}\nEmail: ${apt.email}\nTéléphone: ${apt.phone || 'Non fourni'}\nType d'entreprise: ${apt.companyType || 'Non spécifié'}\nSujet: ${apt.subject || 'Aucun'}\nDate et heure: ${adminFormattedDateTime}\nLien Teams: ${teamsLink}`;
 
         await sendNotificationEmail({
           to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],

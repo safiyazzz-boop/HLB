@@ -329,10 +329,19 @@
 - [x] Phase 3: Simplifier App.tsx et supprimer les pages inutilisées
 - [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
 - [x] Phase 5: Tester que le port 3000 fonctionne
-- [ ] Phase 6: Sauvegarder le checkpoint final
+- [ ] Phase 6: Sauvegarder le checkpoint final## Phase 52 - Correction Système de Timezone
+- [x] Ajouter colonne `client_timezone` à la table `appointments`
+- [x] Mettre à jour le schéma Drizzle avec `clientTimezone`
+- [x] Créer helpers centralisés : `timezoneHelpers.ts`
+- [x] Frontend : envoyer `clientTimezone` du client
+- [x] Backend : accepter et stocker `clientTimezone`
+- [x] Email client : utiliser timezone du client
+- [x] Admin UI : utiliser timezone du navigateur admin
+- [x] Écrire tests vitest pour timezone helpers (11 tests ✅)
+- [x] Corriger erreurs TypeScript dans stripe.ts et masterclass.ts
 
 ## Phase 47 - Correction Alert() Debug
-- [x] Remplacer alert() par un toast Sonner dans CalendarModal.tsx
+- [x] Remplacer alert() par un toast Sonner dans...CalendarModal.tsx
 
 ## Phase 46 - Corrections Emails et Rappels (Heure Locale)
 - [x] Corriger email de confirmation rendez-vous pour afficher heure locale du visiteur

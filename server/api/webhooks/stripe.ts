@@ -57,7 +57,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
             status: 'completed',
             paymentIntentId: session.payment_intent as string,
             customerId: session.customer as string,
-            completedAt: new Date(),
+            completedAt: new Date().toISOString(),
           })
           .where(eq(stripePayments.id, payment.id));
 
@@ -80,7 +80,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
               })
               .$returningId();
 
-            console.log('✅ Inscription masterclass créée:', registration.id);
+            console.log('✅ Inscription masterclass créée:', registration?.id);
 
             // Récupérer les détails de la masterclass
             const db2 = await getDb();

@@ -7,21 +7,9 @@ import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
 import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 import { scheduleReminder } from '../services/reminderService';
+import { formatInTimeZone, BUSINESS_TZ } from '../../utils/timezoneHelpers';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
-
-// Formater une date dans un fuseau horaire spécifique
-function formatDateInTimezone(date: Date, timezone: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: timezone,
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
 
 // Helper pour obtenir l'URL de l'app
 function getAppUrl() {
@@ -230,13 +218,13 @@ export const masterclassRouter = router({
             .$returningId();
           
           // Planifier le rappel 24h avant
-          if (registration.id) {
+          if (registration && registration.id) {
             await scheduleReminder(registration.id, metadata.masterclassId, payment.email);
           }
 
           // Récupérer le lien Teams
           const teamsLink = masterclass.teamsLink || 'https://teams.microsoft.com';
-          const formattedDate = formatDateInTimezone(new Date(masterclass.date), metadata.timezone);
+          const formattedDate = formatInTimeZone(masterclass.date, metadata.timezone || BUSINESS_TZ);
 
           // Envoyer l'email de confirmation au client
           const clientEmailHtml = `<!DOCTYPE html>

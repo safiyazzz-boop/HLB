@@ -170,7 +170,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         phone: formData.phone || undefined,
         companyType: formData.companyType || undefined,
         subject: formData.subject || undefined,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
       showToast('✅ Créneau pré-réservé ! Un lien de paiement vous sera envoyé par email.', 'success');
