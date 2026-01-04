@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'wouter';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { trpc } from '@/lib/trpc';
 
 export function MasterclassSuccess() {
   const [searchParams] = useSearchParams();
@@ -9,6 +10,7 @@ export function MasterclassSuccess() {
   const [message, setMessage] = useState('');
 
   const sessionId = searchParams.get('session_id');
+  const confirmMutation = trpc.masterclass.confirmPayment.useMutation();
 
   useEffect(() => {
     if (!sessionId) {
@@ -17,11 +19,20 @@ export function MasterclassSuccess() {
       return;
     }
 
-    // Simulate verification (in production, verify with backend)
-    setTimeout(() => {
-      setStatus('success');
-      setMessage('Votre inscription à la masterclass a été confirmée !');
-    }, 1000);
+    // Confirmer le paiement et envoyer l'email
+    confirmMutation.mutate(
+      { sessionId },
+      {
+        onSuccess: () => {
+          setStatus('success');
+          setMessage('Votre inscription à la masterclass a été confirmée !');
+        },
+        onError: (error) => {
+          setStatus('error');
+          setMessage(error.message || 'Erreur lors de la confirmation du paiement');
+        },
+      }
+    );
   }, [sessionId]);
 
   return (

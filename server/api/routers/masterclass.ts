@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
+import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
@@ -149,6 +150,167 @@ export const masterclassRouter = router({
       } catch (error) {
         console.error('Erreur récupération statut session:', error);
         throw new Error('Impossible de récupérer le statut de paiement');
+      }
+    }),
+
+  /**
+   * Confirmer le paiement et envoyer l'email de confirmation
+   */
+  confirmPayment: publicProcedure
+    .input(z.object({ sessionId: z.string() }))
+    .mutation(async ({ input }) => {
+      try {
+        const db = await getDb();
+        const session = await stripe.checkout.sessions.retrieve(input.sessionId);
+
+        // Récupérer le paiement
+        const [payment] = await db
+          .select()
+          .from(stripePayments)
+          .where(eq(stripePayments.sessionId, input.sessionId));
+
+        if (!payment) {
+          throw new Error('Paiement non trouvé');
+        }
+
+        // Vérifier que le paiement est complété
+        if (session.payment_status !== 'paid') {
+          throw new Error('Paiement non complété');
+        }
+
+        // Marquer le paiement comme complété
+        await db
+          .update(stripePayments)
+          .set({ status: 'completed' })
+          .where(eq(stripePayments.id, payment.id));
+
+        // Récupérer les métadonnées
+        const metadata = JSON.parse(payment.metadata || '{}');
+        
+        if (metadata.type === 'masterclass') {
+          // Récupérer la masterclass
+          const [masterclass] = await db
+            .select()
+            .from(masterclasses)
+            .where(eq(masterclasses.id, metadata.masterclassId));
+
+          if (!masterclass) {
+            throw new Error('Masterclass non trouvée');
+          }
+
+          // Créer l'enregistrement de participation
+          await db
+            .insert(masterclassRegistrations)
+            .values({
+              masterclassId: metadata.masterclassId,
+              firstName: metadata.firstName,
+              lastName: metadata.lastName,
+              email: payment.email,
+              phone: metadata.phone || null,
+              companyType: metadata.companyType || null,
+              status: 'confirmed',
+            });
+
+          // Récupérer le lien Teams
+          const teamsLink = masterclass.teamsLink || 'https://teams.microsoft.com';
+          const formattedDate = new Date(masterclass.date).toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+          // Envoyer l'email de confirmation au client
+          const clientEmailHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation d'inscription - Masterclass</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1a1a1a; }
+    .container { max-width: 620px; margin: 40px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
+    .header h2 { margin: 0; font-size: 32px; font-weight: bold; }
+    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; }
+    .btn { display: inline-block; background: #8DC63F; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 18px; margin: 20px 0; box-shadow: 0 4px 12px rgba(141,198,63,0.3); }
+    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 30px 0; border-radius: 0 12px 12px 0; }
+    .info-box strong { color: #0055A5; }
+    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
+    .footer a { color: #8DC63F; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Inscription confirmée ! 🎉</h2>
+    </div>
+    <div class="content">
+      <p>Bonjour ${metadata.firstName},</p>
+      <p>Merci pour votre inscription ! Votre paiement a été reçu avec succès.</p>
+      <p>Voici les détails de votre masterclass :</p>
+      <div class="info-box">
+        <strong>Masterclass :</strong> ${masterclass.title}<br>
+        <strong>Date et heure :</strong> ${formattedDate}<br>
+        <strong>Montant payé :</strong> ${payment.amount}€
+      </div>
+      <p><strong>Accès à la masterclass :</strong></p>
+      <p>Cliquez sur le lien ci-dessous pour rejoindre la masterclass :</p>
+      <a href="${teamsLink}" class="btn">Rejoindre la masterclass</a>
+      <p style="font-size: 14px; color: #666;">Vous recevrez également un rappel 24 heures avant le début de la masterclass.</p>
+      <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>
+      <p>À bientôt !<br><strong>Samantha</strong></p>
+    </div>
+    <div class="footer">
+      <p style="margin: 0 0 20px; font-size: 18px; font-weight: 600;">Prêt.e à passer au niveau supérieur ?</p>
+      <a href="https://highlevel.business" style="display: inline-block; background: #8DC63F; color: white; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; margin-bottom: 30px;">Découvrir HighLevel Business</a>
+      <p style="margin: 20px 0 0; opacity: 0.8;">© 2026 HighLevel Business • Tous droits réservés</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+          await sendConfirmationEmail(
+            payment.email,
+            `Confirmation d'inscription - ${masterclass.title}`,
+            clientEmailHtml
+          );
+
+          // Envoyer une notification au propriétaire
+          const notificationHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Nouvelle inscription - Masterclass</title>
+</head>
+<body>
+  <h2>Nouvelle inscription à une masterclass</h2>
+  <p><strong>Masterclass :</strong> ${masterclass.title}</p>
+  <p><strong>Participant :</strong> ${metadata.firstName} ${metadata.lastName}</p>
+  <p><strong>Email :</strong> ${payment.email}</p>
+  <p><strong>Téléphone :</strong> ${metadata.phone || 'Non fourni'}</p>
+  <p><strong>Type d'entreprise :</strong> ${metadata.companyType || 'Non fourni'}</p>
+  <p><strong>Montant payé :</strong> ${payment.amount}€</p>
+  <p><strong>Date de paiement :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+</body>
+</html>`;
+
+          await sendNotificationEmail(
+            `Nouvelle inscription - ${masterclass.title}`,
+            `Nouvelle inscription à la masterclass ${masterclass.title}`,
+            notificationHtml
+          );
+        }
+
+        return {
+          success: true,
+          message: 'Paiement confirmé et email envoyé',
+        };
+      } catch (error) {
+        console.error('Erreur confirmation paiement:', error);
+        throw new Error('Impossible de confirmer le paiement');
       }
     }),
 });
