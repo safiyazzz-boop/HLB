@@ -92,3 +92,18 @@ export const stripePayments = mysqlTable('stripe_payments', {
 
 export type StripePayment = typeof stripePayments.$inferSelect;
 export type InsertStripePayment = typeof stripePayments.$inferInsert;
+
+export const reminderEmails = mysqlTable('reminder_emails', {
+  id: serial('id').primaryKey(),
+  registrationId: int('registration_id').notNull(),
+  masterclassId: int('masterclass_id').notNull(),
+  email: varchar('email', { length: 255 }).notNull(),
+  scheduledFor: datetime('scheduled_for').notNull(),
+  sentAt: timestamp('sent_at'),
+  status: varchar('status', { length: 32 }).notNull().default('pending'), // pending, sent, failed
+  errorMessage: text('error_message'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type ReminderEmail = typeof reminderEmails.$inferSelect;
+export type InsertReminderEmail = typeof reminderEmails.$inferInsert;

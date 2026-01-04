@@ -6,6 +6,7 @@ import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
 import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
+import { scheduleReminder } from '../services/reminderService';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
@@ -199,7 +200,7 @@ export const masterclassRouter = router({
           }
 
           // Créer l'enregistrement de participation
-          await db
+          const [registration] = await db
             .insert(masterclassRegistrations)
             .values({
               masterclassId: metadata.masterclassId,
@@ -209,7 +210,13 @@ export const masterclassRouter = router({
               phone: metadata.phone || null,
               companyType: metadata.companyType || null,
               status: 'confirmed',
-            });
+            })
+            .$returningId();
+          
+          // Planifier le rappel 24h avant
+          if (registration.id) {
+            await scheduleReminder(registration.id, metadata.masterclassId, payment.email);
+          }
 
           // Récupérer le lien Teams
           const teamsLink = masterclass.teamsLink || 'https://teams.microsoft.com';

@@ -13,6 +13,7 @@ import { eq } from "drizzle-orm";
 import path from "path";
 import fs from "fs";
 import { handleStripeWebhook } from "../api/webhooks/stripe";
+import { initializeCronJobs } from "../api/services/cronJobs";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -39,6 +40,9 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  
+  // Initialize cron jobs for reminders
+  initializeCronJobs();
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   
