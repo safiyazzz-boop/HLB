@@ -4,11 +4,19 @@ import { masterclassRegistrations, masterclasses, stripePayments } from '../../.
 import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
+import { ENV } from '../../_core/env';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
-const STRIPE_SUCCESS_URL = process.env.STRIPE_SUCCESS_URL || 'http://localhost:3000/masterclass-success';
-const STRIPE_CANCEL_URL = process.env.STRIPE_CANCEL_URL || 'http://localhost:3000/masterclass-cancel';
+// Helper pour obtenir l'URL de l'app
+function getAppUrl() {
+  const url = ENV.appUrl;
+  if (!url) throw new Error('APP_URL is missing');
+  return url.replace(/\/$/, ''); // enlève un éventuel slash final
+}
+
+// Log au démarrage
+console.log('[boot] APP_URL =', ENV.appUrl);
 
 export const masterclassRouter = router({
   getMasterclasses: publicProcedure.query(async ({ ctx }) => {
@@ -67,6 +75,14 @@ export const masterclassRouter = router({
         .$returningId();
 
       // Créer la session Stripe
+      const appUrl = getAppUrl();
+      const successUrl = `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`;
+      const cancelUrl = `${appUrl}/masterclass-cancel`;
+      
+      console.log('[stripe] APP_URL =', appUrl);
+      console.log('[stripe] success_url =', successUrl);
+      console.log('[stripe] cancel_url =', cancelUrl);
+      
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -84,8 +100,8 @@ export const masterclassRouter = router({
         ],
         mode: 'payment',
         customer_email: input.email,
-        success_url: `${STRIPE_SUCCESS_URL}?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: STRIPE_CANCEL_URL,
+        success_url: successUrl,
+        cancel_url: cancelUrl,
         metadata: {
           paymentId: payment.id.toString(),
           type: 'masterclass',
