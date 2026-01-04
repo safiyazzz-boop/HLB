@@ -519,3 +519,10 @@
 - [x] Implémenter la réouverture automatique de CalendarModal après fermeture BookingModal
 - [x] Créer les tests vitest pour getSlotById (4 tests passent)
 - [x] Tester le flux complet : sélection slot → détection stale → fermeture → retour calendrier
+
+
+## Phase 21 - Bugs de Réservation de Créneaux
+- [x] Corriger le problème de disponibilité des créneaux (5/01 à 15h marqué comme pris)
+- [x] Corriger les erreurs de validation du formulaire lors de la réservation (6/01 à 9h)
+- [x] Corriger le flux modal confus (calendrier + formulaire de réservation)
+- [ ] Tester le flux complet de réservation avec plusieurs créneaux

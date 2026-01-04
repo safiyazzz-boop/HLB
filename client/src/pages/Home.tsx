@@ -22,6 +22,12 @@ export default function Home() {
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
   const [selectedSlotData, setSelectedSlotData] = useState<{ slotId: number; date: Date; slot: { id: number; startTime: string; endTime: string } } | null>(null);
 
+  const handleBackToCalendar = () => {
+    setBookingOpen(false);
+    setSelectedSlotData(null);
+    setTimeout(() => setCalendarOpen(true), 0);
+  };
+
   const faqItems = [
     {
       question: "Qui suis-je et quelle est mon expérience ?",
@@ -541,10 +547,11 @@ export default function Home() {
         onOpenChange={(v) => {
           setBookingOpen(v);
           if (!v) {
-            setCalendarOpen(false);
             setSelectedSlotData(null);
           }
         }}
+        slotId={selectedSlotData?.slotId}
+        onBackToCalendar={handleBackToCalendar}
       />
       
       {/* Ebook Modal */}
