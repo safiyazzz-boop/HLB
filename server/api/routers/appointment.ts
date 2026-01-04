@@ -288,6 +288,9 @@ export const appointmentRouter = router({
           .$returningId();
 
         // Créer la session Stripe
+        console.log('[DEBUG] process.env.APP_URL =', process.env.APP_URL);
+        console.log('[DEBUG] ENV.appUrl =', ENV.appUrl);
+        
         const appUrl = getAppUrl();
         const successUrl = `${appUrl}/appointment-success?session_id={CHECKOUT_SESSION_ID}`;
         const cancelUrl = `${appUrl}/appointment-cancel`;
@@ -295,7 +298,9 @@ export const appointmentRouter = router({
         console.log('[stripe] APP_URL =', appUrl);
         console.log('[stripe] success_url =', successUrl);
         console.log('[stripe] cancel_url =', cancelUrl);
+        console.log('[stripe] Full config:', { appUrl, successUrl, cancelUrl, nodeEnv: process.env.NODE_ENV });
         
+        console.log('[stripe] Creating session with:', { successUrl, cancelUrl });
         const session = await stripe.checkout.sessions.create({
           payment_method_types: ['card'],
           line_items: [
