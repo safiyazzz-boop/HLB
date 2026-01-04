@@ -14,13 +14,13 @@ const BLOCKED_DATES: Date[] = [
 ];
 
 const SLOTS_BY_WEEKDAY = {
-  1: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Lundi
-  2: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Mardi
-  3: [],                                                             // Mercredi → fermé
-  4: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '18h00'], // Jeudi
-  5: ['9h00', '9h45', '10h30', '11h15', '15h00', '15h45', '16h30', '17h15'], // Vendredi spécial
-  6: [],                                                             // Samedi → fermé
-  0: [],                                                             // Dimanche → fermé
+  1: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00'], // Lundi: 9h-15h
+  2: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00'], // Mardi: 9h-15h
+  3: [],                                                     // Mercredi → fermé
+  4: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00'], // Jeudi: 9h-15h
+  5: ['9h00', '10h00', '11h00', '14h00', '15h00', '16h00', '17h00', '18h00'], // Vendredi: 9h-12h et 15h-18h
+  6: [],                                                     // Samedi → fermé
+  0: [],                                                     // Dimanche → fermé
 };
 
 export function CalendarModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
