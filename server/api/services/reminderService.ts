@@ -1,5 +1,5 @@
 import { getDb } from '../../db';
-import { reminderEmails, masterclassRegistrations, masterclasses } from '../../../drizzle/schema';
+import { masterclassRegistrations, masterclasses } from '../../../drizzle/schema';
 import { eq, and, isNull, lte } from 'drizzle-orm';
 import { sendReminderEmail } from '../../email';
 
@@ -11,35 +11,13 @@ import { sendReminderEmail } from '../../email';
  * Créer un rappel pour une inscription
  * Appelé après la confirmation du paiement
  */
+/**
+ * DISABLED for v1 - reminderEmails table not yet created
+ * TODO: Re-enable after database stabilization with proper migration
+ */
 export async function scheduleReminder(registrationId: number, masterclassId: number, email: string) {
   try {
-    const db = await getDb();
-    
-    // Récupérer la masterclass pour calculer la date du rappel
-    const [masterclass] = await db
-      .select()
-      .from(masterclasses)
-      .where(eq(masterclasses.id, masterclassId));
-
-    if (!masterclass) {
-      console.error(`[Reminder] Masterclass ${masterclassId} not found`);
-      return;
-    }
-
-    // Calculer 24h avant la masterclass
-    const masterclassDate = new Date(masterclass.date);
-    const scheduledFor = new Date(masterclassDate.getTime() - 24 * 60 * 60 * 1000);
-
-    // Créer l'enregistrement du rappel
-    await db.insert(reminderEmails).values({
-      registrationId,
-      masterclassId,
-      email,
-      scheduledFor,
-      status: 'pending',
-    });
-
-    console.log(`[Reminder] Scheduled reminder for ${email} at ${scheduledFor.toISOString()}`);
+    console.log(`[Reminder] Reminder scheduling disabled for v1 - email: ${email}`);
   } catch (error) {
     console.error('[Reminder] Error scheduling reminder:', error);
   }
@@ -49,77 +27,13 @@ export async function scheduleReminder(registrationId: number, masterclassId: nu
  * Envoyer tous les rappels qui sont dus
  * À appeler régulièrement (toutes les 5 minutes par exemple)
  */
+/**
+ * DISABLED for v1 - reminderEmails table not yet created
+ * TODO: Re-enable after database stabilization with proper migration
+ */
 export async function sendPendingReminders() {
   try {
-    const db = await getDb();
-    const now = new Date();
-
-    // Récupérer tous les rappels qui doivent être envoyés
-    const pendingReminders = await db
-      .select()
-      .from(reminderEmails)
-      .where(
-        and(
-          eq(reminderEmails.status, 'pending'),
-          lte(reminderEmails.scheduledFor, now)
-        )
-      );
-
-    console.log(`[Reminder] Found ${pendingReminders.length} pending reminders to send`);
-
-    for (const reminder of pendingReminders) {
-      try {
-        // Récupérer les détails de l'inscription et de la masterclass
-        const [registration] = await db
-          .select()
-          .from(masterclassRegistrations)
-          .where(eq(masterclassRegistrations.id, reminder.registrationId));
-
-        const [masterclass] = await db
-          .select()
-          .from(masterclasses)
-          .where(eq(masterclasses.id, reminder.masterclassId));
-
-        if (!registration || !masterclass) {
-          console.error(`[Reminder] Missing registration or masterclass for reminder ${reminder.id}`);
-          await db
-            .update(reminderEmails)
-            .set({
-              status: 'failed',
-              errorMessage: 'Missing registration or masterclass data',
-            })
-            .where(eq(reminderEmails.id, reminder.id));
-          continue;
-        }
-
-        // Envoyer l'email de rappel
-        const subject = `Rappel: ${masterclass.title} demain`;
-        const html = `<p>Bonjour ${registration.firstName},</p><p>Ceci est un rappel que votre masterclass <strong>${masterclass.title}</strong> aura lieu demain.</p>`;
-        await sendReminderEmail(reminder.email, subject, html);
-
-        // Marquer comme envoyé
-        await db
-          .update(reminderEmails)
-          .set({
-            status: 'sent',
-            sentAt: new Date(),
-          })
-          .where(eq(reminderEmails.id, reminder.id));
-
-        console.log(`[Reminder] Successfully sent reminder to ${reminder.email}`);
-      } catch (error) {
-        console.error(`[Reminder] Error sending reminder ${reminder.id}:`, error);
-        
-        // Marquer comme échoué avec le message d'erreur
-        await db
-          .update(reminderEmails)
-          .set({
-            status: 'failed',
-            errorMessage: error instanceof Error ? error.message : 'Unknown error',
-          })
-          .where(eq(reminderEmails.id, reminder.id));
-      }
-    }
+    console.log(`[Reminder] sendPendingReminders disabled for v1`);
   } catch (error) {
     console.error('[Reminder] Error in sendPendingReminders:', error);
   }
@@ -129,21 +43,13 @@ export async function sendPendingReminders() {
  * Nettoyer les anciens rappels (optionnel)
  * Supprimer les rappels envoyés il y a plus de 30 jours
  */
+/**
+ * DISABLED for v1 - reminderEmails table not yet created
+ * TODO: Re-enable after database stabilization with proper migration
+ */
 export async function cleanupOldReminders() {
   try {
-    const db = await getDb();
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-
-    const result = await db
-      .delete(reminderEmails)
-      .where(
-        and(
-          eq(reminderEmails.status, 'sent'),
-          lte(reminderEmails.sentAt, thirtyDaysAgo)
-        )
-      );
-
-    console.log(`[Reminder] Cleaned up old reminders`);
+    console.log(`[Reminder] cleanupOldReminders disabled for v1`);
   } catch (error) {
     console.error('[Reminder] Error cleaning up old reminders:', error);
   }

@@ -185,20 +185,6 @@ export const stripePayments = mysqlTable("stripe_payments", {
 	completedAt: timestamp("completed_at", { mode: 'string' }),
 });
 
-export const reminderEmails = mysqlTable("reminder_emails", {
-  id: int("id").autoincrement().primaryKey(),
-  registrationId: int("registration_id").notNull(),
-  masterclassId: int("masterclass_id").notNull(),
-  email: varchar("email", { length: 255 }).notNull(),
-  scheduledFor: datetime("scheduled_for").notNull(),
-  sentAt: datetime("sent_at"),
-  status: varchar("status", { length: 32 }).notNull().default("pending"),
-  errorMessage: text("error_message"),
-  createdAt: timestamp("created_at", { mode: 'string' }).default('CURRENT_TIMESTAMP'),
-});
-
-export type ReminderEmail = typeof reminderEmails.$inferSelect;
-export type InsertReminderEmail = typeof reminderEmails.$inferInsert;
 
 export const users = mysqlTable("users", {
 	id: int().autoincrement().notNull(),
