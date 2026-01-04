@@ -18,8 +18,10 @@ console.log('🔄 Génération des créneaux 2026...');
 await db.delete(appointmentSlots);
 
 const slots = [];
-const startDate = new Date('2026-01-01');
-const endDate = new Date('2026-12-31');
+const startDate = new Date();
+startDate.setHours(0, 0, 0, 0);
+const endDate = new Date(startDate);
+endDate.setDate(endDate.getDate() + 365); // 1 an à partir d'aujourd'hui
 
 let currentDate = new Date(startDate);
 

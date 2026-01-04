@@ -69,12 +69,16 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
     if (!selectedSlot) return;
 
     try {
+      // Capturer le fuseau horaire du visiteur
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      
       const result = await bookMutation.mutateAsync({
         slotId: selectedSlot.id,
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         subject: formData.subject,
+        timezone,
       });
       if (result.success) {
         setStep('confirmation');

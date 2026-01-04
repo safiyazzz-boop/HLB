@@ -22,6 +22,7 @@ export const appointments = mysqlTable('appointments', {
   message: text('message'),
   stripeSessionId: varchar('stripe_session_id', { length: 255 }),
   stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
+  timezone: varchar('timezone', { length: 100 }).default('Europe/Paris'), // Fuseau horaire du visiteur
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -69,6 +70,7 @@ export const masterclassRegistrations = mysqlTable('masterclass_registrations', 
   email: varchar('email', { length: 255 }).notNull(),
   companyType: varchar('company_type', { length: 255 }),
   status: varchar('status', { length: 32 }).notNull().default('pending'),
+  timezone: varchar('timezone', { length: 100 }).default('Europe/Paris'), // Fuseau horaire du visiteur
   createdAt: timestamp('created_at').defaultNow(),
 });
 

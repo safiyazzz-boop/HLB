@@ -55,6 +55,9 @@ export function MasterclassModal({
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
+    // Capturer le fuseau horaire du visiteur
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
     createCheckoutMutation.mutate({
       masterclassId,
       firstName: data.firstName,
@@ -62,6 +65,7 @@ export function MasterclassModal({
       phone: data.phone || '',
       email: data.email,
       companyType: data.companyType || '',
+      timezone,
     });
   };
 

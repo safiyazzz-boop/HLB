@@ -331,6 +331,15 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
+## Phase 46 - Corrections Emails et Rappels (Heure Locale)
+- [x] Corriger email de confirmation rendez-vous pour afficher heure locale du visiteur
+- [x] Ajouter support du fuseau horaire dans les rappels 24h avant
+- [x] Tester les modifications
+- [x] Implémenter capture du fuseau horaire du visiteur (frontend)
+- [x] Stocker le fuseau horaire en base de données
+- [x] Afficher l'heure du visiteur dans les emails
+- [x] Afficher l'heure de Martinique en base pour l'admin
+
 ## Phase 45 - Corrections Ebook & Email
 - [x] Supprimer le CC Samantha des notifications ebook
 - [x] Corriger le lien de téléchargement d'ebook (utiliser env vars côté serveur)

@@ -1,11 +1,24 @@
 import { z } from 'zod';
+import { sql, eq, gte, lte, lt, and, asc } from 'drizzle-orm';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
-import { eq, gte, lte, lt, and, asc } from 'drizzle-orm';
 import { sendNotificationEmail } from '../../email';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
+
+// Formater une date dans un fuseau horaire spécifique
+function formatDateInTimezone(date: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    timeZone: timezone,
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
@@ -30,6 +43,7 @@ const bookAppointmentSchema = z.object({
   email: z.string().email(),
   phone: z.string().optional(),
   subject: z.string().optional(),
+  timezone: z.string().default('Europe/Paris'), // Fuseau horaire du visiteur
 });
 
 export const appointmentRouter = router({
@@ -46,6 +60,21 @@ export const appointmentRouter = router({
       const from = new Date(input.from);
       const to = new Date(input.to);
       console.log('[getSlotsInRange] from/to', from.toISOString(), to.toISOString());
+
+      // Comptage SQL pour diagnostic
+      const [cnt] = await ctx.db
+        .select({
+          c: sql<number>`count(*)`,
+        })
+        .from(appointmentSlots)
+        .where(
+          and(
+            eq(appointmentSlots.isAvailable, 1),
+            gte(appointmentSlots.startTime, from),
+            lt(appointmentSlots.startTime, to)
+          )
+        );
+      console.log('[getSlotsInRange] count(*) =', cnt?.c);
 
       const slots = await ctx.db
         .select({
@@ -141,6 +170,7 @@ export const appointmentRouter = router({
           email: input.email,
           phone: input.phone || null,
           message: input.subject || null,
+          timezone: input.timezone,
         });
 
       // Marquer le créneau comme non disponible
@@ -149,15 +179,8 @@ export const appointmentRouter = router({
         .set({ isAvailable: 0 })
         .where(eq(appointmentSlots.id, input.slotId));
 
-      // Formater la date et l'heure
-      const formattedDateTime = new Date(slot[0].startTime).toLocaleDateString('fr-FR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      // Formater la date et l'heure dans le fuseau du visiteur
+      const formattedDateTime = formatDateInTimezone(new Date(slot[0].startTime), input.timezone);
 
       // Envoyer l'email de pré-réservation
       try {

@@ -10,6 +10,19 @@ import { scheduleReminder } from '../services/reminderService';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
+// Formater une date dans un fuseau horaire spécifique
+function formatDateInTimezone(date: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    timeZone: timezone,
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 // Helper pour obtenir l'URL de l'app
 function getAppUrl() {
   const url = ENV.appUrl;
@@ -34,6 +47,7 @@ export const masterclassRouter = router({
         phone: z.string().optional(),
         email: z.string().email(),
         companyType: z.string().optional(),
+        timezone: z.string().default('Europe/Paris'), // Fuseau horaire du visiteur
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -65,14 +79,15 @@ export const masterclassRouter = router({
           amount: (priceTtc / 100).toString(),
           currency: 'EUR',
           status: 'pending',
-          metadata: JSON.stringify({
-            type: 'masterclass',
-            masterclassId: input.masterclassId,
-            firstName: input.firstName,
-            lastName: input.lastName,
-            phone: input.phone || '',
-            companyType: input.companyType || '',
-          }),
+        metadata: JSON.stringify({
+          type: 'masterclass',
+          masterclassId: input.masterclassId,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          phone: input.phone || '',
+          companyType: input.companyType || '',
+          timezone: input.timezone,
+        }),
         })
         .$returningId();
 
@@ -210,6 +225,7 @@ export const masterclassRouter = router({
               phone: metadata.phone || null,
               companyType: metadata.companyType || null,
               status: 'confirmed',
+              timezone: metadata.timezone,
             })
             .$returningId();
           
@@ -220,14 +236,7 @@ export const masterclassRouter = router({
 
           // Récupérer le lien Teams
           const teamsLink = masterclass.teamsLink || 'https://teams.microsoft.com';
-          const formattedDate = new Date(masterclass.date).toLocaleDateString('fr-FR', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          });
+          const formattedDate = formatDateInTimezone(new Date(masterclass.date), metadata.timezone);
 
           // Envoyer l'email de confirmation au client
           const clientEmailHtml = `<!DOCTYPE html>
@@ -261,7 +270,7 @@ export const masterclassRouter = router({
       <div class="info-box">
         <strong>Masterclass :</strong> ${masterclass.title}<br>
         <strong>Date et heure :</strong> ${formattedDate}<br>
-        <strong>Montant payé :</strong> ${payment.amount}€
+        <strong>Montant payé :</strong> ${payment.amount}€ TTC
       </div>
       <p><strong>Accès à la masterclass :</strong></p>
       <p>Cliquez sur le lien ci-dessous pour rejoindre la masterclass :</p>

@@ -100,6 +100,7 @@ export async function sendPendingReminders() {
           masterclassTitle: masterclass.title,
           masterclassDate: new Date(masterclass.date),
           teamsLink: masterclass.teamsLink || 'https://teams.microsoft.com',
+          timezone: registration.timezone || 'Europe/Paris',
         });
 
         // Marquer comme envoyé

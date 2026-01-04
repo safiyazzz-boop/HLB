@@ -130,6 +130,19 @@ export const sendConfirmationEmail = async (to: string, subject: string, html: s
   }
 };
 
+// Formater une date dans un fuseau horaire spécifique
+function formatDateInTimezone(date: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    timeZone: timezone,
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 export const sendReminderEmail = async (data: {
   email: string;
   firstName: string;
@@ -137,16 +150,11 @@ export const sendReminderEmail = async (data: {
   masterclassTitle: string;
   masterclassDate: Date;
   teamsLink: string;
+  timezone?: string; // Fuseau horaire du visiteur
 }) => {
   try {
-    const formattedDate = data.masterclassDate.toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const tz = data.timezone || 'Europe/Paris';
+    const formattedDate = formatDateInTimezone(data.masterclassDate, tz);
 
     const html = `<!DOCTYPE html>
 <html lang="fr">
