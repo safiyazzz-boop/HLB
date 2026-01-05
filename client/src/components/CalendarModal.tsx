@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { trpc } from '@/lib/trpc';
 import './Modal.css';
 
@@ -12,9 +12,26 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [userEmail, setUserEmail] = useState('');
   const [userName, setUserName] = useState('');
+  const [isAppointmentBooked, setIsAppointmentBooked] = useState(false);
 
   // Mutation pour créer la session Stripe
   const createCheckoutMutation = trpc.appointment.createCheckoutSession.useMutation();
+
+  // Écouter les messages de Calendly pour détecter une réservation
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Vérifier que le message vient de Calendly
+      if (event.origin !== 'https://calendly.com') return;
+
+      // Calendly envoie un message avec type 'calendly.event_scheduled' quand un créneau est réservé
+      if (event.data.event === 'calendly.event_scheduled') {
+        setIsAppointmentBooked(true);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   const handlePayment = async (): Promise<void> => {
     if (!userEmail) {
@@ -46,6 +63,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
     setUserEmail('');
     setUserName('');
     setIsProcessing(false);
+    setIsAppointmentBooked(false);
     onClose();
   };
 
@@ -111,23 +129,38 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 style={{ borderRadius: '8px', flex: 1, minHeight: '480px' }}
               />
 
-              {/* Bouton pour continuer vers le paiement */}
-              <button
-                onClick={handleContinuePayment}
-                style={{
-                  background: '#8DC63F',
-                  color: 'white',
-                  padding: '12px 24px',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                  width: '100%',
-                }}
-              >
-                Continuer vers le paiement
-              </button>
+              {/* Bouton pour continuer vers le paiement - masqué jusqu'à la réservation */}
+              {isAppointmentBooked ? (
+                <button
+                  onClick={handleContinuePayment}
+                  style={{
+                    background: '#8DC63F',
+                    color: 'white',
+                    padding: '12px 24px',
+                    fontSize: '14px',
+                    fontWeight: '600',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    width: '100%',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  Continuer vers le paiement
+                </button>
+              ) : (
+                <div
+                  style={{
+                    padding: '12px 24px',
+                    fontSize: '13px',
+                    color: '#999',
+                    textAlign: 'center',
+                    fontStyle: 'italic',
+                  }}
+                >
+                  Sélectionnez un créneau pour continuer
+                </div>
+              )}
             </div>
           </div>
         </div>

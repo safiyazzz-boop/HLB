@@ -330,9 +330,14 @@
 - [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
+## Phase 47 - Détection de Réservation Calendly
+- [x] Détecter quand un créneau est réservé sur Calendly
+- [x] Masquer le bouton "Continuer vers le paiement" jusqu'à la réservation Calendly
+- [x] Afficher le bouton une fois un créneau réservé
+- [x] Tester le flux complet
 
 ## Phase 46 - Correction Mise en Page Héros
-- [x] Corriger la mise en page responsive de la section héros (Home.tsx)
+- [x] Corriger la mise en page responsive d...la section héros (Home.tsx)
   - Utiliser grid au lieu de flex pour un meilleur contrôle
   - Réduire les tailles de texte pour petit écran (text-3xl au lieu de text-4xl)
   - Améliorer l'alignement horizontal avec padding uniforme
