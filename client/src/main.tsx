@@ -52,8 +52,10 @@ queryClient.getMutationCache().subscribe(event => {
     
     // ✅ on laisse BookingModal gérer proprement les conflits
     const code = (error as any)?.data?.code;
-    if (code === 'CONFLICT') {
-      return;
+    const msg = (error as any)?.message ?? "";
+
+    if (code === "CONFLICT" || msg.includes("n'est plus disponible")) {
+      return; // BookingModal gère
     }
     
     console.error("[API Mutation Error]", error);

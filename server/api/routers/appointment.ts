@@ -245,6 +245,8 @@ export const appointmentRouter = router({
       const fullName = `${input.firstName ?? ""} ${input.lastName ?? ""}`.trim();
       let slot: any = null;
 
+      let appointmentId: number | null = null;
+
       // Transaction atomique avec update conditionnel
       await ctx.db.transaction(async (tx) => {
         // 1) Lock atomique : on met le slot à 0 seulement s'il est encore dispo (isAvailable=1)
@@ -287,13 +289,21 @@ export const appointmentRouter = router({
         console.log('[bookSlot] slot after update', { id: slot.id, isAvailable: slot.isAvailable, startTime: slot.startTime });
 
         // 3) Créer la pré-réservation
-        await tx.insert(appointments).values({
-          slotId: input.slotId,
-          name: fullName,
-          email: input.email,
-          subject: input.subject || null,
-          clientTimezone: input.clientTimezone || null,
-        });
+        const insertResult = await tx
+          .insert(appointments)
+          .values({
+            slotId: input.slotId,
+            name: fullName,
+            email: input.email,
+            subject: input.subject || null,
+            clientTimezone: input.clientTimezone || null,
+          });
+
+        // Récupérer l'ID inséré (MySQL LAST_INSERT_ID)
+        const [idRow] = await tx.execute(
+          sql`SELECT LAST_INSERT_ID() as id`
+        ) as any;
+        appointmentId = idRow?.id ?? null;
       });
 
       // Formater la date et l'heure en Martinique (source de vérité métier)
@@ -957,22 +967,14 @@ export const appointmentRouter = router({
         console.error('Erreur lors de l\'envoi de l\'email client:', error);
       }
 
-      // Récupérer l'ID de la réservation créée
-      const [row] = await ctx.db
-        .select({ id: appointments.id })
-        .from(appointments)
-        .where(eq(appointments.email, input.email))
-        .orderBy(asc(appointments.createdAt))
-        .limit(1);
-      
-      if (!row) {
+      if (!appointmentId) {
         throw new Error('Appointment inserted but not found');
       }
       
       return {
         success: true,
-        appointmentId: row.id,
-        slot: slot[0],
+        appointmentId,
+        slot,
       };
     }),
 
