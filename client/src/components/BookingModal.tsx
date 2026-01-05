@@ -190,7 +190,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setErrorMsg(msg);
 
       if (isConflict) {
-        showToast(msg, 'error');
+        // ✅ retour auto au calendrier après 1s
+        setTimeout(() => {
+          onOpenChange(false);
+          onBackToCalendar?.();
+        }, 1000);
+        return;
       }
     } finally {
       setIsSubmitting(false);

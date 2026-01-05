@@ -295,12 +295,28 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
             </button>
             <button
               disabled={!selectedDate || !selectedSlotId}
-              onClick={() => {
-                if (selectedDate && selectedSlot && selectedSlotId && onSlotSelected) {
+              onClick={async () => {
+                if (!selectedSlotId) {
+                  toast.error('Veuillez sélectionner un créneau.');
+                  return;
+                }
+
+                // ✅ recheck instantané avant d'aller au formulaire
+                const utils = trpc.useUtils();
+                const latest = await utils.appointment.getSlotById.fetch({ slotId: selectedSlotId });
+                const available = latest && Number((latest as any).isAvailable) === 1;
+
+                if (!available) {
+                  toast.error("Ce créneau vient d'être réservé. Merci d'en choisir un autre.");
+                  // refresh liste
+                  await refetchSlots();
+                  setSelectedSlotId(null);
+                  return;
+                }
+
+                if (selectedDate && selectedSlot && onSlotSelected) {
                   onSlotSelected({ slotId: selectedSlotId, date: selectedDate, slot: selectedSlot });
                   onClose();
-                } else {
-                  toast.error('Veuillez sélectionner un créneau.');
                 }
               }}
               className="flex-1 py-3 px-6 rounded-lg font-semibold transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:text-gray-500 text-white bg-[#003366] hover:bg-[#002244]"

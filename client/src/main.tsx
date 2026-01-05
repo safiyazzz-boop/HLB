@@ -49,6 +49,13 @@ queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
     redirectToLoginIfUnauthorized(error);
+    
+    // ✅ on laisse BookingModal gérer proprement les conflits
+    const code = (error as any)?.data?.code;
+    if (code === 'CONFLICT') {
+      return;
+    }
+    
     console.error("[API Mutation Error]", error);
   }
 });

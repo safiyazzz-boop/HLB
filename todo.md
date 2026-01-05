@@ -22,6 +22,10 @@
 
 
 ## Bugs et corrections à faire
+- [x] Corriger le flux de réservation : revérification du créneau avant étape 2
+- [x] Corriger le flux de réservation : retour auto au calendrier en cas de conflit
+- [x] Corriger le flux de réservation : neutraliser le toast [API Mutation Error] pour les conflits
+- [x] Ajouter tests unitaires pour le flux de réservation (10 tests passent)
 - [ ] Copier le nouveau logo long dans public/
 - [ ] Copier le favicon dans public/
 - [ ] Mettre à jour le logo dans le header du site
