@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { eq, gte, lte, and, asc } from 'drizzle-orm';
-import { sendNotificationEmail } from '../../email';
+import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -340,6 +340,87 @@ export const appointmentRouter = router({
       } catch (error) {
         console.error('Erreur création session Stripe appointment:', error);
         throw new Error('Impossible de créer la session de paiement');
+      }
+    }),
+
+  /**
+   * Confirmer le paiement d'un rendez-vous
+   */
+  confirmPayment: publicProcedure
+    .input(z.object({ sessionId: z.string() }))
+    .mutation(async ({ input }) => {
+      try {
+        const db = await getDb();
+        const session = await stripe.checkout.sessions.retrieve(input.sessionId);
+
+        // Récupérer le paiement
+        const [payment] = await db
+          .select()
+          .from(stripePayments)
+          .where(eq(stripePayments.sessionId, input.sessionId));
+
+        if (!payment) {
+          throw new Error('Paiement non trouvé');
+        }
+
+        // Vérifier que le paiement est complété
+        if (session.payment_status !== 'paid') {
+          throw new Error('Paiement non complété');
+        }
+
+        // Marquer le paiement comme complété
+        await db
+          .update(stripePayments)
+          .set({ status: 'completed' })
+          .where(eq(stripePayments.id, payment.id));
+
+        // Récupérer les métadonnées
+        const metadata = JSON.parse(payment.metadata || '{}');
+
+        // Envoyer l'email de confirmation au client
+        const clientEmailHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmation de rendez-vous</title>
+</head>
+<body>
+  <h2>Rendez-vous confirmé !</h2>
+  <p>Bonjour ${metadata.name || 'Client'},</p>
+  <p>Merci pour votre paiement ! Votre rendez-vous exploratoire est maintenant confirmé.</p>
+  <p>Montant payé: ${payment.amount}€ TTC</p>
+  <p>Durée: 45 minutes</p>
+  <p>Vous recevrez un rappel 24 heures avant votre rendez-vous.</p>
+  <p>À bientôt !<br>Samantha</p>
+</body>
+</html>`;
+
+        await sendConfirmationEmail(
+          payment.email,
+          'Confirmation de votre rendez-vous exploratoire',
+          clientEmailHtml
+        );
+
+        // Envoyer une notification au propriétaire
+        const notificationHtml = `<h2>Nouveau rendez-vous confirmé</h2>
+<p>Client: ${metadata.name || 'Non fourni'}</p>
+<p>Email: ${payment.email}</p>
+<p>Téléphone: ${metadata.phone || 'Non fourni'}</p>
+<p>Montant payé: ${payment.amount}€</p>`;
+
+        await sendNotificationEmail(
+          'Nouveau rendez-vous confirmé',
+          'Nouveau rendez-vous confirmé',
+          notificationHtml
+        );
+
+        return {
+          success: true,
+          message: 'Paiement confirmé et email envoyé',
+        };
+      } catch (error) {
+        console.error('Erreur confirmation paiement rendez-vous:', error);
+        throw new Error('Impossible de confirmer le paiement');
       }
     }),
 });

@@ -1,0 +1,1 @@
+ALTER TABLE `appointments` ADD `reminder_24h_sent_at` datetime;

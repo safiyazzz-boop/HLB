@@ -11,7 +11,7 @@ export const ENV = {
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
   stripeSecretKey: process.env.STRIPE_CLE_SECRETE ?? "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
-  appUrl: process.env.APP_URL ?? (isProd ? undefined : "http://localhost:3000"),
+  appUrl: process.env.APP_URL ?? (isProd ? undefined : process.env.VITE_DEV_SERVER_URL || "http://localhost:3000"),
 };
 
 // Fail fast en production si APP_URL manque
@@ -22,3 +22,4 @@ if (!ENV.appUrl) {
 // Log au démarrage pour vérifier
 console.log("[boot] APP_URL =", ENV.appUrl);
 console.log("[boot] NODE_ENV =", process.env.NODE_ENV);
+console.log("[boot] VITE_DEV_SERVER_URL =", process.env.VITE_DEV_SERVER_URL);

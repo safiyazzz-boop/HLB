@@ -12,10 +12,12 @@
 .modal-content {
   background: white;
   border-radius: 32px;
-  max-width: 600px;
+  max-width: 480px !important;
   width: 100%;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .modal-header {
@@ -134,4 +136,9 @@
   color: #333;
   line-height: 1.8;
   margin-bottom: 48px;
+}
+
+.modal-content-compact {
+  max-width: 480px !important;
+  max-height: 900px !important;
 }

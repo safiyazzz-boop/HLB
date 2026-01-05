@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { trpc } from '@/lib/trpc';
-import { format, addDays } from 'date-fns';
-import { fr } from 'date-fns/locale';
 import './Modal.css';
 
 interface CalendarModalProps {
@@ -13,214 +8,300 @@ interface CalendarModalProps {
 }
 
 export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
-  const [step, setStep] = useState<'date' | 'slot' | 'form' | 'confirmation'>('date');
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<any | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-  });
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
+  const [userName, setUserName] = useState('');
 
-  // Récupérer les créneaux disponibles
-  const { data: slots, isLoading: slotsLoading } = trpc.appointment.getAvailableSlots.useQuery(
-    { date: selectedDate?.toISOString() || '' },
-    { enabled: !!selectedDate && step === 'slot' }
-  );
+  // Mutation pour créer la session Stripe
+  const createCheckoutMutation = trpc.appointment.createCheckoutSession.useMutation();
 
-  // Réserver un créneau
-  const bookMutation = trpc.appointment.bookSlot.useMutation();
+  const handlePayment = async (): Promise<void> => {
+    if (!userEmail) {
+      alert('Veuillez entrer votre email');
+      return;
+    }
 
-  const handleDateSelect = (date: Date): void => {
-    setSelectedDate(date);
-    setStep('slot');
-  };
-
-  const handleSlotSelect = (slot: any): void => {
-    setSelectedSlot(slot);
-    setStep('form');
-  };
-
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault();
-    if (!selectedSlot) return;
-
+    setIsProcessing(true);
     try {
-      const result = await bookMutation.mutateAsync({
-        slotId: selectedSlot.id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        subject: formData.subject,
+      const result = await createCheckoutMutation.mutateAsync({
+        appointmentId: 0,
+        email: userEmail,
+        name: userName || 'Client',
+        priceHt: 99,
       });
-      if (result.success) {
-        setStep('confirmation');
+
+      if (result.url) {
+        window.location.href = result.url;
       }
     } catch (error) {
-      console.error('Erreur lors de la réservation:', error);
-      alert('Erreur lors de la réservation. Veuillez réessayer.');
+      console.error('Erreur lors de la création de la session Stripe:', error);
+      alert('Erreur lors du paiement. Veuillez réessayer.');
+      setIsProcessing(false);
     }
   };
 
-  const handleClose = (): void => {
-    setStep('date');
-    setSelectedDate(null);
-    setSelectedSlot(null);
-    setFormData({ name: '', email: '', phone: '', subject: '' });
+  const handleCloseAll = (): void => {
+    setShowPaymentModal(false);
+    setUserEmail('');
+    setUserName('');
+    setIsProcessing(false);
     onClose();
   };
 
-  // Générer les dates disponibles (30 jours)
-  const availableDates = Array.from({ length: 30 }, (_, i) => addDays(new Date(), i));
+  const handleContinuePayment = (): void => {
+    setShowPaymentModal(true);
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h2>Réservez votre rendez-vous exploratoire</h2>
-        </div>
-        <div className="modal-body">
-          {/* Étape date */}
-          {step === 'date' && (
-            <>
-              <h3>Sélectionnez une date</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', maxHeight: '300px', overflowY: 'auto', marginBottom: '32px' }}>
-                {availableDates.map(date => (
-                  <button
-                    key={date.toISOString()}
-                    onClick={() => handleDateSelect(date)}
-                    style={{
-                      padding: '12px',
-                      borderRadius: '12px',
-                      border: selectedDate?.toDateString() === date.toDateString() ? '2px solid #00D4B5' : '2px solid #e0e0e0',
-                      background: selectedDate?.toDateString() === date.toDateString() ? '#e8f9f7' : 'white',
-                      cursor: 'pointer',
-                      fontSize: '14px',
-                      fontWeight: '500',
-                      transition: 'all 0.3s',
-                    }}
-                  >
-                    {format(date, 'd MMM', { locale: fr })}
-                  </button>
-                ))}
-              </div>
-              <div className="modal-footer">
-                <button onClick={handleClose} className="btn-secondary">Annuler</button>
-                <button onClick={() => setStep('slot')} disabled={!selectedDate} className="btn-primary" style={{ opacity: !selectedDate ? 0.5 : 1 }}>
-                  Continuer
-                </button>
-              </div>
-            </>
-          )}
-
-          {/* Étape slot */}
-          {step === 'slot' && (
-            <>
-              <h3>Sélectionnez un créneau</h3>
-              {slotsLoading ? (
-                <p style={{ textAlign: 'center', color: '#666' }}>Chargement des créneaux...</p>
-              ) : slots && slots.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '32px' }}>
-                  {slots.map((slot: any) => (
-                    <button
-                      key={slot.id}
-                      onClick={() => handleSlotSelect(slot)}
-                      style={{
-                        padding: '16px',
-                        borderRadius: '12px',
-                        border: selectedSlot?.id === slot.id ? '2px solid #00D4B5' : '2px solid #e0e0e0',
-                        background: selectedSlot?.id === slot.id ? '#e8f9f7' : 'white',
-                        cursor: 'pointer',
-                        fontSize: '16px',
-                        fontWeight: '500',
-                        transition: 'all 0.3s',
-                      }}
-                    >
-                      {format(new Date(slot.startTime), 'HH:mm', { locale: fr })}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ textAlign: 'center', color: '#666', marginBottom: '32px' }}>Aucun créneau disponible pour cette date</p>
-              )}
-              <div className="modal-footer">
-                <button onClick={() => setStep('date')} className="btn-secondary">Retour</button>
-                <button onClick={() => setStep('form')} disabled={!selectedSlot} className="btn-primary" style={{ opacity: !selectedSlot ? 0.5 : 1 }}>
-                  Continuer
-                </button>
-              </div>
-            </>
-          )}
-
-          {/* Étape form */}
-          {step === 'form' && (
-            <form onSubmit={handleSubmit}>
-              <h3>Vos informations</h3>
-              <label>Prénom et nom *</label>
-              <Input
-                name="name"
-                value={formData.name}
-                onChange={handleFormChange}
-                placeholder="Prénom et nom"
-                required
-              />
-              <label>Email *</label>
-              <Input
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleFormChange}
-                placeholder="Email"
-                required
-              />
-              <label>Téléphone (optionnel)</label>
-              <Input
-                name="phone"
-                value={formData.phone}
-                onChange={handleFormChange}
-                placeholder="Téléphone"
-              />
-              <label>Sujet de votre rendez-vous (optionnel)</label>
-              <Textarea
-                name="subject"
-                value={formData.subject}
-                onChange={handleFormChange}
-                placeholder="Sujet de votre rendez-vous"
-              />
-              <div className="modal-footer">
-                <button type="button" onClick={() => setStep('slot')} className="btn-secondary">
-                  Retour
-                </button>
-                <button type="submit" className="btn-primary">
-                  Confirmer
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Étape confirmation */}
-          {step === 'confirmation' && (
-            <div className="confirmation">
-              <h2>✓ Rendez-vous confirmé !</h2>
-              <p>Votre rendez-vous a été réservé pour le <strong>{selectedSlot && format(new Date(selectedSlot.startTime), 'EEEE d MMMM yyyy à HH:mm', { locale: fr })}</strong>.</p>
-
-              <p style={{ marginTop: '24px', fontSize: '18px', fontWeight: '600', color: '#0055A5' }}>Prochaines étapes :</p>
-              <p>Je vous enverrai le lien de paiement dans les prochaines heures.<br />Dès réception du paiement, je vous transmettrai le lien Teams pour votre rendez-vous.</p>
-              <button onClick={handleClose} className="btn-primary" style={{ marginTop: '32px' }}>
-                Fermer
+    <>
+      {/* Modal Calendly */}
+      {!showPaymentModal && (
+        <div className="modal-overlay">
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '900px', width: '100%' }}>
+            <div className="modal-header">
+              <h2 style={{ fontSize: '24px', margin: '0' }}>Prendre un rendez-vous</h2>
+              <button
+                onClick={handleCloseAll}
+                style={{
+                  position: 'absolute',
+                  right: '20px',
+                  top: '20px',
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#666',
+                }}
+              >
+                ✕
               </button>
             </div>
-          )}
+
+            <div className="modal-body" style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Infos tarif et durée */}
+              <div style={{
+                display: 'flex',
+                gap: '20px',
+                justifyContent: 'center',
+                padding: '12px',
+                background: '#f5f5f5',
+                borderRadius: '8px',
+                fontSize: '13px',
+              }}>
+                <div style={{ textAlign: 'center' }}>
+                  <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#666' }}>Tarif</p>
+                  <p style={{ margin: '0', fontSize: '16px', fontWeight: 'bold', color: '#0055A5' }}>99€ HT</p>
+                </div>
+                <div style={{ width: '1px', background: '#ddd' }} />
+                <div style={{ textAlign: 'center' }}>
+                  <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#666' }}>Durée</p>
+                  <p style={{ margin: '0', fontSize: '16px', fontWeight: 'bold', color: '#0055A5' }}>45 min</p>
+                </div>
+              </div>
+
+              {/* Calendly iframe */}
+              <iframe
+                src="https://calendly.com/samanthapl/rdv-exploratoire-high-level-business"
+                width="100%"
+                height="600"
+                frameBorder="0"
+                style={{ borderRadius: '8px', flex: 1, minHeight: '600px' }}
+              />
+
+              {/* Bouton pour continuer vers le paiement */}
+              <button
+                onClick={handleContinuePayment}
+                style={{
+                  background: '#8DC63F',
+                  color: 'white',
+                  padding: '12px 24px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  border: 'none',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+              >
+                Continuer vers le paiement
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      {/* Modal Paiement */}
+      {showPaymentModal && (
+        <div className="modal-overlay">
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '900px', width: '100%' }}>
+            <div className="modal-header">
+              <h2 style={{ fontSize: '24px', margin: '0' }}>Confirmer votre réservation</h2>
+              <button
+                onClick={handleCloseAll}
+                disabled={isProcessing}
+                style={{
+                  position: 'absolute',
+                  right: '20px',
+                  top: '20px',
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: isProcessing ? 'not-allowed' : 'pointer',
+                  color: '#666',
+                  opacity: isProcessing ? 0.5 : 1,
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="modal-body" style={{ padding: '30px 20px', textAlign: 'center' }}>
+              <div style={{
+                width: '60px',
+                height: '60px',
+                background: '#4CAF50',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 20px',
+                fontSize: '32px',
+                color: 'white',
+              }}>
+                ✓
+              </div>
+
+              <h3 style={{
+                fontSize: '20px',
+                fontWeight: 'bold',
+                color: '#1a1a1a',
+                margin: '0 0 16px 0',
+              }}>
+                Réservation confirmée !
+              </h3>
+
+              <div style={{
+                background: '#f0f9ff',
+                border: '1px solid #00D4B5',
+                borderRadius: '8px',
+                padding: '16px',
+                marginBottom: '24px',
+                textAlign: 'left',
+              }}>
+                <p style={{
+                  fontSize: '13px',
+                  color: '#666',
+                  lineHeight: '1.5',
+                  margin: '0',
+                }}>
+                  Votre rendez-vous est réservé. Procédez au paiement pour confirmer définitivement votre réservation.
+                </p>
+              </div>
+
+              {/* Champs email et nom */}
+              <div style={{ marginBottom: '20px', textAlign: 'left' }}>
+                <label style={{ fontSize: '13px', color: '#666', fontWeight: '600', display: 'block', marginBottom: '6px' }}>
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  placeholder="votre@email.com"
+                  disabled={isProcessing}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    fontSize: '14px',
+                    border: '1px solid #e0e0e0',
+                    borderRadius: '6px',
+                    boxSizing: 'border-box',
+                    opacity: isProcessing ? 0.5 : 1,
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '24px', textAlign: 'left' }}>
+                <label style={{ fontSize: '13px', color: '#666', fontWeight: '600', display: 'block', marginBottom: '6px' }}>
+                  Nom (optionnel)
+                </label>
+                <input
+                  type="text"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  placeholder="Votre nom"
+                  disabled={isProcessing}
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    fontSize: '14px',
+                    border: '1px solid #e0e0e0',
+                    borderRadius: '6px',
+                    boxSizing: 'border-box',
+                    opacity: isProcessing ? 0.5 : 1,
+                  }}
+                />
+              </div>
+
+              <div style={{
+                background: '#f5f5f5',
+                borderRadius: '8px',
+                padding: '16px',
+                marginBottom: '24px',
+              }}>
+                <p style={{ fontSize: '13px', color: '#666', margin: '0 0 8px 0' }}>Montant à payer :</p>
+                <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#0055A5', margin: '0' }}>
+                  107,42€ TTC
+                </p>
+                <p style={{ fontSize: '12px', color: '#999', margin: '4px 0 0 0' }}>
+                  (99€ HT + 8,5% TVA)
+                </p>
+              </div>
+
+              <button
+                onClick={handlePayment}
+                disabled={isProcessing || !userEmail}
+                style={{
+                  background: isProcessing || !userEmail ? '#ccc' : '#8DC63F',
+                  color: 'white',
+                  padding: '14px 32px',
+                  fontSize: '16px',
+                  fontWeight: '600',
+                  border: 'none',
+                  borderRadius: '6px',
+                  cursor: isProcessing || !userEmail ? 'not-allowed' : 'pointer',
+                  width: '100%',
+                  marginBottom: '10px',
+                }}
+              >
+                {isProcessing ? 'Redirection vers Stripe...' : 'Payer maintenant'}
+              </button>
+
+              <button
+                onClick={() => setShowPaymentModal(false)}
+                disabled={isProcessing}
+                style={{
+                  background: 'transparent',
+                  color: '#666',
+                  padding: '14px 32px',
+                  fontSize: '16px',
+                  fontWeight: '600',
+                  border: '1px solid #e0e0e0',
+                  borderRadius: '6px',
+                  cursor: isProcessing ? 'not-allowed' : 'pointer',
+                  width: '100%',
+                  opacity: isProcessing ? 0.5 : 1,
+                }}
+              >
+                Retour
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
