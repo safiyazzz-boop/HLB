@@ -377,42 +377,117 @@ export const appointmentRouter = router({
         // Récupérer les métadonnées
         const metadata = JSON.parse(payment.metadata || '{}');
 
-        // Envoyer l'email de confirmation au client
-        const clientEmailHtml = `<!DOCTYPE html>
+        if (metadata.type === 'appointment') {
+          // Récupérer le rendez-vous et le créneau
+          const [appointment] = await db
+            .select()
+            .from(appointments)
+            .where(eq(appointments.id, metadata.appointmentId));
+
+          if (!appointment) {
+            throw new Error('Rendez-vous non trouvé');
+          }
+
+          const [slot] = await db
+            .select()
+            .from(appointmentSlots)
+            .where(eq(appointmentSlots.id, appointment.slotId));
+
+          if (!slot) {
+            throw new Error('Créneau non trouvé');
+          }
+
+          // Formater la date et l'heure
+          const formattedDateTime = new Date(slot.startTime).toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+          // Envoyer l'email de confirmation au client
+          const clientEmailHtml = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Confirmation de rendez-vous</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1a1a1a; }
+    .container { max-width: 620px; margin: 40px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
+    .header h2 { margin: 0; font-size: 32px; font-weight: bold; }
+    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; }
+    .btn { display: inline-block; background: #8DC63F; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 18px; margin: 20px 0; box-shadow: 0 4px 12px rgba(141,198,63,0.3); }
+    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 30px 0; border-radius: 0 12px 12px 0; }
+    .info-box strong { color: #0055A5; }
+    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
+    .footer a { color: #8DC63F; text-decoration: none; font-weight: bold; }
+  </style>
 </head>
 <body>
-  <h2>Rendez-vous confirmé !</h2>
-  <p>Bonjour ${metadata.name || 'Client'},</p>
-  <p>Merci pour votre paiement ! Votre rendez-vous exploratoire est maintenant confirmé.</p>
-  <p>Montant payé: ${payment.amount}€ TTC</p>
-  <p>Durée: 45 minutes</p>
-  <p>Vous recevrez un rappel 24 heures avant votre rendez-vous.</p>
-  <p>À bientôt !<br>Samantha</p>
+  <div class="container">
+    <div class="header">
+      <h2>Rendez-vous confirmé ! 🎉</h2>
+    </div>
+    <div class="content">
+      <p>Bonjour ${metadata.name},</p>
+      <p>Merci pour votre paiement ! Votre rendez-vous exploratoire est maintenant confirmé.</p>
+      <p>Voici les détails de votre rendez-vous :</p>
+      <div class="info-box">
+        <strong>Date et heure :</strong> ${formattedDateTime}<br>
+        <strong>Durée :</strong> 45 minutes<br>
+        <strong>Montant payé :</strong> ${payment.amount}€
+      </div>
+      <p><strong>Prochaines étapes :</strong></p>
+      <ul>
+        <li>Vous recevrez un lien Teams 24 heures avant le rendez-vous</li>
+        <li>Un rappel vous sera envoyé 1 heure avant le début</li>
+      </ul>
+      <p style="font-size: 14px; color: #666;">Si vous avez des questions ou besoin de reprogrammer, n'hésitez pas à nous contacter.</p>
+      <p>À bientôt !<br><strong>Samantha</strong></p>
+    </div>
+    <div class="footer">
+      <p style="margin: 0 0 20px; font-size: 18px; font-weight: 600;">Prêt.e à passer au niveau supérieur ?</p>
+      <a href="https://highlevel.business" style="display: inline-block; background: #8DC63F; color: white; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; margin-bottom: 30px;">Découvrir HighLevel Business</a>
+      <p style="margin: 20px 0 0; opacity: 0.8;">© 2026 HighLevel Business • Tous droits réservés</p>
+    </div>
+  </div>
 </body>
 </html>`;
 
-        await sendConfirmationEmail(
-          payment.email,
-          'Confirmation de votre rendez-vous exploratoire',
-          clientEmailHtml
-        );
+          await sendConfirmationEmail(
+            payment.email,
+            'Confirmation de votre rendez-vous exploratoire',
+            clientEmailHtml
+          );
 
-        // Envoyer une notification au propriétaire
-        const notificationHtml = `<h2>Nouveau rendez-vous confirmé</h2>
-<p>Client: ${metadata.name || 'Non fourni'}</p>
-<p>Email: ${payment.email}</p>
-<p>Téléphone: ${metadata.phone || 'Non fourni'}</p>
-<p>Montant payé: ${payment.amount}€</p>`;
+          // Envoyer une notification au propriétaire
+          const notificationHtml = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Nouveau rendez-vous confirmé</title>
+</head>
+<body>
+  <h2>Nouveau rendez-vous confirmé</h2>
+  <p><strong>Client :</strong> ${metadata.name}</p>
+  <p><strong>Email :</strong> ${payment.email}</p>
+  <p><strong>Téléphone :</strong> ${metadata.phone || 'Non fourni'}</p>
+  <p><strong>Date et heure :</strong> ${formattedDateTime}</p>
+  <p><strong>Montant payé :</strong> ${payment.amount}€</p>
+  <p><strong>Date de paiement :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+</body>
+</html>`;
 
-        await sendNotificationEmail(
-          'Nouveau rendez-vous confirmé',
-          'Nouveau rendez-vous confirmé',
-          notificationHtml
-        );
+          await sendNotificationEmail(
+            `Nouveau rendez-vous confirmé - ${metadata.name}`,
+            `Nouveau rendez-vous confirmé`,
+            notificationHtml
+          );
+        }
 
         return {
           success: true,

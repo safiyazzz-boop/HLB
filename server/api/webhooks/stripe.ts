@@ -76,8 +76,7 @@ export async function handleStripeWebhook(req: Request, res: Response) {
                 phone: metadata.phone || null,
                 email: payment.email,
                 companyType: metadata.companyType || null,
-                stripeSessionId: session.id,
-                stripePaymentStatus: 'completed',
+                status: 'confirmed',
               })
               .$returningId();
 

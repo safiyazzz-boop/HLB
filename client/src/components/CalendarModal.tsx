@@ -60,7 +60,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {/* Modal Calendly */}
       {!showPaymentModal && (
         <div className="modal-overlay">
-          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '900px', width: '100%' }}>
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '750px', width: '100%' }}>
             <div className="modal-header">
               <h2 style={{ fontSize: '24px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
@@ -106,9 +106,9 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
               <iframe
                 src="https://calendly.com/samanthapl/rdv-exploratoire-high-level-business"
                 width="100%"
-                height="600"
+                height="480"
                 frameBorder="0"
-                style={{ borderRadius: '8px', flex: 1, minHeight: '600px' }}
+                style={{ borderRadius: '8px', flex: 1, minHeight: '480px' }}
               />
 
               {/* Bouton pour continuer vers le paiement */}
@@ -136,9 +136,9 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {/* Modal Paiement */}
       {showPaymentModal && (
         <div className="modal-overlay">
-          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '900px', width: '100%' }}>
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '700px', width: '100%' }}>
             <div className="modal-header">
-              <h2 style={{ fontSize: '24px', margin: '0' }}>Confirmer votre réservation</h2>
+              <h2 style={{ fontSize: '22px', margin: '0' }}>Confirmer votre réservation</h2>
               <button
                 onClick={handleCloseAll}
                 disabled={isProcessing}
