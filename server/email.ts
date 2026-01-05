@@ -117,8 +117,12 @@ export async function sendNotificationEmail(input: SendEmailInput) {
     console.log('[brevo] send ok', result);
     return { ok: true };
   } catch (error) {
-    console.error('[brevo] send failed', error);
-    throw error;
+    console.error('[brevo] send failed', {
+      message: (error as any)?.message,
+      response: (error as any)?.response?.data,
+    });
+    // ❌ NE PAS throw - l'email est best-effort
+    return { ok: false, error };
   }
 }
 

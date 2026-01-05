@@ -535,3 +535,6 @@
 - [x] Corriger les erreurs de validation du formulaire lors de la réservation (6/01 à 9h)
 - [x] Corriger le flux modal confus (calendrier + formulaire de réservation)
 - [ ] Tester le flux complet de réservation avec plusieurs créneaux
+
+## Bug à corriger - Erreur CalendarModal "Continuer"
+- [ ] Corriger l'erreur "Une erreur est survenue. Veuillez réessayer." au clic sur "Continuer" dans CalendarModal

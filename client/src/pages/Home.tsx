@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { CalendarModal } from "@/components/CalendarModal";
 import { BookingModal } from "@/components/BookingModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
@@ -16,17 +15,10 @@ interface MasterclassState {
 export default function Home() {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [ebookOpen, setEbookOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
-  const [selectedSlotData, setSelectedSlotData] = useState<{ slotId: number; date: Date; slot: { id: number; startTime: string; endTime: string } } | null>(null);
-
-  const handleBackToCalendar = () => {
-    setBookingOpen(false);
-    setSelectedSlotData(null);
-    setTimeout(() => setCalendarOpen(true), 0);
-  };
+  // RDV
 
   const faqItems = [
     {
@@ -108,7 +100,7 @@ export default function Home() {
                   Découvrir les masterclass <ArrowRight className="ml-2 w-4 h-4" />
                 </a>
                 <button
-                  onClick={() => setCalendarOpen(true)}
+                  onClick={() => setBookingOpen(true)}
                   className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center h-12"
                 >
                   Prendre un rendez-vous
@@ -166,7 +158,7 @@ export default function Home() {
                 
                 {/* Bouton Prendre un rendez-vous */}
                 <div className="mt-6">
-                  <button onClick={() => setCalendarOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+                  <button onClick={() => setBookingOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
                     Prendre un rendez-vous
                   </button>
                 </div>
@@ -430,7 +422,7 @@ export default function Home() {
           <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
             La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
           </p>
-          <button onClick={() => setCalendarOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+          <button onClick={() => setBookingOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
             Prendre un rendez-vous
           </button>
         </div>
@@ -473,7 +465,7 @@ export default function Home() {
                 <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
                 <ul className="space-y-3 text-sm text-blue-100">
                   <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
-                  <li><button onClick={() => setCalendarOpen(true)} className="hover:text-[#00c4ea] transition cursor-pointer bg-none border-none p-0 text-left">Prendre rendez-vous</button></li>
+                  <li><button onClick={() => setBookingOpen(true)} className="hover:text-[#00c4ea] transition cursor-pointer bg-none border-none p-0 text-left">Prendre rendez-vous</button></li>
                   <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
                 </ul>
                 <div className="flex gap-6 mt-6 justify-center">
@@ -531,27 +523,12 @@ export default function Home() {
         </div>
        </footer>
 
-      {/* Calendar Modal */}
-      <CalendarModal 
-        isOpen={calendarOpen} 
-        onClose={() => setCalendarOpen(false)}
-        onSlotSelected={(data) => {
-          setSelectedSlotData(data);
-          setBookingOpen(true);
-        }}
-      />
-      
       {/* Booking Modal */}
       <BookingModal
         open={bookingOpen}
         onOpenChange={(v) => {
           setBookingOpen(v);
-          if (!v) {
-            setSelectedSlotData(null);
-          }
         }}
-        slotId={selectedSlotData?.slotId}
-        onBackToCalendar={handleBackToCalendar}
       />
       
       {/* Ebook Modal */}

@@ -75,9 +75,6 @@ export const BookingDemo: React.FC = () => {
         <BookingModal
           open={isModalOpen}
           onOpenChange={handleOpenChange}
-          onBookingComplete={(data) => {
-            setSelectedBooking({ date: data.date, time: data.time });
-          }}
         />
       </div>
     </div>

@@ -235,7 +235,14 @@ export const appointmentRouter = router({
         .where(eq(appointmentSlots.id, input.slotId))
         .limit(1);
 
-      return slot[0] ?? null;
+      if (!slot.length) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: `Slot introuvable (id=${input.slotId}).`,
+        });
+      }
+
+      return slot[0];
     }),
 
   // Réserver un créneau
@@ -589,10 +596,14 @@ export const appointmentRouter = router({
 </body>
 </html>`;
         
+        const adminTo = process.env.SAMANTHA_EMAIL || process.env.ADMIN_EMAIL || "samantha@highlevel.business";
+        const adminCc = process.env.NOREPLY_EMAIL || "noreply@highlevel.business";
+
         await sendNotificationEmail({
-          to: [process.env.ADMIN_EMAIL!, process.env.SAMANTHA_EMAIL!],
+          to: adminTo,
+          cc: adminCc,
           subject: `Pré-réservation RDV - ${fullName}`,
-          html: adminEmailHtml
+          html: adminEmailHtml,
         });
       } catch (error) {
         console.error('Erreur lors de l\'envoi de l\'email de pré-réservation:', error);
@@ -614,7 +625,18 @@ export const appointmentRouter = router({
           <span class="detail-value">${input.companyType}</span>
         </div>` : '';
         
-        const clientEmailHtml = `<!DOCTYPE html>
+        // TEST: Simple HTML to isolate email issue
+        const clientEmailHtml = `
+          <div style="font-family:Arial,sans-serif">
+            <p>Pré-réservation reçue ✅</p>
+            <p>Nom: ${fullName}</p>
+            <p>Email: ${input.email}</p>
+            <p>SlotId: ${input.slotId}</p>
+          </div>
+        `;
+        
+        /* COMMENTED OUT - Original template
+        const clientEmailHtmlOrig = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -957,6 +979,7 @@ export const appointmentRouter = router({
 </body>
 </html>
 `;
+        */
         
         await sendNotificationEmail({
           to: input.email,
@@ -967,13 +990,11 @@ export const appointmentRouter = router({
         console.error('Erreur lors de l\'envoi de l\'email client:', error);
       }
 
-      if (!appointmentId) {
-        throw new Error('Appointment inserted but not found');
-      }
-      
+      // ✅ Retourner le succès même si appointmentId est null (best-effort)
+      // La pré-réservation est déjà en DB, on peut continuer
       return {
         success: true,
-        appointmentId,
+        appointmentId: appointmentId ?? undefined,
         slot,
       };
     }),

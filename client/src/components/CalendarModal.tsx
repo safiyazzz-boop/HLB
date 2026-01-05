@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, isWithinInterval, isSameDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -45,6 +45,7 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
   const [currentMonth, setCurrentMonth] = useState(TODAY);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<number | null>(null);
+  const utils = trpc.useUtils();
 
   const thirtyDaysFromNow = addDays(TODAY, 30);
   const allowedRange = { start: TODAY, end: thirtyDaysFromNow };
@@ -134,6 +135,16 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
     if (!selectedSlotId) return null;
     return slotsForSelectedDate.find((s) => s.id === selectedSlotId) ?? null;
   }, [selectedSlotId, slotsForSelectedDate]);
+
+  // Debug logs
+  useEffect(() => {
+    if (selectedDate && selectedKey) {
+      console.log('[CalendarModal] selectedDate:', selectedDate);
+      console.log('[CalendarModal] selectedKey:', selectedKey);
+      console.log('[CalendarModal] slotsByDay keys:', Array.from(slotsByDay.keys()));
+      console.log('[CalendarModal] slotsForSelectedDate:', slotsForSelectedDate);
+    }
+  }, [selectedDate, selectedKey, slotsByDay, slotsForSelectedDate]);
 
 
 
@@ -260,7 +271,11 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
                 {slotsForSelectedDate.map((slot) => (
                   <button
                     key={slot.id}
-                    onClick={() => setSelectedSlotId(slot.id)}
+                    onClick={() => {
+                      console.log("[CalendarModal] clicked slot:", slot);
+                      console.log("[CalendarModal] setting selectedSlotId:", slot.id);
+                      setSelectedSlotId(slot.id);
+                    }}
                     className={`py-3 px-4 rounded-full font-medium transition border-2 ${
                       selectedSlotId === slot.id
                         ? 'bg-[#4A90E2] text-white border-[#4A90E2]'
@@ -296,29 +311,61 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
             <button
               disabled={!selectedDate || !selectedSlotId}
               onClick={async () => {
-                if (!selectedSlotId) {
-                  toast.error('Veuillez sélectionner un créneau.');
+                if (!selectedSlotId || !selectedDate || !selectedSlot) {
+                  toast.error('Veuillez sélectionner une date et un créneau.');
                   return;
                 }
 
-                // ✅ recheck instantané avant d'aller au formulaire
-                const utils = trpc.useUtils();
-                const latest = await utils.appointment.getSlotById.fetch({ slotId: selectedSlotId });
-                const available = latest && Number((latest as any).isAvailable) === 1;
+                try {
+                  const slotId = Number(selectedSlotId);
+                  console.log("[CalendarModal] recheck slotId =", slotId);
 
-                if (!available) {
-                  toast.error("Ce créneau vient d'être réservé. Merci d'en choisir un autre.");
-                  // refresh liste
-                  await refetchSlots();
-                  setSelectedSlotId(null);
-                  return;
-                }
+                  if (!Number.isFinite(slotId)) {
+                    toast.error("Créneau invalide. Réessaie.");
+                    return;
+                  }
 
-                if (selectedDate && selectedSlot && onSlotSelected) {
-                  // Appeler onSlotSelected AVANT onClose pour eviter les conditions de course
-                  onSlotSelected({ slotId: selectedSlotId, date: selectedDate, slot: selectedSlot });
+                  console.log("[CalendarModal] utils.appointment.getSlotById =", utils.appointment.getSlotById);
+
+                  const latest = await utils.appointment.getSlotById.fetch({ slotId });
+                  console.log("[CalendarModal] latest =", latest);
+                  
+                  if (!latest) {
+                    toast.error("Ce créneau n'existe plus. Merci d'en choisir un autre.");
+                    await refetchSlots();
+                    setSelectedSlotId(null);
+                    return;
+                  }
+                  
+                  const isAvailRaw = (latest as any).isAvailable;
+                  const available = Number(isAvailRaw) === 1;
+
+                  if (!available) {
+                    toast.error("Ce créneau vient d'être réservé. Merci d'en choisir un autre.");
+                    // refresh liste
+                    await refetchSlots();
+                    setSelectedSlotId(null);
+                    return;
+                  }
+
+                  // ✅ Tout est OK, on peut procéder
+                  if (onSlotSelected) {
+                    onSlotSelected({ slotId: selectedSlotId, date: selectedDate, slot: selectedSlot });
+                  }
                   // Fermer le modal avec un leger delai pour laisser le temps a React de mettre a jour l'etat
                   setTimeout(() => onClose(), 50);
+                } catch (err: any) {
+                  const code = err?.data?.code;
+                  console.error("[CalendarModal] recheck error:", err?.message ?? err, "code:", code, err);
+                  
+                  if (code === 'NOT_FOUND') {
+                    toast.error('Ce créneau n\'existe plus. Merci d\'en choisir un autre.');
+                    await refetchSlots();
+                    setSelectedSlotId(null);
+                    return;
+                  }
+                  
+                  toast.error('Une erreur est survenue. Veuillez réessayer.');
                 }
               }}
               className="flex-1 py-3 px-6 rounded-lg font-semibold transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:text-gray-500 text-white bg-[#003366] hover:bg-[#002244]"
