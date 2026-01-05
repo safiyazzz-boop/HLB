@@ -62,7 +62,20 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-12 overflow-y-auto max-h-[90vh]">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-12 overflow-y-auto max-h-[90vh] relative">
+        <button
+          onClick={handleClose}
+          className="modal-close-btn"
+          style={{
+            position: 'absolute',
+            right: '20px',
+            top: '20px',
+            color: '#0055A5',
+            fontSize: '28px',
+          }}
+        >
+          ✕
+        </button>
         {!success ? (
           <>
             <h2 className="text-3xl font-bold text-green-600 mb-8 text-center">Télécharger l'ebook gratuitement</h2>
@@ -88,13 +101,13 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
                 {emailError && <p className="text-red-500 text-lg mt-2">{emailError}</p>}
               </div>
               <p className="text-gray-600 text-lg">Nous ne partagerons jamais votre email avec des tiers.</p>
-              <div className="flex gap-8 justify-end">
+              <div className="flex gap-8 flex-col-reverse">
                 <button 
                   type="button" 
                   onClick={handleClose} 
-                  className="px-12 py-6 rounded-xl border-2 border-gray-300 hover:bg-gray-50 font-bold text-xl"
+                  className="modal-cancel-btn"
                 >
-                  Fermer
+                  Annuler
                 </button>
                 <button 
                   type="submit" 
@@ -119,9 +132,9 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
             <p className="text-gray-600 mt-8">Le lien a aussi été envoyé par email.</p>
             <button 
               onClick={handleClose}
-              className="mt-12 px-8 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 font-bold"
+              className="modal-cancel-btn mt-8"
             >
-              Fermer
+              Annuler
             </button>
           </div>
         )}

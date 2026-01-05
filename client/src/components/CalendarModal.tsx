@@ -23,14 +23,24 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       // Vérifier que le message vient de Calendly
       if (event.origin !== 'https://calendly.com') return;
 
+      console.log('Message reçu de Calendly:', event.data);
+
       // Calendly envoie un message avec type 'calendly.event_scheduled' quand un créneau est réservé
-      if (event.data.event === 'calendly.event_scheduled') {
+      if (
+        event.data?.event === 'calendly.event_scheduled' ||
+        event.data === 'calendly.event_scheduled' ||
+        (typeof event.data === 'object' && event.data?.type === 'calendly.event_scheduled')
+      ) {
+        console.log('✓ Calendly event detected:', event.data);
         setIsAppointmentBooked(true);
       }
     };
 
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
   }, []);
 
   const handlePayment = async (): Promise<void> => {
@@ -71,6 +81,10 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
     setShowPaymentModal(true);
   };
 
+  const handleConfirmSelection = (): void => {
+    setIsAppointmentBooked(true);
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -83,16 +97,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
               <h2 style={{ fontSize: '24px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
                 onClick={handleCloseAll}
-                style={{
-                  position: 'absolute',
-                  right: '20px',
-                  top: '20px',
-                  background: 'none',
-                  border: 'none',
-                  fontSize: '24px',
-                  cursor: 'pointer',
-                  color: '#666',
-                }}
+                className="modal-close-btn"
               >
                 ✕
               </button>
@@ -131,35 +136,70 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
 
               {/* Bouton pour continuer vers le paiement - masqué jusqu'à la réservation */}
               {isAppointmentBooked ? (
-                <button
-                  onClick={handleContinuePayment}
-                  style={{
-                    background: '#8DC63F',
-                    color: 'white',
-                    padding: '12px 24px',
-                    fontSize: '14px',
-                    fontWeight: '600',
-                    border: 'none',
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    width: '100%',
-                    transition: 'all 0.3s ease',
-                  }}
-                >
-                  Continuer vers le paiement
-                </button>
+                <>
+                  <button
+                    onClick={handleContinuePayment}
+                    style={{
+                      background: '#8DC63F',
+                      color: 'white',
+                      padding: '12px 24px',
+                      fontSize: '14px',
+                      fontWeight: '600',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      width: '100%',
+                      transition: 'all 0.3s ease',
+                      marginBottom: '10px',
+                    }}
+                  >
+                    Continuer vers le paiement
+                  </button>
+                  <button
+                    onClick={handleCloseAll}
+                    className="modal-cancel-btn"
+                  >
+                    Annuler
+                  </button>
+                </>
               ) : (
-                <div
-                  style={{
-                    padding: '12px 24px',
-                    fontSize: '13px',
-                    color: '#999',
-                    textAlign: 'center',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  Sélectionnez un créneau pour continuer
-                </div>
+                <>
+                  <div
+                    style={{
+                      padding: '12px 24px',
+                      fontSize: '13px',
+                      color: '#999',
+                      textAlign: 'center',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    Sélectionnez un créneau pour continuer
+                  </div>
+                  <button
+                    onClick={handleConfirmSelection}
+                    style={{
+                      background: '#8DC63F',
+                      color: 'white',
+                      padding: '12px 24px',
+                      fontSize: '14px',
+                      fontWeight: '600',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      width: '100%',
+                      transition: 'all 0.3s ease',
+                      marginBottom: '10px',
+                    }}
+                  >
+                    ✓ J'ai sélectionné un créneau
+                  </button>
+                  <button
+                    onClick={handleCloseAll}
+                    className="modal-cancel-btn"
+                  >
+                    Annuler
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -175,16 +215,10 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
               <button
                 onClick={handleCloseAll}
                 disabled={isProcessing}
+                className="modal-close-btn"
                 style={{
-                  position: 'absolute',
-                  right: '20px',
-                  top: '20px',
-                  background: 'none',
-                  border: 'none',
-                  fontSize: '24px',
-                  cursor: isProcessing ? 'not-allowed' : 'pointer',
-                  color: '#666',
                   opacity: isProcessing ? 0.5 : 1,
+                  pointerEvents: isProcessing ? 'none' : 'auto',
                 }}
               >
                 ✕
@@ -314,22 +348,11 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
               </button>
 
               <button
-                onClick={() => setShowPaymentModal(false)}
+                onClick={handleCloseAll}
                 disabled={isProcessing}
-                style={{
-                  background: 'transparent',
-                  color: '#666',
-                  padding: '14px 32px',
-                  fontSize: '16px',
-                  fontWeight: '600',
-                  border: '1px solid #e0e0e0',
-                  borderRadius: '6px',
-                  cursor: isProcessing ? 'not-allowed' : 'pointer',
-                  width: '100%',
-                  opacity: isProcessing ? 0.5 : 1,
-                }}
+                className="modal-cancel-btn"
               >
-                Retour
+                Annuler
               </button>
             </div>
           </div>

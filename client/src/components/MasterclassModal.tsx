@@ -71,6 +71,12 @@ export function MasterclassModal({
     <div className="masterclass-modal-overlay">
       <div className="masterclass-modal-content">
         <div className="masterclass-modal-header">
+          <button
+            onClick={onClose}
+            className="masterclass-modal-close-btn"
+          >
+            ✕
+          </button>
           <h2>{masterclassTitle}</h2>
           <p className="date">{masterclassDate}</p>
           <p className="price">49€ HT (53,17€ TTC)</p>
@@ -95,12 +101,12 @@ export function MasterclassModal({
             <label>Type de société</label>
             <input {...register('companyType')} placeholder="Ex: SARL, SASU, EI..." />
 
-            <div className="masterclass-modal-footer">
-              <button type="button" onClick={onClose} className="masterclass-btn-cancel">
-                Annuler
-              </button>
+            <div className="masterclass-modal-footer" style={{ flexDirection: 'column' }}>
               <button type="submit" disabled={loading} className="masterclass-btn-pay">
                 {loading ? 'Chargement...' : 'Payer 53,17€ TTC'}
+              </button>
+              <button type="button" onClick={onClose} className="masterclass-btn-cancel">
+                Annuler
               </button>
             </div>
           </form>

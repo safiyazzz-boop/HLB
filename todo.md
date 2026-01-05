@@ -329,9 +329,15 @@
 - [x] Phase 3: Simplifier App.tsx et supprimer les pages inutilisées
 - [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
 - [x] Phase 5: Tester que le port 3000 fonctionne
-- [ ] Phase 6: Sauvegarder le checkpoint final
+- [ ] Phase 6: Sauvegarder le checkpoint fina## Phase 48 - Amélioration des Modals (Croix + Bouton Annuler)
+- [x] Ajouter une croix blanche en haut à droite de tous les modals
+- [x] Ajouter un bouton "Annuler" en bas de tous les modals
+- [x] Créer un composant modal réutilisable standardisé
+- [x] Appliquer le composant à tous les modals existants
+- [ ] Tester la fermeture des modals (croix et bouton Annuler)
+
 ## Phase 47 - Détection de Réservation Calendly
-- [x] Détecter quand un créneau est réservé sur Calendly
+- [x] Détecter quand un créneau est rése...vé sur Calendly
 - [x] Masquer le bouton "Continuer vers le paiement" jusqu'à la réservation Calendly
 - [x] Afficher le bouton une fois un créneau réservé
 - [x] Tester le flux complet
@@ -423,3 +429,7 @@
 - [ ] Documenter flux de paiement
 - [ ] Documenter configuration Stripe
 - [ ] Documenter webhook setup
+
+## Phase 48 - Bug Fix: Bouton de Paiement Manquant après Sélection Calendly
+- [ ] Corriger le bug du bouton de paiement qui n'apparaît pas après la sélection d'un créneau
+- [ ] Tester le flux complet Calendly → Paiement

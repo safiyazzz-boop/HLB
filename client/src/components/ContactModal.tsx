@@ -71,16 +71,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           <h2>Nous contacter</h2>
           <button
             onClick={onClose}
-            style={{
-              position: 'absolute',
-              right: '20px',
-              top: '20px',
-              background: 'none',
-              border: 'none',
-              fontSize: '24px',
-              cursor: 'pointer',
-              color: 'white',
-            }}
+            className="modal-close-btn"
           >
             ✕
           </button>
