@@ -83,12 +83,12 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
         <div className="flex flex-col md:flex-row" style={{ minHeight: "88vh" }}>
-          <div className="w-full md:w-1/2 lg:w-2/5 py-8 md:py-16 lg:py-20 px-4 md:px-0 flex items-center justify-center md:justify-start">
-            <div className="w-full max-w-lg">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 md:mb-8 lg:mb-10 leading-tight">
+          <div className="w-full md:w-3/5 lg:w-1/2 py-8 md:py-16 lg:py-20 px-4 md:px-8 lg:px-12 flex items-center justify-center md:justify-start">
+            <div className="w-full max-w-2xl ml-0 md:ml-8 lg:ml-12">
+              <h1 className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl font-bold mb-6 md:mb-8 lg:mb-10 leading-tight">
                 Avec les bonnes stratégies, tout devient possible.
               </h1>
-              <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 md:mb-10 lg:mb-12 text-blue-100 leading-relaxed">
+              <p className="text-base sm:text-lg md:text-lg lg:text-xl mb-8 md:mb-10 lg:mb-12 text-blue-100 leading-relaxed">
                 Choisir le bon statut, optimiser sa rémunération, construire une holding, sécuriser sa succession.... Les entrepreneurs qui comprennent ces règles gagnent des années et des milliers d'euros.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
@@ -107,7 +107,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className="w-full md:w-1/2 lg:w-3/5 hidden md:block">
+          <div className="w-full md:w-2/5 lg:w-1/2 hidden md:block">
             <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
