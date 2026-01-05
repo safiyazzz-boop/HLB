@@ -52,7 +52,7 @@ export default function Home() {
           </div>
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center gap-3">
-            <a href="tel:+33749028341" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
+            <a href="https://wa.me/33749028341" target="_blank" rel="noopener noreferrer" className="px-3 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-sm">+33 7 49 02 83 41</a>
             <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="text-gray-700 text-2xl">☰</button>
           </div>
           {/* Desktop menu */}
@@ -62,7 +62,7 @@ export default function Home() {
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
             <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
             <a href="mailto:contact@highlevelbuisness.com" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Contact</a>
-            <a href="tel:+33749028341" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
+            <a href="https://wa.me/33749028341" target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
         {showMobileMenu && (
@@ -465,7 +465,7 @@ export default function Home() {
                 <ul className="space-y-3 text-sm text-blue-100">
                   <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
                   <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
-                  <li><a href="tel:+33749028341" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
+                  <li><a href="https://wa.me/33749028341" target="_blank" rel="noopener noreferrer" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
                 </ul>
                 <div className="flex gap-6 mt-6 justify-center">
                   <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
