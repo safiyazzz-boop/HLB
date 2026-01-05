@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
-import { sendNotificationEmail } from '../../email';
+import { TRPCError } from '@trpc/server';
+import { sendConfirmationEmail } from '../../email';
 
-// Schéma de validation pour le formulaire de contact
 const contactFormSchema = z.object({
   name: z.string().min(1, 'Le nom est requis'),
   email: z.string().email('Email invalide'),
@@ -12,63 +12,77 @@ const contactFormSchema = z.object({
 });
 
 export const contactRouter = router({
-  // Envoyer un message de contact
-  sendMessage: publicProcedure
-    .input(contactFormSchema)
-    .mutation(async ({ input }) => {
-      try {
-        // Envoyer l'email de notification au propriétaire
-        await sendNotificationEmail(
-          `Nouveau message de contact - ${input.name}`,
-          `Nom : ${input.name}\nEmail : ${input.email}\nTéléphone : ${input.phone || 'Non fourni'}\nSujet : ${input.subject}\n\nMessage :\n${input.message}`,
-          `<!DOCTYPE html>
+  sendMessage: publicProcedure.input(contactFormSchema).mutation(async ({ input }) => {
+    console.log('\n🎯 [CONTACT] Nouveau message de contact');
+    console.log(`   Nom: ${input.name}`);
+    console.log(`   Email: ${input.email}`);
+    console.log(`   Sujet: ${input.subject}`);
+
+    // Construire le contenu HTML du message
+    const htmlContent = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nouveau message de contact</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1a1a1a; }
-    .container { max-width: 620px; margin: 40px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
-    .header { background: #0055A5; color: white; padding: 50px 30px; text-align: center; }
-    .header h2 { margin: 0; font-size: 32px; font-weight: bold; }
-    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; }
-    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 30px 0; border-radius: 0 12px 12px 0; }
-    .info-box strong { color: #0055A5; }
-    .footer { background: #0055A5; color: white; text-align: center; padding: 40px 20px; font-size: 14px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .email-container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .header { background: #0055A5; color: white; padding: 30px; text-align: center; }
+    .header h1 { font-size: 24px; font-weight: 700; margin: 0; }
+    .content { padding: 40px 30px; font-size: 16px; line-height: 1.6; color: #333; }
+    .content p { margin-bottom: 16px; }
+    .info-box { background: #f0f9ff; border-left: 4px solid #00D4B5; padding: 24px; margin: 24px 0; border-radius: 0 8px 8px 0; }
+    .info-box p { margin: 8px 0; }
+    .footer { background: #0055A5; color: white; padding: 20px 30px; text-align: center; font-size: 12px; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="email-container">
     <div class="header">
-      <h2>Nouveau message de contact</h2>
+      <h1>Nouveau message de contact</h1>
     </div>
     <div class="content">
-      <p>Vous avez reçu un nouveau message de contact :</p>
+      <p>Vous avez recu un nouveau message de contact :</p>
       <div class="info-box">
-        <strong>Nom :</strong> ${input.name}<br>
-        <strong>Email :</strong> ${input.email}<br>
-        ${input.phone ? `<strong>Téléphone :</strong> ${input.phone}<br>` : ''}
-        <strong>Sujet :</strong> ${input.subject}
+        <p><strong>Nom :</strong> ${input.name}</p>
+        <p><strong>Email :</strong> ${input.email}</p>
+        ${input.phone ? `<p><strong>Telephone :</strong> ${input.phone}</p>` : ''}
+        <p><strong>Sujet :</strong> ${input.subject}</p>
       </div>
       <p><strong>Message :</strong></p>
       <p>${input.message.replace(/\n/g, '<br>')}</p>
     </div>
     <div class="footer">
-      <p style="margin: 0;">© 2026 HighLevel Business • Tous droits réservés</p>
+      <p>© 2024 High Level Business. Tous droits réservés.</p>
     </div>
   </div>
 </body>
-</html>`
-        );
+</html>`;
 
-        return {
-          success: true,
-          message: 'Votre message a été envoyé avec succès',
-        };
-      } catch (error) {
-        console.error('Erreur lors de l\'envoi du message de contact:', error);
-        throw new Error('Erreur lors de l\'envoi du message');
-      }
-    }),
+    // Envoyer l'email au contact (BLOQUANT avec await)
+    try {
+      console.log('📧 [CONTACT] Envoi de l\'email...');
+      await sendConfirmationEmail(
+        input.email,
+        `Confirmation de votre message de contact`,
+        htmlContent
+      );
+      console.log(`✅ [CONTACT] Email envoyé avec succès`);
+    } catch (emailError) {
+      console.error(`❌ [CONTACT] Erreur lors de l'envoi de l'email:`);
+      console.error(`   Message: ${emailError instanceof Error ? emailError.message : String(emailError)}`);
+      console.error(`   Stack: ${emailError instanceof Error ? emailError.stack : 'N/A'}`);
+      // On relance l'erreur pour que le client la voie
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: "Erreur lors de l'envoi du message",
+        cause: emailError instanceof Error ? emailError : undefined,
+      });
+    }
+
+    console.log('✅ [CONTACT] Reponse retournée au client\n');
+    return { success: true, message: 'Votre message a ete envoye avec succes' };
+  }),
 });

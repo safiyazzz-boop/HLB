@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
+import { ContactModal } from "@/components/ContactModal";
 
 interface MasterclassState {
   id: number;
@@ -17,6 +18,7 @@ export default function Home() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [rdvOpen, setRdvOpen] = useState(false);
   const [ebookOpen, setEbookOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
 
   const faqItems = [
@@ -61,7 +63,7 @@ export default function Home() {
             <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Masterclass</a>
             <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">À propos</a>
             <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">FAQ</a>
-            <a href="mailto:contact@highlevelbuisness.com" className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium">Contact</a>
+            <button onClick={() => setContactOpen(true)} className="text-gray-700 hover:text-[#00c4ea] transition text-base font-medium cursor-pointer">Contact</button>
             <a href="https://wa.me/33749028341" target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-[#004c85] text-white font-semibold rounded-lg hover:bg-[#003a63] transition text-base">+33 7 49 02 83 41</a>
           </div>
         </div>
@@ -72,7 +74,7 @@ export default function Home() {
               <a href="#masterclass" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>Masterclass</a>
               <a href="#about" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>À propos</a>
               <a href="#faq" className="text-gray-700 hover:text-[#00c4ea] transition font-medium" onClick={() => setShowMobileMenu(false)}>FAQ</a>
-              <a href="mailto:contact@highlevelbuisness.com" className="text-gray-700 hover:text-[#00c4ea] transition font-medium">Contact</a>
+              <button onClick={() => { setContactOpen(true); setShowMobileMenu(false); }} className="text-gray-700 hover:text-[#00c4ea] transition font-medium cursor-pointer">Contact</button>
             </div>
           </div>
         )}
@@ -84,12 +86,10 @@ export default function Home() {
           <div className="w-full md:w-2/3 py-8 md:py-12 flex items-center">
             <div className="container px-4 md:px-8 lg:px-12">
               <h1 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight">
-                Travailler dur est essentiel...<br />
-                et parfois insuffisant.<br />
-                Comprendre les règles change tout.
+                Avec les bonnes stratégies, tout devient possible.
               </h1>
-              <p className="text-sm md:text-base mb-6 md:mb-8 text-blue-100">
-                Je rends accessibles les mécanismes que les entrepreneurs découvrent souvent trop tard : statut, rémunération, trésorerie, financement.
+              <p className="text-base md:text-lg mb-6 md:mb-8 text-blue-100">
+                Choisir le bon statut, optimiser sa rémunération, construire une holding, sécuriser sa succession.... Les entrepreneurs qui comprennent ces règles gagnent des années et des milliers d'euros.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 pt-2">
                 <a
@@ -527,6 +527,9 @@ export default function Home() {
       
       {/* Ebook Modal */}
       <EbookModal isOpen={ebookOpen} onClose={() => setEbookOpen(false)} />
+      
+      {/* Contact Modal */}
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
   );
 }

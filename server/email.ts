@@ -11,7 +11,12 @@ const apiInstance = new TransactionalEmailsApi();
 // Initialiser correctement avec la clé API
 if (process.env.BREVO_API_KEY) {
   try {
-    apiInstance.setApiKey(TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY);
+    // Nettoyer la clé API (enlever les caractères non-ASCII)
+    const cleanApiKey = process.env.BREVO_API_KEY.replace(/[^\x00-\x7F]/g, '');
+    if (cleanApiKey !== process.env.BREVO_API_KEY) {
+      console.warn('⚠️  Brevo API key was sanitized (non-ASCII characters removed)');
+    }
+    apiInstance.setApiKey(TransactionalEmailsApiApiKeys.apiKey, cleanApiKey);
     console.log('✅ Brevo API initialized successfully');
   } catch (error) {
     console.error('❌ Failed to initialize Brevo API:', error);
@@ -105,6 +110,10 @@ export const sendConfirmationEmail = async (to: string, subject: string, html: s
     console.log(`   To: ${to}`);
     console.log(`   Subject: ${subject}`);
     console.log(`   From: ${SENDER.name} <${SENDER.email}>`);
+
+    if (!to || !to.trim()) {
+      throw new Error('Recipient email address is required');
+    }
 
     const sendSmtpEmail = new SendSmtpEmail();
     sendSmtpEmail.subject = subject;

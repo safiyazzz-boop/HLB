@@ -12,7 +12,15 @@ export const ENV = {
   stripeSecretKey: process.env.STRIPE_CLE_SECRETE ?? "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
   appUrl: process.env.APP_URL ?? (isProd ? undefined : process.env.VITE_DEV_SERVER_URL || "http://localhost:3000"),
+  brevoApiKey: process.env.BREVO_API_KEY ?? "",
+  adminEmail: process.env.ADMIN_EMAIL ?? "",
+  emailFrom: process.env.EMAIL_FROM ?? "",
 };
+
+// Log au démarrage pour vérifier les env
+console.log('[boot] BREVO_API_KEY:', ENV.brevoApiKey ? `${ENV.brevoApiKey.slice(0, 10)}...` : 'MISSING');
+console.log('[boot] ADMIN_EMAIL:', ENV.adminEmail || 'MISSING');
+console.log('[boot] EMAIL_FROM:', ENV.emailFrom || 'MISSING');
 
 // Fail fast en production si APP_URL manque
 if (!ENV.appUrl) {
