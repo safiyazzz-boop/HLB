@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'wouter';
 import { CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function AppointmentSuccess() {
+  const [searchParams] = useSearchParams();
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
