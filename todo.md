@@ -327,6 +327,11 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
+## Phase 42 - Bug: Formulaire de réservation bloqué
+- [x] Bug: Passage à la 2ème étape bloqué après sélection du créneau dans le modal de réservation
+- [x] Correction: Ajouter un délai (setTimeout 50ms) avant de fermer le CalendarModal
+- [x] Correction: Mettre à jour le message de chargement dans BookingModal
+
 ## NETTOYAGE BACKEND - Design Uniquement
 - [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
 - [x] Phase 2: Supprimer tous les routeurs tRPC

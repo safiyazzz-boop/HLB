@@ -240,7 +240,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <X className="w-6 h-6" />
             </button>
           </div>
-          <p className="text-gray-600 mb-6">Veuillez choisir un créneau dans le calendrier.</p>
+          <p className="text-gray-600 mb-6">Chargement du créneau...</p>
           <button
             onClick={handleClose}
             className="w-full px-4 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors"

@@ -315,8 +315,10 @@ export function CalendarModal({ isOpen, onClose, onSlotSelected }: { isOpen: boo
                 }
 
                 if (selectedDate && selectedSlot && onSlotSelected) {
+                  // Appeler onSlotSelected AVANT onClose pour eviter les conditions de course
                   onSlotSelected({ slotId: selectedSlotId, date: selectedDate, slot: selectedSlot });
-                  onClose();
+                  // Fermer le modal avec un leger delai pour laisser le temps a React de mettre a jour l'etat
+                  setTimeout(() => onClose(), 50);
                 }
               }}
               className="flex-1 py-3 px-6 rounded-lg font-semibold transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:text-gray-500 text-white bg-[#003366] hover:bg-[#002244]"
