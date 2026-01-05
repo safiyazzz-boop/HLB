@@ -1,48 +1,5 @@
 {
   "version": "7",
   "dialect": "mysql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "5",
-      "when": 1767511706111,
-      "tag": "0000_material_hiroim",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "5",
-      "when": 1767512059131,
-      "tag": "0001_equal_brood",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "5",
-      "when": 1767512344924,
-      "tag": "0002_salty_gauntlet",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "5",
-      "when": 1767512766821,
-      "tag": "0003_ordinary_mongu",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "5",
-      "when": 1767536653479,
-      "tag": "0004_large_tarantula",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "5",
-      "when": 1767538003423,
-      "tag": "0005_keen_ulik",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

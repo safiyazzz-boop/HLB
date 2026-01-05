@@ -1,8 +1,0 @@
-{
-  "query": "SELECT id, firstName, lastName, email, clientTimezone, subject, companyType, startTime, createdAt FROM appointments ORDER BY createdAt DESC LIMIT 1;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, firstName, lastName, email, clientTimezone, subject, companyType, startTime, createdAt FROM appointments ORDER BY createdAt DESC LIMIT 1;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1054 (42S22) at line 1: Unknown column 'firstname' in 'field list'"
-  ]
-}
