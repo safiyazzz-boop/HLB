@@ -331,6 +331,14 @@
 - [x] Phase 5: Tester que le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint final
 
+## Phase 46 - Correction Mise en Page Héros
+- [x] Corriger la mise en page responsive de la section héros (Home.tsx)
+  - Utiliser grid au lieu de flex pour un meilleur contrôle
+  - Réduire les tailles de texte pour petit écran (text-3xl au lieu de text-4xl)
+  - Améliorer l'alignement horizontal avec padding uniforme
+  - Réduire les espacements pour éviter que le texte soit collé à l'image
+  - Assurer la cohérence sur tous les breakpoints
+
 ## Phase 45 - Corrections Ebook & Email
 - [x] Supprimer le CC Samantha des notifications ebook
 - [x] Corriger le lien de téléchargement d'ebook (utiliser env vars côté serveur)
