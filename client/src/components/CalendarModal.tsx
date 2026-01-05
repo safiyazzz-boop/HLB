@@ -180,7 +180,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 color: '#1a1a1a',
                 margin: '0 0 16px 0',
               }}>
-                Réservation confirmée !
+                Pré-réservation confirmée
               </h3>
 
               <div style={{
@@ -197,7 +197,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                   lineHeight: '1.5',
                   margin: '0',
                 }}>
-                  Votre rendez-vous est réservé. Procédez au paiement pour confirmer définitivement votre réservation.
+                  Votre rendez-vous est pré-réservé. Procédez au paiement pour confirmer définitivement votre rendez-vous.
                 </p>
               </div>
 
