@@ -1,28 +1,94 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { mysqlTable, serial, datetime, tinyint, timestamp, varchar, text, int, decimal } from 'drizzle-orm/mysql-core';
+import { relations } from 'drizzle-orm';
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
-export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
-  id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+export const appointmentSlots = mysqlTable('appointment_slots', {
+  id: serial('id').primaryKey(),
+  startTime: datetime('start_time').notNull(),
+  endTime: datetime('end_time').notNull(),
+  isAvailable: tinyint('is_available').default(1),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
+export type AppointmentSlot = typeof appointmentSlots.$inferSelect;
+export type InsertAppointmentSlot = typeof appointmentSlots.$inferInsert;
 
-// TODO: Add your tables here
+export const appointments = mysqlTable('appointments', {
+  id: serial('id').primaryKey(),
+  slotId: int('slot_id').notNull(),
+  name: varchar('name', { length: 255 }).notNull(),
+  email: varchar('email', { length: 255 }).notNull(),
+  phone: varchar('phone', { length: 50 }),
+  message: text('message'),
+  stripeSessionId: varchar('stripe_session_id', { length: 255 }),
+  stripePaymentStatus: varchar('stripe_payment_status', { length: 50 }).default('pending'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type Appointment = typeof appointments.$inferSelect;
+export type InsertAppointment = typeof appointments.$inferInsert;
+
+export const appointmentsRelations = relations(appointments, ({ one }) => ({
+  slot: one(appointmentSlots, {
+    fields: [appointments.slotId],
+    references: [appointmentSlots.id],
+  }),
+}));
+
+export const ebookDownloads = mysqlTable('ebook_downloads', {
+  id: int('id').primaryKey().autoincrement(),
+  email: varchar('email', { length: 255 }).notNull(),
+  token: varchar('token', { length: 36 }).notNull(),
+  downloadedAt: timestamp('downloaded_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type EbookDownload = typeof ebookDownloads.$inferSelect;
+export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;
+
+export const masterclasses = mysqlTable('masterclasses', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  date: datetime('date').notNull(),
+  priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
+  placesTotal: int('places_total').default(20),
+  placesAvailable: int('places_available').default(20),
+  teamsLink: varchar('teams_link', { length: 500 }),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type Masterclass = typeof masterclasses.$inferSelect;
+export type InsertMasterclass = typeof masterclasses.$inferInsert;
+
+export const masterclassRegistrations = mysqlTable('masterclass_registrations', {
+  id: serial('id').primaryKey(),
+  masterclassId: int('masterclass_id').notNull(),
+  firstName: varchar('first_name', { length: 255 }).notNull(),
+  lastName: varchar('last_name', { length: 255 }).notNull(),
+  phone: varchar('phone', { length: 50 }),
+  email: varchar('email', { length: 255 }).notNull(),
+  companyType: varchar('company_type', { length: 255 }),
+  status: varchar('status', { length: 32 }).notNull().default('pending'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export type MasterclassRegistration = typeof masterclassRegistrations.$inferSelect;
+export type InsertMasterclassRegistration = typeof masterclassRegistrations.$inferInsert;
+
+export const stripePayments = mysqlTable('stripe_payments', {
+  id: serial('id').primaryKey(),
+  sessionId: varchar('session_id', { length: 255 }).unique(),
+  customerId: varchar('customer_id', { length: 255 }),
+  email: varchar('email', { length: 255 }).notNull(),
+  amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+  currency: varchar('currency', { length: 3 }).default('EUR'),
+  status: varchar('status', { length: 50 }).default('pending'),
+  paymentIntentId: varchar('payment_intent_id', { length: 255 }),
+  invoiceId: varchar('invoice_id', { length: 255 }),
+  metadata: text('metadata'), // JSON string: { type: 'masterclass' | 'appointment', id: number }
+  createdAt: timestamp('created_at').defaultNow(),
+  completedAt: timestamp('completed_at'),
+});
+
+export type StripePayment = typeof stripePayments.$inferSelect;
+export type InsertStripePayment = typeof stripePayments.$inferInsert;

@@ -1,0 +1,16 @@
+{
+  "query": "SELECT email, token, downloaded_at, created_at FROM ebook_downloads WHERE email = 'safiyazzz@gmail.com' ORDER BY created_at DESC LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT email, token, downloaded_at, created_at FROM ebook_downloads WHERE email = 'safiyazzz@gmail.com' ORDER BY created_at DESC LIMIT 1;",
+  "rows": [
+    {
+      "email": "safiyazzz@gmail.com",
+      "token": "67b33bcf-7161-4320-9c30-02216a4f9039",
+      "downloaded_at": "NULL",
+      "created_at": "2026-01-03 14:47:33"
+    }
+  ],
+  "messages": [],
+  "stdout": "email\ttoken\tdownloaded_at\tcreated_at\nsafiyazzz@gmail.com\t67b33bcf-7161-4320-9c30-02216a4f9039\tNULL\t2026-01-03 14:47:33\n",
+  "stderr": "",
+  "execution_time_ms": 387
+}

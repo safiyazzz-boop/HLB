@@ -1,10 +1,24 @@
+const isProd = process.env.NODE_ENV === "production";
+
 export const ENV = {
   appId: process.env.VITE_APP_ID ?? "",
   cookieSecret: process.env.JWT_SECRET ?? "",
   databaseUrl: process.env.DATABASE_URL ?? "",
   oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
-  isProduction: process.env.NODE_ENV === "production",
+  isProduction: isProd,
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  stripeSecretKey: process.env.STRIPE_CLE_SECRETE ?? "",
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+  appUrl: process.env.APP_URL ?? (isProd ? undefined : "http://localhost:3000"),
 };
+
+// Fail fast en production si APP_URL manque
+if (!ENV.appUrl) {
+  throw new Error("APP_URL is missing in production - Stripe will not work correctly");
+}
+
+// Log au démarrage pour vérifier
+console.log("[boot] APP_URL =", ENV.appUrl);
+console.log("[boot] NODE_ENV =", process.env.NODE_ENV);
