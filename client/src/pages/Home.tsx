@@ -82,32 +82,32 @@ export default function Home() {
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-[#004c85] to-[#0087b2] text-white">
-        <div className="flex flex-col md:flex-row" style={{ minHeight: "auto" }}>
-          <div className="w-full md:w-2/3 py-8 md:py-12 flex items-center">
-            <div className="container px-4 md:px-8 lg:px-12">
-              <h1 className="text-3xl md:text-5xl font-bold mb-4 md:mb-6 leading-tight">
+        <div className="flex flex-col md:flex-row" style={{ minHeight: "88vh" }}>
+          <div className="w-full md:w-1/2 lg:w-2/5 py-8 md:py-16 lg:py-20 px-4 md:px-0 flex items-center justify-center md:justify-start">
+            <div className="w-full max-w-lg">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 md:mb-8 lg:mb-10 leading-tight">
                 Avec les bonnes stratégies, tout devient possible.
               </h1>
-              <p className="text-base md:text-lg mb-6 md:mb-8 text-blue-100">
+              <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 md:mb-10 lg:mb-12 text-blue-100 leading-relaxed">
                 Choisir le bon statut, optimiser sa rémunération, construire une holding, sécuriser sa succession.... Les entrepreneurs qui comprennent ces règles gagnent des années et des milliers d'euros.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 pt-2">
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                 <a
                   href="#masterclass"
-                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-2 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center leading-none"
+                  className="bg-[#379a00] hover:bg-[#5ac900] text-white px-8 py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg lg:text-xl text-center transition-colors duration-200 flex items-center justify-center leading-none whitespace-nowrap"
                 >
-                  Découvrir les masterclass <ArrowRight className="ml-2 w-4 h-4" />
+                  Découvrir les masterclass <ArrowRight className="ml-2 w-5 h-5" />
                 </a>
                 <button
                   onClick={() => setRdvOpen(true)}
-                  className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold text-base md:text-lg text-center transition-colors duration-200 flex items-center justify-center h-12"
+                  className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg lg:text-xl text-center transition-colors duration-200 flex items-center justify-center whitespace-nowrap"
                 >
                   Prendre un rendez-vous
                 </button>
               </div>
             </div>
           </div>
-          <div className="w-full md:w-1/3 hidden md:block" style={{ minHeight: "88vh" }}>
+          <div className="w-full md:w-1/2 lg:w-3/5 hidden md:block">
             <img src="/hero-entrepreneur-woman.png" alt="Femme entrepreneur stressée au bureau" className="w-full h-full object-cover" />
           </div>
         </div>
