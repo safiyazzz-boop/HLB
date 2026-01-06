@@ -6,8 +6,16 @@ import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
 
 // Helper: Check if user is admin
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  // Ensure ctx.user and email exist
+  if (!ctx.user?.email) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Utilisateur non authentifié',
+    });
+  }
+
   const user = await ctx.db.query.users.findFirst({
-    where: eq(users.email, ctx.user?.email || ''),
+    where: eq(users.email, ctx.user.email),
   });
 
   if (!user || user.role !== 'admin') {
