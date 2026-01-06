@@ -475,3 +475,39 @@
 - [x] Ajouter le bouton "Export CSV" dans la page prospects
 - [ ] Implémenter les filtres pour export (par statut, source, date)
 - [ ] Tester l'export CSV avec différentes sélections
+
+
+## Phase 51 - Integration des Donnees tRPC
+- [ ] Connecter AdminDashboard aux procedures tRPC
+- [ ] Connecter AdminProspects aux procedures tRPC
+- [ ] Connecter AdminMasterclass aux procedures tRPC
+- [ ] Connecter AdminEbooks aux procedures tRPC
+- [ ] Connecter AdminAnalytics aux procedures tRPC
+- [ ] Connecter AdminSettings aux procedures tRPC
+- [ ] Gerer les etats de chargement et erreurs
+- [ ] Ajouter les notifications de succes/erreur
+
+## Phase 52 - Graphiques Chart.js
+- [ ] Ajouter graphique visiteurs par jour (line chart)
+- [ ] Ajouter graphique conversions par jour (line chart)
+- [ ] Ajouter graphique revenus par periode (bar chart)
+- [ ] Ajouter graphique telechargements ebook (pie chart)
+- [ ] Ajouter graphique repartition revenus (pie chart)
+- [ ] Configurer les couleurs selon la charte graphique
+
+## Phase 53 - Authentification Admin
+- [ ] Implementer le login admin avec email/password
+- [ ] Ajouter la verification du role admin
+- [ ] Creer le hook useAdminAuth
+- [ ] Proteger les routes admin
+- [ ] Implementer la deconnexion
+- [ ] Gerer les sessions
+
+## Phase 54 - Tests Unitaires
+- [ ] Tests tRPC pour getAdmins
+- [ ] Tests tRPC pour addAdmin
+- [ ] Tests tRPC pour getProspects
+- [ ] Tests tRPC pour exportProspectsCSV
+- [ ] Tests tRPC pour getEbooks
+- [ ] Tests d'authentification admin
+- [ ] Tests UI pour les pages principales
