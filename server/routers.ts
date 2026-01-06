@@ -13,26 +13,22 @@ import { users } from "../drizzle/schema";
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    meWithRole: publicProcedure.query(async (opts) => {
+    me: publicProcedure.query(async (opts) => {
       if (!opts.ctx.user?.email) {
         return null;
       }
 
+      // Always fetch user from database to get the latest role
       const dbUser = await opts.ctx.db.query.users.findFirst({
         where: eq(users.email, opts.ctx.user.email),
       });
 
-      if (!dbUser) {
-        return {
-          ...opts.ctx.user,
-          role: 'user' as const,
-        };
-      }
-
+      // Return user with role from database, defaulting to 'user' if not found
+      const userRole = dbUser?.role || 'user';
+      
       return {
         ...opts.ctx.user,
-        role: dbUser.role,
+        role: userRole as 'admin' | 'user',
       };
     }),
     logout: publicProcedure.mutation(({ ctx }) => {

@@ -6,26 +6,44 @@ import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
 
 // Helper: Check if user is admin
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  // Ensure ctx.user and email exist
-  if (!ctx.user?.email) {
+  // Ensure ctx.user exists
+  if (!ctx.user) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',
       message: 'Utilisateur non authentifié',
     });
   }
 
-  const user = await ctx.db.query.users.findFirst({
+  // Ensure email exists
+  if (!ctx.user.email) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Email utilisateur manquant',
+    });
+  }
+
+  // Fetch user from database to get the role
+  const dbUser = await ctx.db.query.users.findFirst({
     where: eq(users.email, ctx.user.email),
   });
 
-  if (!user || user.role !== 'admin') {
+  // Check if user exists and has admin role
+  if (!dbUser) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Utilisateur non trouvé',
+    });
+  }
+
+  if (dbUser.role !== 'admin') {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'Vous n\'avez pas accès à cette ressource',
     });
   }
 
-  return next({ ctx: { ...ctx, user } });
+  // Pass the user with role from database
+  return next({ ctx: { ...ctx, user: { ...ctx.user, role: dbUser.role } } });
 });
 
 export const adminRouter = router({
