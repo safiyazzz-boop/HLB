@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (email, name, role, openId) VALUES ('safiyazzz@gmail.com', 'Safiya', 'admin', 'google-safiyazzz') ON DUPLICATE KEY UPDATE role = 'admin'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO users (email, name, role, openId) VALUES ('safiyazzz@gmail.com', 'Safiya', 'admin', 'google-safiyazzz') ON DUPLICATE KEY UPDATE role = 'admin'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1262
+}
