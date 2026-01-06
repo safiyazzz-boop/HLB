@@ -268,14 +268,22 @@ class SDKServer {
 
     const sessionUserId = session.openId;
     const signedInAt = new Date();
-    // User management disabled for design-only version
+    
+    // Get user info from Manus OAuth to retrieve email
+    let userInfo: GetUserInfoWithJwtResponse | null = null;
+    try {
+      userInfo = await this.getUserInfoWithJwt(sessionCookie || "");
+    } catch (error) {
+      console.warn("[Auth] Failed to get user info from JWT", String(error));
+    }
+    
     const user = { 
       id: 0,
       openId: sessionUserId, 
-      name: "", 
-      email: "", 
+      name: userInfo?.name || session.name || "", 
+      email: userInfo?.email || "", // Email from Manus OAuth
       role: "user" as const,
-      loginMethod: null,
+      loginMethod: userInfo?.loginMethod || null,
       createdAt: new Date(),
       updatedAt: new Date(),
       lastSignedIn: new Date()

@@ -35,10 +35,15 @@ export default function AdminMasterclass() {
   const [showRegistrants, setShowRegistrants] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
 
-  const { data: masterclasses, isLoading, error } = trpc.admin.getMasterclasses.useQuery();
+  const { data: masterclasses, isLoading, error } = trpc.admin.getMasterclasses.useQuery(undefined, {
+    retry: 1,
+  });
   const { data: registrants, isLoading: registrantsLoading } = trpc.admin.getMasterclassRegistrants.useQuery(
     { masterclassId: selectedMasterclassId || 0 },
-    { enabled: !!selectedMasterclassId && showRegistrants }
+    { 
+      enabled: !!selectedMasterclassId && showRegistrants,
+      retry: 1,
+    }
   );
 
   // Handle error state

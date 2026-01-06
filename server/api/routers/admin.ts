@@ -326,6 +326,15 @@ export const adminRouter = router({
       // Get participation count for each registrant
       const registrantsWithCount = await Promise.all(
         registrations.map(async (reg) => {
+          // Valider que l'email existe
+          if (!reg.email || reg.email.trim() === '') {
+            console.warn(`[WARNING] Registration ${reg.id} has missing email for masterclass ${input.masterclassId}`);
+            return {
+              ...reg,
+              participationCount: 0,
+            };
+          }
+
           const participationCount = await ctx.db
             .select({ count: count() })
             .from(masterclassRegistrations)

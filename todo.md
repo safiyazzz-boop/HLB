@@ -575,3 +575,11 @@
 - [x] Vérifier la performance et les requêtes
 - [ ] Créer un checkpoint final
 - [ ] Préparer la publication
+
+## Phase 26 - Correction: Email Utilisateur Manquant dans Admin
+- [x] Corriger sdk.ts : récupérer l'email depuis Manus OAuth (getUserInfoWithJwt)
+- [x] Corriger AdminMasterclass.tsx : ajouter retry et gestion d'erreurs
+- [x] Valider que adminProcedure reçoit bien l'email
+- [x] Créer tests vitest pour l'authentification (7 tests)
+- [x] Créer tests vitest pour les procédures admin (7 tests)
+- [x] Tous les tests passent (37 tests vitest au total)
