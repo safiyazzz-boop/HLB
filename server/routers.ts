@@ -6,6 +6,7 @@ import { appointmentRouter } from "./api/routers/appointment";
 import { ebookRouter } from "./api/routers/ebook";
 import { masterclassRouter } from "./api/routers/masterclass";
 import { contactRouter } from "./api/routers/contact";
+import { adminRouter } from "./api/routers/admin";
 
 export const appRouter = router({
   system: systemRouter,
@@ -23,6 +24,7 @@ export const appRouter = router({
   ebook: ebookRouter,
   masterclass: masterclassRouter,
   contact: contactRouter,
+  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

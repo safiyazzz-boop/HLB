@@ -8,6 +8,13 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import { MasterclassSuccess } from "./pages/MasterclassSuccess";
 import { AppointmentSuccess } from "./pages/AppointmentSuccess";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminProspects from "./pages/AdminProspects";
+import AdminMasterclass from "./pages/AdminMasterclass";
+import AdminEbooks from "./pages/AdminEbooks";
+import AdminAnalytics from "./pages/AdminAnalytics";
+import AdminSettings from "./pages/AdminSettings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -16,6 +23,13 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
+      <Route path={"/admin/login"} component={AdminLogin} />
+      <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/admin/prospects"} component={AdminProspects} />
+      <Route path={"/admin/masterclass"} component={AdminMasterclass} />
+      <Route path={"/admin/ebooks"} component={AdminEbooks} />
+      <Route path={"/admin/analytics"} component={AdminAnalytics} />
+      <Route path={"/admin/settings"} component={AdminSettings} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

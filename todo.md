@@ -433,3 +433,45 @@
 ## Phase 48 - Bug Fix: Bouton de Paiement Manquant après Sélection Calendly
 - [ ] Corriger le bug du bouton de paiement qui n'apparaît pas après la sélection d'un créneau
 - [ ] Tester le flux complet Calendly → Paiement
+
+
+## Phase 49 - Dashboard Admin Complet (Nouvelle Itération)
+- [x] Créer le layout visuel du dashboard (mockup)
+- [x] Ajouter table masterclass (titre, texte, date, heure, lien Teams, prix, visible, archived)
+- [x] Ajouter table ebook (titre, texte, fichier PDF, prix, visible, archived)
+- [x] Ajouter table inscriptions (participant, email, masterclass, date)
+- [x] Ajouter table paiements (montant, type, date, statut)
+- [x] Ajouter table rappels (type, date programmée, date envoyée, statut)
+- [x] Ajouter table téléchargements ebook (email, ebook_id, date, IP)
+- [x] Ajouter table analytics (date, visiteurs, conversions, revenus)
+- [x] Ajouter table prospects/clients (email, prénom, nom, téléphone, entreprise, secteur, source, statut)
+- [x] Ajouter table historique actions (prospect_id, type_action, date, détails)
+- [x] Créer procédures tRPC pour admin (gestion admins, prospects, ebooks, analytics, reminders)
+- [x] Implémenter AdminLayout avec sidebar navigation
+- [x] Implémenter page login admin
+- [x] Implémenter dashboard principal avec statistiques clés
+- [x] Implémenter page gestion masterclass
+- [x] Implémenter page gestion ebook
+- [x] Implémenter page prospects/clients avec export CSV
+- [x] Implémenter page analytics avec sélecteur de période
+- [x] Implémenter page gestion admins (add/remove)
+- [x] Ajouter routes admin au fichier App.tsx
+- [ ] Implémenter authentification admin (login/logout)
+- [ ] Ajouter graphiques Chart.js (visiteurs, conversions, revenus, ebook downloads)
+- [ ] Implémenter reporting mensuel PDF
+- [ ] Implémenter page notifications
+- [ ] Implémenter page paiements
+- [ ] Implémenter page rappels
+- [ ] Intégrer les données via tRPC dans toutes les pages
+- [ ] Tests unitaires tRPC
+- [ ] Tests UI dashboard
+- [ ] Validation responsivité
+- [ ] Vérification performance
+- [ ] Checkpoint final dashboard
+
+## Phase 50 - Export CSV des Prospects/Clients
+- [x] Implémenter la sélection multiple de prospects (checkboxes)
+- [x] Créer la procédure tRPC pour générer CSV
+- [x] Ajouter le bouton "Export CSV" dans la page prospects
+- [ ] Implémenter les filtres pour export (par statut, source, date)
+- [ ] Tester l'export CSV avec différentes sélections
