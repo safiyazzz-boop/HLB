@@ -6,44 +6,18 @@ import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
 
 // Helper: Check if user is admin
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  // Ensure ctx.user exists
-  if (!ctx.user) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'Utilisateur non authentifié',
-    });
-  }
-
-  // Ensure email exists
-  if (!ctx.user.email) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'Email utilisateur manquant',
-    });
-  }
-
-  // Fetch user from database to get the role
-  const dbUser = await ctx.db.query.users.findFirst({
-    where: eq(users.email, ctx.user.email),
+  const user = await ctx.db.query.users.findFirst({
+    where: eq(users.email, ctx.user?.email || ''),
   });
 
-  // Check if user exists and has admin role
-  if (!dbUser) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'Utilisateur non trouvé',
-    });
-  }
-
-  if (dbUser.role !== 'admin') {
+  if (!user || user.role !== 'admin') {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'Vous n\'avez pas accès à cette ressource',
     });
   }
 
-  // Pass the user with role from database
-  return next({ ctx: { ...ctx, user: { ...ctx.user, role: dbUser.role } } });
+  return next({ ctx: { ...ctx, user } });
 });
 
 export const adminRouter = router({
@@ -326,15 +300,6 @@ export const adminRouter = router({
       // Get participation count for each registrant
       const registrantsWithCount = await Promise.all(
         registrations.map(async (reg) => {
-          // Valider que l'email existe
-          if (!reg.email || reg.email.trim() === '') {
-            console.warn(`[WARNING] Registration ${reg.id} has missing email for masterclass ${input.masterclassId}`);
-            return {
-              ...reg,
-              participationCount: 0,
-            };
-          }
-
           const participationCount = await ctx.db
             .select({ count: count() })
             .from(masterclassRegistrations)

@@ -5,7 +5,6 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { ProtectedRoute } from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import { MasterclassSuccess } from "./pages/MasterclassSuccess";
 import { AppointmentSuccess } from "./pages/AppointmentSuccess";
@@ -28,69 +27,15 @@ function Router() {
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
       <Route path={"/admin/login"} component={AdminLogin} />
-      <Route path={"/admin"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminDashboard />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/prospects"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminProspects />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/masterclass"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminMasterclass />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/ebooks"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminEbooks />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/analytics"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminAnalytics />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/settings"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminSettings />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/payments"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminPayments />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/reminders"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminReminders />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path={"/admin/notifications"} >
-        {() => (
-          <ProtectedRoute requiredRole="admin">
-            <AdminNotifications />
-          </ProtectedRoute>
-        )}
-      </Route>
+      <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/admin/prospects"} component={AdminProspects} />
+      <Route path={"/admin/masterclass"} component={AdminMasterclass} />
+      <Route path={"/admin/ebooks"} component={AdminEbooks} />
+      <Route path={"/admin/analytics"} component={AdminAnalytics} />
+      <Route path={"/admin/settings"} component={AdminSettings} />
+      <Route path={"/admin/payments"} component={AdminPayments} />
+      <Route path={"/admin/reminders"} component={AdminReminders} />
+      <Route path={"/admin/notifications"} component={AdminNotifications} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

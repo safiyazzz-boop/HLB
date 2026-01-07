@@ -35,37 +35,11 @@ export default function AdminMasterclass() {
   const [showRegistrants, setShowRegistrants] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
 
-  const { data: masterclasses, isLoading, error } = trpc.admin.getMasterclasses.useQuery(undefined, {
-    retry: 1,
-  });
+  const { data: masterclasses, isLoading } = trpc.admin.getMasterclasses.useQuery();
   const { data: registrants, isLoading: registrantsLoading } = trpc.admin.getMasterclassRegistrants.useQuery(
     { masterclassId: selectedMasterclassId || 0 },
-    { 
-      enabled: !!selectedMasterclassId && showRegistrants,
-      retry: 1,
-    }
+    { enabled: !!selectedMasterclassId && showRegistrants }
   );
-
-  // Handle error state
-  if (error) {
-    return (
-      <AdminLayout currentPage="masterclass">
-        <div className="flex items-center justify-center min-h-screen">
-          <Card className="w-full max-w-md">
-            <CardHeader>
-              <CardTitle className="text-red-600">Erreur de Chargement</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-slate-600 mb-4">{error.message || 'Une erreur est survenue lors du chargement des masterclasses.'}</p>
-              <button onClick={() => window.location.reload()} className="text-blue-600 hover:underline">
-                Réessayer
-              </button>
-            </CardContent>
-          </Card>
-        </div>
-      </AdminLayout>
-    );
-  }
 
   const handleViewRegistrants = (masterclassId: number) => {
     setSelectedMasterclassId(masterclassId);
