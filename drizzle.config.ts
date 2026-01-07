@@ -13,5 +13,5 @@ export default defineConfig({
     url: connectionString,
   },
   casing: "snake_case",
-  force: true, // Uncomment if needed to force migrations
+  // force: true, // Uncomment if needed to force migrations
 });
