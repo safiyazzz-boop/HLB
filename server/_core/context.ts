@@ -8,7 +8,7 @@ export type User = {
   openId: string;
   name: string;
   email: string;
-  role: 'admin' | 'user';
+  role?: 'admin' | 'user';
   loginMethod: null | string;
   createdAt: Date;
   updatedAt: Date;

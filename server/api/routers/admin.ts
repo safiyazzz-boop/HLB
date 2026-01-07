@@ -6,18 +6,69 @@ import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
 
 // Helper: Check if user is admin
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  const user = await ctx.db.query.users.findFirst({
-    where: eq(users.email, ctx.user?.email || ''),
-  });
+  // Ensure ctx.user exists
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Utilisateur non authentifié',
+    });
+  }
 
-  if (!user || user.role !== 'admin') {
+  // Ensure email exists
+  if (!ctx.user.email) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Email utilisateur manquant',
+    });
+  }
+
+  // Fetch user from database to get the role
+  let dbUser;
+  try {
+    const result = await ctx.db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+      })
+      .from(users)
+      .where(eq(users.email, ctx.user.email))
+      .limit(1);
+    dbUser = result[0] || null;
+  } catch (error: any) {
+    console.error('[adminProcedure] Database query failed:', {
+      email: ctx.user.email,
+      error: error.message,
+      code: error.code,
+      sqlState: error.sqlState,
+      sql: error.query,
+      cause: error.cause?.message,
+    });
+    throw new TRPCError({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: `Erreur de base de données: ${error.message}`,
+      cause: error,
+    });
+  }
+
+  // Check if user exists and has admin role
+  if (!dbUser) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Utilisateur non trouvé',
+    });
+  }
+
+  if (dbUser.role !== 'admin') {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'Vous n\'avez pas accès à cette ressource',
     });
   }
 
-  return next({ ctx: { ...ctx, user } });
+  // Pass the user with role from database
+  return next({ ctx: { ...ctx, user: { ...ctx.user, role: dbUser.role } } });
 });
 
 export const adminRouter = router({
@@ -261,6 +312,14 @@ export const adminRouter = router({
       const where = conditions.length > 0 ? and(...conditions) : undefined;
 
       return await ctx.db.query.analytics.findMany({
+        columns: {
+          id: true,
+          date: true,
+          visitors: true,
+          conversions: true,
+          revenue: true,
+          createdAt: true,
+        },
         where,
         orderBy: desc(analytics.date),
       });
@@ -277,6 +336,15 @@ export const adminRouter = router({
       const where = input.status ? eq(reminders.status, input.status) : undefined;
 
       return await ctx.db.query.reminders.findMany({
+        columns: {
+          id: true,
+          prospectId: true,
+          type: true,
+          scheduledAt: true,
+          sentAt: true,
+          status: true,
+          createdAt: true,
+        },
         where,
         orderBy: desc(reminders.scheduledAt),
       });
@@ -285,6 +353,16 @@ export const adminRouter = router({
   // ===== MASTERCLASS WITH REGISTRANTS =====
   getMasterclasses: adminProcedure.query(async ({ ctx }) => {
     return await ctx.db.query.masterclasses.findMany({
+      columns: {
+        id: true,
+        title: true,
+        date: true,
+        priceHt: true,
+        placesTotal: true,
+        placesAvailable: true,
+        teamsLink: true,
+        createdAt: true,
+      },
       orderBy: desc(masterclasses.date),
     });
   }),
@@ -293,6 +371,17 @@ export const adminRouter = router({
     .input(z.object({ masterclassId: z.number() }))
     .query(async ({ ctx, input }) => {
       const registrations = await ctx.db.query.masterclassRegistrations.findMany({
+        columns: {
+          id: true,
+          masterclassId: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          email: true,
+          companyType: true,
+          status: true,
+          createdAt: true,
+        },
         where: eq(masterclassRegistrations.masterclassId, input.masterclassId),
         orderBy: desc(masterclassRegistrations.createdAt),
       });
@@ -300,6 +389,15 @@ export const adminRouter = router({
       // Get participation count for each registrant
       const registrantsWithCount = await Promise.all(
         registrations.map(async (reg) => {
+          // Valider que l'email existe
+          if (!reg.email || reg.email.trim() === '') {
+            console.warn(`[WARNING] Registration ${reg.id} has missing email for masterclass ${input.masterclassId}`);
+            return {
+              ...reg,
+              participationCount: 0,
+            };
+          }
+
           const participationCount = await ctx.db
             .select({ count: count() })
             .from(masterclassRegistrations)
