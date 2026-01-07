@@ -8,22 +8,8 @@ let db: DbType | null = null;
 
 export async function getDb(): Promise<DbType> {
   if (!db) {
-    try {
-      const connectionString = process.env.DATABASE_URL;
-      if (!connectionString) {
-        throw new Error('DATABASE_URL environment variable is not set');
-      }
-
-      const pool = mysql.createPool(connectionString);
-      db = drizzle(pool, { schema, mode: 'default', logger: true });
-      console.log('[DB] Connection pool initialized successfully');
-    } catch (error: any) {
-      console.error('[DB] Failed to initialize connection pool:', {
-        error: error.message,
-        code: error.code,
-      });
-      throw error;
-    }
+    const pool = mysql.createPool(process.env.DATABASE_URL!);
+    db = drizzle(pool, { schema, mode: 'default' });
   }
   return db;
 }
