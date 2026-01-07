@@ -23,9 +23,34 @@ const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   }
 
   // Fetch user from database to get the role
-  const dbUser = await ctx.db.query.users.findFirst({
-    where: eq(users.email, ctx.user.email),
-  });
+  let dbUser;
+  try {
+    const result = await ctx.db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+      })
+      .from(users)
+      .where(eq(users.email, ctx.user.email))
+      .limit(1);
+    dbUser = result[0] || null;
+  } catch (error: any) {
+    console.error('[adminProcedure] Database query failed:', {
+      email: ctx.user.email,
+      error: error.message,
+      code: error.code,
+      sqlState: error.sqlState,
+      sql: error.query,
+      cause: error.cause?.message,
+    });
+    throw new TRPCError({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: `Erreur de base de données: ${error.message}`,
+      cause: error,
+    });
+  }
 
   // Check if user exists and has admin role
   if (!dbUser) {
@@ -287,6 +312,14 @@ export const adminRouter = router({
       const where = conditions.length > 0 ? and(...conditions) : undefined;
 
       return await ctx.db.query.analytics.findMany({
+        columns: {
+          id: true,
+          date: true,
+          visitors: true,
+          conversions: true,
+          revenue: true,
+          createdAt: true,
+        },
         where,
         orderBy: desc(analytics.date),
       });
@@ -303,6 +336,15 @@ export const adminRouter = router({
       const where = input.status ? eq(reminders.status, input.status) : undefined;
 
       return await ctx.db.query.reminders.findMany({
+        columns: {
+          id: true,
+          prospectId: true,
+          type: true,
+          scheduledAt: true,
+          sentAt: true,
+          status: true,
+          createdAt: true,
+        },
         where,
         orderBy: desc(reminders.scheduledAt),
       });
@@ -311,6 +353,16 @@ export const adminRouter = router({
   // ===== MASTERCLASS WITH REGISTRANTS =====
   getMasterclasses: adminProcedure.query(async ({ ctx }) => {
     return await ctx.db.query.masterclasses.findMany({
+      columns: {
+        id: true,
+        title: true,
+        date: true,
+        priceHt: true,
+        placesTotal: true,
+        placesAvailable: true,
+        teamsLink: true,
+        createdAt: true,
+      },
       orderBy: desc(masterclasses.date),
     });
   }),
@@ -319,6 +371,17 @@ export const adminRouter = router({
     .input(z.object({ masterclassId: z.number() }))
     .query(async ({ ctx, input }) => {
       const registrations = await ctx.db.query.masterclassRegistrations.findMany({
+        columns: {
+          id: true,
+          masterclassId: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          email: true,
+          companyType: true,
+          status: true,
+          createdAt: true,
+        },
         where: eq(masterclassRegistrations.masterclassId, input.masterclassId),
         orderBy: desc(masterclassRegistrations.createdAt),
       });
