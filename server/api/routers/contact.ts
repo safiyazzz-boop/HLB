@@ -2,8 +2,6 @@ import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import { sendConfirmationEmail } from '../../email';
-import { prospects, actionHistory } from '../../../drizzle/schema';
-import { eq } from 'drizzle-orm';
 
 const contactFormSchema = z.object({
   name: z.string().min(1, 'Le nom est requis'),
@@ -14,60 +12,11 @@ const contactFormSchema = z.object({
 });
 
 export const contactRouter = router({
-  sendMessage: publicProcedure.input(contactFormSchema).mutation(async ({ input, ctx }) => {
+  sendMessage: publicProcedure.input(contactFormSchema).mutation(async ({ input }) => {
     console.log('\n🎯 [CONTACT] Nouveau message de contact');
     console.log(`   Nom: ${input.name}`);
     console.log(`   Email: ${input.email}`);
     console.log(`   Sujet: ${input.subject}`);
-
-    // Create or update prospect
-    try {
-      const db = ctx.db;
-      const existingProspect = await db.query.prospects.findFirst({
-        where: eq(prospects.email, input.email),
-      });
-
-      let prospectId: number;
-
-      if (existingProspect) {
-        prospectId = existingProspect.id;
-        // Update existing prospect
-        await db
-          .update(prospects)
-          .set({ updatedAt: new Date() })
-          .where(eq(prospects.id, existingProspect.id));
-      } else {
-        // Create new prospect
-        const [firstName, ...lastNameParts] = input.name.split(' ');
-        const lastName = lastNameParts.join(' ') || '';
-
-        const result = await db.insert(prospects).values({
-          email: input.email,
-          firstName,
-          lastName,
-          phone: input.phone,
-          source: 'contact',
-          status: 'prospect',
-        });
-        prospectId = result[0] as unknown as number;
-      }
-
-      // Log action
-      await db.insert(actionHistory).values({
-        prospectId,
-        actionType: 'contact_message',
-        details: JSON.stringify({
-          subject: input.subject,
-          message: input.message,
-        }),
-      });
-
-      console.log(`✅ [CONTACT] Prospect créé/mis à jour: ${prospectId}`);
-    } catch (dbError) {
-      console.error('⚠️ [CONTACT] Erreur lors de la création du prospect:');
-      console.error(dbError);
-      // Continue anyway, don't fail the contact submission
-    }
 
     // Construire le contenu HTML du message
     const htmlContent = `<!DOCTYPE html>

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
-import { masterclassRegistrations, masterclasses, stripePayments, prospects, actionHistory } from '../../../drizzle/schema';
+import { masterclassRegistrations, masterclasses, stripePayments } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { protectedProcedure, router } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
-import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations } from '../../../drizzle/schema';
-import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
+import { users, prospects, actionHistory, ebooks, reminders, analytics } from '../../../drizzle/schema';
+import { eq, desc, and, gte, lte } from 'drizzle-orm';
 
 // Helper: Check if user is admin
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
@@ -153,7 +153,7 @@ export const adminRouter = router({
   // ===== EXPORT CSV =====
   exportProspectsCSV: adminProcedure
     .input(z.object({ prospectIds: z.array(z.number()) }))
-    .mutation(async ({ ctx, input }) => {
+    .query(async ({ ctx, input }) => {
       const selectedProspects = await ctx.db.query.prospects.findMany({
         where: input.prospectIds.length > 0
           ? eq(prospects.id, input.prospectIds[0])
@@ -280,124 +280,5 @@ export const adminRouter = router({
         where,
         orderBy: desc(reminders.scheduledAt),
       });
-    }),
-
-  // ===== MASTERCLASS WITH REGISTRANTS =====
-  getMasterclasses: adminProcedure.query(async ({ ctx }) => {
-    return await ctx.db.query.masterclasses.findMany({
-      orderBy: desc(masterclasses.date),
-    });
-  }),
-
-  getMasterclassRegistrants: adminProcedure
-    .input(z.object({ masterclassId: z.number() }))
-    .query(async ({ ctx, input }) => {
-      const registrations = await ctx.db.query.masterclassRegistrations.findMany({
-        where: eq(masterclassRegistrations.masterclassId, input.masterclassId),
-        orderBy: desc(masterclassRegistrations.createdAt),
-      });
-
-      // Get participation count for each registrant
-      const registrantsWithCount = await Promise.all(
-        registrations.map(async (reg) => {
-          const participationCount = await ctx.db
-            .select({ count: count() })
-            .from(masterclassRegistrations)
-            .where(eq(masterclassRegistrations.email, reg.email));
-
-          return {
-            ...reg,
-            participationCount: participationCount[0]?.count || 0,
-          };
-        })
-      );
-
-      return registrantsWithCount;
-    }),
-
-  // ===== ANALYTICS DASHBOARD =====
-  getDashboardStats: adminProcedure
-    .input(
-      z.object({
-        days: z.number().default(7),
-      })
-    )
-    .query(async ({ ctx, input }) => {
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - input.days);
-
-      // Get analytics data
-      const analyticsData = await ctx.db.query.analytics.findMany({
-        where: gte(analytics.date, startDate),
-        orderBy: desc(analytics.date),
-      });
-
-      // Calculate totals
-      const totalVisitors = analyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
-      const totalConversions = analyticsData.reduce((sum, a) => sum + (a.conversions || 0), 0);
-      const totalRevenue = analyticsData.reduce((sum, a) => sum + parseFloat(a.revenue?.toString() || '0'), 0);
-
-      // Get new prospects count
-      const newProspectsCount = await ctx.db
-        .select({ count: count() })
-        .from(prospects)
-        .where(gte(prospects.createdAt, startDate));
-
-      return {
-        totalVisitors,
-        totalConversions,
-        totalRevenue,
-        newProspectsCount: newProspectsCount[0]?.count || 0,
-        analyticsData,
-      };
-    }),
-
-  // ===== CREATE PROSPECT MANUALLY =====
-  createProspect: adminProcedure
-    .input(
-      z.object({
-        email: z.string().email(),
-        firstName: z.string().optional(),
-        lastName: z.string().optional(),
-        phone: z.string().optional(),
-        company: z.string().optional(),
-        industry: z.string().optional(),
-        source: z.string().default('manual'),
-        status: z.string().default('prospect'),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      try {
-        const result = await ctx.db.insert(prospects).values({
-          email: input.email,
-          firstName: input.firstName,
-          lastName: input.lastName,
-          phone: input.phone,
-          company: input.company,
-          industry: input.industry,
-          source: input.source,
-          status: input.status,
-        });
-
-        return { success: true, id: result[0] };
-      } catch (error: any) {
-        if (error.code === 'ER_DUP_ENTRY') {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: 'Cet email est déjà enregistré',
-          });
-        }
-        throw error;
-      }
-    }),
-
-  deleteProspect: adminProcedure
-    .input(z.object({ prospectId: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      // Delete related action history
-      await ctx.db.delete(actionHistory).where(eq(actionHistory.prospectId, input.prospectId));
-      // Delete prospect
-      await ctx.db.delete(prospects).where(eq(prospects.id, input.prospectId));
-      return { success: true };
     }),
 });
