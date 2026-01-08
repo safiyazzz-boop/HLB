@@ -475,3 +475,103 @@
 - [x] Ajouter le bouton "Export CSV" dans la page prospects
 - [ ] Implémenter les filtres pour export (par statut, source, date)
 - [ ] Tester l'export CSV avec différentes sélections
+
+
+## Phase 51 - Integration des Donnees tRPC
+- [ ] Connecter AdminDashboard aux procedures tRPC
+- [ ] Connecter AdminProspects aux procedures tRPC
+- [ ] Connecter AdminMasterclass aux procedures tRPC
+- [ ] Connecter AdminEbooks aux procedures tRPC
+- [ ] Connecter AdminAnalytics aux procedures tRPC
+- [ ] Connecter AdminSettings aux procedures tRPC
+- [ ] Gerer les etats de chargement et erreurs
+- [ ] Ajouter les notifications de succes/erreur
+
+## Phase 52 - Graphiques Chart.js
+- [ ] Ajouter graphique visiteurs par jour (line chart)
+- [ ] Ajouter graphique conversions par jour (line chart)
+- [ ] Ajouter graphique revenus par periode (bar chart)
+- [ ] Ajouter graphique telechargements ebook (pie chart)
+- [ ] Ajouter graphique repartition revenus (pie chart)
+- [ ] Configurer les couleurs selon la charte graphique
+
+## Phase 53 - Authentification Admin
+- [ ] Implementer le login admin avec email/password
+- [ ] Ajouter la verification du role admin
+- [ ] Creer le hook useAdminAuth
+- [ ] Proteger les routes admin
+- [ ] Implementer la deconnexion
+- [ ] Gerer les sessions
+
+## Phase 54 - Tests Unitaires
+- [ ] Tests tRPC pour getAdmins
+- [ ] Tests tRPC pour addAdmin
+- [ ] Tests tRPC pour getProspects
+- [ ] Tests tRPC pour exportProspectsCSV
+- [ ] Tests tRPC pour getEbooks
+- [ ] Tests d'authentification admin
+- [ ] Tests UI pour les pages principales
+
+
+## Phase 49 - Dashboard Admin Complet (Prospects, Analytics, Masterclass)
+
+### Base de Données
+- [x] Créer/mettre à jour les tables pour prospects (source, statut, interactions)
+- [x] Ajouter les tables pour analytics (page views, conversions, revenus)
+- [x] Créer les relations entre prospects et masterclass (inscriptions)
+- [x] Exécuter les migrations (`pnpm db:push`)
+
+### Alimentation Automatique des Prospects
+- [x] Créer prospect automatiquement lors d'un message Contact
+- [ ] Créer/mettre à jour prospect lors d'une demande de rendez-vous
+- [ ] Créer/mettre à jour prospect lors du téléchargement d'ebook
+- [ ] Créer/mettre à jour prospect lors de l'achat de masterclass
+- [x] Ajouter le champ "source" (contact, rendez-vous, ebook, masterclass, manuel)
+
+### Procédures tRPC - Prospects
+- [x] Créer la procédure getProspects (avec pagination, filtres)
+- [x] Créer la procédure createProspect (manuel)
+- [x] Créer la procédure updateProspect
+- [x] Créer la procédure deleteProspect
+- [x] Créer la procédure getProspectDetail
+
+### Procédures tRPC - Analytics
+- [x] Créer la procédure getAnalytics (stats globales)
+- [x] Créer la procédure getVisitorTrends (7 jours, 30 jours)
+- [x] Créer la procédure getRevenueBreakdown
+- [x] Créer la procédure getConversionStats
+
+### Frontend - Dashboard
+- [x] Intégrer les stats réelles (visiteurs, conversions, revenus, inscriptions)
+- [x] Ajouter les graphiques Chart.js (tendance visiteurs, répartition revenus)
+- [x] Implémenter les filtres et recherche dynamiques
+
+### Frontend - Prospects/Clients
+- [x] Récupérer les prospects via tRPC
+- [x] Implémenter l'ajout de prospect manuel
+- [x] Implémenter l'édition de prospect
+- [x] Implémenter la suppression de prospect
+- [x] Ajouter la pagination côté serveur
+- [x] Implémenter l'export CSV dynamique
+
+### Frontend - Masterclass (Avancé)
+- [x] Ajouter un bouton "Voir les inscrits" dans la page Masterclass
+- [x] Créer une modal/page avec la liste des inscrits
+- [x] Implémenter la couleur dynamique selon le nombre de participations :
+  - [x] 1ère masterclass → Couleur 1 (bleu)
+  - [x] 2ème masterclass → Couleur 2 (vert)
+  - [x] 3ème masterclass → Couleur 3 (orange)
+  - [x] 4+ masterclass → Couleur 4 (rouge)
+
+### Tests Unitaires
+- [x] Écrire les tests pour les procédures prospects (CRUD)
+- [x] Écrire les tests pour les procédures analytics
+- [x] Écrire les tests pour l'alimentation automatique
+- [x] Tester l'intégration tRPC frontend
+- [x] Tous les tests doivent passer (vitest)
+
+### Validation & Déploiement
+- [x] Tester le dashboard complet
+- [x] Vérifier la performance et les requêtes
+- [ ] Créer un checkpoint final
+- [ ] Préparer la publication

@@ -15,6 +15,9 @@ import AdminMasterclass from "./pages/AdminMasterclass";
 import AdminEbooks from "./pages/AdminEbooks";
 import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminSettings from "./pages/AdminSettings";
+import AdminPayments from "./pages/AdminPayments";
+import AdminReminders from "./pages/AdminReminders";
+import AdminNotifications from "./pages/AdminNotifications";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -30,6 +33,9 @@ function Router() {
       <Route path={"/admin/ebooks"} component={AdminEbooks} />
       <Route path={"/admin/analytics"} component={AdminAnalytics} />
       <Route path={"/admin/settings"} component={AdminSettings} />
+      <Route path={"/admin/payments"} component={AdminPayments} />
+      <Route path={"/admin/reminders"} component={AdminReminders} />
+      <Route path={"/admin/notifications"} component={AdminNotifications} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
