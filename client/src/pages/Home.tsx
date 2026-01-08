@@ -465,7 +465,7 @@ export default function Home() {
               <div className="text-center md:text-center">
                 <h3 className="font-semibold mb-6 text-white text-base">Contact</h3>
                 <ul className="space-y-3 text-sm text-blue-100">
-                  <li><a href="mailto:contact@highlevelbuisness.com" className="hover:text-[#00c4ea] transition">Envoyer un message</a></li>
+                  <li><button onClick={() => setContactOpen(true)} className="hover:text-[#00c4ea] transition cursor-pointer">Envoyer un message</button></li>
                   <li><a href="#" className="hover:text-[#00c4ea] transition">Prendre rendez-vous</a></li>
                   <li><a href="https://wa.me/33749028341" target="_blank" rel="noopener noreferrer" className="hover:text-[#00c4ea] transition">Tel. : +33 7 49 02 83 41</a></li>
                 </ul>

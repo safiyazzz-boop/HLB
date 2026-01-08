@@ -43,7 +43,7 @@
 - [ ] Restructurer le footer avec logo + sous-titre
 - [ ] Augmenter la taille des titres "Contact" et "Navigation" dans le footer
 - [ ] Ajouter "Mentions légales" dans la section Navigation du footer
-- [ ] Réduire la taille du texte "Ce que nous acceptons..." en plus petit
+- [x] Réduire la taille du texte "Ce que nous acceptons..." en plus petit
 - [ ] Changer la TVA de 20% à 8,5%
 - [ ] Améliorer la mise en forme du message de confirmation "Contact"
 - [ ] Tester sur mobile (responsive)
