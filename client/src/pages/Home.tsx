@@ -99,12 +99,13 @@ export default function Home() {
                 >
                   Découvrir les masterclass <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </a>
-                <button
-                  onClick={() => setRdvOpen(true)}
+                <a
+                  href="#rdv"
+                  onClick={(e) => { e.preventDefault(); setRdvOpen(true); }}
                   className="bg-[#004c85] hover:bg-[#003a63] text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base md:text-base lg:text-lg text-center transition-colors duration-200 flex items-center justify-center whitespace-nowrap"
                 >
                   Prendre un rendez-vous
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -216,9 +217,13 @@ export default function Home() {
           </div>
           
           <div className="text-left">
-            <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+            <a
+              href="#rdv"
+              onClick={(e) => { e.preventDefault(); setRdvOpen(true); }}
+              className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 inline-block"
+            >
               Prendre un rendez-vous
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -262,16 +267,17 @@ export default function Home() {
               </ul>
               <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
               <p className="text-gray-600">Parce qu'un bon départ peut faire gagner des mois — parfois des années.</p>
-              <button
-                onClick={() => setMasterclassOpen({
+              <a
+                href="#masterclass1"
+                onClick={(e) => { e.preventDefault(); setMasterclassOpen({
                   id: 1,
                   title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
                   date: 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
-                })}
-                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
+                }); }}
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12 inline-block"
               >
                 S'inscrire et payer
-              </button>
+              </a>
             </div>
           </div>
 
@@ -305,16 +311,17 @@ export default function Home() {
                 <li>Cas pratiques pour comprendre les mécanismes, pas seulement les schémas</li>
               </ul>
               <p className="font-semibold">Une masterclass pour comprendre comment une holding élargit les options de rémunération et change la manière de raisonner la fiscalité et les décisions de long terme.</p>
-              <button
-                onClick={() => setMasterclassOpen({
+              <a
+                href="#masterclass2"
+                onClick={(e) => { e.preventDefault(); setMasterclassOpen({
                   id: 2,
                   title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
                   date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
-                })}
-                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
+                }); }}
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12 inline-block"
               >
                 S'inscrire et payer
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -405,12 +412,13 @@ export default function Home() {
                 </p>
               </div>
 
-              <button
-                onClick={() => setEbookOpen(true)}
+              <a
+                href="#ebook"
+                onClick={(e) => { e.preventDefault(); setEbookOpen(true); }}
                 className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a62] text-white px-6 py-3 rounded-lg font-semibold transition-colors w-full"
               >
                 <BookOpen className="w-4 h-4" /> Télécharger l'ebook
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -423,9 +431,13 @@ export default function Home() {
           <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
             La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
           </p>
-          <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+          <a
+            href="#rdv"
+            onClick={(e) => { e.preventDefault(); setRdvOpen(true); }}
+            className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 inline-block"
+          >
             Prendre un rendez-vous
-          </button>
+          </a>
         </div>
       </section>
 
