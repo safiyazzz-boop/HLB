@@ -23,11 +23,13 @@ export default function BioLinks() {
       <div className="w-full max-w-[560px] bg-white rounded-[26px] shadow-[0_12px_30px_rgba(0,0,0,.10)] overflow-hidden">
         {/* Header / Bandeau */}
         <div className="relative px-6 pt-7 pb-5 text-center bg-gradient-to-br from-[#7ad05f] via-[#f6d27a] to-[#ffd6b0]">
-          <img
-            src="/logo.png"
-            alt="HighLevel Business"
-            className="w-[130px] mx-auto drop-shadow-[0_8px_18px_rgba(0,0,0,.18)]"
-          />
+          <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="inline-block hover:opacity-80 transition">
+            <img
+              src="/logo.png"
+              alt="HighLevel Business"
+              className="w-[130px] mx-auto drop-shadow-[0_8px_18px_rgba(0,0,0,.18)]"
+            />
+          </a>
 
           <h1 className="mt-3 text-[34px] font-bold leading-none">
             <span className="text-[#0a4f7a]">High</span>
@@ -38,7 +40,10 @@ export default function BioLinks() {
             BUSINESS
           </div>
 
-          <div className="mt-2 text-[18px] text-black/75">@businesshighlevel</div>
+          <div className="mt-2 text-[18px] text-black/75">
+            @businesshighlevel<br />
+            <span className="text-[16px] text-black/60">site: <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="hover:underline">highlevel.business</a></span>
+          </div>
         </div>
 
         {/* Contenu */}
