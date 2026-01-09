@@ -11,6 +11,7 @@ const formSchema = z.object({
   phone: z.string().optional(),
   email: z.string().email('Email invalide'),
   companyType: z.string().optional(),
+  masterclassDate: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -31,6 +32,7 @@ export function MasterclassModal({
   masterclassDate,
 }: MasterclassModalProps) {
   const [loading, setLoading] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<string>(masterclassDate);
 
   const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation({
     onSuccess: (data) => {
@@ -62,6 +64,7 @@ export function MasterclassModal({
       phone: data.phone || '',
       email: data.email,
       companyType: data.companyType || '',
+      masterclassDate: selectedDate || masterclassDate,
     });
   };
 
@@ -78,7 +81,7 @@ export function MasterclassModal({
             ✕
           </button>
           <h2>{masterclassTitle}</h2>
-          <p className="date">{masterclassDate}</p>
+          <p className="date">{selectedDate || masterclassDate}</p>
           <p className="price">49€ HT (53,17€ TTC)</p>
         </div>
         <div className="masterclass-modal-body">
@@ -100,6 +103,21 @@ export function MasterclassModal({
 
             <label>Type de société</label>
             <input {...register('companyType')} placeholder="Ex: SARL, SASU, EI..." />
+
+            {masterclassId === 1 && (
+              <>
+                <label>Date de la masterclass *</label>
+                <select 
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc', fontSize: '14px' }}
+                >
+                  <option value="">Sélectionnez une date</option>
+                  <option value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">Dimanche 11 janvier 2026 · 10h00</option>
+                  <option value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">Dimanche 18 janvier 2026 · 10h00</option>
+                </select>
+              </>
+            )}
 
             <div className="masterclass-modal-footer" style={{ flexDirection: 'column' }}>
               <button type="submit" disabled={loading} className="masterclass-btn-pay">

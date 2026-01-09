@@ -33,6 +33,7 @@ export const masterclassRouter = router({
         phone: z.string().optional(),
         email: z.string().email(),
         companyType: z.string().optional(),
+        masterclassDate: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -71,6 +72,7 @@ export const masterclassRouter = router({
             lastName: input.lastName,
             phone: input.phone || '',
             companyType: input.companyType || '',
+            masterclassDate: input.masterclassDate || '',
           }),
         })
         .$returningId();
