@@ -111,6 +111,50 @@
   box-shadow: 0 0 0 3px rgba(0, 212, 181, 0.15);
 }
 
+.masterclass-date-selector {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.masterclass-date-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 200px;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.masterclass-date-option:hover {
+  border-color: #00D4B5;
+  background-color: #f9fffe;
+}
+
+.masterclass-date-option input[type="radio"] {
+  cursor: pointer;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.masterclass-date-option span {
+  font-size: 13px;
+  color: #333;
+  font-weight: 500;
+}
+
+.masterclass-date-option input[type="radio"]:checked + span {
+  color: #00D4B5;
+  font-weight: 600;
+}
+
 .masterclass-modal-footer {
   display: flex;
   gap: 12px;
@@ -217,5 +261,15 @@
     padding: 12px 20px;
     font-size: 12px;
     width: 100%;
+  }
+
+  .masterclass-date-selector {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .masterclass-date-option {
+    min-width: auto;
+    flex: 1;
   }
 }

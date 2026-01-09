@@ -111,26 +111,24 @@ export function MasterclassModal({
             {masterclassId === 1 && (
               <>
                 <label>Date de la masterclass *</label>
-                <div style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flex: 1 }}>
+                <div className="masterclass-date-selector">
+                  <label className="masterclass-date-option">
                     <input
                       type="radio"
                       name="masterclassDate"
                       value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)"
                       checked={selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      style={{ cursor: 'pointer' }}
                     />
                     <span>Dimanche 11 janvier 2026 · 10h00</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flex: 1 }}>
+                  <label className="masterclass-date-option">
                     <input
                       type="radio"
                       name="masterclassDate"
                       value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)"
                       checked={selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      style={{ cursor: 'pointer' }}
                     />
                     <span>Dimanche 18 janvier 2026 · 10h00</span>
                   </label>
