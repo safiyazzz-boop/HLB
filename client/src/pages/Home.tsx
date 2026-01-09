@@ -291,7 +291,7 @@ export default function Home() {
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
                 <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
                   <span>📅</span>
-                  <span>Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
+                  <span>Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
@@ -318,7 +318,7 @@ export default function Home() {
                 onClick={() => setMasterclassOpen({
                   id: 2,
                   title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
-                  date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
+                  date: 'Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                 })}
                 className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
               >

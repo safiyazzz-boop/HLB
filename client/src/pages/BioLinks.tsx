@@ -107,7 +107,7 @@ export default function BioLinks() {
                 setMasterclassOpen({
                   id: 2,
                   title: "Optimiser sa rémunération et préparer l'avenir avec une holding",
-                  date: "Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                  date: "Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
                 })
               }
               className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
