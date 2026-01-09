@@ -1,0 +1,1 @@
+ALTER TABLE `masterclass_registrations` ADD `selected_date` varchar(255);

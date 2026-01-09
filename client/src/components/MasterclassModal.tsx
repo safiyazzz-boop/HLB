@@ -11,7 +11,7 @@ const formSchema = z.object({
   phone: z.string().optional(),
   email: z.string().email('Email invalide'),
   companyType: z.string().optional(),
-  masterclassDate: z.string().optional(),
+  masterclassDate: z.string().min(1, 'Veuillez sélectionner une date'),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -56,6 +56,10 @@ export function MasterclassModal({
   });
 
   const onSubmit = async (data: FormData) => {
+    if (masterclassId === 1 && !selectedDate) {
+      alert('Veuillez sélectionner une date');
+      return;
+    }
     setLoading(true);
     createCheckoutMutation.mutate({
       masterclassId,
@@ -107,15 +111,30 @@ export function MasterclassModal({
             {masterclassId === 1 && (
               <>
                 <label>Date de la masterclass *</label>
-                <select 
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  style={{ padding: '8px', borderRadius: '4px', border: '1px solid #ccc', fontSize: '14px' }}
-                >
-                  <option value="">Sélectionnez une date</option>
-                  <option value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">Dimanche 11 janvier 2026 · 10h00</option>
-                  <option value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">Dimanche 18 janvier 2026 · 10h00</option>
-                </select>
+                <div style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flex: 1 }}>
+                    <input
+                      type="radio"
+                      name="masterclassDate"
+                      value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)"
+                      checked={selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      style={{ cursor: 'pointer' }}
+                    />
+                    <span>Dimanche 11 janvier 2026 · 10h00</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flex: 1 }}>
+                    <input
+                      type="radio"
+                      name="masterclassDate"
+                      value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)"
+                      checked={selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      style={{ cursor: 'pointer' }}
+                    />
+                    <span>Dimanche 18 janvier 2026 · 10h00</span>
+                  </label>
+                </div>
               </>
             )}
 

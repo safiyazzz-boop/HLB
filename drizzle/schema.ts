@@ -83,6 +83,7 @@ export const masterclassRegistrations = mysqlTable('masterclass_registrations', 
   phone: varchar('phone', { length: 50 }),
   email: varchar('email', { length: 255 }).notNull(),
   companyType: varchar('company_type', { length: 255 }),
+  selectedDate: varchar('selected_date', { length: 255 }), // Date sélectionnée par l'utilisateur
   status: varchar('status', { length: 32 }).notNull().default('pending'),
   createdAt: timestamp('created_at').defaultNow(),
 });

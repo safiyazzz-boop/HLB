@@ -210,6 +210,7 @@ export const masterclassRouter = router({
               email: payment.email,
               phone: metadata.phone || null,
               companyType: metadata.companyType || null,
+              selectedDate: metadata.masterclassDate || null,
               status: 'confirmed',
             });
 
@@ -254,8 +255,9 @@ export const masterclassRouter = router({
       <p>Merci pour votre inscription ! Votre paiement a été reçu avec succès.</p>
       <p>Voici les détails de votre masterclass :</p>
       <div class="info-box">
+        <strong>Titre :</strong> ${masterclass.title}<br>
         <strong>Masterclass :</strong> ${masterclass.title}<br>
-        <strong>Date et heure :</strong> ${formattedDate}<br>
+        <strong>Date sélectionnée :</strong> ${metadata.masterclassDate || 'Non spécifiée'}<br>
         <strong>Montant payé :</strong> ${payment.amount}€
       </div>
       <p><strong>Accès à la masterclass :</strong></p>
@@ -289,7 +291,9 @@ export const masterclassRouter = router({
 </head>
 <body>
   <h2>Nouvelle inscription à une masterclass</h2>
+  <p><strong>Titre :</strong> ${masterclass.title}</p>
   <p><strong>Masterclass :</strong> ${masterclass.title}</p>
+  <p><strong>Date sélectionnée :</strong> ${metadata.masterclassDate || 'Non spécifiée'}</p>
   <p><strong>Participant :</strong> ${metadata.firstName} ${metadata.lastName}</p>
   <p><strong>Email :</strong> ${payment.email}</p>
   <p><strong>Téléphone :</strong> ${metadata.phone || 'Non fourni'}</p>

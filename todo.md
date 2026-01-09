@@ -22,6 +22,8 @@
 
 
 ## Bugs et corrections à faire
+- [x] Ajouter le sélecteur de date au modal de masterclass (cases à cocher)
+- [x] Enregistrer le titre, la masterclass et la date sélectionnée en base de données
 - [ ] Copier le nouveau logo long dans public/
 - [ ] Copier le favicon dans public/
 - [ ] Mettre à jour le logo dans le header du site
