@@ -111,27 +111,42 @@ export function MasterclassModal({
             {masterclassId === 1 && (
               <>
                 <label>Date de la masterclass *</label>
-                <select
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    fontSize: '14px',
-                    border: '1px solid #ddd',
-                    borderRadius: '4px',
-                    backgroundColor: '#fff',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <option value="">Sélectionnez une date</option>
-                  <option value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">
-                    Dimanche 11 janvier 2026 · 10h00
-                  </option>
-                  <option value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">
-                    Dimanche 18 janvier 2026 · 10h00
-                  </option>
-                </select>
+                <div style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate('Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)')}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      fontSize: '14px',
+                      border: selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '2px solid #f39a00' : '1px solid #ddd',
+                      borderRadius: '4px',
+                      backgroundColor: selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '#fff9f0' : '#fff',
+                      cursor: 'pointer',
+                      fontWeight: selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? 'bold' : 'normal',
+                      color: selectedDate === 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '#f39a00' : '#333',
+                    }}
+                  >
+                    11 Janvier 2025
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate('Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)')}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      fontSize: '14px',
+                      border: selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '2px solid #f39a00' : '1px solid #ddd',
+                      borderRadius: '4px',
+                      backgroundColor: selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '#fff9f0' : '#fff',
+                      cursor: 'pointer',
+                      fontWeight: selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? 'bold' : 'normal',
+                      color: selectedDate === 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)' ? '#f39a00' : '#333',
+                    }}
+                  >
+                    18 Janvier 2025
+                  </button>
+                </div>
               </>
             )}
 
