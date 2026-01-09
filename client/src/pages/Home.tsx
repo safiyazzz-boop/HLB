@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
@@ -20,6 +20,15 @@ export default function Home() {
   const [ebookOpen, setEbookOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
+
+  // Check if coming from Instagram link and open ebook modal
+  useEffect(() => {
+    const source = sessionStorage.getItem('ebookSource');
+    if (source === 'instagram') {
+      setEbookOpen(true);
+      sessionStorage.removeItem('ebookSource');
+    }
+  }, []);
 
   const faqItems = [
     {

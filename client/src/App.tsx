@@ -6,6 +6,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Ebook from "./pages/Ebook";
 import { MasterclassSuccess } from "./pages/MasterclassSuccess";
 import { AppointmentSuccess } from "./pages/AppointmentSuccess";
 import AdminLogin from "./pages/AdminLogin";
@@ -25,6 +26,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/ebook"} component={Ebook} />
       <Route path={"/bio"} component={BioLinks} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
@@ -96,7 +98,7 @@ function App() {
 
     return () => {
       document.removeEventListener('click', handleAnchorClick);
-      window.removeEventListener('load', handleHashOnLoad);
+      document.removeEventListener('load', handleHashOnLoad);
     };
   }, []);
 

@@ -39,12 +39,27 @@ export const ebookDownloads = mysqlTable('ebook_downloads', {
   id: int('id').primaryKey().autoincrement(),
   email: varchar('email', { length: 255 }).notNull(),
   token: varchar('token', { length: 36 }).notNull(),
+  source: varchar('source', { length: 100 }).default('direct'), // 'instagram', 'whatsapp', 'direct', etc.
   downloadedAt: timestamp('downloaded_at'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
 export type EbookDownload = typeof ebookDownloads.$inferSelect;
 export type InsertEbookDownload = typeof ebookDownloads.$inferInsert;
+
+// ===== EBOOK TOKENS (PRE-GENERATED FOR SOURCES) =====
+export const ebookTokens = mysqlTable('ebook_tokens', {
+  id: serial('id').primaryKey(),
+  token: varchar('token', { length: 36 }).notNull().unique(),
+  source: varchar('source', { length: 100 }).notNull(), // 'instagram', 'whatsapp', etc.
+  isActive: tinyint('is_active').default(1),
+  usageCount: int('usage_count').default(0),
+  createdAt: timestamp('created_at').defaultNow(),
+  expiresAt: timestamp('expires_at'),
+});
+
+export type EbookToken = typeof ebookTokens.$inferSelect;
+export type InsertEbookToken = typeof ebookTokens.$inferInsert;
 
 export const masterclasses = mysqlTable('masterclasses', {
   id: serial('id').primaryKey(),
