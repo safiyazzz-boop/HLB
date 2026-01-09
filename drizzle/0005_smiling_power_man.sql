@@ -1,1 +1,0 @@
-ALTER TABLE `masterclasses` DROP COLUMN `teams_link`;

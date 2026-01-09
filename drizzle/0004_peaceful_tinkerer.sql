@@ -1,1 +1,0 @@
-ALTER TABLE `masterclasses` ADD `teams_link` varchar(500);

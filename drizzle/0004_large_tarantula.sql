@@ -1,1 +1,0 @@
-ALTER TABLE `appointments` ADD `client_timezone` varchar(64);
