@@ -90,7 +90,7 @@ export default function BioLinks() {
           {/* Boutons */}
           <div className="mt-8 flex flex-col gap-5">
             {/* 1. Masterclass Changer de statut */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/30">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/15">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
@@ -143,7 +143,7 @@ export default function BioLinks() {
             </div>
 
             {/* 2. Ebook Passer en SASU */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#59c300] overflow-hidden border border-[#59c300]/30">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#59c300] overflow-hidden border border-[#59c300]/15">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/book.png" alt="" className="w-12 h-12 object-contain" />
@@ -168,7 +168,7 @@ export default function BioLinks() {
             </div>
 
             {/* 3. Masterclass Holding */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/30">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/15">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
@@ -197,7 +197,7 @@ export default function BioLinks() {
             </div>
 
             {/* 4. Prendre un rendez-vous */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#3a88c6] overflow-hidden border border-[#3a88c6]/30">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#3a88c6] overflow-hidden border border-[#3a88c6]/15">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/phone.png" alt="" className="w-12 h-12 object-contain" />
