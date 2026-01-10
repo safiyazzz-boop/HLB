@@ -324,13 +324,26 @@
 - [x] Corriger le bug newsletter - erreur lors de l'inscription
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
+## Phase 42 - Intégration BioLinks Page
+- [x] Créer le composant BioLinks.tsx avec design Tailwind
+- [x] Intégrer le header avec dégradé vert-jaune-orange
+- [x] Ajouter le logo HighLevel Business
+- [x] Créer les sections de cartes colorées (Masterclass, Ebook, RDV)
+- [x] Ajouter les liens interactifs et CTAs
+- [x] Configurer la route /bio dans App.tsx
+- [ ] Configurer les variables d'environnement (VITE_STRIPE_MASTERCLASS_URL)
+- [ ] Tester la page BioLinks sur desktop et mobile
+- [ ] Intégrer les liens vers les pages internes (/ebook, /masterclass-holding, /rendez-vous)
+- [ ] Configurer le lien Stripe pour les masterclasses
+- [ ] Tester tous les boutons et liens
+- [ ] Sauvegarder le checkpoint
 
 ## NETTOYAGE BACKEND - Design Uniquement
 - [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
 - [x] Phase 2: Supprimer tous les routeurs tRPC
 - [x] Phase 3: Simplifier App.tsx et supprimer les pages inutilisées
 - [x] Phase 4: Nettoyer Home.tsx (supprimer appels API, garder design)
-- [x] Phase 5: Tester que le port 3000 fonctionne
+- [x] Phase 5: Tester q... le port 3000 fonctionne
 - [ ] Phase 6: Sauvegarder le checkpoint fina## Phase 48 - Amélioration des Modals (Croix + Bouton Annuler)
 - [x] Ajouter une croix blanche en haut à droite de tous les modals
 - [x] Ajouter un bouton "Annuler" en bas de tous les modals
