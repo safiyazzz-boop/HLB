@@ -73,14 +73,14 @@ export default function BioLinks() {
 
         {/* Contenu */}
         <div className="px-6 pt-5 pb-7">
-          <div className="text-center font-bold text-[22px] text-black">
+          <div className="text-center font-bold text-[20px] text-black">
             Entrepreneuriat &amp; Structuration
           </div>
 
           {/* Citation */}
           <div className="mt-4 flex gap-2 items-start justify-center">
-            <img src="/quotes-orange.png" alt="" className="w-[40px] mt-0.5 flex-shrink-0" />
-            <p className="m-0 text-center italic text-black leading-tight text-[14px] sm:text-[16px]">
+            <img src="/quotes-orange.png" alt="" className="w-[36px] mt-0.5 flex-shrink-0" />
+            <p className="m-0 text-center italic text-black leading-tight text-[13px] sm:text-[14px]">
               Ce que nous acceptons par habitude façonne nos limites.<br />
               Ce que nous comprenons élargit nos choix.
             </p>
@@ -88,14 +88,40 @@ export default function BioLinks() {
 
           {/* Boutons */}
           <div className="mt-6 flex flex-col gap-4">
-            {/* 1. Masterclass Changer de statut -> avec 2 boutons pour les dates */}
+            {/* 1. Ebook Passer en SASU - PREMIER */}
+            <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#59c300] overflow-hidden">
+              <div className="px-5 pt-4 pb-3">
+                <div className="flex items-center gap-3">
+                  <img src="/book.png" alt="" className="w-[40px] h-[40px] object-contain" />
+                  <div>
+                    <div className="font-bold text-[20px] leading-none">Ebook</div>
+                    <div className="mt-1 text-[14px] font-medium opacity-95">
+                      Passer en SASU
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Sous-section avec texte à gauche et bouton à droite */}
+              <div className="bg-white/95 px-5 py-4 flex items-center justify-between gap-4">
+                <span className="text-black font-medium text-[14px]"></span>
+                <button
+                  onClick={() => setEbookOpen(true)}
+                  className="px-6 py-2 rounded-full bg-[#59c300] text-white font-bold text-[14px] hover:brightness-[1.1] active:translate-y-[1px] transition whitespace-nowrap"
+                >
+                  Télécharger
+                </button>
+              </div>
+            </div>
+
+            {/* 2. Masterclass Changer de statut */}
             <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] overflow-hidden">
               <div className="px-5 pt-4 pb-3">
                 <div className="flex items-center gap-3">
-                  <img src="/conference.png" alt="" className="w-[44px] h-[44px] object-contain" />
+                  <img src="/conference.png" alt="" className="w-[40px] h-[40px] object-contain" />
                   <div>
-                    <div className="font-bold text-[26px] sm:text-[28px] leading-none">Masterclass</div>
-                    <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">
+                    <div className="font-bold text-[20px] leading-none">Masterclass</div>
+                    <div className="mt-1 text-[14px] font-medium opacity-95">
                       Changer de statut
                     </div>
                   </div>
@@ -108,7 +134,7 @@ export default function BioLinks() {
                   <div className="text-[#f39a00]">
                     <CalendarIcon />
                   </div>
-                  <span className="text-black font-medium text-[16px]">11 janvier</span>
+                  <span className="text-black font-medium text-[14px]">11 janvier</span>
                 </div>
                 <div className="flex gap-3">
                   <button
@@ -120,7 +146,7 @@ export default function BioLinks() {
                         date: "Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
                       })
                     }
-                    className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-[16px] hover:brightness-[1.1] active:translate-y-[1px] transition"
+                    className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-[14px] hover:brightness-[1.1] active:translate-y-[1px] transition"
                   >
                     S'inscrire
                   </button>
@@ -133,7 +159,7 @@ export default function BioLinks() {
                         date: "Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
                       })
                     }
-                    className="px-6 py-2 rounded-full bg-white text-[#f39a00] font-bold text-[16px] border-2 border-[#f39a00] hover:brightness-[0.95] active:translate-y-[1px] transition"
+                    className="px-6 py-2 rounded-full bg-white text-[#f39a00] font-bold text-[14px] border-2 border-[#f39a00] hover:brightness-[0.95] active:translate-y-[1px] transition"
                   >
                     18 janvier
                   </button>
@@ -141,42 +167,34 @@ export default function BioLinks() {
               </div>
             </div>
 
-            {/* 2. Ebook Passer d'EI à SASU */}
-            <button
-              onClick={() => setEbookOpen(true)}
-              className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#59c300] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
-            >
-              <img src="/book.png" alt="" className="w-[44px] h-[44px] object-contain" />
-              <div className="flex-1 text-center -ml-[44px]">
-                <div className="font-bold text-[26px] sm:text-[28px] leading-none">Ebook</div>
-                <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">
-                  Passer d'EI à SASU
+            {/* 3. Masterclass Holding */}
+            <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] overflow-hidden">
+              <div className="px-5 pt-4 pb-3">
+                <div className="flex items-center gap-3">
+                  <img src="/conference.png" alt="" className="w-[40px] h-[40px] object-contain" />
+                  <div>
+                    <div className="font-bold text-[20px] leading-none">Masterclass</div>
+                    <div className="mt-1 text-[14px] font-medium opacity-95">Holding</div>
+                  </div>
                 </div>
               </div>
-            </button>
-
-            {/* 3. Masterclass Holding */}
-            <button
-              onClick={() =>
-                setMasterclassOpen({
-                  id: 2,
-                  title: "Optimiser sa rémunération et préparer l'avenir avec une holding",
-                  date: "Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
-                })
-              }
-              className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
-            >
-              <img src="/conference.png" alt="" className="w-[44px] h-[44px] object-contain" />
-              <div className="flex-1 text-center -ml-[44px]">
-                <div className="font-bold text-[26px] sm:text-[28px] leading-none">Masterclass</div>
-                <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">Holding</div>
+              
+              {/* Sous-section avec le bouton */}
+              <div className="bg-white/95 px-5 py-4 flex justify-end">
+                <button
+                  onClick={() =>
+                    setMasterclassOpen({
+                      id: 2,
+                      title: "Optimiser sa rémunération et préparer l'avenir avec une holding",
+                      date: "Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                    })
+                  }
+                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-[14px] hover:brightness-[1.1] active:translate-y-[1px] transition"
+                >
+                  Découvrir
+                </button>
               </div>
-              <div className="ml-auto">
-                <span className="px-6 py-2 rounded-full bg-white text-[#f39a00] font-bold text-[16px]">
-                  S'inscrire
-                </span>
-              </div>
-            </button>
+            </div>
 
             {/* 4. Prendre un rendez-vous */}
             <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#3a88c6] overflow-hidden">
@@ -205,7 +223,7 @@ export default function BioLinks() {
           </div>
 
           {/* Téléphone -> ouvre WhatsApp */}
-          <div className="mt-6 text-center font-bold text-[#0a4f7a] text-[36px] sm:text-[44px]">
+          <div className="mt-6 text-center font-bold text-[#0a4f7a] text-[32px] sm:text-[36px]">
             <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="hover:underline">
               +33 7 49 02 83 41
             </a>
@@ -215,12 +233,11 @@ export default function BioLinks() {
           <div className="mt-6 pt-5 border-t border-black/10 flex justify-center items-center gap-4 flex-wrap">
             <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#3a88c6] hover:text-[#2a6fa6] transition">
               <WebsiteIcon />
-              <span className="text-[14px] font-medium">highlevel.business</span>
+              <span className="text-[13px] font-medium">highlevel.business</span>
             </a>
-            <span className="text-black/30">\u00b7</span>
             <a href="https://instagram.com/businesshighlevel" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#e1306c] hover:text-[#c41e3a] transition">
               <InstagramIcon />
-              <span className="text-[14px] font-medium">businesshighlevel</span>
+              <span className="text-[13px] font-medium">businesshighlevel</span>
             </a>
           </div>
         </div>
