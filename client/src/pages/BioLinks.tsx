@@ -66,7 +66,58 @@ export default function BioLinks() {
 
           {/* Boutons */}
           <div className="mt-6 flex flex-col gap-4">
-            {/* 1. Ebook -> même modal que "Télécharger l'ebook" */}
+            {/* 1. Masterclass Changer de statut -> avec 2 boutons pour les dates */}
+            <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] overflow-hidden">
+              <div className="px-5 pt-4 pb-3">
+                <div className="flex items-center gap-3">
+                  <img src="/conference.png" alt="" className="w-[44px] h-[44px] object-contain" />
+                  <div>
+                    <div className="font-bold text-[26px] sm:text-[28px] leading-none">Masterclass</div>
+                    <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">
+                      Changer de statut
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Sous-section avec les dates et boutons */}
+              <div className="bg-white/95 px-5 py-4 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <img src="/calendar.png" alt="" className="w-[32px] h-[32px] object-contain" />
+                  <span className="text-black font-medium text-[16px]">11 janvier</span>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() =>
+                      setMasterclassOpen({
+                        id: 1,
+                        title:
+                          "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+                        date: "Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                      })
+                    }
+                    className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-[16px] hover:brightness-[1.1] active:translate-y-[1px] transition"
+                  >
+                    S'inscrire
+                  </button>
+                  <button
+                    onClick={() =>
+                      setMasterclassOpen({
+                        id: 1,
+                        title:
+                          "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+                        date: "Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                      })
+                    }
+                    className="px-6 py-2 rounded-full bg-white text-[#f39a00] font-bold text-[16px] border-2 border-[#f39a00] hover:brightness-[0.95] active:translate-y-[1px] transition"
+                  >
+                    18 janvier
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Ebook Passer d'EI à SASU */}
             <button
               onClick={() => setEbookOpen(true)}
               className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#59c300] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
@@ -75,33 +126,12 @@ export default function BioLinks() {
               <div className="flex-1 text-center -ml-[44px]">
                 <div className="font-bold text-[26px] sm:text-[28px] leading-none">Ebook</div>
                 <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">
-                  E.I / SARL/EURL → SAS.U
+                  Passer d'EI à SASU
                 </div>
               </div>
             </button>
 
-            {/* 2. Masterclass statut -> même modal que "S'inscrire et payer" Masterclass 1 */}
-            <button
-              onClick={() =>
-                setMasterclassOpen({
-                  id: 1,
-                  title:
-                    "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
-                  date: "Dimanche 11, ou Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
-                })
-              }
-              className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#f39a00] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
-            >
-              <img src="/conference.png" alt="" className="w-[44px] h-[44px] object-contain" />
-              <div className="flex-1 text-center -ml-[44px]">
-                <div className="font-bold text-[26px] sm:text-[28px] leading-none">Masterclass</div>
-                <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">
-                  E.I / SARL/EURL → SASU
-                </div>
-              </div>
-            </button>
-
-            {/* 3. Masterclass holding -> même modal que "S'inscrire et payer" Masterclass 2 */}
+            {/* 3. Masterclass Holding */}
             <button
               onClick={() =>
                 setMasterclassOpen({
@@ -117,35 +147,54 @@ export default function BioLinks() {
                 <div className="font-bold text-[26px] sm:text-[28px] leading-none">Masterclass</div>
                 <div className="mt-1 text-[18px] sm:text-[20px] font-medium opacity-95">Holding</div>
               </div>
-            </button>
-
-            {/* 4. RDV -> même modal que "Prendre un rendez-vous" */}
-            <button
-              onClick={() => setRdvOpen(true)}
-              className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#3a88c6] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
-            >
-              <img src="/phone.png" alt="" className="w-[44px] h-[44px] object-contain" />
-              <div className="flex-1 text-center -ml-[44px]">
-                <div className="font-bold text-[22px] sm:text-[26px] leading-none">Prendre un rendez-vous</div>
+              <div className="ml-auto">
+                <span className="px-6 py-2 rounded-full bg-white text-[#f39a00] font-bold text-[16px]">
+                  S'inscrire
+                </span>
               </div>
             </button>
 
-            {/* 5. Contact -> même formulaire que menu "Contact" */}
-            <button
-              onClick={() => setContactOpen(true)}
-              className="w-full min-h-[72px] rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#12b3e2] hover:brightness-[1.03] active:translate-y-[1px] transition flex items-center gap-4 px-5"
-            >
-              <img src="/email.png" alt="" className="w-[44px] h-[44px] object-contain" />
-              <div className="flex-1 text-center -ml-[44px]">
-                <div className="font-bold text-[26px] sm:text-[28px] leading-none">Me contacter</div>
+            {/* 4. Prendre un rendez-vous */}
+            <div className="w-full rounded-[18px] text-white shadow-[0_10px_18px_rgba(0,0,0,.10)] bg-[#3a88c6] overflow-hidden">
+              <div className="px-5 pt-4 pb-3">
+                <div className="flex items-center gap-3">
+                  <img src="/phone.png" alt="" className="w-[44px] h-[44px] object-contain" />
+                  <div>
+                    <div className="font-bold text-[22px] sm:text-[26px] leading-none">Prendre un rendez-vous</div>
+                    <div className="mt-1 text-[16px] sm:text-[18px] font-medium opacity-95">
+                      RDV – Email – WhatsApp
+                    </div>
+                  </div>
+                </div>
               </div>
-            </button>
+              
+              {/* Sous-section avec le bouton */}
+              <div className="bg-white/95 px-5 py-4 flex justify-end">
+                <button
+                  onClick={() => setContactOpen(true)}
+                  className="px-6 py-2 rounded-full bg-[#3a88c6] text-white font-bold text-[16px] hover:brightness-[1.1] active:translate-y-[1px] transition"
+                >
+                  Me contacter
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Téléphone -> ouvre WhatsApp */}
           <div className="mt-6 text-center font-bold text-[#0a4f7a] text-[36px] sm:text-[44px]">
             <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="hover:underline">
               +33 7 49 02 83 41
+            </a>
+          </div>
+
+          {/* Réseaux sociaux */}
+          <div className="mt-4 text-center text-[16px] text-black/70">
+            <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="hover:underline">
+              🌐 highlevel.business
+            </a>
+            <span className="mx-2">·</span>
+            <a href="https://instagram.com/businesshighlevel" target="_blank" rel="noopener noreferrer" className="hover:underline">
+              📷 businesshighlevel
             </a>
           </div>
         </div>
