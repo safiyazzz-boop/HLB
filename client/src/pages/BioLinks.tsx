@@ -10,6 +10,49 @@ interface MasterclassState {
   date: string;
 }
 
+// SVG Icons
+const CalendarIcon = () => (
+  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </svg>
+);
+
+const WebsiteIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+);
+
+const InstagramIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <circle cx="17.5" cy="6.5" r="1.5" />
+  </svg>
+);
+
+// Logo component using image
+const LogoLong = () => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+  
+  return (
+    <div className="h-20 flex items-center justify-center">
+      <img
+        src="/logo-long-optimized.png"
+        alt="HighLevel Business"
+        className="h-full object-contain"
+        onLoad={() => setImageLoaded(true)}
+        onError={() => {
+          // Fallback text if image fails to load
+          console.log('Logo image failed to load');
+        }}
+      />
+    </div>
+  );
+};
+
 export default function BioLinks() {
   const [rdvOpen, setRdvOpen] = useState(false);
   const [ebookOpen, setEbookOpen] = useState(false);
@@ -21,29 +64,11 @@ export default function BioLinks() {
   return (
     <div className="min-h-screen bg-[#f6f7f9] flex justify-center px-4 py-6">
       <div className="w-full max-w-[560px] bg-white rounded-[26px] shadow-[0_12px_30px_rgba(0,0,0,.10)] overflow-hidden">
-        {/* Header / Bandeau */}
-        <div className="relative px-6 pt-7 pb-5 text-center bg-gradient-to-br from-[#7ad05f] via-[#f6d27a] to-[#ffd6b0]">
-          <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="inline-block hover:opacity-80 transition">
-            <img
-              src="/logo.png"
-              alt="HighLevel Business"
-              className="w-[130px] mx-auto drop-shadow-[0_8px_18px_rgba(0,0,0,.18)]"
-            />
+        {/* Header / Bandeau - Optimisé pour mobile */}
+        <div className="relative px-4 pt-6 pb-6 text-center bg-gradient-to-br from-[#7ad05f] via-[#f6d27a] to-[#ffd6b0]">
+          <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="inline-block hover:opacity-80 transition drop-shadow-[0_4px_10px_rgba(0,0,0,.15)]">
+            <LogoLong />
           </a>
-
-          <h1 className="mt-3 text-[34px] font-bold leading-none">
-            <span className="text-[#0a4f7a]">High</span>
-            <span className="text-[#15b6e6]">Level</span>
-          </h1>
-
-          <div className="mt-1 text-[18px] tracking-[0.5em] font-light text-black/55">
-            BUSINESS
-          </div>
-
-          <div className="mt-2 text-[18px] text-black/75">
-            @businesshighlevel<br />
-            <span className="text-[16px] text-black/60">site: <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="hover:underline">highlevel.business</a></span>
-          </div>
         </div>
 
         {/* Contenu */}
@@ -53,13 +78,10 @@ export default function BioLinks() {
           </div>
 
           {/* Citation */}
-          <div className="mt-4 flex gap-3 items-start justify-center">
-            <img src="/quotes-orange.png" alt="" className="w-[58px] mt-1" />
-            <p className="m-0 text-center italic text-black leading-snug text-[18px] sm:text-[20px]">
-              Ce que nous acceptons par habitude
-              <br />
-              façonne nos limites.
-              <br />
+          <div className="mt-4 flex gap-2 items-start justify-center">
+            <img src="/quotes-orange.png" alt="" className="w-[40px] mt-0.5 flex-shrink-0" />
+            <p className="m-0 text-center italic text-black leading-tight text-[14px] sm:text-[16px]">
+              Ce que nous acceptons par habitude façonne nos limites.<br />
               Ce que nous comprenons élargit nos choix.
             </p>
           </div>
@@ -83,7 +105,9 @@ export default function BioLinks() {
               {/* Sous-section avec les dates et boutons */}
               <div className="bg-white/95 px-5 py-4 flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <img src="/calendar.png" alt="" className="w-[32px] h-[32px] object-contain" />
+                  <div className="text-[#f39a00]">
+                    <CalendarIcon />
+                  </div>
                   <span className="text-black font-medium text-[16px]">11 janvier</span>
                 </div>
                 <div className="flex gap-3">
@@ -187,14 +211,16 @@ export default function BioLinks() {
             </a>
           </div>
 
-          {/* Réseaux sociaux */}
-          <div className="mt-4 text-center text-[16px] text-black/70">
-            <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              🌐 highlevel.business
+          {/* Footer - Réseaux sociaux avec icônes et textes */}
+          <div className="mt-6 pt-5 border-t border-black/10 flex justify-center items-center gap-4 flex-wrap">
+            <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#3a88c6] hover:text-[#2a6fa6] transition">
+              <WebsiteIcon />
+              <span className="text-[14px] font-medium">highlevel.business</span>
             </a>
-            <span className="mx-2">·</span>
-            <a href="https://instagram.com/businesshighlevel" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              📷 businesshighlevel
+            <span className="text-black/30">\u00b7</span>
+            <a href="https://instagram.com/businesshighlevel" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#e1306c] hover:text-[#c41e3a] transition">
+              <InstagramIcon />
+              <span className="text-[14px] font-medium">businesshighlevel</span>
             </a>
           </div>
         </div>
