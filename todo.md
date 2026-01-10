@@ -325,13 +325,6 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
-## Phase 42 - Modifications Page BioLinks
-- [x] Intégrer les deux petits boutons de dates (11/01 et 18/01) dans le grand bouton Masterclass
-- [x] Utiliser une couleur harmonieuse avec l'orange pour les boutons intégrés
-- [x] Remplacer le logo carré par le logo long dans le header de /bio
-- [x] Réduire l'espace du header pour optimiser l'affichage écran
-- [x] Réduire la taille globale de l'ensemble
-
 ## NETTOYAGE BACKEND - Design Uniquement
 - [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
 - [x] Phase 2: Supprimer tous les routeurs tRPC
