@@ -20,6 +20,7 @@ import AdminPayments from "./pages/AdminPayments";
 import AdminReminders from "./pages/AdminReminders";
 import AdminNotifications from "./pages/AdminNotifications";
 import BioLinks from "./pages/BioLinks";
+import BioLinksMockup from "./pages/BioLinksMockup";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -28,6 +29,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/ebook"} component={Ebook} />
       <Route path={"/bio"} component={BioLinks} />
+      <Route path={"/bio-mockup"} component={BioLinksMockup} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
       <Route path={"/admin/login"} component={AdminLogin} />

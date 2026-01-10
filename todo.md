@@ -584,3 +584,14 @@
 - [x] Vérifier la performance et les requêtes
 - [ ] Créer un checkpoint final
 - [ ] Préparer la publication
+
+## Phase 44 - Modification du Design selon la Maquette (11 & 18 Janvier)
+- [x] Mettre à jour index.css avec la palette de couleurs (vert, orange, bleu)
+- [x] Créer composant MasterclassCard avec design orange et dates intégrées
+- [x] Créer composant EbookCard avec design vert
+- [x] Créer composant HoldingMasterclassCard avec design orange
+- [x] Créer composant ContactCard avec design bleu
+- [x] Créer la page BioLinksMockup.tsx avec le nouveau design
+- [x] Intégrer les liens des masterclass du 11 et 18 janvier via variables d'environnement
+- [x] Tester le rendu sur desktop et mobile
+- [ ] Sauvegarder le checkpoint

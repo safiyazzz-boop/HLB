@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { notifyOwner } from "./notification";
 import { adminProcedure, publicProcedure, router } from "./trpc";
+import { ENV } from "./env";
 
 export const systemRouter = router({
   health: publicProcedure
@@ -26,4 +27,11 @@ export const systemRouter = router({
         success: delivered,
       } as const;
     }),
+
+  getConfig: publicProcedure
+    .query(() => ({
+      teamsLinkMasterclass1: ENV.teamsLinkMasterclass1,
+      teamsLinkMasterclass2: ENV.teamsLinkMasterclass2,
+      teamsLinkMasterclass3: ENV.teamsLinkMasterclass3,
+    })),
 });
