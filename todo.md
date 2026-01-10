@@ -325,6 +325,13 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
+## Phase 42 - Correction Design: Bordures Fines au lieu de Fonds Colorés
+- [ ] Supprimer les fonds colorés des sections (Masterclass, Ebook, RDV)
+- [ ] Garder uniquement les bordures fines sur les sections
+- [ ] Maintenir les couleurs sur les en-têtes uniquement
+- [ ] Vérifier l'espacement et l'alignement
+- [ ] Tester sur desktop et mobile
+
 ## NETTOYAGE BACKEND - Design Uniquement
 - [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
 - [x] Phase 2: Supprimer tous les routeurs tRPC

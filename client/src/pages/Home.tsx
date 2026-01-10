@@ -242,21 +242,21 @@ export default function Home() {
           </p>
           
           {/* Masterclass 1 */}
-          <div className="mb-8 bg-white rounded-lg overflow-hidden border border-gray-200">
-            <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+          <div className="mb-8 rounded-2xl overflow-hidden border-2 border-[#00c4ea]">
+            <div className="bg-[#00c4ea] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
               <div className="flex-1 mb-4 md:mb-0">
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?</h3>
-                <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
+                <div className="flex items-center gap-2 text-white text-sm md:text-base opacity-90">
                   <span>📅</span>
                   <span>Dimanche 11, ou Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-4xl md:text-5xl font-bold">49.00€</div>
-                <div className="text-sm text-blue-100">HT</div>
+                <div className="text-sm opacity-90">HT</div>
               </div>
             </div>
-            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base">
+            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base bg-white">
               <p>Beaucoup d'entrepreneurs démarrent avec un statut « par défaut ».</p>
               <p>Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges.</p>
               <p>Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ».</p>
@@ -278,7 +278,7 @@ export default function Home() {
                     title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
                     date: 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                   })}
-                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 flex-1"
+                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-full font-semibold transition text-base md:text-lg flex items-center justify-center h-12 flex-1"
                 >
                   S'inscrire et payer : 11/01/2026
                 </button>
@@ -288,7 +288,7 @@ export default function Home() {
                     title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
                     date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                   })}
-                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 flex-1"
+                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-full font-semibold transition text-base md:text-lg flex items-center justify-center h-12 flex-1"
                 >
                   S'inscrire et payer : 18/01/2026
                 </button>
@@ -297,21 +297,21 @@ export default function Home() {
           </div>
 
           {/* Masterclass 2 */}
-          <div className="mb-8 bg-white rounded-lg overflow-hidden border border-gray-200">
-            <div className="bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+          <div className="mb-8 rounded-2xl overflow-hidden border-2 border-[#00c4ea]">
+            <div className="bg-[#00c4ea] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
               <div className="flex-1 mb-4 md:mb-0">
                 <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
-                <div className="flex items-center gap-2 text-blue-100 text-sm md:text-base">
+                <div className="flex items-center gap-2 text-white text-sm md:text-base opacity-90">
                   <span>📅</span>
                   <span>Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-4xl md:text-5xl font-bold">49.00€</div>
-                <div className="text-sm text-blue-100">HT</div>
+                <div className="text-sm opacity-90">HT</div>
               </div>
             </div>
-            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base">
+            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base bg-white">
               <p>Beaucoup d'entrepreneurs raisonnent d'abord en chiffre d'affaires.</p>
               <p>La rémunération est alors souvent pensée sous la forme d'un salaire.<br />Parfois viennent les dividendes.</p>
               <p>Plus rarement, la réflexion s'élargit à ce qui existe au-delà :<br />ce que l'on se verse, ce que l'on paie en impôts, et les marges de manœuvre qui existent pour faire autrement.</p>
@@ -332,7 +332,7 @@ export default function Home() {
                   title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
                   date: 'Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                 })}
-                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-full font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
               >
                 S'inscrire et payer
               </button>
@@ -381,57 +381,67 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Resources Section */}
-      <section className="py-12 md:py-20 bg-[#379a00]">
+      {/* Resources Section - Ebook */}
+      <section className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-            {/* Left Column - Text Content */}
-            <div className="text-white">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Ressources pour élargir le champ des décisions</h2>
-              <div className="space-y-4 text-sm md:text-base">
-                <p>
-                  Ces ressources rassemblent des règles et des repères rarement formalisés, mais déterminants dans la structuration et le développement d'une entreprise.
-                </p>
-                <p>
-                  Statuts juridiques, subventions, financement privé, fonds d'investissement ... Sur ces sujets, les règles existent, mais elles sont dispersées, implicites ou peu expliquées.
-                </p>
-                <p>
-                  Ces ebooks posent un cadre clair :
-                </p>
-                <ul className="list-disc list-inside space-y-2 ml-2">
-                  <li>rendre ces mécanismes lisibles, comparer les options,</li>
-                  <li>et intégrer des éléments souvent absents des décisions courantes.</li>
-                </ul>
-                <p>
-                  L'objectif est simple : donner accès à un champ de décision plus large et mieux informé.
-                </p>
+          <div className="rounded-2xl overflow-hidden border-2 border-[#379a00]">
+            {/* Header */}
+            <div className="bg-[#379a00] text-white p-6 md:p-8">
+              <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4">Ebook</h2>
+              <p className="text-sm md:text-base opacity-90">Passer en SASU</p>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 md:p-8 bg-white space-y-4 text-gray-700 text-sm md:text-base">
+              <p>
+                Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.
+              </p>
+              <p>
+                Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.
+              </p>
+              <p>
+                L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.
+              </p>
+              <p>
+                Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
+              </p>
+              
+              <div className="flex justify-end pt-4">
+                <button
+                  onClick={() => setEbookOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#2d7a00] text-white px-8 py-3 rounded-full font-semibold transition-colors"
+                >
+                  Télécharger <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Appointment Section */}
+      <section className="py-12 md:py-20 bg-white">
+        <div className="container px-4 md:px-0">
+          <div className="rounded-2xl overflow-hidden border-2 border-[#004c85]">
+            {/* Header */}
+            <div className="bg-[#004c85] text-white p-6 md:p-8 flex items-center gap-4">
+              <span className="text-4xl md:text-5xl">📞</span>
+              <div>
+                <h2 className="text-2xl md:text-3xl font-bold">Prendre un rendez-vous</h2>
+                <p className="text-sm md:text-base opacity-90">RDV – Email – WhatsApp</p>
               </div>
             </div>
             
-            {/* Right Column - Card */}
-            <div className="bg-white rounded-lg p-6 md:p-8 shadow-lg">
-              <h3 className="text-xl md:text-2xl font-bold text-[#004c85] mb-4">D'entrepreneur individuel à EARL ou SASU ?</h3>
-              <div className="text-gray-700 text-sm md:text-base mb-6 space-y-4">
-                <p>
-                  Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.
-                </p>
-                <p>
-                  Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.
-                </p>
-                <p>
-                  L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.
-                </p>
-                <p>
-                  Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
-                </p>
+            {/* Content */}
+            <div className="p-6 md:p-8 bg-white">
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setRdvOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-full font-semibold transition-colors"
+                >
+                  Me contacter <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
-
-              <button
-                onClick={() => setEbookOpen(true)}
-                className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a62] text-white px-6 py-3 rounded-lg font-semibold transition-colors w-full"
-              >
-                <BookOpen className="w-4 h-4" /> Télécharger l'ebook
-              </button>
             </div>
           </div>
         </div>
