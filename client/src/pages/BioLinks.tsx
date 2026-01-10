@@ -90,13 +90,13 @@ export default function BioLinks() {
           {/* Boutons */}
           <div className="mt-8 flex flex-col gap-5">
             {/* 1. Masterclass Changer de statut */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/30">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
-                    <div className="font-bold text-2xl leading-tight">Masterclass</div>
-                    <div className="mt-1 text-base font-medium opacity-95">
+                    <div className="font-bold text-3xl leading-tight">Masterclass</div>
+                    <div className="mt-1 text-lg font-medium opacity-95">
                       Changer de statut
                     </div>
                   </div>
@@ -143,13 +143,13 @@ export default function BioLinks() {
             </div>
 
             {/* 2. Ebook Passer en SASU */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#59c300] overflow-hidden border border-[#59c300]">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#59c300] overflow-hidden border border-[#59c300]/30">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/book.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
-                    <div className="font-bold text-2xl leading-tight">Ebook</div>
-                    <div className="mt-1 text-base font-medium opacity-95">
+                    <div className="font-bold text-3xl leading-tight">Ebook</div>
+                    <div className="mt-1 text-lg font-medium opacity-95">
                       Passer en SASU
                     </div>
                   </div>
@@ -168,13 +168,13 @@ export default function BioLinks() {
             </div>
 
             {/* 3. Masterclass Holding */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border border-[#f39a00]/30">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
-                    <div className="font-bold text-2xl leading-tight">Masterclass</div>
-                    <div className="mt-1 text-base font-medium opacity-95">Holding</div>
+                    <div className="font-bold text-3xl leading-tight">Masterclass</div>
+                    <div className="mt-1 text-lg font-medium opacity-95">Holding</div>
                   </div>
                 </div>
               </div>
@@ -197,14 +197,14 @@ export default function BioLinks() {
             </div>
 
             {/* 4. Prendre un rendez-vous */}
-            <div className="w-full rounded-2xl text-white shadow-md bg-[#3a88c6] overflow-hidden border border-[#3a88c6]">
+            <div className="w-full rounded-2xl text-white shadow-md bg-[#3a88c6] overflow-hidden border border-[#3a88c6]/30">
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center gap-4">
                   <img src="/phone.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
-                    <div className="font-bold text-2xl leading-tight">Prendre un rendez-vous</div>
-                    <div className="mt-1 text-base font-medium opacity-95">
-                      RDV – Email – WhatsApp
+                    <div className="font-bold text-3xl leading-tight">Prendre un rendez-vous</div>
+                    <div className="mt-1 text-lg font-medium opacity-95">
+                      Rdv personnalisé de 45 mn
                     </div>
                   </div>
                 </div>
@@ -233,12 +233,12 @@ export default function BioLinks() {
           <div className="mt-8 pt-6 border-t border-gray-300 flex justify-center items-center gap-6 flex-wrap">
             <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#3a88c6] hover:text-[#2a6fa6] transition">
               <WebsiteIcon />
-              <span className="text-sm font-medium">highlevel.business</span>
+              <span className="text-base font-medium">highlevel.business</span>
             </a>
             <span className="text-gray-400">•</span>
             <a href="https://instagram.com/businesshighlevel" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#3a88c6] hover:text-[#2a6fa6] transition">
               <InstagramIcon />
-              <span className="text-sm font-medium">businesshighlevel</span>
+              <span className="text-base font-medium">businesshighlevel</span>
             </a>
           </div>
         </div>
