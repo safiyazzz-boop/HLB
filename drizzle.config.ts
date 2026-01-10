@@ -12,4 +12,6 @@ export default defineConfig({
   dbCredentials: {
     url: connectionString,
   },
+  casing: "snake_case",
+  // force: true, // Uncomment if needed to force migrations
 });

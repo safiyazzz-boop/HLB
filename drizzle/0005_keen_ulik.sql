@@ -1,0 +1,1 @@
+ALTER TABLE `appointments` ADD `subject` varchar(255);
