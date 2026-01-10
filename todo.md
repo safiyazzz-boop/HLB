@@ -325,6 +325,13 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
+## Phase 42 - RESTRUCTURATION: Home Page vs Page /bio Linktree
+- [x] Créer une page Home (/) avec design professionnel classique
+- [x] Déplacer le design Linktree actuel vers la page /bio
+- [x] Implémenter le design Linktree fourni pour /bio (gradient, cards colorées)
+- [x] Tester la navigation entre Home et /bio
+- [ ] Sauvegarder le checkpoint
+
 ## NETTOYAGE BACKEND - Design Uniquement
 - [x] Phase 1: Supprimer toutes les tables du schéma Drizzle
 - [x] Phase 2: Supprimer tous les routeurs tRPC
