@@ -1,6 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { trpc } from '@/lib/trpc';
 import './Modal.css';
+
+// Déclaration du type Calendly global
+declare global {
+  interface Window {
+    Calendly?: {
+      initInlineWidget: (options: {
+        url: string;
+        parentElement: HTMLElement | null;
+        prefill?: Record<string, string>;
+        utm?: Record<string, string>;
+      }) => void;
+    };
+  }
+}
 
 interface CalendarModalProps {
   isOpen: boolean;
@@ -13,9 +27,24 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
   const [userEmail, setUserEmail] = useState('');
   const [userName, setUserName] = useState('');
   const [isAppointmentBooked, setIsAppointmentBooked] = useState(false);
+  const calendlyContainerRef = useRef<HTMLDivElement>(null);
 
   // Mutation pour créer la session Stripe
   const createCheckoutMutation = trpc.appointment.createCheckoutSession.useMutation();
+
+  // Initialiser le widget Calendly quand le modal s'ouvre
+  useEffect(() => {
+    if (isOpen && !showPaymentModal && calendlyContainerRef.current && window.Calendly) {
+      // Vider le conteneur avant de réinitialiser
+      calendlyContainerRef.current.innerHTML = '';
+      
+      // Initialiser le widget Calendly
+      window.Calendly.initInlineWidget({
+        url: 'https://calendly.com/samanthapl/rdv-exploratoire-high-level-business',
+        parentElement: calendlyContainerRef.current,
+      });
+    }
+  }, [isOpen, showPaymentModal]);
 
   // Écouter les messages de Calendly pour détecter une réservation
   useEffect(() => {
@@ -125,13 +154,15 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 </div>
               </div>
 
-              {/* Calendly iframe */}
-              <iframe
-                src="https://calendly.com/samanthapl/rdv-exploratoire-high-level-business"
-                width="100%"
-                height="480"
-                frameBorder="0"
-                style={{ borderRadius: '8px', flex: 1, minHeight: '480px' }}
+              {/* Conteneur Calendly Widget */}
+              <div 
+                ref={calendlyContainerRef}
+                style={{ 
+                  minWidth: '320px', 
+                  height: '480px',
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                }}
               />
 
               {/* Bouton pour continuer vers le paiement - masqué jusqu'à la réservation */}

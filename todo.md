@@ -325,7 +325,10 @@
 - [x] Corriger l'erreur "Cet email est déjà inscrit"
 - [x] Sauvegarder le checkpoint
 
-## Phase 42 - Correction Design: Bordures Fines au lieu de Fonds Colorés
+## Phase 42 - Bug Calendly iframe
+- [x] Fix: Calendly iframe "n'autorise pas la connexion" - problème X-Frame-Options (résolu en utilisant le widget Calendly officiel)
+
+## Phase 43 - Correction Design: Bordures Fines au lieu de Fonds Colorés
 - [ ] Supprimer les fonds colorés des sections (Masterclass, Ebook, RDV)
 - [ ] Garder uniquement les bordures fines sur les sections
 - [ ] Maintenir les couleurs sur les en-têtes uniquement
@@ -584,3 +587,9 @@
 - [x] Vérifier la performance et les requêtes
 - [ ] Créer un checkpoint final
 - [ ] Préparer la publication
+
+
+## Phase 55 - Ajustement Page Bio (Linktree) Mobile
+- [x] Élargir la page Bio sur mobile (trop étroite actuellement)
+- [ ] Tester le rendu sur mobile
+- [x] Page /bio : faire que la carte centrale prenne toute la largeur sur mobile (réduire les marges grises externes)
