@@ -4,13 +4,24 @@ import { trpc } from '@/lib/trpc';
 
 export function useAdminAuth() {
   const [, setLocation] = useLocation();
-  const { data: user, isLoading } = trpc.auth.me.useQuery();
+  const { data: adminStatus, isLoading } = trpc.admin.checkAdminStatus.useQuery();
 
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== 'admin')) {
-      setLocation('/admin/login');
+    if (!isLoading) {
+      if (!adminStatus?.isAuthenticated) {
+        // Rediriger vers la page de login si non authentifié
+        setLocation('/admin/login');
+      } else if (!adminStatus?.isAdmin) {
+        // Rediriger vers l'accueil si authentifié mais pas admin
+        setLocation('/');
+      }
     }
-  }, [user, isLoading, setLocation]);
+  }, [adminStatus, isLoading, setLocation]);
 
-  return { user, isLoading, isAdmin: user?.role === 'admin' };
+  return {
+    user: adminStatus ? { email: adminStatus.email, name: adminStatus.name } : null,
+    isLoading,
+    isAdmin: adminStatus?.isAdmin || false,
+    isAuthenticated: adminStatus?.isAuthenticated || false,
+  };
 }

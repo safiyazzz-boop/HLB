@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import {
   LayoutDashboard,
   BookOpen,
@@ -13,6 +14,7 @@ import {
   LogOut,
   Menu,
   X,
+  UserCog,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -24,8 +26,25 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [location, setLocation] = useLocation();
-  const { data: user } = trpc.auth.me.useQuery();
+  const { user, isLoading, isAdmin } = useAdminAuth();
   const logoutMutation = trpc.auth.logout.useMutation();
+
+  // Afficher un écran de chargement pendant la vérification
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-slate-600">Vérification des accès...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Ne pas afficher le contenu si l'utilisateur n'est pas admin
+  if (!isAdmin) {
+    return null;
+  }
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, href: '/admin' },
@@ -36,6 +55,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
     { id: 'reminders', label: 'Rappels', icon: Clock, href: '/admin/reminders' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
     { id: 'notifications', label: 'Notifications', icon: Bell, href: '/admin/notifications' },
+    { id: 'accounts', label: 'Comptes Admin', icon: UserCog, href: '/admin/accounts' },
     { id: 'settings', label: 'Paramètres', icon: Settings, href: '/admin/settings' },
   ];
 

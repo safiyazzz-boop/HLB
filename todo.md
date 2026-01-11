@@ -599,3 +599,14 @@
 
 ## Phase 44 - Bordure Fine Conteneur Blanc
 - [x] Ajouter une bordure fine autour du conteneur blanc principal (page prospects/clients)
+
+
+## Phase 31 - Page Admin avec Gestion des Comptes Admin
+- [x] Créer la procédure adminProcedure pour protéger les routes admin
+- [x] Créer les procédures tRPC pour la gestion des comptes admin (CRUD)
+- [x] Créer la page AdminAccounts.tsx pour gérer les comptes admin
+- [x] Configurer le routing /admin avec protection d'accès
+- [x] Garder le reste du site accessible à tous les visiteurs
+- [x] Tester la création et suppression de comptes admin (37 tests vitest passent)
+- [x] Tester l'accès restreint à /admin (redirection vers login si non authentifié)
+

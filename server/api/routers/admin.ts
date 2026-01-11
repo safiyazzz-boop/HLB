@@ -1,26 +1,28 @@
 import { z } from 'zod';
-import { protectedProcedure, router } from '../../_core/trpc';
+import { protectedProcedure, publicProcedure, router, adminProcedure } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
 
-// Helper: Check if user is admin
-const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  const user = await ctx.db.query.users.findFirst({
-    where: eq(users.email, ctx.user?.email || ''),
-  });
-
-  if (!user || user.role !== 'admin') {
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-      message: 'Vous n\'avez pas accès à cette ressource',
-    });
-  }
-
-  return next({ ctx: { ...ctx, user } });
-});
-
 export const adminRouter = router({
+  // ===== CHECK ADMIN STATUS (PUBLIC) =====
+  checkAdminStatus: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      return { isAdmin: false, isAuthenticated: false };
+    }
+    
+    const user = await ctx.db.query.users.findFirst({
+      where: eq(users.email, ctx.user.email),
+    });
+    
+    return {
+      isAdmin: user?.role === 'admin' || ctx.user.role === 'admin',
+      isAuthenticated: true,
+      email: ctx.user.email,
+      name: ctx.user.name,
+    };
+  }),
+
   // ===== ADMIN MANAGEMENT =====
   getAdmins: adminProcedure.query(async ({ ctx }) => {
     return await ctx.db.query.users.findMany({
@@ -42,10 +44,18 @@ export const adminRouter = router({
       });
 
       if (existingUser) {
-        throw new TRPCError({
-          code: 'CONFLICT',
-          message: 'Cet email est déjà enregistré',
-        });
+        // Si l'utilisateur existe déjà et est admin, erreur
+        if (existingUser.role === 'admin') {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'Cet utilisateur est déjà administrateur',
+          });
+        }
+        // Sinon, on le promeut en admin
+        await ctx.db.update(users)
+          .set({ role: 'admin', name: input.name })
+          .where(eq(users.id, existingUser.id));
+        return { success: true, id: existingUser.id, promoted: true };
       }
 
       const newAdmin = await ctx.db.insert(users).values({
@@ -54,7 +64,7 @@ export const adminRouter = router({
         role: 'admin',
       });
 
-      return { success: true, id: newAdmin[0] };
+      return { success: true, id: newAdmin[0], promoted: false };
     }),
 
   removeAdmin: adminProcedure
