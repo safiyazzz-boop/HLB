@@ -225,7 +225,7 @@ export default function Home() {
           </div>
           
           <div className="text-left">
-            <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
+            <button onClick={() => setRdvOpen(true)} className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
               Prendre un rendez-vous
             </button>
           </div>

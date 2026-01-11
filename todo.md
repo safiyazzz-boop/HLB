@@ -593,3 +593,6 @@
 - [x] Élargir la page Bio sur mobile (trop étroite actuellement)
 - [ ] Tester le rendu sur mobile
 - [x] Page /bio : faire que la carte centrale prenne toute la largeur sur mobile (réduire les marges grises externes)
+
+## Phase 50 - Correction Bouton "Prendre un rendez-vous" Section Services
+- [x] Fix: Bouton "Prendre un rendez-vous" sous "Un rendez-vous centré sur votre situation" doit ouvrir le modal CalendarModal
