@@ -596,3 +596,6 @@
 
 ## Phase 50 - Correction Bouton "Prendre un rendez-vous" Section Services
 - [x] Fix: Bouton "Prendre un rendez-vous" sous "Un rendez-vous centré sur votre situation" doit ouvrir le modal CalendarModal
+
+## Phase 44 - Bordure Fine Conteneur Blanc
+- [x] Ajouter une bordure fine autour du conteneur blanc principal (page prospects/clients)

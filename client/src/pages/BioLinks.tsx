@@ -62,7 +62,7 @@ export default function BioLinks() {
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex justify-center px-0 sm:px-4 py-0 sm:py-8">
-      <div className="w-full max-w-[600px] bg-white rounded-none sm:rounded-3xl shadow-lg overflow-hidden">
+      <div className="w-full max-w-[600px] bg-white rounded-none sm:rounded-3xl shadow-lg overflow-hidden border border-gray-200/80">
         {/* Header / Bandeau */}
         <div className="relative px-4 sm:px-6 pt-6 sm:pt-8 pb-6 sm:pb-8 text-center bg-gradient-to-br from-[#7ad05f] via-[#f6d27a] to-[#ffd6b0]">
           <a href="https://highlevel.business" target="_blank" rel="noopener noreferrer" className="inline-block hover:opacity-80 transition">
@@ -103,8 +103,8 @@ export default function BioLinks() {
                 </div>
               </div>
               
-              {/* Sous-section avec les dates et boutons */}
-              <div className="bg-white/98 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 flex-wrap rounded-xl mx-2 sm:mx-3 mb-2 sm:mb-3">
+              {/* Sous-section avec les dates et boutons - marge pour laisser voir la bordure colorée */}
+              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 flex-wrap rounded-xl mx-1 mb-1">
                 <div className="flex items-center gap-3">
                   <div className="text-[#f39a00]">
                     <CalendarIcon />
@@ -156,8 +156,8 @@ export default function BioLinks() {
                 </div>
               </div>
               
-              {/* Sous-section avec bouton */}
-              <div className="bg-white/98 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-end gap-4 rounded-xl mx-2 sm:mx-3 mb-2 sm:mb-3">
+              {/* Sous-section avec bouton - marge pour laisser voir la bordure colorée */}
+              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-end gap-4 rounded-xl mx-1 mb-1">
                 <button
                   onClick={() => setEbookOpen(true)}
                   className="px-6 py-2 rounded-full bg-[#59c300] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
@@ -179,8 +179,8 @@ export default function BioLinks() {
                 </div>
               </div>
               
-              {/* Sous-section avec le bouton */}
-              <div className="bg-white/98 px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-2 sm:mx-3 mb-2 sm:mb-3">
+              {/* Sous-section avec le bouton - marge pour laisser voir la bordure colorée */}
+              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
                 <button
                   onClick={() =>
                     setMasterclassOpen({
@@ -210,8 +210,8 @@ export default function BioLinks() {
                 </div>
               </div>
               
-              {/* Sous-section avec le bouton */}
-              <div className="bg-white/98 px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-2 sm:mx-3 mb-2 sm:mb-3">
+              {/* Sous-section avec le bouton - marge pour laisser voir la bordure colorée */}
+              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
                 <button
                   onClick={() => setContactOpen(true)}
                   className="px-6 py-2 rounded-full bg-[#3a88c6] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
