@@ -622,3 +622,10 @@
 - [x] Implémenter l'envoi d'email de confirmation avec Brevo
 - [x] Tester le flux complet (51 tests vitest passent)
 
+
+
+## Phase 52 - Correction Système Admin
+- [x] Corriger le système de création de compte Admin
+- [x] Réparer les emails de confirmation admin (URL de production fixée)
+- [x] Créer la table admin_accounts en base de données
+- [ ] Publier le site pour que les routes admin soient accessibles
