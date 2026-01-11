@@ -103,42 +103,21 @@ export default function BioLinks() {
                 </div>
               </div>
               
-              {/* Sous-section avec les dates et boutons - marge pour laisser voir la bordure colorée */}
-              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 flex-wrap rounded-xl mx-1 mb-1">
-                <div className="flex items-center gap-3">
-                  <div className="text-[#f39a00]">
-                    <CalendarIcon />
-                  </div>
-                  <span className="text-black font-semibold text-base">11 janvier</span>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() =>
-                      setMasterclassOpen({
-                        id: 1,
-                        title:
-                          "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
-                        date: "Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
-                      })
-                    }
-                    className="px-5 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
-                  >
-                    S'inscrire &gt;
-                  </button>
-                  <button
-                    onClick={() =>
-                      setMasterclassOpen({
-                        id: 1,
-                        title:
-                          "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
-                        date: "Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
-                      })
-                    }
-                    className="px-5 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
-                  >
-                    18 janvier &gt;
-                  </button>
-                </div>
+              {/* Sous-section avec le bouton - marge pour laisser voir la bordure colorée */}
+              <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
+                <button
+                  onClick={() =>
+                    setMasterclassOpen({
+                      id: 1,
+                      title:
+                        "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+                      date: "Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                    })
+                  }
+                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
+                >
+                  18 janvier &gt;
+                </button>
               </div>
             </div>
 
