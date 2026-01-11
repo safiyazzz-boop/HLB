@@ -27,7 +27,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [location, setLocation] = useLocation();
   const { user, isLoading, isAdmin } = useAdminAuth();
-  const logoutMutation = trpc.auth.logout.useMutation();
+  const logoutMutation = trpc.adminAuth.logout.useMutation();
 
   // Afficher un écran de chargement pendant la vérification
   if (isLoading) {
@@ -61,7 +61,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
-    setLocation('/');
+    setLocation('/admin/login');
   };
 
   return (

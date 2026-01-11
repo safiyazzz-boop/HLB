@@ -1,34 +1,47 @@
-import { useEffect } from 'react';
-import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, Shield, LogIn, ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
-import { getLoginUrl } from '@/const';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Shield, ArrowLeft, Mail, Lock, Loader2, AlertCircle, UserPlus } from 'lucide-react';
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
-  const { data: adminStatus, isLoading } = trpc.admin.checkAdminStatus.useQuery();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  const [error, setError] = useState('');
 
-  // Si déjà connecté et admin, rediriger vers le dashboard
+  // Check if already logged in
+  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery();
+
   useEffect(() => {
-    if (!isLoading && adminStatus?.isAdmin) {
+    if (currentAdmin) {
       setLocation('/admin');
     }
-  }, [adminStatus, isLoading, setLocation]);
+  }, [currentAdmin, setLocation]);
 
-  const handleLogin = () => {
-    window.location.href = getLoginUrl();
+  const loginMutation = trpc.adminAuth.login.useMutation({
+    onSuccess: () => {
+      setLocation('/admin');
+    },
+    onError: (err) => {
+      setError(err.message);
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    loginMutation.mutate(formData);
   };
 
-  const handleBackToSite = () => {
-    setLocation('/');
-  };
-
-  // Afficher un écran de chargement pendant la vérification
-  if (isLoading) {
+  if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-slate-300">Vérification...</p>
@@ -37,89 +50,107 @@ export default function AdminLogin() {
     );
   }
 
-  // Si connecté mais pas admin
-  if (adminStatus?.isAuthenticated && !adminStatus?.isAdmin) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-2">
-            <div className="flex items-center justify-center mb-4">
-              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-                <AlertCircle size={32} className="text-red-600" />
-              </div>
-            </div>
-            <CardTitle className="text-center text-red-600">Accès Refusé</CardTitle>
-            <CardDescription className="text-center">
-              Vous êtes connecté en tant que <strong>{adminStatus.email}</strong>, mais vous n'avez pas les droits administrateur.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-              <p className="text-sm text-amber-800">
-                Si vous pensez que c'est une erreur, contactez un administrateur pour qu'il vous accorde les droits nécessaires.
-              </p>
-            </div>
-            <Button
-              onClick={handleBackToSite}
-              variant="outline"
-              className="w-full"
-            >
-              <ArrowLeft size={18} className="mr-2" />
-              Retour au site
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Page de connexion standard
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-2">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white">
-              <Shield size={32} />
-            </div>
+    <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-white">
+        <CardHeader className="text-center">
+          <div className="mx-auto w-16 h-16 bg-[#0055A5]/10 rounded-full flex items-center justify-center mb-4">
+            <Shield className="w-8 h-8 text-[#0055A5]" />
           </div>
-          <CardTitle className="text-center text-2xl">Admin Dashboard</CardTitle>
-          <CardDescription className="text-center">
+          <CardTitle className="text-2xl text-gray-900">Admin Dashboard</CardTitle>
+          <CardDescription className="text-gray-600">
             Connectez-vous pour accéder au tableau de bord administrateur
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
+                <p className="text-sm text-red-600">{error}</p>
+              </div>
+            )}
 
-        <CardContent className="space-y-6">
-          <Button
-            onClick={handleLogin}
-            className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base"
-          >
-            <LogIn size={20} className="mr-2" />
-            Se connecter avec Manus
-          </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-gray-700">Email</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="admin@example.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="pl-10"
+                  required
+                />
+              </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-slate-500">ou</span>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-gray-700">Mot de passe</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  className="pl-10"
+                  required
+                />
+              </div>
             </div>
-          </div>
 
-          <Button
-            onClick={handleBackToSite}
-            variant="outline"
-            className="w-full"
-          >
-            <ArrowLeft size={18} className="mr-2" />
-            Retour au site
-          </Button>
+            <Button
+              type="submit"
+              className="w-full bg-[#0055A5] hover:bg-[#004488] text-white"
+              disabled={loginMutation.isPending}
+            >
+              {loginMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Connexion...
+                </>
+              ) : (
+                "Se connecter"
+              )}
+            </Button>
 
-          <div className="text-center text-sm text-slate-500">
-            <p>Accès réservé aux administrateurs autorisés</p>
-          </div>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">OU</span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => setLocation('/admin/register')}
+            >
+              <UserPlus className="w-4 h-4 mr-2" />
+              Créer un compte
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full text-gray-500"
+              onClick={() => setLocation('/')}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Retour au site
+            </Button>
+          </form>
+
+          <p className="text-center text-xs text-gray-500 mt-6">
+            Accès réservé aux administrateurs autorisés
+          </p>
         </CardContent>
       </Card>
     </div>

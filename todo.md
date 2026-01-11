@@ -610,3 +610,15 @@
 - [x] Tester la création et suppression de comptes admin (37 tests vitest passent)
 - [x] Tester l'accès restreint à /admin (redirection vers login si non authentifié)
 
+
+## Phase 32 - Authentification Admin Email/Mot de passe
+- [x] Créer la table admin_accounts avec email, password_hash, email_verified, verification_token
+- [x] Créer les procédures tRPC pour inscription admin (register)
+- [x] Créer les procédures tRPC pour connexion admin (login)
+- [x] Créer les procédures tRPC pour confirmation email (verifyEmail)
+- [x] Créer la page d'inscription admin (/admin/register)
+- [x] Mettre à jour la page de connexion admin (/admin/login)
+- [x] Créer la page de confirmation email (/admin/verify-email)
+- [x] Implémenter l'envoi d'email de confirmation avec Brevo
+- [x] Tester le flux complet (51 tests vitest passent)
+

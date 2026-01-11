@@ -1,0 +1,351 @@
+import { z } from 'zod';
+import { publicProcedure, router } from '../../_core/trpc';
+import { TRPCError } from '@trpc/server';
+import { adminAccounts } from '../../../drizzle/schema';
+import { eq } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+import { sendConfirmationEmail } from '../../email';
+import { ENV } from '../../_core/env';
+
+const SALT_ROUNDS = 12;
+const TOKEN_EXPIRY_HOURS = 24;
+const JWT_EXPIRY = '7d';
+
+// Helper: Generate random token
+function generateToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// Helper: Generate JWT for session
+function generateSessionToken(adminId: number, email: string): string {
+  return jwt.sign(
+    { adminId, email, type: 'admin_session' },
+    ENV.jwtSecret,
+    { expiresIn: JWT_EXPIRY }
+  );
+}
+
+// Helper: Verify JWT
+function verifySessionToken(token: string): { adminId: number; email: string } | null {
+  try {
+    const decoded = jwt.verify(token, ENV.jwtSecret) as any;
+    if (decoded.type !== 'admin_session') return null;
+    return { adminId: decoded.adminId, email: decoded.email };
+  } catch {
+    return null;
+  }
+}
+
+// Email template for verification
+function getVerificationEmailHtml(name: string, verificationUrl: string): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: linear-gradient(135deg, #0055A5 0%, #003d7a 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
+    <h1 style="color: white; margin: 0; font-size: 28px;">High Level Business</h1>
+    <p style="color: #e0e0e0; margin: 10px 0 0 0;">Administration</p>
+  </div>
+  
+  <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
+    <h2 style="color: #0055A5; margin-top: 0;">Confirmez votre adresse email</h2>
+    
+    <p>Bonjour <strong>${name}</strong>,</p>
+    
+    <p>Merci de vous être inscrit en tant qu'administrateur sur High Level Business.</p>
+    
+    <p>Pour activer votre compte, veuillez cliquer sur le bouton ci-dessous :</p>
+    
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${verificationUrl}" style="background: #00D4B5; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+        Confirmer mon email
+      </a>
+    </div>
+    
+    <p style="color: #666; font-size: 14px;">Ce lien expire dans 24 heures.</p>
+    
+    <p style="color: #666; font-size: 14px;">Si vous n'avez pas créé de compte, vous pouvez ignorer cet email.</p>
+    
+    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
+    
+    <p style="color: #999; font-size: 12px; text-align: center;">
+      © ${new Date().getFullYear()} High Level Business. Tous droits réservés.
+    </p>
+  </div>
+</body>
+</html>
+  `;
+}
+
+export const adminAuthRouter = router({
+  // ===== REGISTER =====
+  register: publicProcedure
+    .input(z.object({
+      email: z.string().email('Email invalide'),
+      name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
+      password: z.string().min(8, 'Le mot de passe doit contenir au moins 8 caractères'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      // Check if email already exists
+      const existingAccount = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.email, input.email.toLowerCase()),
+      });
+
+      if (existingAccount) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'Un compte avec cet email existe déjà',
+        });
+      }
+
+      // Hash password
+      const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
+
+      // Generate verification token
+      const verificationToken = generateToken();
+      const verificationTokenExpires = new Date(Date.now() + TOKEN_EXPIRY_HOURS * 60 * 60 * 1000);
+
+      // Create account
+      const result = await ctx.db.insert(adminAccounts).values({
+        email: input.email.toLowerCase(),
+        name: input.name,
+        passwordHash,
+        verificationToken,
+        verificationTokenExpires,
+        emailVerified: 0,
+      });
+
+      // Send verification email
+      const appUrl = ENV.appUrl || 'https://highlevel.business';
+      const verificationUrl = `${appUrl}/admin/verify-email?token=${verificationToken}`;
+
+      try {
+        await sendConfirmationEmail(
+          input.email,
+          'Confirmez votre compte administrateur - High Level Business',
+          getVerificationEmailHtml(input.name, verificationUrl)
+        );
+      } catch (error) {
+        console.error('Failed to send verification email:', error);
+        // Don't fail the registration if email fails
+      }
+
+      return {
+        success: true,
+        message: 'Compte créé avec succès. Veuillez vérifier votre email pour confirmer votre compte.',
+      };
+    }),
+
+  // ===== VERIFY EMAIL =====
+  verifyEmail: publicProcedure
+    .input(z.object({
+      token: z.string(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.verificationToken, input.token),
+      });
+
+      if (!account) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Token de vérification invalide',
+        });
+      }
+
+      if (account.verificationTokenExpires && new Date(account.verificationTokenExpires) < new Date()) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Le token de vérification a expiré. Veuillez vous réinscrire.',
+        });
+      }
+
+      // Update account as verified
+      await ctx.db.update(adminAccounts)
+        .set({
+          emailVerified: 1,
+          verificationToken: null,
+          verificationTokenExpires: null,
+        })
+        .where(eq(adminAccounts.id, account.id));
+
+      return {
+        success: true,
+        message: 'Email vérifié avec succès. Vous pouvez maintenant vous connecter.',
+      };
+    }),
+
+  // ===== LOGIN =====
+  login: publicProcedure
+    .input(z.object({
+      email: z.string().email('Email invalide'),
+      password: z.string().min(1, 'Mot de passe requis'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.email, input.email.toLowerCase()),
+      });
+
+      if (!account) {
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Email ou mot de passe incorrect',
+        });
+      }
+
+      // Check password
+      const isValidPassword = await bcrypt.compare(input.password, account.passwordHash);
+      if (!isValidPassword) {
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Email ou mot de passe incorrect',
+        });
+      }
+
+      // Check if email is verified
+      if (!account.emailVerified) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Veuillez confirmer votre email avant de vous connecter',
+        });
+      }
+
+      // Update last login
+      await ctx.db.update(adminAccounts)
+        .set({ lastLoginAt: new Date() })
+        .where(eq(adminAccounts.id, account.id));
+
+      // Generate session token
+      const sessionToken = generateSessionToken(account.id, account.email);
+
+      // Set cookie
+      ctx.res.cookie('admin_session', sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        path: '/',
+      });
+
+      return {
+        success: true,
+        admin: {
+          id: account.id,
+          email: account.email,
+          name: account.name,
+        },
+      };
+    }),
+
+  // ===== LOGOUT =====
+  logout: publicProcedure.mutation(async ({ ctx }) => {
+    ctx.res.clearCookie('admin_session', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    });
+
+    return { success: true };
+  }),
+
+  // ===== GET CURRENT ADMIN =====
+  me: publicProcedure.query(async ({ ctx }) => {
+    const sessionToken = ctx.req.cookies?.admin_session;
+    
+    if (!sessionToken) {
+      return null;
+    }
+
+    const decoded = verifySessionToken(sessionToken);
+    if (!decoded) {
+      return null;
+    }
+
+    const account = await ctx.db.query.adminAccounts.findFirst({
+      where: eq(adminAccounts.id, decoded.adminId),
+      columns: {
+        id: true,
+        email: true,
+        name: true,
+        emailVerified: true,
+        lastLoginAt: true,
+        createdAt: true,
+      },
+    });
+
+    if (!account || !account.emailVerified) {
+      return null;
+    }
+
+    return {
+      id: account.id,
+      email: account.email,
+      name: account.name,
+      lastLoginAt: account.lastLoginAt,
+      createdAt: account.createdAt,
+    };
+  }),
+
+  // ===== RESEND VERIFICATION EMAIL =====
+  resendVerification: publicProcedure
+    .input(z.object({
+      email: z.string().email('Email invalide'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.email, input.email.toLowerCase()),
+      });
+
+      if (!account) {
+        // Don't reveal if account exists
+        return {
+          success: true,
+          message: 'Si un compte existe avec cet email, un nouveau lien de vérification a été envoyé.',
+        };
+      }
+
+      if (account.emailVerified) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Cet email est déjà vérifié',
+        });
+      }
+
+      // Generate new verification token
+      const verificationToken = generateToken();
+      const verificationTokenExpires = new Date(Date.now() + TOKEN_EXPIRY_HOURS * 60 * 60 * 1000);
+
+      await ctx.db.update(adminAccounts)
+        .set({
+          verificationToken,
+          verificationTokenExpires,
+        })
+        .where(eq(adminAccounts.id, account.id));
+
+      // Send verification email
+      const appUrl = ENV.appUrl || 'https://highlevel.business';
+      const verificationUrl = `${appUrl}/admin/verify-email?token=${verificationToken}`;
+
+      try {
+        await sendConfirmationEmail(
+          account.email,
+          'Confirmez votre compte administrateur - High Level Business',
+          getVerificationEmailHtml(account.name, verificationUrl)
+        );
+      } catch (error) {
+        console.error('Failed to send verification email:', error);
+      }
+
+      return {
+        success: true,
+        message: 'Si un compte existe avec cet email, un nouveau lien de vérification a été envoyé.',
+      };
+    }),
+});

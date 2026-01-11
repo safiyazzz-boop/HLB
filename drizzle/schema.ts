@@ -122,6 +122,25 @@ export const users = mysqlTable('users', {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+// ===== ADMIN ACCOUNTS (Email/Password Authentication) =====
+export const adminAccounts = mysqlTable('admin_accounts', {
+  id: serial('id').primaryKey(),
+  email: varchar('email', { length: 255 }).notNull().unique(),
+  name: varchar('name', { length: 255 }).notNull(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  emailVerified: tinyint('email_verified').default(0),
+  verificationToken: varchar('verification_token', { length: 64 }),
+  verificationTokenExpires: timestamp('verification_token_expires'),
+  resetToken: varchar('reset_token', { length: 64 }),
+  resetTokenExpires: timestamp('reset_token_expires'),
+  lastLoginAt: timestamp('last_login_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
+});
+
+export type AdminAccount = typeof adminAccounts.$inferSelect;
+export type InsertAdminAccount = typeof adminAccounts.$inferInsert;
+
 // ===== EBOOKS =====
 export const ebooks = mysqlTable('ebooks', {
   id: serial('id').primaryKey(),
