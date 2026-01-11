@@ -125,9 +125,6 @@ export function MasterclassModal({
                   }}
                 >
                   <option value="">Sélectionnez une date</option>
-                  <option value="Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">
-                    Dimanche 11 janvier 2026 · 10h00
-                  </option>
                   <option value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">
                     Dimanche 18 janvier 2026 · 10h00
                   </option>
