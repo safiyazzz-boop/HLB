@@ -3,8 +3,6 @@ import { protectedProcedure, publicProcedure, router, adminProcedure } from '../
 import { TRPCError } from '@trpc/server';
 import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
-import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants } from '../../services/reminderService';
-import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
   // ===== CHECK ADMIN STATUS (PUBLIC) =====

@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -55,12 +55,9 @@ export default function AdminMasterclass() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [showRegistrants, setShowRegistrants] = useState(false);
-  const [showEmailModal, setShowEmailModal] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
   const [formData, setFormData] = useState<MasterclassFormData>(initialFormData);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
-  const [emailSubject, setEmailSubject] = useState('');
-  const [emailMessage, setEmailMessage] = useState('');
 
   const utils = trpc.useUtils();
   const { data: masterclasses, isLoading } = trpc.admin.getMasterclasses.useQuery();
@@ -112,28 +109,6 @@ export default function AdminMasterclass() {
     },
     onError: (error) => {
       toast.error(error.message || 'Erreur lors de la suppression');
-    },
-  });
-
-  const duplicateMutation = trpc.admin.duplicateMasterclass.useMutation({
-    onSuccess: () => {
-      toast.success('Masterclass dupliquée avec succès');
-      utils.admin.getMasterclasses.invalidate();
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Erreur lors de la duplication');
-    },
-  });
-
-  const sendBulkEmailMutation = trpc.admin.sendBulkEmail.useMutation({
-    onSuccess: (data) => {
-      toast.success(`Email envoyé à ${data.sent} participant(s)`);
-      setShowEmailModal(false);
-      setEmailSubject('');
-      setEmailMessage('');
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Erreur lors de l\'envoi');
     },
   });
 
@@ -211,27 +186,6 @@ export default function AdminMasterclass() {
   const copyTeamsLink = (link: string) => {
     navigator.clipboard.writeText(link);
     toast.success('Lien Teams copié');
-  };
-
-  const handleDuplicate = (id: number) => {
-    duplicateMutation.mutate({ id });
-  };
-
-  const handleOpenEmailModal = (masterclassId: number) => {
-    setSelectedMasterclassId(masterclassId);
-    setShowEmailModal(true);
-  };
-
-  const handleSendBulkEmail = () => {
-    if (!selectedMasterclassId || !emailSubject || !emailMessage) {
-      toast.error('Veuillez remplir tous les champs');
-      return;
-    }
-    sendBulkEmailMutation.mutate({
-      masterclassId: selectedMasterclassId,
-      subject: emailSubject,
-      message: emailMessage,
-    });
   };
 
   const selectedMasterclass = masterclasses?.find((mc) => mc.id === selectedMasterclassId);
@@ -415,28 +369,12 @@ export default function AdminMasterclass() {
                             </button>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="flex gap-1">
+                            <div className="flex gap-2">
                               <button
                                 onClick={() => handleEdit(mc)}
                                 className="p-1 hover:bg-slate-200 rounded"
-                                title="Modifier"
                               >
                                 <Edit2 size={16} className="text-blue-600" />
-                              </button>
-                              <button
-                                onClick={() => handleDuplicate(mc.id)}
-                                className="p-1 hover:bg-slate-200 rounded"
-                                title="Dupliquer"
-                                disabled={duplicateMutation.isPending}
-                              >
-                                <CopyPlus size={16} className="text-purple-600" />
-                              </button>
-                              <button
-                                onClick={() => handleOpenEmailModal(mc.id)}
-                                className="p-1 hover:bg-slate-200 rounded"
-                                title="Envoyer un email aux inscrits"
-                              >
-                                <Mail size={16} className="text-green-600" />
                               </button>
                               {deleteConfirmId === mc.id ? (
                                 <div className="flex gap-1">
@@ -458,7 +396,6 @@ export default function AdminMasterclass() {
                                 <button
                                   onClick={() => setDeleteConfirmId(mc.id)}
                                   className="p-1 hover:bg-slate-200 rounded"
-                                  title="Supprimer"
                                 >
                                   <Trash2 size={16} className="text-red-600" />
                                 </button>
