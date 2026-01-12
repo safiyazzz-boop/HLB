@@ -608,7 +608,7 @@ export const adminAuthRouter = router({
       }
 
       // Vérifier le mot de passe actuel
-      const isValidPassword = await bcrypt.compare(input.currentPassword, account.password);
+      const isValidPassword = await bcrypt.compare(input.currentPassword, account.passwordHash);
       if (!isValidPassword) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
