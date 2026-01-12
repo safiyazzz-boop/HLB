@@ -337,6 +337,44 @@ export const adminRouter = router({
       };
     }),
 
+  // ===== NOTIFICATIONS =====
+  getNotifications: adminProcedure.query(async ({ ctx }) => {
+    // Get recent activity as notifications
+    const recentActivity = await ctx.db.query.actionHistory.findMany({
+      orderBy: desc(actionHistory.createdAt),
+      limit: 50,
+    });
+
+    return recentActivity.map((activity) => {
+      let type = 'info';
+      let title = 'Activité';
+
+      if (activity.actionType.includes('payment')) {
+        type = 'success';
+        title = 'Paiement Reçu';
+      } else if (activity.actionType.includes('masterclass')) {
+        type = 'success';
+        title = 'Inscription Masterclass';
+      } else if (activity.actionType.includes('ebook')) {
+        type = 'info';
+        title = 'Demande Ebook';
+      } else if (activity.actionType.includes('contact')) {
+        type = 'info';
+        title = 'Message Contact';
+      }
+
+      return {
+        id: activity.id,
+        type,
+        title,
+        message: activity.details || `Action: ${activity.actionType}`,
+        email: activity.email,
+        date: activity.createdAt,
+        read: false, // TODO: implement read tracking
+      };
+    });
+  }),
+
   // ===== ANALYTICS =====
   getAnalytics: adminProcedure
     .input(
@@ -373,10 +411,62 @@ export const adminRouter = router({
     .query(async ({ ctx, input }) => {
       const where = input.status ? eq(reminders.status, input.status) : undefined;
 
-      return await ctx.db.query.reminders.findMany({
+      const remindersList = await ctx.db.query.reminders.findMany({
         where,
         orderBy: desc(reminders.scheduledAt),
       });
+
+      // Get prospect info for each reminder
+      const remindersWithProspect = await Promise.all(
+        remindersList.map(async (reminder) => {
+          const prospect = await ctx.db.query.prospects.findFirst({
+            where: eq(prospects.id, reminder.prospectId),
+          });
+          return {
+            ...reminder,
+            prospectEmail: prospect?.email || 'Inconnu',
+            prospectName: prospect?.name || '',
+          };
+        })
+      );
+
+      return remindersWithProspect;
+    }),
+
+  createReminder: adminProcedure
+    .input(
+      z.object({
+        prospectId: z.number(),
+        type: z.string(),
+        scheduledAt: z.string(),
+        message: z.string().optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.insert(reminders).values({
+        prospectId: input.prospectId,
+        type: input.type,
+        scheduledAt: new Date(input.scheduledAt),
+        status: 'pending',
+      });
+      return { success: true };
+    }),
+
+  deleteReminder: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.delete(reminders).where(eq(reminders.id, input.id));
+      return { success: true };
+    }),
+
+  markReminderSent: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db
+        .update(reminders)
+        .set({ status: 'sent', sentAt: new Date() })
+        .where(eq(reminders.id, input.id));
+      return { success: true };
     }),
 
   // ===== MASTERCLASS WITH REGISTRANTS =====
