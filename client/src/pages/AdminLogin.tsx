@@ -103,6 +103,12 @@ export default function AdminLogin() {
               </div>
             </div>
 
+            <div className="text-right">
+              <Link href="/admin/forgot-password">
+                <a className="text-sm text-[#0055A5] hover:underline">Mot de passe oublié ?</a>
+              </Link>
+            </div>
+
             <Button
               type="submit"
               className="w-full bg-[#0055A5] hover:bg-[#004488] text-white"

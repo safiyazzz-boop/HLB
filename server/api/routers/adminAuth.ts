@@ -83,6 +83,51 @@ function getVerificationEmailHtml(name: string, verificationUrl: string): string
   `;
 }
 
+// Email template for password reset
+function getPasswordResetEmailHtml(name: string, resetUrl: string): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: linear-gradient(135deg, #0055A5 0%, #003d7a 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
+    <h1 style="color: white; margin: 0; font-size: 28px;">High Level Business</h1>
+    <p style="color: #e0e0e0; margin: 10px 0 0 0;">Administration</p>
+  </div>
+  
+  <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
+    <h2 style="color: #0055A5; margin-top: 0;">Réinitialisation de votre mot de passe</h2>
+    
+    <p>Bonjour <strong>${name}</strong>,</p>
+    
+    <p>Vous avez demandé à réinitialiser votre mot de passe pour votre compte administrateur High Level Business.</p>
+    
+    <p>Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :</p>
+    
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${resetUrl}" style="background: #00D4B5; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+        Réinitialiser mon mot de passe
+      </a>
+    </div>
+    
+    <p style="color: #666; font-size: 14px;">Ce lien expire dans 1 heure.</p>
+    
+    <p style="color: #666; font-size: 14px;">Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet email. Votre mot de passe restera inchangé.</p>
+    
+    <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
+    
+    <p style="color: #999; font-size: 12px; text-align: center;">
+      © ${new Date().getFullYear()} High Level Business. Tous droits réservés.
+    </p>
+  </div>
+</body>
+</html>
+  `;
+}
+
 // Helper: Verify admin session and return admin info
 async function getAuthenticatedAdmin(ctx: any): Promise<{ adminId: number; email: string }> {
   const sessionToken = ctx.req.cookies?.admin_session;
@@ -425,6 +470,98 @@ export const adminAuthRouter = router({
       return {
         success: true,
         message: 'Si un compte existe avec cet email, un nouveau lien de vérification a été envoyé.',
+      };
+    }),
+
+  // ===== FORGOT PASSWORD =====
+  forgotPassword: publicProcedure
+    .input(z.object({
+      email: z.string().email('Email invalide'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.email, input.email.toLowerCase()),
+      });
+
+      // Always return success to prevent email enumeration
+      if (!account) {
+        return {
+          success: true,
+          message: 'Si un compte existe avec cet email, un lien de réinitialisation a été envoyé.',
+        };
+      }
+
+      // Generate reset token (expires in 1 hour)
+      const resetToken = generateToken();
+      const resetTokenExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      await ctx.db.update(adminAccounts)
+        .set({
+          resetToken,
+          resetTokenExpires,
+        })
+        .where(eq(adminAccounts.id, account.id));
+
+      // Send reset email
+      const appUrl = ENV.appUrl || 'https://highlevel.business';
+      const resetUrl = `${appUrl}/admin/reset-password?token=${resetToken}`;
+
+      try {
+        await sendConfirmationEmail(
+          account.email,
+          'Réinitialisation de votre mot de passe - High Level Business',
+          getPasswordResetEmailHtml(account.name, resetUrl)
+        );
+      } catch (error) {
+        console.error('Failed to send password reset email:', error);
+      }
+
+      return {
+        success: true,
+        message: 'Si un compte existe avec cet email, un lien de réinitialisation a été envoyé.',
+      };
+    }),
+
+  // ===== RESET PASSWORD =====
+  resetPassword: publicProcedure
+    .input(z.object({
+      token: z.string(),
+      newPassword: z.string().min(8, 'Le mot de passe doit contenir au moins 8 caractères'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.resetToken, input.token),
+      });
+
+      if (!account) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Token de réinitialisation invalide',
+        });
+      }
+
+      if (account.resetTokenExpires && new Date(account.resetTokenExpires) < new Date()) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Le lien de réinitialisation a expiré. Veuillez en demander un nouveau.',
+        });
+      }
+
+      // Hash new password
+      const passwordHash = await bcrypt.hash(input.newPassword, SALT_ROUNDS);
+
+      // Update password and clear reset token
+      await ctx.db.update(adminAccounts)
+        .set({
+          passwordHash,
+          resetToken: null,
+          resetTokenExpires: null,
+        })
+        .where(eq(adminAccounts.id, account.id));
+
+      return {
+        success: true,
+        message: 'Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.',
       };
     }),
 });

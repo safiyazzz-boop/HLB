@@ -22,6 +22,8 @@ import AdminNotifications from './pages/AdminNotifications';
 import AdminAccounts from './pages/AdminAccounts';
 import AdminRegister from './pages/AdminRegister';
 import AdminVerifyEmail from './pages/AdminVerifyEmail';
+import AdminForgotPassword from './pages/AdminForgotPassword';
+import AdminResetPassword from './pages/AdminResetPassword';
 import BioLinks from './pages/BioLinks';
 
 function Router() {
@@ -36,6 +38,8 @@ function Router() {
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/register"} component={AdminRegister} />
       <Route path={"/admin/verify-email"} component={AdminVerifyEmail} />
+      <Route path={"/admin/forgot-password"} component={AdminForgotPassword} />
+      <Route path={"/admin/reset-password"} component={AdminResetPassword} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin/prospects"} component={AdminProspects} />
       <Route path={"/admin/masterclass"} component={AdminMasterclass} />
