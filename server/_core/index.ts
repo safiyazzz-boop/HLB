@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import cookieParser from "cookie-parser";
 import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
@@ -40,6 +41,9 @@ async function startServer() {
   
   // Trust proxy - OBLIGATOIRE derrière Cloudflare/reverse proxy pour les cookies Secure
   app.set('trust proxy', 1);
+  
+  // Cookie parser - OBLIGATOIRE pour lire les cookies (req.cookies)
+  app.use(cookieParser());
   
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
