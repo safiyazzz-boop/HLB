@@ -37,7 +37,7 @@ export default function AdminAnalytics() {
 
   const { startDate, endDate } = getPeriodDates();
 
-  const { data: dashboardStats, isLoading: loadingStats } = trpc.admin.getDashboardStats.useQuery();
+  const { data: dashboardStats, isLoading: loadingStats } = trpc.admin.getDashboardStats.useQuery({ days: 7 });
   const { data: analyticsData, isLoading: loadingAnalytics } = trpc.admin.getAnalytics.useQuery({
     startDate,
     endDate,
