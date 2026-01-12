@@ -349,12 +349,14 @@ export const adminAuthRouter = router({
       const sessionToken = generateSessionToken(account.id, account.email);
 
       // Set cookie
+      const isProduction = process.env.NODE_ENV === 'production';
       ctx.res.cookie('admin_session', sessionToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        secure: isProduction,
+        sameSite: isProduction ? 'strict' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         path: '/',
+        domain: isProduction ? '.highlevel.business' : undefined,
       });
 
       return {
@@ -369,11 +371,13 @@ export const adminAuthRouter = router({
 
   // ===== LOGOUT =====
   logout: publicProcedure.mutation(async ({ ctx }) => {
+    const isProduction = process.env.NODE_ENV === 'production';
     ctx.res.clearCookie('admin_session', {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: isProduction,
+      sameSite: isProduction ? 'strict' : 'lax',
       path: '/',
+      domain: isProduction ? '.highlevel.business' : undefined,
     });
 
     return { success: true };
