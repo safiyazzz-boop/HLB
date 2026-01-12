@@ -624,14 +624,13 @@
 
 
 
-## Phase 58 - Correction Authentification Admin et Mot de Passe Oublié
-- [x] Diagnostiquer le problème de connexion admin (cookies cross-origin)
-- [x] Corriger la configuration des cookies (sameSite: 'none', secure: true)
-- [x] Ajouter la fonctionnalité "Mot de passe oublié" (forgotPassword procedure)
-- [x] Ajouter la fonctionnalité "Réinitialiser mot de passe" (resetPassword procedure)
-- [x] Créer la page ForgotPassword.tsx
-- [x] Créer la page ResetPassword.tsx
-- [x] Ajouter les routes dans App.tsx
-- [x] Créer le template email pour réinitialisation de mot de passe
-- [x] Tester le flux de réinitialisation (token généré, email envoyé, mot de passe mis à jour)
-- [x] Ajouter le lien "Mot de passe oublié ?" sur la page de connexion admin
+## Phase 56 - Bridge Inter-Sandbox
+- [x] Créer sandboxBridge.ts pour communication inter-sandbox
+- [x] Brancher le router dans server/_core/index.ts
+- [x] Ajouter la variable sandboxApiKey dans env.ts
+- [x] Tests vitest pour le bridge (4 tests passent)
+
+
+## Phase 55 - Endpoints Admin (Liste et Suppression)
+- [x] Endpoint pour lister les comptes admin (adminAuth.listAdmins)
+- [x] Endpoint pour supprimer les comptes admin (adminAuth.deleteAdmin)

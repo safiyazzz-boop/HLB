@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'wouter';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,19 +9,14 @@ import { Shield, ArrowLeft, Mail, Lock, Loader2, AlertCircle, UserPlus } from 'l
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  
-  const utils = trpc.useUtils();
-
-  // Check if already logged in - only run once on mount
-  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery(undefined, {
-    retry: false,
-    refetchOnWindowFocus: false,
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
   });
+  const [error, setError] = useState('');
+
+  // Check if already logged in
+  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery();
 
   useEffect(() => {
     if (currentAdmin) {
@@ -30,40 +25,18 @@ export default function AdminLogin() {
   }, [currentAdmin, setLocation]);
 
   const loginMutation = trpc.adminAuth.login.useMutation({
-    onSuccess: async () => {
-      // Invalidate the me query to refresh auth state
-      await utils.adminAuth.me.invalidate();
+    onSuccess: () => {
       setLocation('/admin');
     },
     onError: (err) => {
       setError(err.message);
-      setIsSubmitting(false);
-    },
-    onSettled: () => {
-      setIsSubmitting(false);
     },
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    e.stopPropagation();
-    
-    if (isSubmitting) return;
-    
     setError('');
-    setIsSubmitting(true);
-    
-    // Use the current values directly
-    const emailValue = email.trim();
-    const passwordValue = password;
-    
-    if (!emailValue || !passwordValue) {
-      setError('Veuillez remplir tous les champs');
-      setIsSubmitting(false);
-      return;
-    }
-    
-    loginMutation.mutate({ email: emailValue, password: passwordValue });
+    loginMutation.mutate(formData);
   };
 
   if (checkingAuth) {
@@ -90,7 +63,7 @@ export default function AdminLogin() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
@@ -106,11 +79,10 @@ export default function AdminLogin() {
                   id="email"
                   type="email"
                   placeholder="admin@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="pl-10"
                   required
-                  autoComplete="email"
                 />
               </div>
             </div>
@@ -123,11 +95,10 @@ export default function AdminLogin() {
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="pl-10"
                   required
-                  autoComplete="current-password"
                 />
               </div>
             </div>
@@ -135,9 +106,9 @@ export default function AdminLogin() {
             <Button
               type="submit"
               className="w-full bg-[#0055A5] hover:bg-[#004488] text-white"
-              disabled={isSubmitting || loginMutation.isPending}
+              disabled={loginMutation.isPending}
             >
-              {(isSubmitting || loginMutation.isPending) ? (
+              {loginMutation.isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   Connexion...
@@ -146,16 +117,6 @@ export default function AdminLogin() {
                 "Se connecter"
               )}
             </Button>
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setLocation('/admin/forgot-password')}
-                className="text-sm text-[#0055A5] hover:underline"
-              >
-                Mot de passe oublié ?
-              </button>
-            </div>
 
             <div className="relative my-4">
               <div className="absolute inset-0 flex items-center">
