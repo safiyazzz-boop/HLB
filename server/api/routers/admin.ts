@@ -289,6 +289,54 @@ export const adminRouter = router({
       return { success: true, visible: newVisibility };
     }),
 
+  // ===== PAYMENTS =====
+  getPayments: adminProcedure
+    .input(
+      z.object({
+        page: z.number().default(1),
+        limit: z.number().default(20),
+        status: z.string().optional(),
+        search: z.string().optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const offset = (input.page - 1) * input.limit;
+      const conditions: any[] = [];
+
+      if (input.status) {
+        conditions.push(eq(stripePayments.status, input.status));
+      }
+      if (input.search) {
+        conditions.push(
+          or(
+            sql`${stripePayments.email} LIKE ${`%${input.search}%`}`,
+            sql`${stripePayments.sessionId} LIKE ${`%${input.search}%`}`
+          )
+        );
+      }
+
+      const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+      const data = await ctx.db.query.stripePayments.findMany({
+        where,
+        limit: input.limit,
+        offset,
+        orderBy: desc(stripePayments.createdAt),
+      });
+
+      const total = await ctx.db.query.stripePayments.findMany({
+        where,
+        columns: { id: true },
+      });
+
+      return {
+        data,
+        total: total.length,
+        page: input.page,
+        pages: Math.ceil(total.length / input.limit),
+      };
+    }),
+
   // ===== ANALYTICS =====
   getAnalytics: adminProcedure
     .input(
