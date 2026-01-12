@@ -294,9 +294,26 @@ export const adminRouter = router({
 
   // ===== MASTERCLASS WITH REGISTRANTS =====
   getMasterclasses: adminProcedure.query(async ({ ctx }) => {
-    return await ctx.db.query.masterclasses.findMany({
+    const allMasterclasses = await ctx.db.query.masterclasses.findMany({
       orderBy: desc(masterclasses.date),
     });
+
+    // Get registration count for each masterclass
+    const masterclassesWithCount = await Promise.all(
+      allMasterclasses.map(async (mc) => {
+        const registrationCount = await ctx.db
+          .select({ count: count() })
+          .from(masterclassRegistrations)
+          .where(eq(masterclassRegistrations.masterclassId, mc.id));
+
+        return {
+          ...mc,
+          registrationCount: registrationCount[0]?.count || 0,
+        };
+      })
+    );
+
+    return masterclassesWithCount;
   }),
 
   getMasterclassRegistrants: adminProcedure
@@ -323,6 +340,97 @@ export const adminRouter = router({
       );
 
       return registrantsWithCount;
+    }),
+
+  createMasterclass: adminProcedure
+    .input(
+      z.object({
+        title: z.string().min(1, 'Le titre est requis'),
+        description: z.string().optional(),
+        date: z.string(), // ISO date string
+        priceHt: z.string(),
+        placesTotal: z.number().default(20),
+        teamsLink: z.string().optional(),
+        visible: z.number().default(1),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const result = await ctx.db.insert(masterclasses).values({
+        title: input.title,
+        description: input.description,
+        date: new Date(input.date),
+        priceHt: input.priceHt,
+        placesTotal: input.placesTotal,
+        placesAvailable: input.placesTotal,
+        teamsLink: input.teamsLink,
+        visible: input.visible,
+      });
+
+      return { success: true, id: result[0] };
+    }),
+
+  updateMasterclass: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        date: z.string().optional(),
+        priceHt: z.string().optional(),
+        placesTotal: z.number().optional(),
+        teamsLink: z.string().optional(),
+        visible: z.number().optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const updateData: any = {};
+      if (input.title !== undefined) updateData.title = input.title;
+      if (input.description !== undefined) updateData.description = input.description;
+      if (input.date !== undefined) updateData.date = new Date(input.date);
+      if (input.priceHt !== undefined) updateData.priceHt = input.priceHt;
+      if (input.placesTotal !== undefined) updateData.placesTotal = input.placesTotal;
+      if (input.teamsLink !== undefined) updateData.teamsLink = input.teamsLink;
+      if (input.visible !== undefined) updateData.visible = input.visible;
+
+      await ctx.db
+        .update(masterclasses)
+        .set(updateData)
+        .where(eq(masterclasses.id, input.id));
+
+      return { success: true };
+    }),
+
+  toggleMasterclassVisibility: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const mc = await ctx.db.query.masterclasses.findFirst({
+        where: eq(masterclasses.id, input.id),
+      });
+
+      if (!mc) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Masterclass non trouvée',
+        });
+      }
+
+      const newVisibility = mc.visible === 1 ? 0 : 1;
+      await ctx.db
+        .update(masterclasses)
+        .set({ visible: newVisibility })
+        .where(eq(masterclasses.id, input.id));
+
+      return { success: true, visible: newVisibility };
+    }),
+
+  deleteMasterclass: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      // Delete related registrations first
+      await ctx.db.delete(masterclassRegistrations).where(eq(masterclassRegistrations.masterclassId, input.id));
+      // Delete masterclass
+      await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
+      return { success: true };
     }),
 
   // ===== ANALYTICS DASHBOARD =====

@@ -64,12 +64,15 @@ export type InsertEbookToken = typeof ebookTokens.$inferInsert;
 export const masterclasses = mysqlTable('masterclasses', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
+  description: text('description'),
   date: datetime('date').notNull(),
   priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
   placesTotal: int('places_total').default(20),
   placesAvailable: int('places_available').default(20),
   teamsLink: varchar('teams_link', { length: 500 }),
+  visible: tinyint('visible').default(1),
   createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
 
 export type Masterclass = typeof masterclasses.$inferSelect;
