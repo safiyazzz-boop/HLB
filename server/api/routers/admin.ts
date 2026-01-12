@@ -166,7 +166,7 @@ export const adminRouter = router({
     .mutation(async ({ ctx, input }) => {
       const selectedProspects = await ctx.db.query.prospects.findMany({
         where: input.prospectIds.length > 0
-          ? eq(prospects.id, input.prospectIds[0])
+          ? inArray(prospects.id, input.prospectIds)
           : undefined,
       });
 
