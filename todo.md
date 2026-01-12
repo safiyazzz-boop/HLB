@@ -640,3 +640,10 @@
 
 ## Phase 55 - Correction APP_URL pour emails de vérification
 - [x] Corriger APP_URL pour pointer vers https://highlevel.business au lieu de l'URL sandbox
+
+
+## Phase 52 - Fix Admin Permission Issue
+- [x] Fix admin permission issue: accounts created via /admin/register don't have admin permissions to access dashboard
+- [x] Verify adminAccounts table schema has proper role/permission fields
+- [x] Update context.ts to use admin_session cookie for authentication
+- [x] Test the complete admin registration and login flow
