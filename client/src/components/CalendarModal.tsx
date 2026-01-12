@@ -40,7 +40,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       
       // Initialiser le widget Calendly
       window.Calendly.initInlineWidget({
-        url: 'https://calendly.com/samanthapl/rdv-exploratoire-high-level-business',
+        url: 'https://calendly.com/samanthapl/rdv-exploratoire-high-level-business?hide_event_type_details=1&hide_gdpr_banner=1',
         parentElement: calendlyContainerRef.current,
       });
     }
@@ -121,7 +121,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {/* Modal Calendly */}
       {!showPaymentModal && (
         <div className="modal-overlay">
-          <div className="modal-content modal-content-compact" style={{ maxWidth: '480px', maxHeight: '750px', width: '100%' }}>
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '520px', maxHeight: '90vh', width: '100%' }}>
             <div className="modal-header">
               <h2 style={{ fontSize: '24px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
@@ -159,7 +159,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 ref={calendlyContainerRef}
                 style={{ 
                   minWidth: '320px', 
-                  height: '480px',
+                  height: '580px',
                   borderRadius: '8px',
                   overflow: 'hidden',
                 }}

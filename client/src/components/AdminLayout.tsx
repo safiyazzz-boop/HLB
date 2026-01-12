@@ -17,6 +17,7 @@ import {
   UserCog,
   Key,
   User,
+  FileBarChart,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
