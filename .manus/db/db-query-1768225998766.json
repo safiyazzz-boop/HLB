@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO ebooks (title, description, file_url, file_key, price, visible) VALUES\n('Passer en SASU',\n'Ce guide propose une lecture structurée des différences réelles entre l''entreprise individuelle, l''EURL et la SASU. Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme. L''objectif n''est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu''elle limite — selon une situation donnée. Un support pour poser un cadre, comparer les options et disposer d''éléments factuels avant de décider.',\n'/ebooks/passer-en-sasu.pdf', 'ebooks/passer-en-sasu.pdf', 0, 1);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO ebooks (title, description, file_url, file_key, price, visible) VALUES\n('Passer en SASU',\n'Ce guide propose une lecture structurée des différences réelles entre l''entreprise individuelle, l''EURL et la SASU. Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme. L''objectif n''est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu''elle limite — selon une situation donnée. Un support pour poser un cadre, comparer les options et disposer d''éléments factuels avant de décider.',\n'/ebooks/passer-en-sasu.pdf', 'ebooks/passer-en-sasu.pdf', 0, 1);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 72
+}

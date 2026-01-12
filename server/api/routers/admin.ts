@@ -3,6 +3,8 @@ import { protectedProcedure, publicProcedure, router, adminProcedure } from '../
 import { TRPCError } from '@trpc/server';
 import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
+import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants } from '../../services/reminderService';
+import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
   // ===== CHECK ADMIN STATUS (PUBLIC) =====
@@ -829,6 +831,102 @@ export const adminRouter = router({
       await ctx.db.delete(actionHistory).where(eq(actionHistory.prospectId, input.prospectId));
       // Delete prospect
       await ctx.db.delete(prospects).where(eq(prospects.id, input.prospectId));
+      return { success: true };
+    }),
+
+  // ===== DUPLICATE MASTERCLASS =====
+  duplicateMasterclass: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const original = await ctx.db.query.masterclasses.findFirst({
+        where: eq(masterclasses.id, input.id),
+      });
+
+      if (!original) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Masterclass non trouvée',
+        });
+      }
+
+      // Créer une copie avec une nouvelle date (7 jours plus tard)
+      const newDate = new Date(original.date);
+      newDate.setDate(newDate.getDate() + 7);
+
+      const result = await ctx.db.insert(masterclasses).values({
+        title: `${original.title} (copie)`,
+        description: original.description,
+        date: newDate,
+        priceHt: original.priceHt,
+        placesTotal: original.placesTotal,
+        placesAvailable: original.placesTotal,
+        teamsLink: '', // Lien Teams vide pour la copie
+        visible: 0, // Non visible par défaut
+      });
+
+      return { success: true, id: result[0] };
+    }),
+
+  // ===== SEND BULK EMAIL TO MASTERCLASS REGISTRANTS =====
+  sendBulkEmail: adminProcedure
+    .input(z.object({
+      masterclassId: z.number(),
+      subject: z.string().min(1),
+      message: z.string().min(1),
+    }))
+    .mutation(async ({ input }) => {
+      const result = await sendBulkEmailToMasterclassRegistrants(
+        input.masterclassId,
+        input.subject,
+        input.message
+      );
+      return result;
+    }),
+
+  // ===== TRIGGER REMINDER CHECK =====
+  triggerReminderCheck: adminProcedure
+    .mutation(async () => {
+      const result = await checkAndSendReminders();
+      return result;
+    }),
+
+  // ===== REPORTING =====
+  getReport: adminProcedure
+    .input(z.object({
+      startDate: z.string(),
+      endDate: z.string(),
+    }))
+    .query(async ({ input }) => {
+      const startDate = new Date(input.startDate);
+      const endDate = new Date(input.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      
+      const data = await generateReportData(startDate, endDate);
+      return data;
+    }),
+
+  exportReportCSV: adminProcedure
+    .input(z.object({
+      startDate: z.string(),
+      endDate: z.string(),
+    }))
+    .mutation(async ({ input }) => {
+      const startDate = new Date(input.startDate);
+      const endDate = new Date(input.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      
+      const data = await generateReportData(startDate, endDate);
+      const csv = generateReportCSV(data);
+      
+      return {
+        csv,
+        filename: `rapport_${input.startDate}_${input.endDate}.csv`,
+      };
+    }),
+
+  sendMonthlyReportEmail: adminProcedure
+    .mutation(async () => {
+      await sendMonthlyReport();
       return { success: true };
     }),
 });

@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, title, date, price_ht, places_total, places_available, visible FROM masterclasses;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, date, price_ht, places_total, places_available, visible FROM masterclasses;",
+  "rows": [
+    {
+      "id": "450001",
+      "title": "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+      "date": "2026-01-18 14:00:00",
+      "price_ht": "49.00",
+      "places_total": "20",
+      "places_available": "20",
+      "visible": "1"
+    },
+    {
+      "id": "450002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "date": "2026-01-25 14:00:00",
+      "price_ht": "49.00",
+      "places_total": "20",
+      "places_available": "20",
+      "visible": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdate\tprice_ht\tplaces_total\tplaces_available\tvisible\n450001\tEntrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?\t2026-01-18 14:00:00\t49.00\t20\t20\t1\n450002\tOptimiser sa rémunération et préparer l'avenir avec une holding\t2026-01-25 14:00:00\t49.00\t20\t20\t1\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

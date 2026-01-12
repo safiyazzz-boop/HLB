@@ -374,35 +374,71 @@ export default function Home() {
       {/* Resources Section - Ebook */}
       <section className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
-          <div className="rounded-2xl overflow-hidden border-2 border-[#379a00]">
-            {/* Header */}
-            <div className="bg-[#379a00] text-white p-6 md:p-8">
-              <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4">Ebook</h2>
-              <p className="text-sm md:text-base opacity-90">Passer en SASU</p>
-            </div>
-            
-            {/* Content */}
-            <div className="p-6 md:p-8 bg-white space-y-4 text-gray-700 text-sm md:text-base">
-              <p>
-                Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.
-              </p>
-              <p>
-                Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.
-              </p>
-              <p>
-                L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.
-              </p>
-              <p>
-                Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
-              </p>
+          <div className="rounded-2xl overflow-hidden bg-[#379a00]">
+            {/* Two-column layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
+              {/* Left Column - Introduction */}
+              <div className="p-6 md:p-8 lg:p-10 text-white">
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4 md:mb-6">
+                  Ressources pour élargir le champ des décisions
+                </h2>
+                <div className="space-y-4 text-sm md:text-base opacity-95">
+                  <p>
+                    Ces ressources rassemblent des règles et des repères rarement formalisés, mais déterminants dans la structuration et le développement d'une entreprise.
+                  </p>
+                  <p>
+                    Statuts juridiques, subventions, financement privé, fonds d'investissement : sur ces sujets, les règles existent, mais elles sont dispersées, implicites ou peu expliquées.
+                  </p>
+                  <p>
+                    Ces ebooks posent un cadre clair :
+                  </p>
+                  <ul className="list-disc list-inside space-y-1 ml-2">
+                    <li>rendre ces mécanismes lisibles, comparer les options,</li>
+                    <li>et intégrer des éléments souvent absents des décisions courantes.</li>
+                  </ul>
+                  <p>
+                    L'objectif est simple : donner accès à un champ de décision plus large et mieux informé.
+                  </p>
+                </div>
+              </div>
               
-              <div className="flex justify-end pt-4">
-                <button
-                  onClick={() => setEbookOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#2d7a00] text-white px-8 py-3 rounded-full font-semibold transition-colors"
-                >
-                  Télécharger <ArrowRight className="w-4 h-4" />
-                </button>
+              {/* Right Column - Ebook Card */}
+              <div className="p-4 md:p-6 lg:p-8 flex items-center">
+                <div className="bg-white rounded-xl p-5 md:p-6 w-full shadow-lg">
+                  <h3 className="text-lg md:text-xl lg:text-2xl font-bold text-[#004c85] mb-3 md:mb-4">
+                    D'entrepreneur individuel à EARL ou SASU ?
+                  </h3>
+                  <div className="space-y-3 text-gray-700 text-sm md:text-base">
+                    <p>
+                      Ce guide propose une lecture structurée des différences réelles entre l'entreprise individuelle, l'EURL et la SASU.
+                    </p>
+                    <p>
+                      Il aborde les impacts concrets du statut sur la rémunération du dirigeant, les charges, la trésorerie et les marges de manœuvre à moyen terme.
+                    </p>
+                  </div>
+                  <details className="mt-3">
+                    <summary className="text-[#379a00] font-medium cursor-pointer hover:underline text-sm md:text-base">
+                      Lire la suite
+                    </summary>
+                    <div className="space-y-3 text-gray-700 text-sm md:text-base mt-3">
+                      <p>
+                        L'objectif n'est pas de recommander un statut universel, mais de rendre visibles des règles souvent implicites, afin de comprendre ce que chaque structure permet — et ce qu'elle limite — selon une situation donnée.
+                      </p>
+                      <p>
+                        Un support pour poser un cadre, comparer les options et disposer d'éléments factuels avant de décider.
+                      </p>
+                    </div>
+                  </details>
+                  <div className="mt-5 md:mt-6">
+                    <button
+                      onClick={() => setEbookOpen(true)}
+                      className="inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#2d7a00] text-white px-6 py-2.5 md:px-8 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      Télécharger l'ebook
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

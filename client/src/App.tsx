@@ -17,8 +17,9 @@ import AdminEbooks from "./pages/AdminEbooks";
 import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminSettings from "./pages/AdminSettings";
 import AdminPayments from "./pages/AdminPayments";
-import AdminReminders from "./pages/AdminReminders";
+import AdminReminders from './pages/AdminReminders';
 import AdminNotifications from './pages/AdminNotifications';
+import AdminReporting from './pages/AdminReporting';
 import AdminAccounts from './pages/AdminAccounts';
 import AdminRegister from './pages/AdminRegister';
 import AdminVerifyEmail from './pages/AdminVerifyEmail';
@@ -52,6 +53,7 @@ function Router() {
       <Route path={"/admin/reminders"} component={AdminReminders} />
       <Route path={"/admin/notifications"} component={AdminNotifications} />
       <Route path={"/admin/accounts"} component={AdminAccounts} />
+      <Route path={"/admin/reporting"} component={AdminReporting} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

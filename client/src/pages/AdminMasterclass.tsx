@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -55,9 +55,12 @@ export default function AdminMasterclass() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [showRegistrants, setShowRegistrants] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
   const [formData, setFormData] = useState<MasterclassFormData>(initialFormData);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailMessage, setEmailMessage] = useState('');
 
   const utils = trpc.useUtils();
   const { data: masterclasses, isLoading } = trpc.admin.getMasterclasses.useQuery();
@@ -109,6 +112,28 @@ export default function AdminMasterclass() {
     },
     onError: (error) => {
       toast.error(error.message || 'Erreur lors de la suppression');
+    },
+  });
+
+  const duplicateMutation = trpc.admin.duplicateMasterclass.useMutation({
+    onSuccess: () => {
+      toast.success('Masterclass dupliquée avec succès');
+      utils.admin.getMasterclasses.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de la duplication');
+    },
+  });
+
+  const sendBulkEmailMutation = trpc.admin.sendBulkEmail.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Email envoyé à ${data.sent} participant(s)`);
+      setShowEmailModal(false);
+      setEmailSubject('');
+      setEmailMessage('');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de l\'envoi');
     },
   });
 
@@ -186,6 +211,27 @@ export default function AdminMasterclass() {
   const copyTeamsLink = (link: string) => {
     navigator.clipboard.writeText(link);
     toast.success('Lien Teams copié');
+  };
+
+  const handleDuplicate = (id: number) => {
+    duplicateMutation.mutate({ id });
+  };
+
+  const handleOpenEmailModal = (masterclassId: number) => {
+    setSelectedMasterclassId(masterclassId);
+    setShowEmailModal(true);
+  };
+
+  const handleSendBulkEmail = () => {
+    if (!selectedMasterclassId || !emailSubject || !emailMessage) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    sendBulkEmailMutation.mutate({
+      masterclassId: selectedMasterclassId,
+      subject: emailSubject,
+      message: emailMessage,
+    });
   };
 
   const selectedMasterclass = masterclasses?.find((mc) => mc.id === selectedMasterclassId);
@@ -369,12 +415,28 @@ export default function AdminMasterclass() {
                             </button>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="flex gap-2">
+                            <div className="flex gap-1">
                               <button
                                 onClick={() => handleEdit(mc)}
                                 className="p-1 hover:bg-slate-200 rounded"
+                                title="Modifier"
                               >
                                 <Edit2 size={16} className="text-blue-600" />
+                              </button>
+                              <button
+                                onClick={() => handleDuplicate(mc.id)}
+                                className="p-1 hover:bg-slate-200 rounded"
+                                title="Dupliquer"
+                                disabled={duplicateMutation.isPending}
+                              >
+                                <CopyPlus size={16} className="text-purple-600" />
+                              </button>
+                              <button
+                                onClick={() => handleOpenEmailModal(mc.id)}
+                                className="p-1 hover:bg-slate-200 rounded"
+                                title="Envoyer un email aux inscrits"
+                              >
+                                <Mail size={16} className="text-green-600" />
                               </button>
                               {deleteConfirmId === mc.id ? (
                                 <div className="flex gap-1">
@@ -396,6 +458,7 @@ export default function AdminMasterclass() {
                                 <button
                                   onClick={() => setDeleteConfirmId(mc.id)}
                                   className="p-1 hover:bg-slate-200 rounded"
+                                  title="Supprimer"
                                 >
                                   <Trash2 size={16} className="text-red-600" />
                                 </button>
@@ -510,6 +573,79 @@ export default function AdminMasterclass() {
             ) : (
               <div className="text-center py-8 text-slate-500">Aucun inscrit</div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Email Modal */}
+        <Dialog open={showEmailModal} onOpenChange={(open) => {
+          setShowEmailModal(open);
+          if (!open) {
+            setEmailSubject('');
+            setEmailMessage('');
+          }
+        }}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Mail className="w-5 h-5 text-green-600" />
+                Envoyer un email aux inscrits
+              </DialogTitle>
+              <DialogDescription>
+                {selectedMasterclass && (
+                  <span>
+                    Masterclass : <strong>{selectedMasterclass.title}</strong>
+                    <br />
+                    <span className="text-sm text-slate-500">
+                      {selectedMasterclass.registrationCount || 0} inscrit(s)
+                    </span>
+                  </span>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Objet de l'email</label>
+                <Input
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Ex: Information importante concernant la masterclass"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Message</label>
+                <textarea
+                  value={emailMessage}
+                  onChange={(e) => setEmailMessage(e.target.value)}
+                  placeholder="Votre message..."
+                  className="w-full h-40 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Le lien Teams sera automatiquement inclus si disponible.
+                </p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowEmailModal(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleSendBulkEmail}
+                  disabled={sendBulkEmailMutation.isPending || !emailSubject || !emailMessage}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  {sendBulkEmailMutation.isPending ? (
+                    'Envoi en cours...'
+                  ) : (
+                    <>
+                      <Send size={16} className="mr-2" />
+                      Envoyer
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>

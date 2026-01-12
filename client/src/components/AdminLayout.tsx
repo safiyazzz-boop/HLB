@@ -17,6 +17,7 @@ import {
   UserCog,
   Key,
   User,
+  FileBarChart,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -69,6 +70,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
     { id: 'payments', label: 'Paiements', icon: CreditCard, href: '/admin/payments' },
     { id: 'reminders', label: 'Rappels', icon: Clock, href: '/admin/reminders' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
+    { id: 'reporting', label: 'Reporting', icon: FileBarChart, href: '/admin/reporting' },
     { id: 'notifications', label: 'Notifications', icon: Bell, href: '/admin/notifications' },
     { id: 'accounts', label: 'Comptes Admin', icon: UserCog, href: '/admin/accounts' },
     { id: 'settings', label: 'Paramètres', icon: Settings, href: '/admin/settings' },
