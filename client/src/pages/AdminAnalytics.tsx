@@ -44,46 +44,45 @@ export default function AdminAnalytics() {
   });
   const { data: ebooksData } = trpc.admin.getEbooks.useQuery();
 
+  // Parse change values (they are strings like "+5.2%" or "-3.1%")
+  const parseChange = (change: string | undefined): number => {
+    if (!change) return 0;
+    const num = parseFloat(change.replace('%', '').replace('+', ''));
+    return isNaN(num) ? 0 : num;
+  };
+
   const stats = [
     {
       title: 'Visiteurs Totaux',
-      value: dashboardStats?.visitors?.toLocaleString() || '0',
-      change: dashboardStats?.visitorsChange
-        ? `${dashboardStats.visitorsChange > 0 ? '+' : ''}${dashboardStats.visitorsChange.toFixed(1)}%`
-        : '-',
+      value: dashboardStats?.totalVisitors?.toLocaleString() || '0',
+      change: dashboardStats?.visitorsChange || '-',
       icon: Eye,
       color: 'bg-blue-100 text-blue-600',
-      positive: (dashboardStats?.visitorsChange || 0) >= 0,
+      positive: parseChange(dashboardStats?.visitorsChange) >= 0,
     },
     {
       title: 'Conversions',
-      value: dashboardStats?.conversions?.toLocaleString() || '0',
-      change: dashboardStats?.conversionsChange
-        ? `${dashboardStats.conversionsChange > 0 ? '+' : ''}${dashboardStats.conversionsChange.toFixed(1)}%`
-        : '-',
+      value: dashboardStats?.totalConversions?.toLocaleString() || '0',
+      change: dashboardStats?.conversionsChange || '-',
       icon: TrendingUp,
       color: 'bg-green-100 text-green-600',
-      positive: (dashboardStats?.conversionsChange || 0) >= 0,
+      positive: parseChange(dashboardStats?.conversionsChange) >= 0,
     },
     {
       title: 'Revenus Totaux',
-      value: `€${(dashboardStats?.revenue || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
-      change: dashboardStats?.revenueChange
-        ? `${dashboardStats.revenueChange > 0 ? '+' : ''}${dashboardStats.revenueChange.toFixed(1)}%`
-        : '-',
+      value: `€${(dashboardStats?.totalRevenue || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
+      change: dashboardStats?.revenueChange || '-',
       icon: DollarSign,
       color: 'bg-purple-100 text-purple-600',
-      positive: (dashboardStats?.revenueChange || 0) >= 0,
+      positive: parseChange(dashboardStats?.revenueChange) >= 0,
     },
     {
       title: 'Nouveaux Prospects',
-      value: dashboardStats?.newProspects?.toLocaleString() || '0',
-      change: dashboardStats?.prospectsChange
-        ? `${dashboardStats.prospectsChange > 0 ? '+' : ''}${dashboardStats.prospectsChange.toFixed(1)}%`
-        : '-',
+      value: dashboardStats?.newProspectsCount?.toLocaleString() || '0',
+      change: dashboardStats?.prospectsChange || '-',
       icon: Users,
       color: 'bg-orange-100 text-orange-600',
-      positive: (dashboardStats?.prospectsChange || 0) >= 0,
+      positive: parseChange(dashboardStats?.prospectsChange) >= 0,
     },
   ];
 
@@ -94,10 +93,10 @@ export default function AdminAnalytics() {
       period,
       generatedAt: new Date().toISOString(),
       stats: {
-        visitors: dashboardStats?.visitors || 0,
-        conversions: dashboardStats?.conversions || 0,
-        revenue: dashboardStats?.revenue || 0,
-        prospects: dashboardStats?.newProspects || 0,
+        visitors: dashboardStats?.totalVisitors || 0,
+        conversions: dashboardStats?.totalConversions || 0,
+        revenue: dashboardStats?.totalRevenue || 0,
+        prospects: dashboardStats?.newProspectsCount || 0,
       },
       ebooks: ebooks.map((e: any) => ({
         title: e.title,
@@ -172,7 +171,7 @@ export default function AdminAnalytics() {
                     <span>Masterclass</span>
                   </div>
                   <span className="font-semibold">
-                    €{(dashboardStats?.revenueByType?.masterclass || 0).toLocaleString('fr-FR', {
+                    €{(dashboardStats?.revenueBreakdown?.masterclass || 0).toLocaleString('fr-FR', {
                       minimumFractionDigits: 2,
                     })}
                   </span>
@@ -183,7 +182,7 @@ export default function AdminAnalytics() {
                     <span>Rendez-vous</span>
                   </div>
                   <span className="font-semibold">
-                    €{(dashboardStats?.revenueByType?.appointment || 0).toLocaleString('fr-FR', {
+                    €{(dashboardStats?.revenueBreakdown?.appointment || 0).toLocaleString('fr-FR', {
                       minimumFractionDigits: 2,
                     })}
                   </span>
@@ -194,7 +193,7 @@ export default function AdminAnalytics() {
                     <span>Autres</span>
                   </div>
                   <span className="font-semibold">
-                    €{(dashboardStats?.revenueByType?.other || 0).toLocaleString('fr-FR', {
+                    €{(dashboardStats?.revenueBreakdown?.other || 0).toLocaleString('fr-FR', {
                       minimumFractionDigits: 2,
                     })}
                   </span>

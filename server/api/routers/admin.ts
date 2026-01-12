@@ -339,40 +339,49 @@ export const adminRouter = router({
 
   // ===== NOTIFICATIONS =====
   getNotifications: adminProcedure.query(async ({ ctx }) => {
-    // Get recent activity as notifications
+    // Get recent activity as notifications with prospect info
     const recentActivity = await ctx.db.query.actionHistory.findMany({
       orderBy: desc(actionHistory.createdAt),
       limit: 50,
     });
 
-    return recentActivity.map((activity) => {
-      let type = 'info';
-      let title = 'Activité';
+    // Get prospect emails for each activity
+    const activitiesWithEmail = await Promise.all(
+      recentActivity.map(async (activity) => {
+        const prospect = await ctx.db.query.prospects.findFirst({
+          where: eq(prospects.id, activity.prospectId),
+        });
 
-      if (activity.actionType.includes('payment')) {
-        type = 'success';
-        title = 'Paiement Reçu';
-      } else if (activity.actionType.includes('masterclass')) {
-        type = 'success';
-        title = 'Inscription Masterclass';
-      } else if (activity.actionType.includes('ebook')) {
-        type = 'info';
-        title = 'Demande Ebook';
-      } else if (activity.actionType.includes('contact')) {
-        type = 'info';
-        title = 'Message Contact';
-      }
+        let type = 'info';
+        let title = 'Activité';
 
-      return {
-        id: activity.id,
-        type,
-        title,
-        message: activity.details || `Action: ${activity.actionType}`,
-        email: activity.email,
-        date: activity.createdAt,
-        read: false, // TODO: implement read tracking
-      };
-    });
+        if (activity.actionType.includes('payment')) {
+          type = 'success';
+          title = 'Paiement Reçu';
+        } else if (activity.actionType.includes('masterclass')) {
+          type = 'success';
+          title = 'Inscription Masterclass';
+        } else if (activity.actionType.includes('ebook')) {
+          type = 'info';
+          title = 'Demande Ebook';
+        } else if (activity.actionType.includes('contact')) {
+          type = 'info';
+          title = 'Message Contact';
+        }
+
+        return {
+          id: activity.id,
+          type,
+          title,
+          message: activity.details || `Action: ${activity.actionType}`,
+          email: prospect?.email || 'Inconnu',
+          date: activity.createdAt,
+          read: false,
+        };
+      })
+    );
+
+    return activitiesWithEmail;
   }),
 
   // ===== ANALYTICS =====
@@ -425,7 +434,7 @@ export const adminRouter = router({
           return {
             ...reminder,
             prospectEmail: prospect?.email || 'Inconnu',
-            prospectName: prospect?.name || '',
+            prospectName: prospect ? [prospect.firstName, prospect.lastName].filter(Boolean).join(' ') : '',
           };
         })
       );

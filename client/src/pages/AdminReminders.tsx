@@ -193,7 +193,7 @@ export default function AdminReminders() {
                     <option value={0}>Sélectionner un prospect</option>
                     {prospects.map((prospect) => (
                       <option key={prospect.id} value={prospect.id}>
-                        {prospect.email} {prospect.name ? `(${prospect.name})` : ''}
+                        {prospect.email} {prospect.firstName || prospect.lastName ? `(${[prospect.firstName, prospect.lastName].filter(Boolean).join(' ')})` : ''}
                       </option>
                     ))}
                   </select>
