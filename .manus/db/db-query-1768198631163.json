@@ -1,0 +1,45 @@
+{
+  "query": "SELECT id, email, name, email_verified, last_login_at FROM admin_accounts;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, email, name, email_verified, last_login_at FROM admin_accounts;",
+  "rows": [
+    {
+      "id": "1",
+      "email": "safiyazzz@gmail.com",
+      "name": "Samantha PL",
+      "email_verified": "0",
+      "last_login_at": "NULL"
+    },
+    {
+      "id": "2",
+      "email": "admintest@highlevel.business",
+      "name": "Admin Test",
+      "email_verified": "0",
+      "last_login_at": "NULL"
+    },
+    {
+      "id": "3",
+      "email": "admintest2@highlevel.business",
+      "name": "Admin Test 2",
+      "email_verified": "0",
+      "last_login_at": "NULL"
+    },
+    {
+      "id": "223220",
+      "email": "test.admin@highlevel.business",
+      "name": "Test Admin",
+      "email_verified": "0",
+      "last_login_at": "NULL"
+    },
+    {
+      "id": "223221",
+      "email": "samantha@highlevel.business",
+      "name": "Samantha PL",
+      "email_verified": "1",
+      "last_login_at": "2026-01-12 06:14:37"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\temail_verified\tlast_login_at\n1\tsafiyazzz@gmail.com\tSamantha PL\t0\tNULL\n2\tadmintest@highlevel.business\tAdmin Test\t0\tNULL\n3\tadmintest2@highlevel.business\tAdmin Test 2\t0\tNULL\n223220\ttest.admin@highlevel.business\tTest Admin\t0\tNULL\n223221\tsamantha@highlevel.business\tSamantha PL\t1\t2026-01-12 06:14:37\n",
+  "stderr": "",
+  "execution_time_ms": 59
+}
