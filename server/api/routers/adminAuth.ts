@@ -348,16 +348,18 @@ export const adminAuthRouter = router({
       // Generate session token
       const sessionToken = generateSessionToken(account.id, account.email);
 
-      // Set cookie
+      // Set cookie - Config robuste pour même domaine
       const isProduction = process.env.NODE_ENV === 'production';
       ctx.res.cookie('admin_session', sessionToken, {
         httpOnly: true,
         secure: isProduction,
-        sameSite: isProduction ? 'strict' : 'lax',
+        sameSite: 'lax',  // lax est plus compatible que strict
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         path: '/',
-        domain: isProduction ? '.highlevel.business' : undefined,
+        // Pas de domain pour cookie host-only (plus robuste)
       });
+      // Empêcher le cache Cloudflare sur cette réponse
+      ctx.res.setHeader('Cache-Control', 'no-store');
 
       return {
         success: true,
@@ -375,10 +377,10 @@ export const adminAuthRouter = router({
     ctx.res.clearCookie('admin_session', {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
+      sameSite: 'lax',
       path: '/',
-      domain: isProduction ? '.highlevel.business' : undefined,
     });
+    ctx.res.setHeader('Cache-Control', 'no-store');
 
     return { success: true };
   }),
