@@ -432,7 +432,7 @@ export default function Home() {
                   <div className="mt-5 md:mt-6">
                     <button
                       onClick={() => setEbookOpen(true)}
-                      className="inline-flex items-center justify-center gap-2 bg-[#379a00] hover:bg-[#2d7a00] text-white px-6 py-2.5 md:px-8 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base"
+                      className="inline-flex items-center justify-center gap-2 bg-[#1e3a5f] hover:bg-[#152a45] text-white px-6 py-2.5 md:px-8 md:py-3 rounded-lg font-semibold transition-colors text-sm md:text-base w-full"
                     >
                       <BookOpen className="w-4 h-4" />
                       Télécharger l'ebook

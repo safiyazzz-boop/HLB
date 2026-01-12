@@ -76,7 +76,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
     ));
   const totalRevenue = parseFloat(totalRevenueResult[0]?.total || '0');
 
-  // Revenu par type
+  // Revenu par type (le type est stocké dans le champ metadata en JSON)
   const masterclassRevenueResult = await db
     .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
     .from(stripePayments)
@@ -84,7 +84,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
       gte(stripePayments.createdAt, startDate),
       lte(stripePayments.createdAt, endDate),
       eq(stripePayments.status, 'completed'),
-      eq(stripePayments.type, 'masterclass')
+      sql`JSON_EXTRACT(metadata, '$.type') = 'masterclass'`
     ));
   const masterclassRevenue = parseFloat(masterclassRevenueResult[0]?.total || '0');
 
@@ -95,7 +95,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
       gte(stripePayments.createdAt, startDate),
       lte(stripePayments.createdAt, endDate),
       eq(stripePayments.status, 'completed'),
-      eq(stripePayments.type, 'appointment')
+      sql`JSON_EXTRACT(metadata, '$.type') = 'appointment'`
     ));
   const appointmentRevenue = parseFloat(appointmentRevenueResult[0]?.total || '0');
 
@@ -106,7 +106,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
       gte(stripePayments.createdAt, startDate),
       lte(stripePayments.createdAt, endDate),
       eq(stripePayments.status, 'completed'),
-      eq(stripePayments.type, 'ebook')
+      sql`JSON_EXTRACT(metadata, '$.type') = 'ebook'`
     ));
   const ebookRevenue = parseFloat(ebookRevenueResult[0]?.total || '0');
 
@@ -135,7 +135,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
         .from(stripePayments)
         .where(and(
           eq(stripePayments.status, 'completed'),
-          eq(stripePayments.type, 'masterclass'),
+          sql`JSON_EXTRACT(metadata, '$.type') = 'masterclass'`,
           sql`JSON_EXTRACT(metadata, '$.masterclassId') = ${mc.id}`
         ));
 
