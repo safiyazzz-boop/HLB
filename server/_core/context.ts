@@ -13,9 +13,9 @@ export type User = {
   email: string;
   role: 'admin' | 'user';
   loginMethod: null | string;
-  createdAt: Date;
-  updatedAt: Date;
-  lastSignedIn: Date;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+  lastSignedIn: Date | null;
 };
 
 // Type pour le payload JWT admin
@@ -75,8 +75,8 @@ export async function createContext(
           role: 'admin',
           loginMethod: 'admin_session',
           createdAt: adminAccount.createdAt,
-          updatedAt: adminAccount.createdAt,
-          lastSignedIn: adminAccount.lastLoginAt || adminAccount.createdAt,
+          updatedAt: adminAccount.updatedAt,
+          lastSignedIn: adminAccount.lastLoginAt ?? adminAccount.createdAt,
         };
       }
     }
