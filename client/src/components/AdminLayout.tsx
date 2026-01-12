@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   X,
+  UserCog,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -54,6 +55,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
     { id: 'reminders', label: 'Rappels', icon: Clock, href: '/admin/reminders' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
     { id: 'notifications', label: 'Notifications', icon: Bell, href: '/admin/notifications' },
+    { id: 'accounts', label: 'Comptes Admin', icon: UserCog, href: '/admin/accounts' },
     { id: 'settings', label: 'Paramètres', icon: Settings, href: '/admin/settings' },
   ];
 

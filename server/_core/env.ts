@@ -16,11 +16,9 @@ export const ENV = {
   brevoApiKey: process.env.BREVO_API_KEY ?? "",
   adminEmail: process.env.ADMIN_EMAIL ?? "",
   emailFrom: process.env.EMAIL_FROM ?? "",
-  sandboxApiKey: process.env.SANDBOX_API_KEY ?? "",
 };
 
 // Log au démarrage pour vérifier les env
-console.log('[boot] JWT_SECRET:', process.env.JWT_SECRET ? `${process.env.JWT_SECRET.slice(0, 10)}...` : 'USING DEFAULT');
 console.log('[boot] BREVO_API_KEY:', ENV.brevoApiKey ? `${ENV.brevoApiKey.slice(0, 10)}...` : 'MISSING');
 console.log('[boot] ADMIN_EMAIL:', ENV.adminEmail || 'MISSING');
 console.log('[boot] EMAIL_FROM:', ENV.emailFrom || 'MISSING');

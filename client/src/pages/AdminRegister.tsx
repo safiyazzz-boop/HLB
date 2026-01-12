@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useLocation } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, ArrowLeft, Mail, Lock, User, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Shield, ArrowLeft, Mail, Lock, User, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function AdminRegister() {
   const [, setLocation] = useLocation();
@@ -32,7 +32,6 @@ export default function AdminRegister() {
     e.preventDefault();
     setError('');
 
-    // Validation
     if (formData.password !== formData.confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -50,7 +49,6 @@ export default function AdminRegister() {
     });
   };
 
-  // Success state
   if (success) {
     return (
       <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
@@ -59,19 +57,32 @@ export default function AdminRegister() {
             <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
-            <CardTitle className="text-2xl text-gray-900">Compte créé !</CardTitle>
+            <CardTitle className="text-2xl text-gray-900">Inscription réussie !</CardTitle>
             <CardDescription className="text-gray-600">
-              Un email de confirmation a été envoyé à <strong>{formData.email}</strong>.
-              Veuillez cliquer sur le lien dans l'email pour activer votre compte.
+              Un email de confirmation a été envoyé à <strong>{formData.email}</strong>
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button
-              className="w-full bg-[#0055A5] hover:bg-[#004488] text-white"
-              onClick={() => setLocation('/admin/login')}
-            >
-              Retour à la connexion
-            </Button>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <Mail className="w-5 h-5 text-blue-600 mt-0.5" />
+                <div className="text-sm text-blue-800">
+                  <p className="font-medium mb-1">Vérifiez votre boîte mail</p>
+                  <p>Cliquez sur le lien dans l'email pour activer votre compte. Le lien expire dans 24 heures.</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setLocation('/admin/login')}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Retour à la connexion
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -111,6 +122,7 @@ export default function AdminRegister() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="pl-10"
                   required
+                  minLength={2}
                 />
               </div>
             </div>
@@ -143,6 +155,7 @@ export default function AdminRegister() {
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="pl-10"
                   required
+                  minLength={8}
                 />
               </div>
               <p className="text-xs text-gray-500">Minimum 8 caractères</p>
@@ -178,6 +191,15 @@ export default function AdminRegister() {
                 "Créer mon compte"
               )}
             </Button>
+
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">OU</span>
+              </div>
+            </div>
 
             <Button
               type="button"

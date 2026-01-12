@@ -13,7 +13,6 @@ import { eq } from "drizzle-orm";
 import path from "path";
 import fs from "fs";
 import { handleStripeWebhook } from "../api/webhooks/stripe";
-import sandboxBridgeRouter from "../api/routers/sandboxBridge";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -84,9 +83,6 @@ async function startServer() {
   
   // Webhook Stripe (doit être avant express.json pour accéder au raw body)
   app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), handleStripeWebhook);
-  
-  // Bridge inter-sandbox
-  app.use("/api", sandboxBridgeRouter);
   
   // tRPC API
   app.use(

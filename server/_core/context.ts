@@ -1,11 +1,8 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
+import { sdk } from "./sdk";
 import { getDb } from "../db";
-import jwt from 'jsonwebtoken';
-import { ENV } from "./env";
-import { adminAccounts } from '../../drizzle/schema';
-import { eq } from 'drizzle-orm';
 
-// Type User pour les comptes admin créés via /admin/register
+// Type User simple pour OAuth Manus
 export type User = {
   id: number;
   openId: string;
@@ -26,72 +23,20 @@ export type TrpcContext = {
   db: Awaited<ReturnType<typeof getDb>>;
 };
 
-// Helper: Verify JWT admin session
-function verifyAdminSessionToken(token: string): { adminId: number; email: string } | null {
-  try {
-    console.log('[Context] Verifying JWT with secret:', ENV.jwtSecret ? `${ENV.jwtSecret.slice(0, 10)}...` : 'MISSING');
-    const decoded = jwt.verify(token, ENV.jwtSecret) as any;
-    console.log('[Context] JWT verification successful, decoded:', { adminId: decoded.adminId, email: decoded.email, type: decoded.type });
-    if (decoded.type !== 'admin_session') {
-      console.log('[Context] JWT type mismatch, expected admin_session, got:', decoded.type);
-      return null;
-    }
-    return { adminId: decoded.adminId, email: decoded.email };
-  } catch (error: any) {
-    console.error('[Context] JWT verification failed:', error.message);
-    return null;
-  }
-}
-
 // Fonction pour créer le context
 export async function createContext(
   opts: CreateExpressContextOptions
 ): Promise<TrpcContext> {
   let user: User | null = null;
-  const db = await getDb();
 
   try {
-    // Vérifier le cookie admin_session (comptes créés via /admin/register)
-    const adminSessionToken = opts.req.cookies?.admin_session;
-    
-    console.log('[Context] Cookies received:', Object.keys(opts.req.cookies || {}));
-    console.log('[Context] admin_session cookie present:', !!adminSessionToken);
-    
-    if (adminSessionToken) {
-      const decoded = verifyAdminSessionToken(adminSessionToken);
-      
-      console.log('[Context] JWT decoded:', decoded);
-      
-      if (decoded) {
-        // Récupérer les infos du compte admin depuis la base de données
-        const adminAccount = await db.query.adminAccounts.findFirst({
-          where: eq(adminAccounts.id, decoded.adminId),
-        });
-        
-        console.log('[Context] Admin account found:', adminAccount?.id, 'emailVerified:', adminAccount?.emailVerified);
-        
-        if (adminAccount && adminAccount.emailVerified) {
-          // Créer un objet User compatible avec le système existant
-          console.log('[Context] Creating user object with role: admin');
-          user = {
-            id: adminAccount.id,
-            openId: `admin_${adminAccount.id}`,
-            name: adminAccount.name,
-            email: adminAccount.email,
-            role: 'admin',
-            loginMethod: 'email',
-            createdAt: adminAccount.createdAt || new Date(),
-            updatedAt: adminAccount.createdAt || new Date(),
-            lastSignedIn: adminAccount.lastLoginAt || new Date(),
-          };
-        }
-      }
-    }
-  } catch (error: any) {
+    user = await sdk.authenticateRequest(opts.req);
+  } catch (error) {
     // Authentication is optional for public procedures
-    console.error('[Context] Error during authentication:', error.message);
     user = null;
   }
+
+  const db = await getDb();
 
   return {
     req: opts.req,
