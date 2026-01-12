@@ -622,3 +622,10 @@
 - [x] Implémenter l'envoi d'email de confirmation avec Brevo
 - [x] Tester le flux complet (51 tests vitest passent)
 
+
+
+## Phase 56 - Bridge Inter-Sandbox
+- [x] Créer sandboxBridge.ts pour communication inter-sandbox
+- [x] Brancher le router dans server/_core/index.ts
+- [x] Ajouter la variable sandboxApiKey dans env.ts
+- [x] Tests vitest pour le bridge (4 tests passent)

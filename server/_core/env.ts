@@ -16,6 +16,7 @@ export const ENV = {
   brevoApiKey: process.env.BREVO_API_KEY ?? "",
   adminEmail: process.env.ADMIN_EMAIL ?? "",
   emailFrom: process.env.EMAIL_FROM ?? "",
+  sandboxApiKey: process.env.SANDBOX_API_KEY ?? "",
 };
 
 // Log au démarrage pour vérifier les env
