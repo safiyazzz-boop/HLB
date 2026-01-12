@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Eye, TrendingUp, DollarSign } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
+import { Eye, TrendingUp, DollarSign, Users, Download, BookOpen } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -10,33 +11,108 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { toast } from 'sonner';
 
 export default function AdminAnalytics() {
   const [period, setPeriod] = useState('7days');
 
+  const getPeriodDates = () => {
+    const end = new Date();
+    const start = new Date();
+    switch (period) {
+      case '7days':
+        start.setDate(start.getDate() - 7);
+        break;
+      case '30days':
+        start.setDate(start.getDate() - 30);
+        break;
+      case '90days':
+        start.setDate(start.getDate() - 90);
+        break;
+      default:
+        start.setDate(start.getDate() - 7);
+    }
+    return { startDate: start, endDate: end };
+  };
+
+  const { startDate, endDate } = getPeriodDates();
+
+  const { data: dashboardStats, isLoading: loadingStats } = trpc.admin.getDashboardStats.useQuery({ days: 7 });
+  const { data: analyticsData, isLoading: loadingAnalytics } = trpc.admin.getAnalytics.useQuery({
+    startDate,
+    endDate,
+  });
+  const { data: ebooksData } = trpc.admin.getEbooks.useQuery();
+
+  // Parse change values (they are strings like "+5.2%" or "-3.1%")
+  const parseChange = (change: string | undefined): number => {
+    if (!change) return 0;
+    const num = parseFloat(change.replace('%', '').replace('+', ''));
+    return isNaN(num) ? 0 : num;
+  };
+
   const stats = [
     {
       title: 'Visiteurs Totaux',
-      value: '8,234',
-      change: '+12%',
+      value: dashboardStats?.totalVisitors?.toLocaleString() || '0',
+      change: dashboardStats?.visitorsChange || '-',
       icon: Eye,
       color: 'bg-blue-100 text-blue-600',
+      positive: parseChange(dashboardStats?.visitorsChange) >= 0,
     },
     {
-      title: 'Taux de Conversion',
-      change: '+1.2%',
-      value: '5.4%',
+      title: 'Conversions',
+      value: dashboardStats?.totalConversions?.toLocaleString() || '0',
+      change: dashboardStats?.conversionsChange || '-',
       icon: TrendingUp,
       color: 'bg-green-100 text-green-600',
+      positive: parseChange(dashboardStats?.conversionsChange) >= 0,
     },
     {
       title: 'Revenus Totaux',
-      value: '€12,450',
-      change: '+15%',
+      value: `€${(dashboardStats?.totalRevenue || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
+      change: dashboardStats?.revenueChange || '-',
       icon: DollarSign,
       color: 'bg-purple-100 text-purple-600',
+      positive: parseChange(dashboardStats?.revenueChange) >= 0,
+    },
+    {
+      title: 'Nouveaux Prospects',
+      value: dashboardStats?.newProspectsCount?.toLocaleString() || '0',
+      change: dashboardStats?.prospectsChange || '-',
+      icon: Users,
+      color: 'bg-orange-100 text-orange-600',
+      positive: parseChange(dashboardStats?.prospectsChange) >= 0,
     },
   ];
+
+  const ebooks = ebooksData || [];
+
+  const handleExportReport = () => {
+    const reportData = {
+      period,
+      generatedAt: new Date().toISOString(),
+      stats: {
+        visitors: dashboardStats?.totalVisitors || 0,
+        conversions: dashboardStats?.totalConversions || 0,
+        revenue: dashboardStats?.totalRevenue || 0,
+        prospects: dashboardStats?.newProspectsCount || 0,
+      },
+      ebooks: ebooks.map((e: any) => ({
+        title: e.title,
+        downloads: e.downloadCount || 0,
+      })),
+    };
+
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rapport_analytics_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+    toast.success('Rapport exporté');
+  };
 
   return (
     <AdminLayout currentPage="analytics">
@@ -52,13 +128,12 @@ export default function AdminAnalytics() {
               <SelectItem value="7days">7 derniers jours</SelectItem>
               <SelectItem value="30days">30 derniers jours</SelectItem>
               <SelectItem value="90days">90 derniers jours</SelectItem>
-              <SelectItem value="custom">Personnalisé</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -70,94 +145,165 @@ export default function AdminAnalytics() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
-                  <p className="text-xs text-green-600 mt-1">{stat.change} par rapport à la période précédente</p>
+                  <div className="text-2xl font-bold">{loadingStats ? '...' : stat.value}</div>
+                  <p
+                    className={`text-xs mt-1 ${stat.positive ? 'text-green-600' : 'text-red-600'}`}
+                  >
+                    {stat.change} par rapport à la période précédente
+                  </p>
                 </CardContent>
               </Card>
             );
           })}
         </div>
 
-        {/* Charts */}
+        {/* Revenue Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Visitors Chart */}
           <Card>
             <CardHeader>
-              <CardTitle>Visiteurs par Jour</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-64 bg-slate-50 rounded-lg flex items-center justify-center text-slate-500">
-                {/* TODO: Ajouter graphique Chart.js */}
-                Graphique à venir
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Conversions Chart */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Conversions par Jour</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-64 bg-slate-50 rounded-lg flex items-center justify-center text-slate-500">
-                {/* TODO: Ajouter graphique Chart.js */}
-                Graphique à venir
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Ebook Downloads */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Ebook Downloads Pie Chart */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Téléchargements Ebook</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-64 bg-slate-50 rounded-lg flex items-center justify-center text-slate-500">
-                {/* TODO: Ajouter graphique camembert */}
-                Graphique à venir
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Top Ebooks Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Top Ebooks</CardTitle>
+              <CardTitle>Répartition des Revenus</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  { title: 'Guide Fiscalité SASU', downloads: 3705, conversion: '6.2%' },
-                  { title: 'Financement Privé', downloads: 2880, conversion: '5.1%' },
-                  { title: 'Levée de Fonds', downloads: 1645, conversion: '4.8%' },
-                ].map((ebook, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <p className="font-medium">{ebook.title}</p>
-                      <p className="text-sm text-slate-600">{ebook.downloads} téléchargements</p>
-                    </div>
-                    <p className="text-sm font-semibold text-green-600">{ebook.conversion}</p>
+                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                    <span>Masterclass</span>
                   </div>
-                ))}
+                  <span className="font-semibold">
+                    €{(dashboardStats?.revenueBreakdown?.masterclass || 0).toLocaleString('fr-FR', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 bg-green-600 rounded-full"></div>
+                    <span>Rendez-vous</span>
+                  </div>
+                  <span className="font-semibold">
+                    €{(dashboardStats?.revenueBreakdown?.appointment || 0).toLocaleString('fr-FR', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 bg-purple-600 rounded-full"></div>
+                    <span>Autres</span>
+                  </div>
+                  <span className="font-semibold">
+                    €{(dashboardStats?.revenueBreakdown?.other || 0).toLocaleString('fr-FR', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Top Ebooks */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BookOpen size={20} />
+                Top Ebooks
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {ebooks.length === 0 ? (
+                  <p className="text-slate-500 text-center py-4">Aucun ebook</p>
+                ) : (
+                  ebooks
+                    .sort((a: any, b: any) => (b.downloadCount || 0) - (a.downloadCount || 0))
+                    .slice(0, 5)
+                    .map((ebook: any) => (
+                      <div
+                        key={ebook.id}
+                        className="flex items-center justify-between p-3 border rounded-lg"
+                      >
+                        <div>
+                          <p className="font-medium">{ebook.title}</p>
+                          <p className="text-sm text-slate-600 flex items-center gap-1">
+                            <Download size={14} />
+                            {ebook.downloadCount || 0} demandes
+                          </p>
+                        </div>
+                        <span
+                          className={`px-2 py-1 rounded text-xs ${
+                            ebook.visible ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {ebook.visible ? 'Visible' : 'Masqué'}
+                        </span>
+                      </div>
+                    ))
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Daily Analytics */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Données Journalières</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loadingAnalytics ? (
+              <div className="text-center py-8 text-slate-500">Chargement...</div>
+            ) : !analyticsData || analyticsData.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Pas de données pour cette période
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b bg-slate-50">
+                    <tr>
+                      <th className="text-left py-3 px-4 font-semibold">Date</th>
+                      <th className="text-left py-3 px-4 font-semibold">Visiteurs</th>
+                      <th className="text-left py-3 px-4 font-semibold">Conversions</th>
+                      <th className="text-left py-3 px-4 font-semibold">Revenus</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analyticsData.map((day: any) => (
+                      <tr key={day.id} className="border-b hover:bg-slate-50">
+                        <td className="py-3 px-4">
+                          {new Date(day.date).toLocaleDateString('fr-FR')}
+                        </td>
+                        <td className="py-3 px-4">{day.visitors || 0}</td>
+                        <td className="py-3 px-4">{day.conversions || 0}</td>
+                        <td className="py-3 px-4 font-semibold">
+                          €{parseFloat(day.revenue || 0).toLocaleString('fr-FR', {
+                            minimumFractionDigits: 2,
+                          })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Reporting */}
         <Card>
           <CardHeader>
-            <CardTitle>Rapport Mensuel</CardTitle>
+            <CardTitle>Exporter un Rapport</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <p className="text-sm text-slate-600">
-                Générez un rapport détaillé des analytics pour une période donnée.
+                Générez un rapport détaillé des analytics pour la période sélectionnée.
               </p>
-              <Button>Générer un Rapport PDF</Button>
+              <Button onClick={handleExportReport}>
+                <Download size={18} className="mr-2" />
+                Exporter le Rapport
+              </Button>
             </div>
           </CardContent>
         </Card>

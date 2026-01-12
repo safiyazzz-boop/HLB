@@ -3,60 +3,76 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, TrendingUp, DollarSign, Eye } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import { useMemo } from 'react';
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const COLORS = ['#0055A5', '#00D4B5', '#F39C12', '#E74C3C'];
+
+const ACTION_TYPE_LABELS: Record<string, string> = {
+  'ebook_request': 'Demande Ebook',
+  'ebook_download': 'Téléchargement Ebook',
+  'contact_message': 'Message Contact',
+  'masterclass_registration': 'Inscription Masterclass',
+  'appointment': 'Rendez-vous',
+  'payment': 'Paiement',
+};
+
+const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
+  'Validé': { bg: 'bg-green-100', text: 'text-green-700' },
+  'Complété': { bg: 'bg-green-100', text: 'text-green-700' },
+  'En Attente': { bg: 'bg-yellow-100', text: 'text-yellow-700' },
+  'Échoué': { bg: 'bg-red-100', text: 'text-red-700' },
+};
 
 export default function AdminDashboard() {
   const { data: dashboardStats, isLoading } = trpc.admin.getDashboardStats.useQuery({ days: 7 });
 
-  // Format data for charts
+  // Format data for visitor chart
   const chartData = useMemo(() => {
     if (!dashboardStats?.analyticsData) return [];
-    return dashboardStats.analyticsData.map((item) => ({
+    return [...dashboardStats.analyticsData].reverse().map((item) => ({
       date: new Date(item.date).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }),
       visitors: item.visitors || 0,
       conversions: item.conversions || 0,
-      revenue: parseFloat(item.revenue?.toString() || '0'),
     }));
   }, [dashboardStats?.analyticsData]);
 
+  // Format data for revenue pie chart
   const revenueData = useMemo(() => {
-    if (!dashboardStats?.analyticsData) return [];
-    const total = dashboardStats.totalRevenue || 1;
-    return [
-      { name: 'Masterclass', value: Math.round((dashboardStats.totalRevenue * 0.6) * 100) / 100 },
-      { name: 'Rendez-vous', value: Math.round((dashboardStats.totalRevenue * 0.3) * 100) / 100 },
-      { name: 'Autres', value: Math.round((dashboardStats.totalRevenue * 0.1) * 100) / 100 },
-    ];
-  }, [dashboardStats?.totalRevenue]);
+    if (!dashboardStats?.revenueBreakdown) return [];
+    const { masterclass, appointment, other } = dashboardStats.revenueBreakdown;
+    const data = [];
+    if (masterclass > 0) data.push({ name: 'Masterclass', value: masterclass });
+    if (appointment > 0) data.push({ name: 'Rendez-vous', value: appointment });
+    if (other > 0) data.push({ name: 'Autres', value: other });
+    return data;
+  }, [dashboardStats?.revenueBreakdown]);
 
   const stats = [
     {
       title: 'Visiteurs (7 jours)',
       value: dashboardStats?.totalVisitors?.toLocaleString() || '0',
-      change: '+5.2%',
+      change: dashboardStats?.visitorsChange || '0%',
       icon: Eye,
       color: 'bg-blue-100 text-blue-600',
     },
     {
       title: 'Conversions',
       value: dashboardStats?.totalConversions?.toString() || '0',
-      change: '+12.5%',
+      change: dashboardStats?.conversionsChange || '0%',
       icon: TrendingUp,
       color: 'bg-green-100 text-green-600',
     },
     {
       title: 'Revenus',
       value: `€${(dashboardStats?.totalRevenue || 0).toFixed(2)}`,
-      change: '+8%',
+      change: dashboardStats?.revenueChange || '0%',
       icon: DollarSign,
       color: 'bg-purple-100 text-purple-600',
     },
     {
       title: 'Nouveaux Prospects',
       value: dashboardStats?.newProspectsCount?.toString() || '0',
-      change: '+15',
+      change: dashboardStats?.prospectsChange || '0%',
       icon: Users,
       color: 'bg-orange-100 text-orange-600',
     },
@@ -70,11 +86,11 @@ export default function AdminDashboard() {
             {[1, 2, 3, 4].map((i) => (
               <Card key={i}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <div className="h-4 w-20 bg-slate-200 rounded"></div>
-                  <div className="h-10 w-10 bg-slate-200 rounded"></div>
+                  <div className="h-4 w-20 bg-slate-200 rounded animate-pulse"></div>
+                  <div className="h-10 w-10 bg-slate-200 rounded animate-pulse"></div>
                 </CardHeader>
                 <CardContent>
-                  <div className="h-8 w-16 bg-slate-200 rounded"></div>
+                  <div className="h-8 w-16 bg-slate-200 rounded animate-pulse"></div>
                 </CardContent>
               </Card>
             ))}
@@ -91,6 +107,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
+            const isPositive = stat.change.startsWith('+');
             return (
               <Card key={index}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -101,7 +118,9 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{stat.value}</div>
-                  <p className="text-xs text-green-600 mt-1">{stat.change} par rapport à la semaine dernière</p>
+                  <p className={`text-xs mt-1 ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+                    {stat.change} par rapport à la semaine dernière
+                  </p>
                 </CardContent>
               </Card>
             );
@@ -125,7 +144,7 @@ export default function AdminDashboard() {
                       <YAxis />
                       <Tooltip />
                       <Legend />
-                      <Line type="monotone" dataKey="visitors" stroke="#0055A5" name="Visiteurs" />
+                      <Line type="monotone" dataKey="visitors" stroke="#0055A5" name="Visiteurs" strokeWidth={2} />
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
@@ -144,7 +163,7 @@ export default function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="h-64 w-full">
-                {revenueData.some((item) => item.value > 0) ? (
+                {revenueData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -152,7 +171,7 @@ export default function AdminDashboard() {
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={({ name, value }) => `${name}: €${value}`}
+                        label={({ name, value }) => `${name}: €${value.toFixed(2)}`}
                         outerRadius={80}
                         fill="#8884d8"
                         dataKey="value"
@@ -161,7 +180,7 @@ export default function AdminDashboard() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value) => `€${value}`} />
+                      <Tooltip formatter={(value: number) => `€${value.toFixed(2)}`} />
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
@@ -191,36 +210,41 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b hover:bg-slate-50">
-                    <td className="py-3 px-4">26 Oct 2024, 10:30</td>
-                    <td className="py-3 px-4">Nouvelle Inscription</td>
-                    <td className="py-3 px-4">Sarah Connor</td>
-                    <td className="py-3 px-4">
-                      <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                        Complété
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="border-b hover:bg-slate-50">
-                    <td className="py-3 px-4">26 Oct 2024, 09:45</td>
-                    <td className="py-3 px-4">Paiement Reçu</td>
-                    <td className="py-3 px-4">Michael Chen</td>
-                    <td className="py-3 px-4">
-                      <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                        Validé
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="border-b hover:bg-slate-50">
-                    <td className="py-3 px-4">25 Oct 2024, 15:20</td>
-                    <td className="py-3 px-4">Mise à jour du profil</td>
-                    <td className="py-3 px-4">Emily Davis</td>
-                    <td className="py-3 px-4">
-                      <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">
-                        En Attente
-                      </span>
-                    </td>
-                  </tr>
+                  {dashboardStats?.recentActivity && dashboardStats.recentActivity.length > 0 ? (
+                    dashboardStats.recentActivity.map((activity) => {
+                      const statusStyle = STATUS_STYLES[activity.status] || STATUS_STYLES['Complété'];
+                      return (
+                        <tr key={activity.id} className="border-b hover:bg-slate-50">
+                          <td className="py-3 px-4">
+                            {activity.date 
+                              ? new Date(activity.date).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : '-'}
+                          </td>
+                          <td className="py-3 px-4">
+                            {ACTION_TYPE_LABELS[activity.type] || activity.type}
+                          </td>
+                          <td className="py-3 px-4">{activity.user}</td>
+                          <td className="py-3 px-4">
+                            <span className={`${statusStyle.bg} ${statusStyle.text} px-3 py-1 rounded-full text-xs font-semibold`}>
+                              {activity.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-500">
+                        Aucune activité récente
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

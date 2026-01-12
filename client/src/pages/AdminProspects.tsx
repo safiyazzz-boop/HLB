@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
-import { Download, Plus, Edit2, Trash2 } from 'lucide-react';
+import { Download, Plus, Edit2, Trash2, X, Check } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -12,9 +12,49 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+
+const SOURCES = [
+  { value: 'instagram', label: 'Instagram' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'contact', label: 'Formulaire Contact' },
+  { value: 'ebook', label: 'Demande Ebook' },
+  { value: 'masterclass', label: 'Inscription Masterclass' },
+  { value: 'manual', label: 'Ajout manuel' },
+  { value: 'other', label: 'Autre' },
+];
+
+const STATUSES = [
+  { value: 'prospect', label: 'Prospect', color: 'bg-yellow-100 text-yellow-700' },
+  { value: 'qualified', label: 'Qualifié', color: 'bg-blue-100 text-blue-700' },
+  { value: 'client', label: 'Client', color: 'bg-green-100 text-green-700' },
+  { value: 'lost', label: 'Perdu', color: 'bg-red-100 text-red-700' },
+];
+
+interface FormData {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  company: string;
+  industry: string;
+  source: string;
+  status: string;
+  notes: string;
+}
+
+const initialFormData: FormData = {
+  email: '',
+  firstName: '',
+  lastName: '',
+  phone: '',
+  company: '',
+  industry: '',
+  source: 'instagram',
+  status: 'prospect',
+  notes: '',
+};
 
 export default function AdminProspects() {
   const [page, setPage] = useState(1);
@@ -22,16 +62,13 @@ export default function AdminProspects() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [sourceFilter, setSourceFilter] = useState<string>('');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [formData, setFormData] = useState({
-    email: '',
-    firstName: '',
-    lastName: '',
-    phone: '',
-    company: '',
-    industry: '',
-  });
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingProspectId, setEditingProspectId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
-  const { data: prospectsData, isLoading, refetch } = trpc.admin.getProspects.useQuery({
+  const utils = trpc.useUtils();
+  const { data: prospectsData, isLoading } = trpc.admin.getProspects.useQuery({
     page,
     limit: 20,
     status: statusFilter || undefined,
@@ -41,22 +78,52 @@ export default function AdminProspects() {
   const createProspectMutation = trpc.admin.createProspect.useMutation({
     onSuccess: () => {
       toast.success('Prospect créé avec succès');
-      setFormData({ email: '', firstName: '', lastName: '', phone: '', company: '', industry: '' });
+      setFormData(initialFormData);
       setShowAddModal(false);
-      refetch();
+      utils.admin.getProspects.invalidate();
     },
     onError: (error) => {
       toast.error(error.message || 'Erreur lors de la création');
     },
   });
 
+  const updateProspectMutation = trpc.admin.updateProspect.useMutation({
+    onSuccess: () => {
+      toast.success('Prospect mis à jour');
+      setFormData(initialFormData);
+      setShowEditModal(false);
+      setEditingProspectId(null);
+      utils.admin.getProspects.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de la mise à jour');
+    },
+  });
+
   const deleteProspectMutation = trpc.admin.deleteProspect.useMutation({
     onSuccess: () => {
       toast.success('Prospect supprimé');
-      refetch();
+      setDeleteConfirmId(null);
+      utils.admin.getProspects.invalidate();
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Erreur lors de la suppression');
+    },
+  });
+
+  const exportCSVMutation = trpc.admin.exportProspectsCSV.useMutation({
+    onSuccess: (result) => {
+      const blob = new Blob([result.csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = result.filename;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      toast.success('Export réussi');
+    },
+    onError: () => {
+      toast.error("Erreur lors de l'export");
     },
   });
 
@@ -74,22 +141,6 @@ export default function AdminProspects() {
     );
   };
 
-  const exportCSVMutation = trpc.admin.exportProspectsCSV.useMutation({
-    onSuccess: (result) => {
-      const blob = new Blob([result.csv], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = result.filename;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      toast.success('Export réussi');
-    },
-    onError: () => {
-      toast.error('Erreur lors de l\'export');
-    },
-  });
-
   const handleExportCSV = () => {
     if (selectedProspects.length === 0) {
       toast.error('Sélectionnez au moins un prospect');
@@ -100,7 +151,7 @@ export default function AdminProspects() {
 
   const handleCreateProspect = async () => {
     if (!formData.email) {
-      toast.error('L\'email est requis');
+      toast.error("L'email est requis");
       return;
     }
     createProspectMutation.mutate({
@@ -110,17 +161,158 @@ export default function AdminProspects() {
       phone: formData.phone || undefined,
       company: formData.company || undefined,
       industry: formData.industry || undefined,
-      source: 'manual',
+      source: formData.source,
+    });
+  };
+
+  const handleEditProspect = (prospect: any) => {
+    setFormData({
+      email: prospect.email,
+      firstName: prospect.firstName || '',
+      lastName: prospect.lastName || '',
+      phone: prospect.phone || '',
+      company: prospect.company || '',
+      industry: prospect.industry || '',
+      source: prospect.source || 'manual',
+      status: prospect.status || 'prospect',
+      notes: prospect.notes || '',
+    });
+    setEditingProspectId(prospect.id);
+    setShowEditModal(true);
+  };
+
+  const handleUpdateProspect = () => {
+    if (!editingProspectId) return;
+    updateProspectMutation.mutate({
+      prospectId: editingProspectId,
+      status: formData.status,
+      notes: formData.notes,
     });
   };
 
   const handleDeleteProspect = (prospectId: number) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce prospect ?')) {
-      deleteProspectMutation.mutate({ prospectId });
-    }
+    deleteProspectMutation.mutate({ prospectId });
   };
 
   const prospects = prospectsData?.data || [];
+
+  const getStatusStyle = (status: string) => {
+    const found = STATUSES.find((s) => s.value === status);
+    return found?.color || 'bg-slate-100 text-slate-700';
+  };
+
+  const getSourceLabel = (source: string) => {
+    const found = SOURCES.find((s) => s.value === source);
+    return found?.label || source;
+  };
+
+  const ProspectForm = ({ isEdit = false }: { isEdit?: boolean }) => (
+    <div className="space-y-4">
+      <div>
+        <label className="text-sm font-medium">Email *</label>
+        <Input
+          placeholder="email@exemple.com"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          disabled={isEdit}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium">Prénom</label>
+          <Input
+            placeholder="Prénom"
+            value={formData.firstName}
+            onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+            disabled={isEdit}
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium">Nom</label>
+          <Input
+            placeholder="Nom"
+            value={formData.lastName}
+            onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+            disabled={isEdit}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium">Téléphone</label>
+          <Input
+            placeholder="06 XX XX XX XX"
+            value={formData.phone}
+            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+            disabled={isEdit}
+          />
+        </div>
+        <div>
+          <label className="text-sm font-medium">Entreprise</label>
+          <Input
+            placeholder="Nom de l'entreprise"
+            value={formData.company}
+            onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+            disabled={isEdit}
+          />
+        </div>
+      </div>
+      {!isEdit && (
+        <div>
+          <label className="text-sm font-medium">Source</label>
+          <select
+            className="w-full p-2 border rounded-lg"
+            value={formData.source}
+            onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+          >
+            {SOURCES.map((source) => (
+              <option key={source.value} value={source.value}>
+                {source.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {isEdit && (
+        <>
+          <div>
+            <label className="text-sm font-medium">Statut</label>
+            <select
+              className="w-full p-2 border rounded-lg"
+              value={formData.status}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+            >
+              {STATUSES.map((status) => (
+                <option key={status.value} value={status.value}>
+                  {status.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium">Notes</label>
+            <textarea
+              className="w-full p-2 border rounded-lg min-h-[80px]"
+              placeholder="Notes sur ce prospect..."
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+            />
+          </div>
+        </>
+      )}
+      <Button
+        className="w-full"
+        onClick={isEdit ? handleUpdateProspect : handleCreateProspect}
+        disabled={createProspectMutation.isPending || updateProspectMutation.isPending}
+      >
+        {createProspectMutation.isPending || updateProspectMutation.isPending
+          ? 'En cours...'
+          : isEdit
+          ? 'Mettre à jour'
+          : 'Créer'}
+      </Button>
+    </div>
+  );
 
   return (
     <AdminLayout currentPage="prospects">
@@ -128,80 +320,53 @@ export default function AdminProspects() {
         {/* Header with Filters */}
         <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
           <div className="flex flex-col md:flex-row gap-3 flex-1">
-            <Input
-              placeholder="Filtrer par statut..."
+            <select
+              className="p-2 border rounded-lg md:w-48"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="md:w-48"
-            />
-            <Input
-              placeholder="Filtrer par source..."
+            >
+              <option value="">Tous les statuts</option>
+              {STATUSES.map((status) => (
+                <option key={status.value} value={status.value}>
+                  {status.label}
+                </option>
+              ))}
+            </select>
+            <select
+              className="p-2 border rounded-lg md:w-48"
               value={sourceFilter}
               onChange={(e) => {
                 setSourceFilter(e.target.value);
                 setPage(1);
               }}
-              className="md:w-48"
-            />
+            >
+              <option value="">Toutes les sources</option>
+              {SOURCES.map((source) => (
+                <option key={source.value} value={source.value}>
+                  {source.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex gap-2 w-full md:w-auto">
-            <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-              <DialogTrigger asChild>
-                <Button className="flex-1 md:flex-none">
-                  <Plus size={18} className="mr-2" />
-                  Ajouter
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Ajouter un prospect</DialogTitle>
-                  <DialogDescription>Remplissez les informations du prospect</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <Input
-                    placeholder="Email *"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
-                  <Input
-                    placeholder="Prénom"
-                    value={formData.firstName}
-                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                  />
-                  <Input
-                    placeholder="Nom"
-                    value={formData.lastName}
-                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                  />
-                  <Input
-                    placeholder="Téléphone"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  />
-                  <Input
-                    placeholder="Entreprise"
-                    value={formData.company}
-                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                  />
-                  <Input
-                    placeholder="Secteur"
-                    value={formData.industry}
-                    onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                  />
-                  <Button onClick={handleCreateProspect} disabled={createProspectMutation.isPending}>
-                    {createProspectMutation.isPending ? 'Création...' : 'Créer'}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+            <Button
+              onClick={() => {
+                setFormData(initialFormData);
+                setShowAddModal(true);
+              }}
+              className="flex-1 md:flex-none"
+            >
+              <Plus size={18} className="mr-2" />
+              Ajouter
+            </Button>
 
             <Button
               onClick={handleExportCSV}
-              disabled={selectedProspects.length === 0}
+              disabled={selectedProspects.length === 0 || exportCSVMutation.isPending}
               variant="outline"
               className="flex-1 md:flex-none"
             >
@@ -238,6 +403,7 @@ export default function AdminProspects() {
                         <th className="text-left py-3 px-4 font-semibold">Entreprise</th>
                         <th className="text-left py-3 px-4 font-semibold">Source</th>
                         <th className="text-left py-3 px-4 font-semibold">Statut</th>
+                        <th className="text-left py-3 px-4 font-semibold">Date</th>
                         <th className="text-left py-3 px-4 font-semibold">Actions</th>
                       </tr>
                     </thead>
@@ -252,38 +418,58 @@ export default function AdminProspects() {
                           </td>
                           <td className="py-3 px-4">{prospect.email}</td>
                           <td className="py-3 px-4">
-                            {prospect.firstName} {prospect.lastName}
+                            {prospect.firstName || prospect.lastName
+                              ? `${prospect.firstName || ''} ${prospect.lastName || ''}`.trim()
+                              : '-'}
                           </td>
                           <td className="py-3 px-4">{prospect.company || '-'}</td>
                           <td className="py-3 px-4">
                             <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold">
-                              {prospect.source || 'N/A'}
+                              {getSourceLabel(prospect.source || '')}
                             </span>
                           </td>
                           <td className="py-3 px-4">
-                            <span
-                              className={`px-2 py-1 rounded text-xs font-semibold ${
-                                prospect.status === 'client'
-                                  ? 'bg-green-100 text-green-700'
-                                  : prospect.status === 'qualified'
-                                  ? 'bg-blue-100 text-blue-700'
-                                  : 'bg-yellow-100 text-yellow-700'
-                              }`}
-                            >
-                              {prospect.status || 'prospect'}
+                            <span className={`px-2 py-1 rounded text-xs font-semibold ${getStatusStyle(prospect.status || 'prospect')}`}>
+                              {STATUSES.find((s) => s.value === prospect.status)?.label || 'Prospect'}
                             </span>
+                          </td>
+                          <td className="py-3 px-4 text-slate-500">
+                            {prospect.createdAt
+                              ? new Date(prospect.createdAt).toLocaleDateString('fr-FR')
+                              : '-'}
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex gap-2">
-                              <button className="p-1 hover:bg-slate-200 rounded">
-                                <Edit2 size={16} className="text-blue-600" />
-                              </button>
                               <button
-                                onClick={() => handleDeleteProspect(prospect.id)}
+                                onClick={() => handleEditProspect(prospect)}
                                 className="p-1 hover:bg-slate-200 rounded"
                               >
-                                <Trash2 size={16} className="text-red-600" />
+                                <Edit2 size={16} className="text-blue-600" />
                               </button>
+                              {deleteConfirmId === prospect.id ? (
+                                <div className="flex gap-1">
+                                  <button
+                                    onClick={() => handleDeleteProspect(prospect.id)}
+                                    className="p-1 bg-red-100 hover:bg-red-200 rounded"
+                                    disabled={deleteProspectMutation.isPending}
+                                  >
+                                    <Check size={14} className="text-red-600" />
+                                  </button>
+                                  <button
+                                    onClick={() => setDeleteConfirmId(null)}
+                                    className="p-1 hover:bg-slate-200 rounded"
+                                  >
+                                    <X size={14} />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => setDeleteConfirmId(prospect.id)}
+                                  className="p-1 hover:bg-slate-200 rounded"
+                                >
+                                  <Trash2 size={16} className="text-red-600" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -295,7 +481,7 @@ export default function AdminProspects() {
                 {/* Pagination */}
                 <div className="flex items-center justify-between mt-4 pt-4 border-t">
                   <p className="text-sm text-slate-600">
-                    Page {prospectsData?.page} of {prospectsData?.pages}
+                    Page {prospectsData?.page} sur {prospectsData?.pages}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -320,6 +506,30 @@ export default function AdminProspects() {
             )}
           </CardContent>
         </Card>
+
+        {/* Add Dialog */}
+        <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Ajouter un prospect</DialogTitle>
+              <DialogDescription>
+                Remplissez les informations du prospect (ex: demande Instagram)
+              </DialogDescription>
+            </DialogHeader>
+            <ProspectForm />
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Dialog */}
+        <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Modifier le prospect</DialogTitle>
+              <DialogDescription>Mettez à jour le statut et les notes</DialogDescription>
+            </DialogHeader>
+            <ProspectForm isEdit />
+          </DialogContent>
+        </Dialog>
       </div>
     </AdminLayout>
   );

@@ -622,7 +622,7 @@ export const adminAuthRouter = router({
       // Mettre à jour le mot de passe
       await ctx.db.update(adminAccounts)
         .set({
-          password: hashedPassword,
+          passwordHash: hashedPassword,
           updatedAt: new Date(),
         })
         .where(eq(adminAccounts.id, account.id));
