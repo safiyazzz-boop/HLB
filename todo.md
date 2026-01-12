@@ -629,3 +629,8 @@
 - [x] Brancher le router dans server/_core/index.ts
 - [x] Ajouter la variable sandboxApiKey dans env.ts
 - [x] Tests vitest pour le bridge (4 tests passent)
+
+
+## Phase 55 - Endpoints Admin (Liste et Suppression)
+- [x] Endpoint pour lister les comptes admin (adminAuth.listAdmins)
+- [x] Endpoint pour supprimer les comptes admin (adminAuth.deleteAdmin)

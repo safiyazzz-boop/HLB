@@ -83,7 +83,86 @@ function getVerificationEmailHtml(name: string, verificationUrl: string): string
   `;
 }
 
+// Helper: Verify admin session and return admin info
+async function getAuthenticatedAdmin(ctx: any): Promise<{ adminId: number; email: string }> {
+  const sessionToken = ctx.req.cookies?.admin_session;
+  if (!sessionToken) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Non authentifié',
+    });
+  }
+
+  const decoded = verifySessionToken(sessionToken);
+  if (!decoded) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Session invalide',
+    });
+  }
+
+  return decoded;
+}
+
 export const adminAuthRouter = router({
+  // ===== LIST ALL ADMIN ACCOUNTS =====
+  listAdmins: publicProcedure.query(async ({ ctx }) => {
+    // Verify the requester is an authenticated admin
+    await getAuthenticatedAdmin(ctx);
+
+    const admins = await ctx.db.query.adminAccounts.findMany({
+      columns: {
+        id: true,
+        email: true,
+        name: true,
+        emailVerified: true,
+        lastLoginAt: true,
+        createdAt: true,
+      },
+      orderBy: (adminAccounts, { desc }) => [desc(adminAccounts.createdAt)],
+    });
+
+    return admins;
+  }),
+
+  // ===== DELETE ADMIN ACCOUNT =====
+  deleteAdmin: publicProcedure
+    .input(z.object({
+      adminId: z.number(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      // Verify the requester is an authenticated admin
+      const currentAdmin = await getAuthenticatedAdmin(ctx);
+
+      // Prevent self-deletion
+      if (currentAdmin.adminId === input.adminId) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Vous ne pouvez pas supprimer votre propre compte',
+        });
+      }
+
+      // Check if the admin to delete exists
+      const adminToDelete = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.id, input.adminId),
+      });
+
+      if (!adminToDelete) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Compte administrateur non trouvé',
+        });
+      }
+
+      // Delete the admin account
+      await ctx.db.delete(adminAccounts).where(eq(adminAccounts.id, input.adminId));
+
+      return {
+        success: true,
+        message: 'Compte administrateur supprimé avec succès',
+      };
+    }),
+
   // ===== REGISTER =====
   register: publicProcedure
     .input(z.object({
