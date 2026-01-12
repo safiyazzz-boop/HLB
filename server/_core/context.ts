@@ -1,12 +1,11 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import { sdk } from "./sdk";
 import { getDb } from "../db";
 import { ENV } from "./env";
 import jwt from "jsonwebtoken";
 import { adminAccounts } from "../../drizzle/schema";
 import { eq } from "drizzle-orm";
 
-// Type User simple pour OAuth Manus et Admin
+// Type User pour Admin
 export type User = {
   id: number;
   openId: string;
@@ -54,7 +53,7 @@ export async function createContext(
   let user: User | null = null;
   const db = await getDb();
 
-  // 1. D'abord, vérifier le cookie admin_session
+  // Vérifier le cookie admin_session
   const adminSessionCookie = opts.req.cookies?.admin_session;
   if (adminSessionCookie) {
     const payload = verifyAdminSessionToken(adminSessionCookie);
@@ -80,16 +79,6 @@ export async function createContext(
           lastSignedIn: adminAccount.lastLoginAt || adminAccount.createdAt,
         };
       }
-    }
-  }
-
-  // 2. Si pas d'admin session, essayer OAuth Manus (fallback)
-  if (!user) {
-    try {
-      user = await sdk.authenticateRequest(opts.req);
-    } catch (error) {
-      // Authentication is optional for public procedures
-      user = null;
     }
   }
 
