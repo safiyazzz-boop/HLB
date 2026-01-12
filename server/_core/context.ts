@@ -1,8 +1,11 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import { sdk } from "./sdk";
 import { getDb } from "../db";
+import jwt from 'jsonwebtoken';
+import { ENV } from "./env";
+import { adminAccounts } from '../../drizzle/schema';
+import { eq } from 'drizzle-orm';
 
-// Type User simple pour OAuth Manus
+// Type User pour les comptes admin créés via /admin/register
 export type User = {
   id: number;
   openId: string;
@@ -23,20 +26,57 @@ export type TrpcContext = {
   db: Awaited<ReturnType<typeof getDb>>;
 };
 
+// Helper: Verify JWT admin session
+function verifyAdminSessionToken(token: string): { adminId: number; email: string } | null {
+  try {
+    const decoded = jwt.verify(token, ENV.jwtSecret) as any;
+    if (decoded.type !== 'admin_session') return null;
+    return { adminId: decoded.adminId, email: decoded.email };
+  } catch {
+    return null;
+  }
+}
+
 // Fonction pour créer le context
 export async function createContext(
   opts: CreateExpressContextOptions
 ): Promise<TrpcContext> {
   let user: User | null = null;
+  const db = await getDb();
 
   try {
-    user = await sdk.authenticateRequest(opts.req);
+    // Vérifier le cookie admin_session (comptes créés via /admin/register)
+    const adminSessionToken = opts.req.cookies?.admin_session;
+    
+    if (adminSessionToken) {
+      const decoded = verifyAdminSessionToken(adminSessionToken);
+      
+      if (decoded) {
+        // Récupérer les infos du compte admin depuis la base de données
+        const adminAccount = await db.query.adminAccounts.findFirst({
+          where: eq(adminAccounts.id, decoded.adminId),
+        });
+        
+        if (adminAccount && adminAccount.emailVerified) {
+          // Créer un objet User compatible avec le système existant
+          user = {
+            id: adminAccount.id,
+            openId: `admin_${adminAccount.id}`,
+            name: adminAccount.name,
+            email: adminAccount.email,
+            role: 'admin',
+            loginMethod: 'email',
+            createdAt: adminAccount.createdAt || new Date(),
+            updatedAt: adminAccount.createdAt || new Date(),
+            lastSignedIn: adminAccount.lastLoginAt || new Date(),
+          };
+        }
+      }
+    }
   } catch (error) {
     // Authentication is optional for public procedures
     user = null;
   }
-
-  const db = await getDb();
 
   return {
     req: opts.req,
