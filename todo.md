@@ -634,3 +634,6 @@
 ## Phase 55 - Endpoints Admin (Liste et Suppression)
 - [x] Endpoint pour lister les comptes admin (adminAuth.listAdmins)
 - [x] Endpoint pour supprimer les comptes admin (adminAuth.deleteAdmin)
+
+## Phase 52 - Suppression des Comptes Admin
+- [x] Supprimer la gestion des comptes Admin de la section /admin

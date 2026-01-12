@@ -19,9 +19,7 @@ import AdminSettings from "./pages/AdminSettings";
 import AdminPayments from "./pages/AdminPayments";
 import AdminReminders from "./pages/AdminReminders";
 import AdminNotifications from './pages/AdminNotifications';
-import AdminAccounts from './pages/AdminAccounts';
-import AdminRegister from './pages/AdminRegister';
-import AdminVerifyEmail from './pages/AdminVerifyEmail';
+
 import BioLinks from './pages/BioLinks';
 
 function Router() {
@@ -34,8 +32,7 @@ function Router() {
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
       <Route path={"/admin/login"} component={AdminLogin} />
-      <Route path={"/admin/register"} component={AdminRegister} />
-      <Route path={"/admin/verify-email"} component={AdminVerifyEmail} />
+
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin/prospects"} component={AdminProspects} />
       <Route path={"/admin/masterclass"} component={AdminMasterclass} />
@@ -45,7 +42,7 @@ function Router() {
       <Route path={"/admin/payments"} component={AdminPayments} />
       <Route path={"/admin/reminders"} component={AdminReminders} />
       <Route path={"/admin/notifications"} component={AdminNotifications} />
-      <Route path={"/admin/accounts"} component={AdminAccounts} />
+
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
