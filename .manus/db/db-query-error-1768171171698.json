@@ -1,8 +1,0 @@
-{
-  "query": "SELECT id, email, name, emailVerified, verificationToken, verificationTokenExpires, createdAt FROM adminAccounts ORDER BY createdAt DESC LIMIT 5;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, email, name, emailVerified, verificationToken, verificationTokenExpires, createdAt FROM adminAccounts ORDER BY createdAt DESC LIMIT 5;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1146 (42S02) at line 1: Table 'fvbv3tx5rrsgqop4q7mffy.adminAccounts' doesn't exist"
-  ]
-}

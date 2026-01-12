@@ -121,8 +121,8 @@ export const adminAuthRouter = router({
         emailVerified: 0,
       });
 
-      // Send verification email - always use production URL for email links
-      const appUrl = 'https://highlevel.business';
+      // Send verification email
+      const appUrl = ENV.appUrl || 'https://highlevel.business';
       const verificationUrl = `${appUrl}/admin/verify-email?token=${verificationToken}`;
 
       try {
@@ -329,8 +329,8 @@ export const adminAuthRouter = router({
         })
         .where(eq(adminAccounts.id, account.id));
 
-      // Send verification email - always use production URL for email links
-      const appUrl = 'https://highlevel.business';
+      // Send verification email
+      const appUrl = ENV.appUrl || 'https://highlevel.business';
       const verificationUrl = `${appUrl}/admin/verify-email?token=${verificationToken}`;
 
       try {

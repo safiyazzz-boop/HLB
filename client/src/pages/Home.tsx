@@ -278,7 +278,7 @@ export default function Home() {
                     title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
                     date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                   })}
-                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-full font-semibold transition text-base md:text-lg flex items-center justify-center h-12 flex-1"
+                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 w-fit"
                 >
                   S'inscrire et payer : 18/01/2026
                 </button>
@@ -322,7 +322,7 @@ export default function Home() {
                   title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
                   date: 'Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
                 })}
-                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-full font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12"
+                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12 w-fit"
               >
                 S'inscrire et payer
               </button>
