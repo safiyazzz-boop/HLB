@@ -20,6 +20,7 @@ export const ENV = {
 };
 
 // Log au démarrage pour vérifier les env
+console.log('[boot] JWT_SECRET:', process.env.JWT_SECRET ? `${process.env.JWT_SECRET.slice(0, 10)}...` : 'USING DEFAULT');
 console.log('[boot] BREVO_API_KEY:', ENV.brevoApiKey ? `${ENV.brevoApiKey.slice(0, 10)}...` : 'MISSING');
 console.log('[boot] ADMIN_EMAIL:', ENV.adminEmail || 'MISSING');
 console.log('[boot] EMAIL_FROM:', ENV.emailFrom || 'MISSING');

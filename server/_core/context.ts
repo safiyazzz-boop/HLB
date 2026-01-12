@@ -29,10 +29,16 @@ export type TrpcContext = {
 // Helper: Verify JWT admin session
 function verifyAdminSessionToken(token: string): { adminId: number; email: string } | null {
   try {
+    console.log('[Context] Verifying JWT with secret:', ENV.jwtSecret ? `${ENV.jwtSecret.slice(0, 10)}...` : 'MISSING');
     const decoded = jwt.verify(token, ENV.jwtSecret) as any;
-    if (decoded.type !== 'admin_session') return null;
+    console.log('[Context] JWT verification successful, decoded:', { adminId: decoded.adminId, email: decoded.email, type: decoded.type });
+    if (decoded.type !== 'admin_session') {
+      console.log('[Context] JWT type mismatch, expected admin_session, got:', decoded.type);
+      return null;
+    }
     return { adminId: decoded.adminId, email: decoded.email };
-  } catch {
+  } catch (error: any) {
+    console.error('[Context] JWT verification failed:', error.message);
     return null;
   }
 }
@@ -48,8 +54,13 @@ export async function createContext(
     // Vérifier le cookie admin_session (comptes créés via /admin/register)
     const adminSessionToken = opts.req.cookies?.admin_session;
     
+    console.log('[Context] Cookies received:', Object.keys(opts.req.cookies || {}));
+    console.log('[Context] admin_session cookie present:', !!adminSessionToken);
+    
     if (adminSessionToken) {
       const decoded = verifyAdminSessionToken(adminSessionToken);
+      
+      console.log('[Context] JWT decoded:', decoded);
       
       if (decoded) {
         // Récupérer les infos du compte admin depuis la base de données
@@ -57,8 +68,11 @@ export async function createContext(
           where: eq(adminAccounts.id, decoded.adminId),
         });
         
+        console.log('[Context] Admin account found:', adminAccount?.id, 'emailVerified:', adminAccount?.emailVerified);
+        
         if (adminAccount && adminAccount.emailVerified) {
           // Créer un objet User compatible avec le système existant
+          console.log('[Context] Creating user object with role: admin');
           user = {
             id: adminAccount.id,
             openId: `admin_${adminAccount.id}`,
@@ -73,8 +87,9 @@ export async function createContext(
         }
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     // Authentication is optional for public procedures
+    console.error('[Context] Error during authentication:', error.message);
     user = null;
   }
 

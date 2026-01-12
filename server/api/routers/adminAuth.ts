@@ -8,6 +8,7 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { sendConfirmationEmail } from '../../email';
 import { ENV } from '../../_core/env';
+import { getSessionCookieOptions } from '../../_core/cookies';
 
 const SALT_ROUNDS = 12;
 const TOKEN_EXPIRY_HOURS = 24;
@@ -303,13 +304,11 @@ export const adminAuthRouter = router({
       // Generate session token
       const sessionToken = generateSessionToken(account.id, account.email);
 
-      // Set cookie
+      // Set cookie with same options as OAuth system
+      const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.cookie('admin_session', sessionToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        ...cookieOptions,
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-        path: '/',
       });
 
       return {
@@ -324,12 +323,8 @@ export const adminAuthRouter = router({
 
   // ===== LOGOUT =====
   logout: publicProcedure.mutation(async ({ ctx }) => {
-    ctx.res.clearCookie('admin_session', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-    });
+    const cookieOptions = getSessionCookieOptions(ctx.req);
+    ctx.res.clearCookie('admin_session', cookieOptions);
 
     return { success: true };
   }),
