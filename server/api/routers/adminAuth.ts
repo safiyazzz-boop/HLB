@@ -570,4 +570,66 @@ export const adminAuthRouter = router({
         message: 'Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.',
       };
     }),
+
+  // ===== CHANGE PASSWORD (authenticated) =====
+  changePassword: publicProcedure
+    .input(z.object({
+      currentPassword: z.string().min(1, 'Mot de passe actuel requis'),
+      newPassword: z.string().min(8, 'Le nouveau mot de passe doit contenir au moins 8 caractères'),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      // Vérifier que l'utilisateur est connecté
+      const sessionToken = ctx.req.cookies?.admin_session;
+      if (!sessionToken) {
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Vous devez être connecté pour changer votre mot de passe',
+        });
+      }
+
+      const decoded = verifySessionToken(sessionToken);
+      if (!decoded) {
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Session invalide',
+        });
+      }
+
+      // Récupérer le compte admin
+      const account = await ctx.db.query.adminAccounts.findFirst({
+        where: eq(adminAccounts.id, decoded.adminId),
+      });
+
+      if (!account) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Compte non trouvé',
+        });
+      }
+
+      // Vérifier le mot de passe actuel
+      const isValidPassword = await bcrypt.compare(input.currentPassword, account.password);
+      if (!isValidPassword) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Mot de passe actuel incorrect',
+        });
+      }
+
+      // Hasher le nouveau mot de passe
+      const hashedPassword = await bcrypt.hash(input.newPassword, SALT_ROUNDS);
+
+      // Mettre à jour le mot de passe
+      await ctx.db.update(adminAccounts)
+        .set({
+          password: hashedPassword,
+          updatedAt: new Date(),
+        })
+        .where(eq(adminAccounts.id, account.id));
+
+      return {
+        success: true,
+        message: 'Mot de passe modifié avec succès',
+      };
+    }),
 });

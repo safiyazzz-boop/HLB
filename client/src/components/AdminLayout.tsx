@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -15,6 +15,8 @@ import {
   Menu,
   X,
   UserCog,
+  Key,
+  User,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -25,9 +27,22 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [location, setLocation] = useLocation();
   const { user, isLoading, isAdmin } = useAdminAuth();
   const logoutMutation = trpc.adminAuth.logout.useMutation();
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  // Fermer le menu profil quand on clique ailleurs
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Afficher un écran de chargement pendant la vérification
   if (isLoading) {
@@ -62,6 +77,11 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
     setLocation('/admin/login');
+  };
+
+  const handleChangePassword = () => {
+    setProfileMenuOpen(false);
+    setLocation('/admin/change-password');
   };
 
   return (
@@ -139,8 +159,47 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
               <Bell size={20} className="text-slate-600" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
-            <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
-              {user?.email?.charAt(0).toUpperCase()}
+            
+            {/* Menu Profil */}
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold hover:bg-blue-600 transition-colors cursor-pointer"
+              >
+                {user?.email?.charAt(0).toUpperCase()}
+              </button>
+              
+              {/* Menu déroulant */}
+              {profileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-slate-200 py-2 z-50">
+                  {/* Info utilisateur */}
+                  <div className="px-4 py-3 border-b border-slate-100">
+                    <p className="text-sm font-semibold text-slate-900">{user?.name || 'Admin'}</p>
+                    <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+                  </div>
+                  
+                  {/* Options du menu */}
+                  <div className="py-1">
+                    <button
+                      onClick={handleChangePassword}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      <Key size={16} />
+                      Changer de mot de passe
+                    </button>
+                    <button
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <LogOut size={16} />
+                      Se déconnecter
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
