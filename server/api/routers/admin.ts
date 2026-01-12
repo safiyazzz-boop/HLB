@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { protectedProcedure, publicProcedure, router, adminProcedure } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
-import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations } from '../../../drizzle/schema';
-import { eq, desc, and, gte, lte, count } from 'drizzle-orm';
+import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
+import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
 
 export const adminRouter = router({
   // ===== CHECK ADMIN STATUS (PUBLIC) =====
@@ -333,32 +333,159 @@ export const adminRouter = router({
       })
     )
     .query(async ({ ctx, input }) => {
+      const now = new Date();
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - input.days);
+      
+      // Previous period for comparison
+      const prevStartDate = new Date();
+      prevStartDate.setDate(prevStartDate.getDate() - (input.days * 2));
+      const prevEndDate = new Date();
+      prevEndDate.setDate(prevEndDate.getDate() - input.days);
 
-      // Get analytics data
+      // Get analytics data for current period
       const analyticsData = await ctx.db.query.analytics.findMany({
         where: gte(analytics.date, startDate),
         orderBy: desc(analytics.date),
       });
 
-      // Calculate totals
-      const totalVisitors = analyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
-      const totalConversions = analyticsData.reduce((sum, a) => sum + (a.conversions || 0), 0);
-      const totalRevenue = analyticsData.reduce((sum, a) => sum + parseFloat(a.revenue?.toString() || '0'), 0);
+      // Get analytics data for previous period
+      const prevAnalyticsData = await ctx.db.query.analytics.findMany({
+        where: and(gte(analytics.date, prevStartDate), lte(analytics.date, prevEndDate)),
+      });
 
-      // Get new prospects count
+      // Calculate totals from analytics
+      const totalVisitors = analyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
+      const prevVisitors = prevAnalyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
+
+      // Conversions = masterclass registrations + ebook downloads
+      const masterclassConversions = await ctx.db
+        .select({ count: count() })
+        .from(masterclassRegistrations)
+        .where(gte(masterclassRegistrations.createdAt, startDate));
+      
+      const ebookConversions = await ctx.db
+        .select({ count: count() })
+        .from(ebookDownloads)
+        .where(gte(ebookDownloads.createdAt, startDate));
+      
+      const totalConversions = (masterclassConversions[0]?.count || 0) + (ebookConversions[0]?.count || 0);
+
+      // Previous period conversions
+      const prevMasterclassConversions = await ctx.db
+        .select({ count: count() })
+        .from(masterclassRegistrations)
+        .where(and(gte(masterclassRegistrations.createdAt, prevStartDate), lte(masterclassRegistrations.createdAt, prevEndDate)));
+      
+      const prevEbookConversions = await ctx.db
+        .select({ count: count() })
+        .from(ebookDownloads)
+        .where(and(gte(ebookDownloads.createdAt, prevStartDate), lte(ebookDownloads.createdAt, prevEndDate)));
+      
+      const prevConversions = (prevMasterclassConversions[0]?.count || 0) + (prevEbookConversions[0]?.count || 0);
+
+      // Revenue from Stripe payments
+      const revenueData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, startDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const totalRevenue = parseFloat(revenueData[0]?.total || '0');
+
+      // Previous period revenue
+      const prevRevenueData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, prevStartDate),
+          lte(stripePayments.createdAt, prevEndDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const prevRevenue = parseFloat(prevRevenueData[0]?.total || '0');
+
+      // New prospects count
       const newProspectsCount = await ctx.db
         .select({ count: count() })
         .from(prospects)
         .where(gte(prospects.createdAt, startDate));
 
+      const prevProspectsCount = await ctx.db
+        .select({ count: count() })
+        .from(prospects)
+        .where(and(gte(prospects.createdAt, prevStartDate), lte(prospects.createdAt, prevEndDate)));
+
+      // Calculate percentage changes
+      const calcChange = (current: number, previous: number): string => {
+        if (previous === 0) return current > 0 ? '+100%' : '0%';
+        const change = ((current - previous) / previous) * 100;
+        return `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`;
+      };
+
+      // Revenue breakdown by type
+      const masterclassRevenue = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, startDate),
+          eq(stripePayments.status, 'completed'),
+          sql`JSON_EXTRACT(metadata, '$.type') = 'masterclass'`
+        ));
+
+      const appointmentRevenue = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, startDate),
+          eq(stripePayments.status, 'completed'),
+          sql`JSON_EXTRACT(metadata, '$.type') = 'appointment'`
+        ));
+
+      // Recent activity
+      const recentActivity = await ctx.db.query.actionHistory.findMany({
+        orderBy: desc(actionHistory.actionDate),
+        limit: 10,
+      });
+
+      // Get prospect names for recent activity
+      const prospectIds = recentActivity.map(a => a.prospectId).filter(Boolean);
+      const prospectNames = prospectIds.length > 0 
+        ? await ctx.db.query.prospects.findMany({
+            where: inArray(prospects.id, prospectIds),
+            columns: { id: true, firstName: true, lastName: true, email: true },
+          })
+        : [];
+
+      const prospectMap = new Map(prospectNames.map(p => [p.id, p]));
+
+      const formattedActivity = recentActivity.map(activity => {
+        const prospect = prospectMap.get(activity.prospectId);
+        return {
+          id: activity.id,
+          date: activity.actionDate,
+          type: activity.actionType,
+          user: prospect ? `${prospect.firstName || ''} ${prospect.lastName || ''}`.trim() || prospect.email : 'Inconnu',
+          status: activity.actionType.includes('payment') ? 'Validé' : 'Complété',
+        };
+      });
+
       return {
         totalVisitors,
+        visitorsChange: calcChange(totalVisitors, prevVisitors),
         totalConversions,
+        conversionsChange: calcChange(totalConversions, prevConversions),
         totalRevenue,
+        revenueChange: calcChange(totalRevenue, prevRevenue),
         newProspectsCount: newProspectsCount[0]?.count || 0,
+        prospectsChange: calcChange(newProspectsCount[0]?.count || 0, prevProspectsCount[0]?.count || 0),
         analyticsData,
+        revenueBreakdown: {
+          masterclass: parseFloat(masterclassRevenue[0]?.total || '0'),
+          appointment: parseFloat(appointmentRevenue[0]?.total || '0'),
+          other: totalRevenue - parseFloat(masterclassRevenue[0]?.total || '0') - parseFloat(appointmentRevenue[0]?.total || '0'),
+        },
+        recentActivity: formattedActivity,
       };
     }),
 
