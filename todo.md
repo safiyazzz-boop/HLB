@@ -637,3 +637,6 @@
 
 ## Phase 52 - Suppression des Comptes Admin
 - [x] Supprimer la gestion des comptes Admin de la section /admin
+
+## Phase 55 - Correction APP_URL pour emails de vérification
+- [x] Corriger APP_URL pour pointer vers https://highlevel.business au lieu de l'URL sandbox
