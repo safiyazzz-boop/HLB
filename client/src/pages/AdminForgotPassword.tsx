@@ -36,10 +36,8 @@ export default function AdminForgotPassword() {
           <p className="text-gray-600 mb-6">
             Si un compte existe avec l'adresse <strong>{email}</strong>, vous recevrez un email avec les instructions pour réinitialiser votre mot de passe.
           </p>
-          <Link href="/admin/login">
-            <a className="text-[#0055A5] hover:underline font-medium">
-              ← Retour à la connexion
-            </a>
+          <Link href="/admin/login" className="text-[#0055A5] hover:underline font-medium">
+            ← Retour à la connexion
           </Link>
         </div>
       </div>
@@ -100,10 +98,8 @@ export default function AdminForgotPassword() {
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/admin/login">
-            <a className="text-[#0055A5] hover:underline font-medium">
-              ← Retour à la connexion
-            </a>
+          <Link href="/admin/login" className="text-[#0055A5] hover:underline font-medium">
+            ← Retour à la connexion
           </Link>
         </div>
       </div>

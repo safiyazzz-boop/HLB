@@ -112,8 +112,8 @@ export default function AdminLogin() {
             </div>
 
             <div className="text-right">
-              <Link href="/admin/forgot-password">
-                <a className="text-sm text-[#0055A5] hover:underline">Mot de passe oublié ?</a>
+              <Link href="/admin/forgot-password" className="text-sm text-[#0055A5] hover:underline">
+                Mot de passe oublié ?
               </Link>
             </div>
 

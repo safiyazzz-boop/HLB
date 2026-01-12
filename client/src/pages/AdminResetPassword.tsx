@@ -61,10 +61,8 @@ export default function AdminResetPassword() {
           <p className="text-gray-600 mb-6">
             Le lien de réinitialisation est invalide ou a expiré.
           </p>
-          <Link href="/admin/forgot-password">
-            <a className="text-[#0055A5] hover:underline font-medium">
-              Demander un nouveau lien
-            </a>
+          <Link href="/admin/forgot-password" className="text-[#0055A5] hover:underline font-medium">
+            Demander un nouveau lien
           </Link>
         </div>
       </div>
@@ -84,10 +82,8 @@ export default function AdminResetPassword() {
           <p className="text-gray-600 mb-6">
             Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter.
           </p>
-          <Link href="/admin/login">
-            <a className="inline-block bg-[#0055A5] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#004494] transition-colors">
-              Se connecter →
-            </a>
+          <Link href="/admin/login" className="inline-block bg-[#0055A5] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#004494] transition-colors">
+            Se connecter →
           </Link>
         </div>
       </div>
@@ -185,10 +181,8 @@ export default function AdminResetPassword() {
         </form>
 
         <div className="mt-6 text-center">
-          <Link href="/admin/login">
-            <a className="text-[#0055A5] hover:underline font-medium">
-              ← Retour à la connexion
-            </a>
+          <Link href="/admin/login" className="text-[#0055A5] hover:underline font-medium">
+            ← Retour à la connexion
           </Link>
         </div>
       </div>
