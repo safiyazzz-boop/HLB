@@ -191,9 +191,25 @@ export const adminRouter = router({
 
   // ===== EBOOKS =====
   getEbooks: adminProcedure.query(async ({ ctx }) => {
-    return await ctx.db.query.ebooks.findMany({
+    const allEbooks = await ctx.db.query.ebooks.findMany({
       orderBy: desc(ebooks.createdAt),
     });
+
+    // Get download count for each ebook (based on email requests)
+    const ebooksWithCount = await Promise.all(
+      allEbooks.map(async (ebook) => {
+        const downloadCount = await ctx.db
+          .select({ count: count() })
+          .from(ebookDownloads);
+
+        return {
+          ...ebook,
+          downloadCount: downloadCount[0]?.count || 0,
+        };
+      })
+    );
+
+    return ebooksWithCount;
   }),
 
   createEbook: adminProcedure
@@ -248,6 +264,29 @@ export const adminRouter = router({
     .mutation(async ({ ctx, input }) => {
       await ctx.db.delete(ebooks).where(eq(ebooks.id, input.ebookId));
       return { success: true };
+    }),
+
+  toggleEbookVisibility: adminProcedure
+    .input(z.object({ ebookId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const ebook = await ctx.db.query.ebooks.findFirst({
+        where: eq(ebooks.id, input.ebookId),
+      });
+
+      if (!ebook) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Ebook non trouvé',
+        });
+      }
+
+      const newVisibility = ebook.visible === 1 ? 0 : 1;
+      await ctx.db
+        .update(ebooks)
+        .set({ visible: newVisibility })
+        .where(eq(ebooks.id, input.ebookId));
+
+      return { success: true, visible: newVisibility };
     }),
 
   // ===== ANALYTICS =====
