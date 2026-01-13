@@ -33,7 +33,7 @@ export default function Home() {
   const faqItems = [
     {
       question: "Qui suis-je et quelle est mon expérience ?",
-      answer: "Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.\n\nJ'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.\n\nAujourd'hui, je transmets des repères clairs sur la structure, la rémunération et le financement, avec une attention particulière portée au mindset, notamment pour les entrepreneurs afro-caribéens et les femmes.\n\nLes conseils que je partage sont ceux que j'aurais aimé avoir plus tôt — parce qu'ils peuvent faire gagner des mois, parfois des années, et éviter des erreurs coûteuses.",
+      answer: "Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.\n\nJ'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.\n\nAujourd'hui, vous prenez déjà de bonnes décisions. Pas toujours avec toutes les clés.\n\nLes entrepreneurs réfléchissent, arbitrent et décident chaque jour. Pourtant, certains mécanismes restent peu visibles : impacts réels des statuts juridiques, structuration stratégique du business, leviers de croissance sous-exploités.\n\nMon rôle est de vous apporter autre éclairage, capable de transformer de bonnes décisions en véritables accélérateurs de croissance.\n\nCe sont les repères que j'aurais aimé avoir plus tôt, construits sur 20 ans d'expérience et l'accompagnement de plus de 30 entreprises, pour vous aider à décider avec une vision plus large et plus stratégique.",
     },
     {
       question: "Pourquoi changer de statut fiscal ?",
@@ -157,12 +157,14 @@ export default function Home() {
               <div className="space-y-3 md:space-y-4 text-gray-700 text-sm md:text-base">
                 <p>Je suis entrepreneure depuis 2008 et mon parcours s'est construit dans des contextes très variés, auprès d'entrepreneurs aux profils, secteurs et niveaux de maturité très différents.</p>
                 <p>J'ai traversé des phases de croissance comme de remise en question, qui m'ont appris une chose essentielle : les premières décisions font gagner — ou perdre — beaucoup de temps.</p>
-                <p>Aujourd'hui, je transmets l'essentiel de ces apprentissages pour aider les entrepreneur·e·s — notamment aux Antilles-Guyane — à structurer leur entreprise, leur rémunération et leurs options de développement, avec une meilleure compréhension des règles en jeu.</p>
+                <p>Aujourd'hui, vous prenez déjà de bonnes décisions. Pas toujours avec toutes les clés.</p>
+                <p>Les entrepreneurs réfléchissent, arbitrent et décident chaque jour. Pourtant, certains mécanismes restent peu visibles : impacts réels des statuts juridiques, structuration stratégique du business, leviers de croissance sous-exploités.</p>
+                <p>Mon rôle est de vous apporter autre éclairage, capable de transformer de bonnes décisions en véritables accélérateurs de croissance.</p>
                 
                 {/* Encart avec bordure orange */}
                 <div className="bg-blue-50 border-l-4 border-[#fc8200] p-6 rounded-r-lg mt-6">
                   <p className="text-gray-700 text-sm md:text-base italic">
-                    <strong>Des conseils qui peuvent faire gagner des mois, parfois des années, et changer durablement une trajectoire entrepreneuriale.</strong>
+                    <strong>Ce sont les repères que j'aurais aimé avoir plus tôt, construits sur 20 ans d'expérience et l'accompagnement de plus de 30 entreprises, pour vous aider à décider avec une vision plus large et plus stratégique.</strong>
                   </p>
                 </div>
                 
@@ -445,46 +447,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Appointment Section */}
-      <section className="py-12 md:py-20 bg-white">
-        <div className="container px-4 md:px-0">
-          <div className="rounded-2xl overflow-hidden border-2 border-[#004c85]">
-            {/* Header */}
-            <div className="bg-[#004c85] text-white p-6 md:p-8 flex items-center gap-4">
-              <span className="text-4xl md:text-5xl">📞</span>
-              <div>
-                <h2 className="text-2xl md:text-3xl font-bold">Prendre un rendez-vous</h2>
-                <p className="text-sm md:text-base opacity-90">RDV – Email – WhatsApp</p>
-              </div>
-            </div>
-            
-            {/* Content */}
-            <div className="p-6 md:p-8 bg-white">
-              <div className="flex justify-end">
-                <button
-                  onClick={() => setRdvOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-full font-semibold transition-colors"
-                >
-                  Me contacter <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* CTA Section */}
-      <section className="py-12 md:py-20 bg-gradient-to-r from-[#004c85] to-[#0087b2] text-white">
-        <div className="container max-w-3xl px-4 md:px-0 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Comprendre les règles change la qualité des décisions</h2>
-          <p className="text-sm md:text-base mb-8 md:mb-12 opacity-90">
-            La structure de votre entreprise influence directement votre rémunération, votre trésorerie et vos marges de décision. Je vous propose un échange structuré et sans jargon pour poser les bases, clarifier vos options et identifier les prochaines étapes pertinentes.
-          </p>
-          <button className="bg-[#004c85] hover:bg-[#003a63] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12">
-            Prendre un rendez-vous
-          </button>
-        </div>
-      </section>
+
+
 
       {/* Quote Section */}
       <section className="py-12 md:py-16 bg-white">
