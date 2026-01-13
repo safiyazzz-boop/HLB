@@ -1,0 +1,40 @@
+{
+  "query": "SELECT * FROM masterclasses;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT * FROM masterclasses;",
+  "rows": [
+    {
+      "id": "450001",
+      "title": "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?",
+      "date": "2026-01-18 14:00:00",
+      "price_ht": "49.00",
+      "places_total": "20",
+      "places_available": "20",
+      "created_at": "2026-01-12 13:53:10",
+      "hour": "10h00",
+      "timezone": "UTC-4, heure de Martinique",
+      "teams_link": "NULL",
+      "updated_at": "2026-01-12 13:53:10",
+      "description": "Beaucoup d'entrepreneurs démarrent avec un statut « par défaut ». Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges. Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ». Elle met notamment en lumière pourquoi la SASU (et la SAS) offrent, dans de nombreux cas, une liberté de décision et d'optimisation largement supérieure aux statuts les plus courants.",
+      "visible": "1"
+    },
+    {
+      "id": "450002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "date": "2026-01-25 14:00:00",
+      "price_ht": "49.00",
+      "places_total": "20",
+      "places_available": "20",
+      "created_at": "2026-01-12 13:53:10",
+      "hour": "10h00",
+      "timezone": "UTC-4, heure de Martinique",
+      "teams_link": "NULL",
+      "updated_at": "2026-01-12 13:53:10",
+      "description": "Beaucoup d'entrepreneurs raisonnent d'abord en chiffre d'affaires. La rémunération est alors souvent pensée sous la forme d'un salaire. Parfois viennent les dividendes. Plus rarement, la réflexion s'élargit à ce qui existe au-delà : ce que l'on se verse, ce que l'on paie en impôts, et les marges de manœuvre qui existent pour faire autrement. Cette masterclass propose une lecture claire du rôle d'une holding, non comme un montage réservé aux grandes entreprises, mais comme un outil de structuration pertinent dès lors que l'on cherche à élargir ses options de rémunération et de décision.",
+      "visible": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdate\tprice_ht\tplaces_total\tplaces_available\tcreated_at\thour\ttimezone\tteams_link\tupdated_at\tdescription\tvisible\n450001\tEntrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?\t2026-01-18 14:00:00\t49.00\t20\t20\t2026-01-12 13:53:10\t10h00\tUTC-4, heure de Martinique\tNULL\t2026-01-12 13:53:10\tBeaucoup d'entrepreneurs démarrent avec un statut « par défaut ». Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges. Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ». Elle met notamment en lumière pourquoi la SASU (et la SAS) offrent, dans de nombreux cas, une liberté de décision et d'optimisation largement supérieure aux statuts les plus courants.\t1\n450002\tOptimiser sa rémunération et préparer l'avenir avec une holding\t2026-01-25 14:00:00\t49.00\t20\t20\t2026-01-12 13:53:10\t10h00\tUTC-4, heure de Martinique\tNULL\t2026-01-12 13:53:10\tBeaucoup d'entrepreneurs raisonnent d'abord en chiffre d'affaires. La rémunération est alors souvent pensée sous la forme d'un salaire. Parfois viennent les dividendes. Plus rarement, la réflexion s'élargit à ce qui existe au-delà : ce que l'on se verse, ce que l'on paie en impôts, et les marges de manœuvre qui existent pour faire autrement. Cette masterclass propose une lecture claire du rôle d'une holding, non comme un montage réservé aux grandes entreprises, mais comme un outil de structuration pertinent dès lors que l'on cherche à élargir ses options de rémunération et de décision.\t1\n",
+  "stderr": "",
+  "execution_time_ms": 371
+}
