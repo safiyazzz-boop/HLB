@@ -6,6 +6,7 @@ import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 import { ContactModal } from "@/components/ContactModal";
+import { trpc } from "@/lib/trpc";
 
 interface MasterclassState {
   id: number;
@@ -20,6 +21,12 @@ export default function Home() {
   const [ebookOpen, setEbookOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
+
+  // Charger les masterclass depuis l'API
+  const { data: masterclassesData } = trpc.masterclass.getMasterclasses.useQuery();
+  
+  // Filtrer les masterclass visibles
+  const visibleMasterclasses = masterclassesData?.filter(m => m.visible) || [];
 
   // Check if coming from Instagram link and open ebook modal
   useEffect(() => {
@@ -275,11 +282,20 @@ export default function Home() {
               <p className="text-gray-600">Parce qu'un bon départ peut faire gagner des mois — parfois des années.</p>
               <div className="flex flex-col md:flex-row gap-3 mt-4">
                 <button
-                  onClick={() => setMasterclassOpen({
-                    id: 1,
-                    title: 'Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?',
-                    date: 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
-                  })}
+                  onClick={() => {
+                    // Chercher la masterclass avec le titre correspondant dans la DB
+                    const mc = visibleMasterclasses.find(m => m.title?.includes('EURL ou SASU') || m.title?.includes('Entrepreneur individuel'));
+                    if (mc) {
+                      setMasterclassOpen({
+                        id: mc.id,
+                        title: mc.title || 'Masterclass',
+                        date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+                      });
+                    } else {
+                      // Fallback si la masterclass n'est pas trouvée dans la DB
+                      alert('Cette masterclass n\'est pas disponible pour le moment. Veuillez réessayer plus tard.');
+                    }
+                  }}
                   className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 w-fit"
                 >
                   S'inscrire et payer : 18/01/2026
@@ -319,11 +335,20 @@ export default function Home() {
               </ul>
               <p className="font-semibold">Une masterclass pour comprendre comment une holding élargit les options de rémunération et change la manière de raisonner la fiscalité et les décisions de long terme.</p>
               <button
-                onClick={() => setMasterclassOpen({
-                  id: 2,
-                  title: 'Optimiser sa rémunération et préparer l\'avenir avec une holding',
-                  date: 'Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)'
-                })}
+                onClick={() => {
+                  // Chercher la masterclass holding dans la DB
+                  const mc = visibleMasterclasses.find(m => m.title?.includes('holding') || m.title?.includes('Optimiser sa rémunération'));
+                  if (mc) {
+                    setMasterclassOpen({
+                      id: mc.id,
+                      title: mc.title || 'Masterclass',
+                      date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+                    });
+                  } else {
+                    // Fallback si la masterclass n'est pas trouvée dans la DB
+                    alert('Cette masterclass n\'est pas disponible pour le moment. Veuillez réessayer plus tard.');
+                  }
+                }}
                 className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12 w-fit"
               >
                 S'inscrire et payer

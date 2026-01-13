@@ -37,7 +37,15 @@ export async function handleStripeWebhook(req: Request, res: Response) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session;
-        console.log('✅ Paiement complété:', session.id);
+        console.log('Session checkout recue:', session.id, '- payment_status:', session.payment_status);
+
+        // IMPORTANT: Verifier que le paiement est reellement complete
+        if (session.payment_status !== 'paid') {
+          console.log('Paiement non encore complete, on attend...');
+          return res.json({ received: true, status: 'waiting_for_payment' });
+        }
+
+        console.log('Paiement confirme:', session.id);
 
         // Récupérer le paiement Stripe
         const [payment] = await db

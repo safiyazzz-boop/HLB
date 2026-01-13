@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
 import { masterclassRegistrations, masterclasses, stripePayments, prospects, actionHistory } from '../../../drizzle/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -45,7 +45,8 @@ export const masterclassRouter = router({
         .limit(1);
 
       if (!masterclass[0]) {
-        throw new Error('Masterclass not found');
+        console.error(`[masterclass] Masterclass non trouvée - ID reçu: ${input.masterclassId}`);
+        throw new Error(`Masterclass inexistante ou non visible (ID: ${input.masterclassId}). Veuillez contacter l'administrateur.`);
       }
 
       if (masterclass[0].placesAvailable! <= 0) {
@@ -200,10 +201,25 @@ export const masterclassRouter = router({
             throw new Error('Masterclass non trouvée');
           }
 
-          // Créer l'enregistrement de participation
-          await db
-            .insert(masterclassRegistrations)
-            .values({
+          // Vérifier si une inscription existe déjà pour ce paiement (anti-doublon)
+          const [existingRegistration] = await db
+            .select()
+            .from(masterclassRegistrations)
+            .where(
+              and(
+                eq(masterclassRegistrations.email, payment.email),
+                eq(masterclassRegistrations.masterclassId, metadata.masterclassId)
+              )
+            );
+
+          if (existingRegistration) {
+            console.log('Inscription déjà existante pour:', payment.email);
+            // Ne pas créer de doublon, mais continuer pour envoyer l email
+          } else {
+            // Créer l'enregistrement de participation
+            await db
+              .insert(masterclassRegistrations)
+              .values({
               masterclassId: metadata.masterclassId,
               firstName: metadata.firstName,
               lastName: metadata.lastName,
@@ -213,6 +229,7 @@ export const masterclassRouter = router({
               selectedDate: metadata.masterclassDate || null,
               status: 'confirmed',
             });
+          }
 
           // Récupérer le lien Teams
           const teamsLink = masterclass.teamsLink || 'https://teams.microsoft.com';
