@@ -11,7 +11,7 @@ const formSchema = z.object({
   phone: z.string().optional(),
   email: z.string().email('Email invalide'),
   companyType: z.string().optional(),
-  masterclassDate: z.string().min(1, 'Veuillez sélectionner une date'),
+  masterclassDate: z.string().optional(), // Rendu optionnel car pas toujours affiché
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -46,11 +46,22 @@ export function MasterclassModal({
   });
 
   const onSubmit = async (data: FormData) => {
-    if (masterclassId === 1 && !selectedDate) {
+    console.log('[MasterclassModal] onSubmit appelé avec:', data);
+    console.log('[MasterclassModal] masterclassId:', masterclassId);
+    console.log('[MasterclassModal] selectedDate:', selectedDate);
+    console.log('[MasterclassModal] masterclassDate prop:', masterclassDate);
+    
+    // Utiliser selectedDate ou masterclassDate comme fallback
+    const finalDate = selectedDate || masterclassDate;
+    
+    if (!finalDate) {
       alert('Veuillez sélectionner une date');
       return;
     }
+    
     setLoading(true);
+    console.log('[MasterclassModal] Envoi de la requête Stripe...');
+    
     try {
       const result = await createCheckoutMutation.mutateAsync({
         masterclassId,
@@ -59,17 +70,28 @@ export function MasterclassModal({
         phone: data.phone || '',
         email: data.email,
         companyType: data.companyType || '',
-        masterclassDate: selectedDate || masterclassDate,
+        masterclassDate: finalDate,
       });
       
+      console.log('[MasterclassModal] Réponse Stripe:', result);
+      
       if (result.url) {
+        console.log('[MasterclassModal] Redirection vers:', result.url);
         window.location.href = result.url;
+      } else {
+        console.error('[MasterclassModal] Pas d\'URL dans la réponse');
+        alert('Erreur: Impossible de créer la session de paiement');
+        setLoading(false);
       }
     } catch (error: any) {
-      console.error('Erreur lors de la création de la session Stripe:', error);
+      console.error('[MasterclassModal] Erreur:', error);
       alert(`Erreur: ${error.message || 'Erreur lors du paiement. Veuillez réessayer.'}`);
       setLoading(false);
     }
+  };
+
+  const onError = (errors: any) => {
+    console.log('[MasterclassModal] Erreurs de validation:', errors);
   };
 
   if (!isOpen) return null;
@@ -89,7 +111,7 @@ export function MasterclassModal({
           <p className="price">49€ HT (53,17€ TTC)</p>
         </div>
         <div className="masterclass-modal-body">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, onError)}>
             <label>Prénom *</label>
             <input {...register('firstName')} placeholder="Votre prénom" />
             {errors.firstName && <p style={{ color: 'red', fontSize: '14px' }}>{errors.firstName.message}</p>}
