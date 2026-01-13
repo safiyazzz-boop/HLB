@@ -34,17 +34,7 @@ export function MasterclassModal({
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>(masterclassDate);
 
-  const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation({
-    onSuccess: (data) => {
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    },
-    onError: (error) => {
-      alert(`Erreur: ${error.message}`);
-      setLoading(false);
-    },
-  });
+  const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
 
   const {
     register,
@@ -61,15 +51,25 @@ export function MasterclassModal({
       return;
     }
     setLoading(true);
-    createCheckoutMutation.mutate({
-      masterclassId,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      phone: data.phone || '',
-      email: data.email,
-      companyType: data.companyType || '',
-      masterclassDate: selectedDate || masterclassDate,
-    });
+    try {
+      const result = await createCheckoutMutation.mutateAsync({
+        masterclassId,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phone: data.phone || '',
+        email: data.email,
+        companyType: data.companyType || '',
+        masterclassDate: selectedDate || masterclassDate,
+      });
+      
+      if (result.url) {
+        window.location.href = result.url;
+      }
+    } catch (error: any) {
+      console.error('Erreur lors de la création de la session Stripe:', error);
+      alert(`Erreur: ${error.message || 'Erreur lors du paiement. Veuillez réessayer.'}`);
+      setLoading(false);
+    }
   };
 
   if (!isOpen) return null;

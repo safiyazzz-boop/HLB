@@ -49,6 +49,7 @@ function generateReminderEmailHtml(reminder: ReminderToSend): string {
       <div style="max-width: 600px; margin: 0 auto; background-color: white;">
         <!-- Header -->
         <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+          <img src="https://highlevel.business/conference.png" alt="Masterclass" style="width: 60px; height: 60px; margin-bottom: 15px;" />
           <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700;">
             ${urgencyText}
           </h1>
@@ -299,6 +300,7 @@ export async function sendBulkEmailToMasterclassRegistrants(
             <div style="max-width: 600px; margin: 0 auto; background-color: white;">
               <!-- Header -->
               <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+                <img src="https://highlevel.business/conference.png" alt="Masterclass" style="width: 60px; height: 60px; margin-bottom: 15px;" />
                 <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 700;">
                   ${mc.title}
                 </h1>
