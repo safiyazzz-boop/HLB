@@ -1,6 +1,6 @@
 import { getDb } from '../db/client';
-import { masterclasses, masterclassRegistrations, reminders } from '../../drizzle/schema';
-import { eq, and, gte, lte, isNull, sql } from 'drizzle-orm';
+import { masterclasses, masterclassRegistrations, reminders, prospects } from '../../drizzle/schema';
+import { eq, and, gte, lte, isNull, sql, inArray } from 'drizzle-orm';
 import { sendConfirmationEmail, EMAIL_FOOTER } from '../email';
 
 // Types de rappels
@@ -249,7 +249,8 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
 export async function sendBulkEmailToMasterclassRegistrants(
   masterclassId: number,
   subject: string,
-  message: string
+  message: string,
+  selectedIds?: number[]
 ): Promise<{ sent: number; errors: number }> {
   const db = await getDb();
   let sent = 0;
@@ -264,9 +265,14 @@ export async function sendBulkEmailToMasterclassRegistrants(
       throw new Error('Masterclass non trouvée');
     }
 
-    const registrations = await db.query.masterclassRegistrations.findMany({
+    let registrations = await db.query.masterclassRegistrations.findMany({
       where: eq(masterclassRegistrations.masterclassId, masterclassId),
     });
+
+    // Filtrer par selectedIds si fourni
+    if (selectedIds && selectedIds.length > 0) {
+      registrations = registrations.filter(r => selectedIds.includes(r.id));
+    }
 
     const dateOptions: Intl.DateTimeFormatOptions = {
       weekday: 'long',
@@ -341,6 +347,75 @@ export async function sendBulkEmailToMasterclassRegistrants(
     }
   } catch (error) {
     console.error('Error sending bulk email:', error);
+    throw error;
+  }
+
+  return { sent, errors };
+}
+
+
+/**
+ * Envoie un email personnalisé à une liste de prospects
+ */
+export async function sendEmailToProspects(
+  prospectIds: number[],
+  subject: string,
+  message: string
+): Promise<{ sent: number; errors: number }> {
+  const db = await getDb();
+  let sent = 0;
+  let errors = 0;
+
+  try {
+    const prospectsList = await db.query.prospects.findMany({
+      where: inArray(prospects.id, prospectIds),
+    });
+
+    for (const prospect of prospectsList) {
+      try {
+        const html = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>${subject}</title>
+          </head>
+          <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: white;">
+              <!-- Header -->
+              <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 700;">
+                  High Level Business
+                </h1>
+              </div>
+
+              <!-- Content -->
+              <div style="padding: 40px 30px;">
+                <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
+                  Bonjour ${prospect.firstName || ''},
+                </p>
+                
+                <div style="font-size: 16px; color: #333; line-height: 1.6;">
+                  ${message.replace(/\n/g, '<br>')}
+                </div>
+              </div>
+
+              ${EMAIL_FOOTER}
+            </div>
+          </body>
+          </html>
+        `;
+
+        await sendConfirmationEmail(prospect.email, subject, html);
+        sent++;
+      } catch (error) {
+        errors++;
+        console.error(`Failed to send email to ${prospect.email}:`, error);
+      }
+    }
+  } catch (error) {
+    console.error('Error sending email to prospects:', error);
     throw error;
   }
 

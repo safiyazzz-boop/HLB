@@ -3,7 +3,7 @@ import { protectedProcedure, publicProcedure, router, adminProcedure } from '../
 import { TRPCError } from '@trpc/server';
 import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
-import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants } from '../../services/reminderService';
+import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants, sendEmailToProspects } from '../../services/reminderService';
 import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
@@ -834,6 +834,19 @@ export const adminRouter = router({
       return { success: true };
     }),
 
+  // ===== UPDATE MASTERCLASS TEAMS LINK =====
+  updateMasterclassTeamsLink: adminProcedure
+    .input(z.object({
+      id: z.number(),
+      teamsLink: z.string().nullable(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.update(masterclasses)
+        .set({ teamsLink: input.teamsLink || '' })
+        .where(eq(masterclasses.id, input.id));
+      return { success: true };
+    }),
+
   // ===== DUPLICATE MASTERCLASS =====
   duplicateMasterclass: adminProcedure
     .input(z.object({ id: z.number() }))
@@ -873,12 +886,14 @@ export const adminRouter = router({
       masterclassId: z.number(),
       subject: z.string().min(1),
       message: z.string().min(1),
+      selectedIds: z.array(z.number()).optional(),
     }))
     .mutation(async ({ input }) => {
       const result = await sendBulkEmailToMasterclassRegistrants(
         input.masterclassId,
         input.subject,
-        input.message
+        input.message,
+        input.selectedIds
       );
       return result;
     }),
@@ -928,5 +943,21 @@ export const adminRouter = router({
     .mutation(async () => {
       await sendMonthlyReport();
       return { success: true };
+    }),
+
+  // ===== SEND EMAIL TO PROSPECTS =====
+  sendEmailToProspects: adminProcedure
+    .input(z.object({
+      prospectIds: z.array(z.number()),
+      subject: z.string().min(1),
+      message: z.string().min(1),
+    }))
+    .mutation(async ({ input }) => {
+      const result = await sendEmailToProspects(
+        input.prospectIds,
+        input.subject,
+        input.message
+      );
+      return result;
     }),
 });

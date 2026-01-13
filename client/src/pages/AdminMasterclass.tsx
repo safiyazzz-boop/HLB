@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -61,6 +61,10 @@ export default function AdminMasterclass() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailMessage, setEmailMessage] = useState('');
+  const [selectedParticipants, setSelectedParticipants] = useState<number[]>([]);
+  const [selectAll, setSelectAll] = useState(false);
+  const [showTeamsLinkModal, setShowTeamsLinkModal] = useState(false);
+  const [teamsLinkInput, setTeamsLinkInput] = useState('');
 
   const utils = trpc.useUtils();
   const { data: masterclasses, isLoading } = trpc.admin.getMasterclasses.useQuery();
@@ -137,6 +141,40 @@ export default function AdminMasterclass() {
     },
   });
 
+  const updateTeamsLinkMutation = trpc.admin.updateMasterclassTeamsLink.useMutation({
+    onSuccess: () => {
+      toast.success('Lien Teams mis à jour');
+      setShowTeamsLinkModal(false);
+      setTeamsLinkInput('');
+      utils.admin.getMasterclasses.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de la mise à jour');
+    },
+  });
+
+  const handleOpenTeamsLinkModal = (mc: any) => {
+    setSelectedMasterclassId(mc.id);
+    setTeamsLinkInput(mc.teamsLink || '');
+    setShowTeamsLinkModal(true);
+  };
+
+  const handleSaveTeamsLink = () => {
+    if (!selectedMasterclassId) return;
+    updateTeamsLinkMutation.mutate({
+      id: selectedMasterclassId,
+      teamsLink: teamsLinkInput || null,
+    });
+  };
+
+  const handleDeleteTeamsLink = () => {
+    if (!selectedMasterclassId) return;
+    updateTeamsLinkMutation.mutate({
+      id: selectedMasterclassId,
+      teamsLink: null,
+    });
+  };
+
   const handleViewRegistrants = (masterclassId: number) => {
     setSelectedMasterclassId(masterclassId);
     setShowRegistrants(true);
@@ -145,6 +183,8 @@ export default function AdminMasterclass() {
   const handleCloseRegistrants = () => {
     setShowRegistrants(false);
     setSelectedMasterclassId(null);
+    setSelectedParticipants([]);
+    setSelectAll(false);
   };
 
   const handleEdit = (mc: any) => {
@@ -218,7 +258,25 @@ export default function AdminMasterclass() {
   };
 
   const handleOpenEmailModal = (masterclassId: number) => {
+    const mc = masterclasses?.find((m) => m.id === masterclassId);
     setSelectedMasterclassId(masterclassId);
+    
+    // Préformater l'email avec les infos de la masterclass
+    if (mc) {
+      const date = new Date(mc.date);
+      const formattedDate = date.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      
+      setEmailSubject(`Rappel : ${mc.title}`);
+      setEmailMessage(`Bonjour,\n\nVous êtes inscrit(e) à la masterclass "${mc.title}" qui aura lieu le ${formattedDate}.\n\n${mc.teamsLink ? `Lien pour rejoindre la session :\n${mc.teamsLink}\n\n` : ''}Nous avons hâte de vous retrouver !\n\nCordialement,\nHigh Level Business`);
+    }
+    
     setShowEmailModal(true);
   };
 
@@ -231,7 +289,23 @@ export default function AdminMasterclass() {
       masterclassId: selectedMasterclassId,
       subject: emailSubject,
       message: emailMessage,
+      selectedIds: selectedParticipants.length > 0 ? selectedParticipants : undefined,
     });
+  };
+
+  const handleToggleParticipant = (id: number) => {
+    setSelectedParticipants(prev => 
+      prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAllParticipants = () => {
+    if (selectAll) {
+      setSelectedParticipants([]);
+    } else {
+      setSelectedParticipants(registrants?.map(r => r.id) || []);
+    }
+    setSelectAll(!selectAll);
   };
 
   const selectedMasterclass = masterclasses?.find((mc) => mc.id === selectedMasterclassId);
@@ -378,28 +452,53 @@ export default function AdminMasterclass() {
                             </Button>
                           </td>
                           <td className="py-3 px-4">
-                            {mc.teamsLink ? (
-                              <div className="flex gap-1">
+                            <div className="flex gap-1 items-center">
+                              {mc.teamsLink ? (
+                                <>
+                                  <button
+                                    onClick={() => copyTeamsLink(mc.teamsLink!)}
+                                    className="p-1 hover:bg-slate-200 rounded"
+                                    title="Copier le lien"
+                                  >
+                                    <Copy size={16} className="text-slate-600" />
+                                  </button>
+                                  <a
+                                    href={mc.teamsLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1 hover:bg-slate-200 rounded"
+                                    title="Ouvrir Teams"
+                                  >
+                                    <ExternalLink size={16} className="text-blue-600" />
+                                  </a>
+                                  <button
+                                    onClick={() => handleOpenTeamsLinkModal(mc)}
+                                    className="p-1 hover:bg-slate-200 rounded"
+                                    title="Modifier le lien"
+                                  >
+                                    <Pencil size={16} className="text-orange-500" />
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setSelectedMasterclassId(mc.id);
+                                      handleDeleteTeamsLink();
+                                    }}
+                                    className="p-1 hover:bg-red-100 rounded"
+                                    title="Supprimer le lien"
+                                  >
+                                    <Trash2 size={16} className="text-red-500" />
+                                  </button>
+                                </>
+                              ) : (
                                 <button
-                                  onClick={() => copyTeamsLink(mc.teamsLink!)}
-                                  className="p-1 hover:bg-slate-200 rounded"
-                                  title="Copier le lien"
+                                  onClick={() => handleOpenTeamsLinkModal(mc)}
+                                  className="p-1 hover:bg-green-100 rounded"
+                                  title="Ajouter un lien Teams"
                                 >
-                                  <Copy size={16} className="text-slate-600" />
+                                  <Plus size={16} className="text-green-600" />
                                 </button>
-                                <a
-                                  href={mc.teamsLink}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="p-1 hover:bg-slate-200 rounded"
-                                  title="Ouvrir Teams"
-                                >
-                                  <ExternalLink size={16} className="text-blue-600" />
-                                </a>
-                              </div>
-                            ) : (
-                              <span className="text-slate-400">-</span>
-                            )}
+                              )}
+                            </div>
                           </td>
                           <td className="py-3 px-4">
                             <button
@@ -519,6 +618,37 @@ export default function AdminMasterclass() {
                 )}
               </DialogDescription>
             </DialogHeader>
+            {/* Bouton envoyer email aux sélectionnés */}
+            {registrants && registrants.length > 0 && (
+              <div className="flex items-center justify-between mb-4 p-3 bg-slate-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectAll}
+                    onChange={handleSelectAllParticipants}
+                    className="w-4 h-4 rounded border-slate-300"
+                  />
+                  <span className="text-sm text-slate-600">
+                    {selectedParticipants.length > 0 
+                      ? `${selectedParticipants.length} sélectionné(s)`
+                      : 'Tout sélectionner'}
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (selectedMasterclassId) {
+                      handleOpenEmailModal(selectedMasterclassId);
+                    }
+                  }}
+                  disabled={selectedParticipants.length === 0}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <Mail size={14} className="mr-2" />
+                  Envoyer email ({selectedParticipants.length || 'tous'})
+                </Button>
+              </div>
+            )}
             {registrantsLoading ? (
               <div className="text-center py-8 text-slate-500">Chargement...</div>
             ) : registrants && registrants.length > 0 ? (
@@ -526,6 +656,7 @@ export default function AdminMasterclass() {
                 <table className="w-full text-sm">
                   <thead className="border-b bg-slate-50">
                     <tr>
+                      <th className="text-left py-2 px-3 font-semibold w-8"></th>
                       <th className="text-left py-2 px-3 font-semibold">Nom</th>
                       <th className="text-left py-2 px-3 font-semibold">Email</th>
                       <th className="text-left py-2 px-3 font-semibold">Téléphone</th>
@@ -536,7 +667,15 @@ export default function AdminMasterclass() {
                   </thead>
                   <tbody>
                     {registrants.map((reg) => (
-                      <tr key={reg.id} className="border-b hover:bg-slate-50">
+                      <tr key={reg.id} className={`border-b hover:bg-slate-50 ${selectedParticipants.includes(reg.id) ? 'bg-blue-50' : ''}`}>
+                        <td className="py-2 px-3">
+                          <input
+                            type="checkbox"
+                            checked={selectedParticipants.includes(reg.id)}
+                            onChange={() => handleToggleParticipant(reg.id)}
+                            className="w-4 h-4 rounded border-slate-300"
+                          />
+                        </td>
                         <td className="py-2 px-3 font-medium">
                           {reg.firstName} {reg.lastName}
                         </td>
@@ -573,6 +712,52 @@ export default function AdminMasterclass() {
             ) : (
               <div className="text-center py-8 text-slate-500">Aucun inscrit</div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Teams Link Modal */}
+        <Dialog open={showTeamsLinkModal} onOpenChange={(open) => {
+          setShowTeamsLinkModal(open);
+          if (!open) {
+            setTeamsLinkInput('');
+            setSelectedMasterclassId(null);
+          }
+        }}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Link className="w-5 h-5 text-blue-600" />
+                {teamsLinkInput ? 'Modifier le lien Teams' : 'Ajouter un lien Teams'}
+              </DialogTitle>
+              <DialogDescription>
+                Collez le lien de la réunion Teams pour cette masterclass
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Lien Teams</label>
+                <Input
+                  value={teamsLinkInput}
+                  onChange={(e) => setTeamsLinkInput(e.target.value)}
+                  placeholder="https://teams.microsoft.com/l/meetup-join/..."
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowTeamsLinkModal(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleSaveTeamsLink}
+                  disabled={updateTeamsLinkMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {updateTeamsLinkMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 

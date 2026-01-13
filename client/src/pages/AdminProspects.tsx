@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
-import { Download, Plus, Edit2, Trash2, X, Check } from 'lucide-react';
+import { Download, Plus, Edit2, Trash2, X, Check, Mail, Send } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -66,6 +66,9 @@ export default function AdminProspects() {
   const [editingProspectId, setEditingProspectId] = useState<number | null>(null);
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailMessage, setEmailMessage] = useState('');
 
   const utils = trpc.useUtils();
   const { data: prospectsData, isLoading } = trpc.admin.getProspects.useQuery({
@@ -141,12 +144,47 @@ export default function AdminProspects() {
     );
   };
 
+  const sendEmailToProspectsMutation = trpc.admin.sendEmailToProspects.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Email envoyé à ${data.sent} prospect(s)`);
+      setShowEmailModal(false);
+      setEmailSubject('');
+      setEmailMessage('');
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erreur lors de l'envoi");
+    },
+  });
+
   const handleExportCSV = () => {
     if (selectedProspects.length === 0) {
       toast.error('Sélectionnez au moins un prospect');
       return;
     }
     exportCSVMutation.mutate({ prospectIds: selectedProspects });
+  };
+
+  const handleOpenEmailModal = () => {
+    if (selectedProspects.length === 0) {
+      toast.error('Sélectionnez au moins un prospect');
+      return;
+    }
+    // Préformater l'email
+    setEmailSubject('Information High Level Business');
+    setEmailMessage('Bonjour,\n\n[Votre message ici]\n\nCordialement,\nHigh Level Business');
+    setShowEmailModal(true);
+  };
+
+  const handleSendEmail = () => {
+    if (!emailSubject || !emailMessage) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    sendEmailToProspectsMutation.mutate({
+      prospectIds: selectedProspects,
+      subject: emailSubject,
+      message: emailMessage,
+    });
   };
 
   const handleCreateProspect = async () => {
@@ -373,6 +411,15 @@ export default function AdminProspects() {
               <Download size={18} className="mr-2" />
               Export CSV ({selectedProspects.length})
             </Button>
+
+            <Button
+              onClick={handleOpenEmailModal}
+              disabled={selectedProspects.length === 0}
+              className="flex-1 md:flex-none bg-green-600 hover:bg-green-700"
+            >
+              <Mail size={18} className="mr-2" />
+              Envoyer email ({selectedProspects.length})
+            </Button>
           </div>
         </div>
 
@@ -528,6 +575,71 @@ export default function AdminProspects() {
               <DialogDescription>Mettez à jour le statut et les notes</DialogDescription>
             </DialogHeader>
             <ProspectForm isEdit />
+          </DialogContent>
+        </Dialog>
+
+        {/* Email Modal */}
+        <Dialog open={showEmailModal} onOpenChange={(open) => {
+          setShowEmailModal(open);
+          if (!open) {
+            setEmailSubject('');
+            setEmailMessage('');
+          }
+        }}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Mail className="w-5 h-5 text-green-600" />
+                Envoyer un email
+              </DialogTitle>
+              <DialogDescription>
+                {selectedProspects.length} prospect(s) sélectionné(s)
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Objet de l'email</label>
+                <Input
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Ex: Information importante"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Message</label>
+                <textarea
+                  value={emailMessage}
+                  onChange={(e) => setEmailMessage(e.target.value)}
+                  placeholder="Votre message..."
+                  className="w-full h-48 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Vous pouvez modifier le message avant l'envoi.
+                </p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowEmailModal(false)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleSendEmail}
+                  disabled={sendEmailToProspectsMutation.isPending || !emailSubject || !emailMessage}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  {sendEmailToProspectsMutation.isPending ? (
+                    'Envoi en cours...'
+                  ) : (
+                    <>
+                      <Send size={16} className="mr-2" />
+                      Envoyer
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
