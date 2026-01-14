@@ -115,6 +115,9 @@ export const masterclassRouter = router({
           enabled: true,
         },
         billing_address_collection: 'auto',
+        // Désactiver la conversion de devise - toujours en Euro
+        automatic_tax: { enabled: false },
+        locale: 'fr',
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
