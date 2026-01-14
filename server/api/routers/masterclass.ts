@@ -109,12 +109,21 @@ export const masterclassRouter = router({
         ],
         mode: 'payment',
         customer_email: input.email,
+        // Pré-remplir les informations client dans le formulaire Stripe
+        customer_creation: 'always',
+        phone_number_collection: {
+          enabled: true,
+        },
+        billing_address_collection: 'auto',
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
           paymentId: payment.id.toString(),
           type: 'masterclass',
           masterclassId: input.masterclassId.toString(),
+          firstName: input.firstName,
+          lastName: input.lastName,
+          phone: input.phone || '',
         },
       });
 
