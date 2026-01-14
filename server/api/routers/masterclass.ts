@@ -9,15 +9,12 @@ import { sendConfirmationEmail, sendNotificationEmail } from '../../email';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '');
 
-// Helper pour obtenir l'URL de l'app
 function getAppUrl() {
   const url = ENV.appUrl;
   if (!url) throw new Error('APP_URL is missing');
-  return url.replace(/\/$/, ''); // enlève un éventuel slash final
+  return url.replace(/\/$/, '');
 }
 
-// Log au démarrage
-console.log('[boot] APP_URL =', ENV.appUrl);
 
 export const masterclassRouter = router({
   getMasterclasses: publicProcedure.query(async ({ ctx }) => {
@@ -36,32 +33,24 @@ export const masterclassRouter = router({
         masterclassDate: z.string().optional(),
       })
     )
+
     .mutation(async ({ ctx, input }) => {
-      // Vérifier les places disponibles
       const masterclass = await ctx.db
         .select()
         .from(masterclasses)
         .where(eq(masterclasses.id, input.masterclassId))
         .limit(1);
 
-      if (!masterclass[0]) {
-        console.error(`[masterclass] Masterclass non trouvée - ID reçu: ${input.masterclassId}`);
-        throw new Error(`Masterclass inexistante ou non visible (ID: ${input.masterclassId}). Veuillez contacter l'administrateur.`);
-      }
+      if (!masterclass[0]) throw new Error('Masterclass non trouvée');
 
-      if (masterclass[0].placesAvailable! <= 0) {
-        throw new Error('Plus de places disponibles');
-      }
-
-      // Calculer le prix TTC (TVA 8.5%)
       const priceHt = Number(masterclass[0].priceHt);
-      const priceTtc = Math.round(priceHt * 1.085 * 100); // en centimes
+      const priceTtc = Math.round(priceHt * 1.085 * 100);
 
-      // Créer l'enregistrement de paiement Stripe
       const db = await getDb();
       const [payment] = await db
         .insert(stripePayments)
         .values({
+
           email: input.email,
           amount: (priceTtc / 100).toString(),
           currency: 'EUR',
@@ -78,45 +67,30 @@ export const masterclassRouter = router({
         })
         .$returningId();
 
-      // Créer la session Stripe
-      console.log('[DEBUG] process.env.APP_URL =', process.env.APP_URL);
-      console.log('[DEBUG] ENV.appUrl =', ENV.appUrl);
-      
+
       const appUrl = getAppUrl();
       const successUrl = `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = `${appUrl}/masterclass-cancel`;
       
-      console.log('[stripe] APP_URL =', appUrl);
-      console.log('[stripe] success_url =', successUrl);
-      console.log('[stripe] cancel_url =', cancelUrl);
-      console.log('[stripe] Full config:', { appUrl, successUrl, cancelUrl, nodeEnv: process.env.NODE_ENV });
-      
-      console.log('[stripe] Creating session with:', { successUrl, cancelUrl });
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: [
-          {
-            price_data: {
-              currency: 'eur',
-              product_data: {
-                name: masterclass[0].title,
-                description: `Masterclass pour ${input.firstName} ${input.lastName}`,
-              },
-              unit_amount: priceTtc,
+        line_items: [{
+          price_data: {
+            currency: 'eur',
+            product_data: {
+              name: masterclass[0].title,
+              description: `Masterclass pour ${input.firstName} ${input.lastName}`,
+
             },
-            quantity: 1,
+            unit_amount: priceTtc,
           },
-        ],
+          quantity: 1,
+        }],
         mode: 'payment',
         customer_email: input.email,
-        // Pré-remplir les informations client dans le formulaire Stripe
         customer_creation: 'always',
-        phone_number_collection: {
-          enabled: true,
-        },
+        phone_number_collection: { enabled: true },
         billing_address_collection: 'auto',
-        // Désactiver la conversion de devise - toujours en Euro
-        automatic_tax: { enabled: false },
         locale: 'fr',
         success_url: successUrl,
         cancel_url: cancelUrl,
@@ -130,47 +104,11 @@ export const masterclassRouter = router({
         },
       });
 
-      // Mettre à jour le paiement avec l'ID de session
-      await db
-        .update(stripePayments)
-        .set({ sessionId: session.id })
-        .where(eq(stripePayments.id, payment.id));
 
-      return { 
-        url: session.url,
-        sessionId: session.id,
-      };
+      await db.update(stripePayments).set({ sessionId: session.id }).where(eq(stripePayments.id, payment.id));
+      return { url: session.url, sessionId: session.id };
     }),
 
-  /**
-   * Vérifier le statut d'une session de paiement
-   */
-  getSessionStatus: publicProcedure
-    .input(z.object({ sessionId: z.string() }))
-    .query(async ({ input }) => {
-      try {
-        const session = await stripe.checkout.sessions.retrieve(input.sessionId);
-
-        const db = await getDb();
-        const [payment] = await db
-          .select()
-          .from(stripePayments)
-          .where(eq(stripePayments.sessionId, input.sessionId));
-
-        return {
-          status: session.payment_status,
-          paymentStatus: payment?.status,
-          email: session.customer_email,
-        };
-      } catch (error) {
-        console.error('Erreur récupération statut session:', error);
-        throw new Error('Impossible de récupérer le statut de paiement');
-      }
-    }),
-
-  /**
-   * Confirmer le paiement et envoyer l'email de confirmation
-   */
   confirmPayment: publicProcedure
     .input(z.object({ sessionId: z.string() }))
     .mutation(async ({ input }) => {
