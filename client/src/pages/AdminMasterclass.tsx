@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil, UserPlus } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -12,6 +12,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 
 // Color mapping based on participation count
@@ -52,13 +62,17 @@ const initialFormData: MasterclassFormData = {
 };
 
 export default function AdminMasterclass() {
+  const copyTeamsLink = (link: string) => { navigator.clipboard.writeText(link); toast.success("Lien copié !"); };
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [showRegistrants, setShowRegistrants] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
+  const [showManualRegisterModal, setShowManualRegisterModal] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
   const [formData, setFormData] = useState<MasterclassFormData>(initialFormData);
+  const [manualRegisterData, setManualRegisterData] = useState({ firstName: '', lastName: '', email: '' });
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [registrantToDelete, setRegistrantToDelete] = useState<number | null>(null);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailMessage, setEmailMessage] = useState('');
   const [selectedParticipants, setSelectedParticipants] = useState<number[]>([]);
@@ -153,6 +167,31 @@ export default function AdminMasterclass() {
     },
   });
 
+  const registerParticipantMutation = trpc.admin.registerParticipant.useMutation({
+    onSuccess: () => {
+      toast.success('Participant ajouté avec succès');
+      setShowManualRegisterModal(false);
+      setManualRegisterData({ firstName: '', lastName: '', email: '' });
+      utils.admin.getMasterclasses.invalidate();
+      if (showRegistrants) utils.admin.getMasterclassRegistrants.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de l\'ajout');
+    },
+  });
+
+  const deleteRegistrantMutation = trpc.admin.deleteMasterclassRegistrant.useMutation({
+    onSuccess: () => {
+      toast.success('Participant supprimé');
+      setRegistrantToDelete(null);
+      utils.admin.getMasterclasses.invalidate();
+      if (showRegistrants) utils.admin.getMasterclassRegistrants.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Erreur lors de la suppression');
+    },
+  });
+
   const handleOpenTeamsLinkModal = (mc: any) => {
     setSelectedMasterclassId(mc.id);
     setTeamsLinkInput(mc.teamsLink || '');
@@ -164,14 +203,6 @@ export default function AdminMasterclass() {
     updateTeamsLinkMutation.mutate({
       id: selectedMasterclassId,
       teamsLink: teamsLinkInput || null,
-    });
-  };
-
-  const handleDeleteTeamsLink = () => {
-    if (!selectedMasterclassId) return;
-    updateTeamsLinkMutation.mutate({
-      id: selectedMasterclassId,
-      teamsLink: null,
     });
   };
 
@@ -248,11 +279,6 @@ export default function AdminMasterclass() {
     deleteMutation.mutate({ id });
   };
 
-  const copyTeamsLink = (link: string) => {
-    navigator.clipboard.writeText(link);
-    toast.success('Lien Teams copié');
-  };
-
   const handleDuplicate = (id: number) => {
     duplicateMutation.mutate({ id });
   };
@@ -261,7 +287,6 @@ export default function AdminMasterclass() {
     const mc = masterclasses?.find((m) => m.id === masterclassId);
     setSelectedMasterclassId(masterclassId);
     
-    // Préformater l'email avec les infos de la masterclass
     if (mc) {
       const date = new Date(mc.date);
       const formattedDate = date.toLocaleDateString('fr-FR', {
@@ -308,6 +333,26 @@ export default function AdminMasterclass() {
     setSelectAll(!selectAll);
   };
 
+  const handleOpenManualRegister = (masterclassId: number) => {
+    setSelectedMasterclassId(masterclassId);
+    setShowManualRegisterModal(true);
+  };
+
+  const handleManualRegister = () => {
+    if (!selectedMasterclassId || !manualRegisterData.firstName || !manualRegisterData.lastName || !manualRegisterData.email) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    registerParticipantMutation.mutate({
+      masterclassId: selectedMasterclassId,
+      ...manualRegisterData
+    });
+  };
+
+  const handleDeleteRegistrant = (id: number) => {
+    deleteRegistrantMutation.mutate({ id });
+  };
+
   const selectedMasterclass = masterclasses?.find((mc) => mc.id === selectedMasterclassId);
 
   const MasterclassForm = ({ isEdit = false }: { isEdit?: boolean }) => (
@@ -315,9 +360,18 @@ export default function AdminMasterclass() {
       <div>
         <label className="text-sm font-medium">Titre *</label>
         <Input
-          placeholder="Titre de la masterclass"
           value={formData.title}
           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+          placeholder="Titre de la masterclass"
+        />
+      </div>
+      <div>
+        <label className="text-sm font-medium">Description</label>
+        <textarea
+          value={formData.description}
+          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          className="w-full h-24 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Description optionnelle"
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
@@ -340,10 +394,9 @@ export default function AdminMasterclass() {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-medium">Prix (€ HT)</label>
+          <label className="text-sm font-medium">Prix HT (€)</label>
           <Input
             type="number"
-            placeholder="39"
             value={formData.priceHt}
             onChange={(e) => setFormData({ ...formData, priceHt: e.target.value })}
           />
@@ -352,153 +405,132 @@ export default function AdminMasterclass() {
           <label className="text-sm font-medium">Places totales</label>
           <Input
             type="number"
-            placeholder="20"
             value={formData.placesTotal}
-            onChange={(e) => setFormData({ ...formData, placesTotal: parseInt(e.target.value) || 20 })}
+            onChange={(e) => setFormData({ ...formData, placesTotal: parseInt(e.target.value) })}
           />
         </div>
       </div>
       <div>
         <label className="text-sm font-medium">Lien Teams</label>
         <Input
-          placeholder="https://teams.microsoft.com/..."
           value={formData.teamsLink}
           onChange={(e) => setFormData({ ...formData, teamsLink: e.target.value })}
+          placeholder="https://teams.microsoft.com/..."
         />
       </div>
-      <div>
-        <label className="text-sm font-medium">Description</label>
-        <textarea
-          className="w-full p-2 border rounded-lg min-h-[100px]"
-          placeholder="Description de la masterclass"
-          value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-        />
+      <div className="flex justify-end gap-2 pt-4">
+        <Button
+          variant="outline"
+          onClick={() => (isEdit ? setIsEditOpen(false) : setIsCreateOpen(false))}
+        >
+          Annuler
+        </Button>
+        <Button
+          onClick={isEdit ? handleUpdate : handleCreate}
+          disabled={createMutation.isPending || updateMutation.isPending}
+          className="bg-blue-600 hover:bg-blue-700"
+        >
+          {isEdit ? 'Mettre à jour' : 'Créer'}
+        </Button>
       </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          id="visible"
-          checked={formData.visible === 1}
-          onChange={(e) => setFormData({ ...formData, visible: e.target.checked ? 1 : 0 })}
-          className="w-4 h-4"
-        />
-        <label htmlFor="visible" className="text-sm font-medium">Visible sur le site</label>
-      </div>
-      <Button
-        className="w-full"
-        onClick={isEdit ? handleUpdate : handleCreate}
-        disabled={createMutation.isPending || updateMutation.isPending}
-      >
-        {createMutation.isPending || updateMutation.isPending ? 'En cours...' : isEdit ? 'Mettre à jour' : 'Créer'}
-      </Button>
     </div>
   );
 
   return (
     <AdminLayout currentPage="masterclass">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">Gestion des Masterclass</h2>
-          <Button onClick={() => { setFormData(initialFormData); setIsCreateOpen(true); }}>
-            <Plus size={18} className="mr-2" />
-            Ajouter une Masterclass
+      <div className="p-6">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800">Gestion des Masterclasses</h1>
+            <p className="text-slate-500">Créez et gérez vos sessions de masterclass</p>
+          </div>
+          <Button
+            onClick={() => {
+              setFormData(initialFormData);
+              setIsCreateOpen(true);
+            }}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <Plus size={20} className="mr-2" />
+            Nouvelle Masterclass
           </Button>
         </div>
 
-        {/* Masterclass Table */}
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="p-0">
             {isLoading ? (
-              <div className="text-center py-8 text-slate-500">Chargement...</div>
+              <div className="text-center py-12 text-slate-500">Chargement...</div>
             ) : masterclasses && masterclasses.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="border-b bg-slate-50">
+                <table className="w-full">
+                  <thead className="bg-slate-50 border-b">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold">Titre</th>
-                      <th className="text-left py-3 px-4 font-semibold">Date</th>
-                      <th className="text-left py-3 px-4 font-semibold">Heure</th>
-                      <th className="text-left py-3 px-4 font-semibold">Prix</th>
-                      <th className="text-left py-3 px-4 font-semibold">Inscrits</th>
-                      <th className="text-left py-3 px-4 font-semibold">Teams</th>
-                      <th className="text-left py-3 px-4 font-semibold">Visible</th>
-                      <th className="text-left py-3 px-4 font-semibold">Actions</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Masterclass</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Date & Heure</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Inscrits</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Lien Teams</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Visible</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {masterclasses.map((mc) => {
                       const date = new Date(mc.date);
-                      const formattedDate = date.toLocaleDateString('fr-FR');
-                      const formattedTime = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-                      const isPast = date < new Date();
+                      const formattedDate = date.toLocaleDateString('fr-FR', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      });
+                      const formattedTime = date.toLocaleTimeString('fr-FR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      });
 
                       return (
-                        <tr key={mc.id} className={`border-b hover:bg-slate-50 ${isPast ? 'opacity-60' : ''}`}>
-                          <td className="py-3 px-4 font-medium">{mc.title}</td>
-                          <td className="py-3 px-4">{formattedDate}</td>
-                          <td className="py-3 px-4">{formattedTime}</td>
-                          <td className="py-3 px-4">€{mc.priceHt}</td>
+                        <tr key={mc.id} className="border-b hover:bg-slate-50 transition">
                           <td className="py-3 px-4">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleViewRegistrants(mc.id)}
-                              className="flex items-center gap-2"
-                            >
-                              <Users size={16} />
-                              {mc.registrationCount} / {mc.placesTotal}
-                            </Button>
+                            <div className="font-medium text-slate-800">{mc.title}</div>
+                            <div className="text-xs text-slate-500">{mc.priceHt}€ HT</div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="flex gap-1 items-center">
-                              {mc.teamsLink ? (
-                                <>
-                                  <button
-                                    onClick={() => copyTeamsLink(mc.teamsLink!)}
-                                    className="p-1 hover:bg-slate-200 rounded"
-                                    title="Copier le lien"
-                                  >
-                                    <Copy size={16} className="text-slate-600" />
-                                  </button>
-                                  <a
-                                    href={mc.teamsLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="p-1 hover:bg-slate-200 rounded"
-                                    title="Ouvrir Teams"
-                                  >
-                                    <ExternalLink size={16} className="text-blue-600" />
-                                  </a>
-                                  <button
-                                    onClick={() => handleOpenTeamsLinkModal(mc)}
-                                    className="p-1 hover:bg-slate-200 rounded"
-                                    title="Modifier le lien"
-                                  >
-                                    <Pencil size={16} className="text-orange-500" />
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setSelectedMasterclassId(mc.id);
-                                      handleDeleteTeamsLink();
-                                    }}
-                                    className="p-1 hover:bg-red-100 rounded"
-                                    title="Supprimer le lien"
-                                  >
-                                    <Trash2 size={16} className="text-red-500" />
-                                  </button>
-                                </>
-                              ) : (
+                            <div className="text-sm">{formattedDate}</div>
+                            <div className="text-xs text-slate-500">{formattedTime}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <button
+                              onClick={() => handleViewRegistrants(mc.id)}
+                              className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-100 transition"
+                            >
+                              <Users size={14} />
+                              {mc.registrationCount || 0} / {mc.placesTotal}
+                            </button>
+                          </td>
+                          <td className="py-3 px-4">
+                            {mc.teamsLink ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={() => copyTeamsLink(mc.teamsLink!)}
+                                  className="p-1 hover:bg-slate-200 rounded text-blue-600"
+                                  title="Copier le lien"
+                                >
+                                  <Link size={16} />
+                                </button>
                                 <button
                                   onClick={() => handleOpenTeamsLinkModal(mc)}
-                                  className="p-1 hover:bg-green-100 rounded"
-                                  title="Ajouter un lien Teams"
+                                  className="p-1 hover:bg-slate-200 rounded text-slate-500"
+                                  title="Modifier le lien"
                                 >
-                                  <Plus size={16} className="text-green-600" />
+                                  <Pencil size={14} />
                                 </button>
-                              )}
-                            </div>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => handleOpenTeamsLinkModal(mc)}
+                                className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+                              >
+                                <Plus size={12} /> Ajouter
+                              </button>
+                            )}
                           </td>
                           <td className="py-3 px-4">
                             <button
@@ -521,6 +553,13 @@ export default function AdminMasterclass() {
                                 title="Modifier"
                               >
                                 <Edit2 size={16} className="text-blue-600" />
+                              </button>
+                              <button
+                                onClick={() => handleOpenManualRegister(mc.id)}
+                                className="p-1 hover:bg-slate-200 rounded"
+                                title="Ajouter un inscrit manuellement"
+                              >
+                                <UserPlus size={16} className="text-blue-500" />
                               </button>
                               <button
                                 onClick={() => handleDuplicate(mc.id)}
@@ -598,9 +637,65 @@ export default function AdminMasterclass() {
           </DialogContent>
         </Dialog>
 
+        {/* Manual Register Modal */}
+        <Dialog open={showManualRegisterModal} onOpenChange={setShowManualRegisterModal}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-blue-600" />
+                Ajouter un inscrit manuellement
+              </DialogTitle>
+              <DialogDescription>
+                Inscrire une personne à la masterclass : <strong>{selectedMasterclass?.title}</strong>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Prénom *</label>
+                  <Input
+                    value={manualRegisterData.firstName}
+                    onChange={(e) => setManualRegisterData({ ...manualRegisterData, firstName: e.target.value })}
+                    placeholder="Prénom"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Nom *</label>
+                  <Input
+                    value={manualRegisterData.lastName}
+                    onChange={(e) => setManualRegisterData({ ...manualRegisterData, lastName: e.target.value })}
+                    placeholder="Nom"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Email *</label>
+                <Input
+                  type="email"
+                  value={manualRegisterData.email}
+                  onChange={(e) => setManualRegisterData({ ...manualRegisterData, email: e.target.value })}
+                  placeholder="email@exemple.com"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="outline" onClick={() => setShowManualRegisterModal(false)}>
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleManualRegister}
+                  disabled={registerParticipantMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {registerParticipantMutation.isPending ? 'Ajout...' : 'Ajouter l\'inscrit'}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
         {/* Registrants Modal */}
         <Dialog open={showRegistrants} onOpenChange={handleCloseRegistrants}>
-          <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Inscrits - {selectedMasterclass?.title}</DialogTitle>
               <DialogDescription>
@@ -618,7 +713,6 @@ export default function AdminMasterclass() {
                 )}
               </DialogDescription>
             </DialogHeader>
-            {/* Bouton envoyer email aux sélectionnés */}
             {registrants && registrants.length > 0 && (
               <div className="flex items-center justify-between mb-4 p-3 bg-slate-50 rounded-lg">
                 <div className="flex items-center gap-3">
@@ -663,6 +757,7 @@ export default function AdminMasterclass() {
                       <th className="text-left py-2 px-3 font-semibold">Entreprise</th>
                       <th className="text-left py-2 px-3 font-semibold">Participations</th>
                       <th className="text-left py-2 px-3 font-semibold">Statut</th>
+                      <th className="text-left py-2 px-3 font-semibold">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -704,6 +799,15 @@ export default function AdminMasterclass() {
                              reg.status === 'pending' ? 'En attente' : reg.status}
                           </span>
                         </td>
+                        <td className="py-2 px-3">
+                          <button
+                            onClick={() => setRegistrantToDelete(reg.id)}
+                            className="p-1 hover:bg-red-50 rounded text-red-600"
+                            title="Supprimer l'inscrit"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -714,6 +818,27 @@ export default function AdminMasterclass() {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Delete Registrant Confirmation */}
+        <AlertDialog open={!!registrantToDelete} onOpenChange={(open) => !open && setRegistrantToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Supprimer cet inscrit ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Cette action est irréversible. La personne sera retirée de la liste des participants.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => registrantToDelete && handleDeleteRegistrant(registrantToDelete)}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Supprimer
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Teams Link Modal */}
         <Dialog open={showTeamsLinkModal} onOpenChange={(open) => {

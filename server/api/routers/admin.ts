@@ -8,6 +8,14 @@ import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../
 
 export const adminRouter = router({
   registerParticipant: adminProcedure.input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() })).mutation(async ({ ctx, input }) => { await ctx.db.insert(masterclassRegistrations).values({ masterclassId: input.masterclassId, firstName: input.firstName, lastName: input.lastName, email: input.email, status: 'confirmed' }); return { success: true }; }),
+  deleteMasterclassRegistrant: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db
+        .delete(masterclassRegistrations)
+        .where(eq(masterclassRegistrations.id, input.id));
+      return { success: true };
+    }),
   // ===== CHECK ADMIN STATUS (PUBLIC) =====
   checkAdminStatus: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.user) {
