@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { publicProcedure, router } from '../../_core/trpc';
+import { publicProcedure, adminProcedure, router } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import { adminAccounts } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
@@ -209,7 +209,7 @@ export const adminAuthRouter = router({
     }),
 
   // ===== REGISTER =====
-  register: publicProcedure
+  register: adminProcedure
     .input(z.object({
       email: z.string().email('Email invalide'),
       name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
