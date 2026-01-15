@@ -1,7 +1,7 @@
 import { getDb } from '../db/client';
 import { masterclasses, masterclassRegistrations, reminders, prospects } from '../../drizzle/schema';
 import { eq, and, gte, lte, isNull, sql, inArray } from 'drizzle-orm';
-import { sendConfirmationEmail } from '../email';
+import { sendConfirmationEmail, EMAIL_FOOTER } from '../email';
 
 // Types de rappels
 export type ReminderType = 'masterclass_24h' | 'masterclass_1h';
@@ -17,14 +17,6 @@ interface ReminderToSend {
   registrantLastName: string;
   reminderType: ReminderType;
 }
-
-// Footer HTML standardisé
-const EMAIL_FOOTER = `
-  <div style="background-color: #0a1628; padding: 20px 30px; text-align: center; color: white; font-size: 12px;">
-    <p style="margin: 0;">@ très bientôt, Samantha, Équipe High Level Business</p>
-    <p style="margin: 5px 0 0;">High Level Business - Tous droits réservés</p>
-  </div>
-`;
 
 /**
  * Génère le contenu HTML pour l'email de rappel
@@ -55,9 +47,15 @@ function generateReminderEmailHtml(reminder: ReminderToSend): string {
     </head>
     <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
       <div style="max-width: 600px; margin: 0 auto; background-color: white;">
-        <!-- Header avec logo centré -->
-        <div style="padding: 20px 0; text-align: center; background-color: white;">
-          <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+          <img src="https://highlevel.business/conference.png" alt="Masterclass" style="width: 60px; height: 60px; margin-bottom: 15px;" />
+          <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 700;">
+            ${urgencyText}
+          </h1>
+          <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0; font-size: 16px;">
+            Votre masterclass commence ${timeText}
+          </p>
         </div>
 
         <!-- Content -->
@@ -137,6 +135,8 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
   try {
     // Récupérer les masterclass dans les prochaines 25 heures
     const in25Hours = new Date(now.getTime() + 25 * 60 * 60 * 1000);
+    const in1Hour = new Date(now.getTime() + 60 * 60 * 1000);
+    const in2Hours = new Date(now.getTime() + 2 * 60 * 60 * 1000);
 
     const upcomingMasterclasses = await db.query.masterclasses.findMany({
       where: and(
@@ -156,8 +156,10 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
       let reminderType: ReminderType | null = null;
       
       if (hoursUntil <= 2 && hoursUntil > 0) {
+        // Rappel H-1 (entre 0 et 2 heures avant)
         reminderType = 'masterclass_1h';
       } else if (hoursUntil <= 25 && hoursUntil > 23) {
+        // Rappel J-1 (entre 23 et 25 heures avant)
         reminderType = 'masterclass_24h';
       }
 
@@ -171,6 +173,8 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
         ),
       });
 
+      console.log(`📧 Masterclass "${mc.title}" - ${registrations.length} registrations - Reminder type: ${reminderType}`);
+
       for (const reg of registrations) {
         // Vérifier si le rappel a déjà été envoyé
         const existingReminder = await db.query.reminders.findFirst({
@@ -181,7 +185,10 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
           ),
         });
 
-        if (existingReminder) continue;
+        if (existingReminder) {
+          console.log(`   ⏭️ Reminder already sent to ${reg.email}`);
+          continue;
+        }
 
         // Préparer et envoyer le rappel
         const reminderData: ReminderToSend = {
@@ -201,8 +208,10 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
             : `📅 Demain : ${mc.title}`;
 
           const html = generateReminderEmailHtml(reminderData);
+          
           await sendConfirmationEmail(reg.email, subject, html);
 
+          // Enregistrer le rappel comme envoyé
           await db.insert(reminders).values({
             prospectId: reg.id,
             type: reminderType,
@@ -212,8 +221,12 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
           });
 
           sent++;
+          console.log(`   ✅ Reminder sent to ${reg.email}`);
         } catch (error) {
           errors++;
+          console.error(`   ❌ Failed to send reminder to ${reg.email}:`, error);
+
+          // Enregistrer l'échec
           await db.insert(reminders).values({
             prospectId: reg.id,
             type: reminderType,
@@ -227,6 +240,7 @@ export async function checkAndSendReminders(): Promise<{ sent: number; errors: n
     console.error('❌ Error checking reminders:', error);
   }
 
+  console.log(`🔔 Reminder check complete: ${sent} sent, ${errors} errors`);
   return { sent, errors };
 }
 
@@ -248,12 +262,15 @@ export async function sendBulkEmailToMasterclassRegistrants(
       where: eq(masterclasses.id, masterclassId),
     });
 
-    if (!mc) throw new Error('Masterclass non trouvée');
+    if (!mc) {
+      throw new Error('Masterclass non trouvée');
+    }
 
     let registrations = await db.query.masterclassRegistrations.findMany({
       where: eq(masterclassRegistrations.masterclassId, masterclassId),
     });
 
+    // Filtrer par selectedIds si fourni
     if (selectedIds && selectedIds.length > 0) {
       registrations = registrations.filter(r => selectedIds.includes(r.id));
     }
@@ -281,99 +298,66 @@ export async function sendBulkEmailToMasterclassRegistrants(
           </head>
           <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
             <div style="max-width: 600px; margin: 0 auto; background-color: white;">
-              <div style="padding: 20px 0; text-align: center; background-color: white;">
-                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+              <!-- Header -->
+              <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+                <img src="https://highlevel.business/conference.png" alt="Masterclass" style="width: 60px; height: 60px; margin-bottom: 15px;" />
+                <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 700;">
+                  ${mc.title}
+                </h1>
+                <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0; font-size: 14px;">
+                  ${formattedDate}
+                </p>
               </div>
+
+              <!-- Content -->
               <div style="padding: 40px 30px;">
                 <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
                   Bonjour ${reg.firstName || 'Participant'},
                 </p>
-                <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
-                  ${message.replace(/\{\{firstName\}\}/g, reg.firstName || 'Participant')
-                           .replace(/\{\{title\}\}/g, mc.title)
-                           .replace(/\{\{date\}\}/g, formattedDate)
-                           .replace(/\{\{time\}\}/g, new Date(mc.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Martinique' }))
-                           .replace(/\{\{teamsLink\}\}/g, mc.teamsLink || 'lien non disponible')}
-                </p>
+                
+                <div style="font-size: 16px; color: #333; line-height: 1.6;">
+                  ${message.replace(/\n/g, '<br>')}
+                </div>
+
                 ${mc.teamsLink ? `
                 <div style="text-align: center; margin: 30px 0;">
-                  <a href="${mc.teamsLink}" style="display: inline-block; background: #00c4ea; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px;">
-                    🎥 Rejoindre la masterclass
+                  <a href="${mc.teamsLink}" 
+                     style="display: inline-block; background: #00c4ea; color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px;">
+                    🎥 Lien de la masterclass
                   </a>
                 </div>
                 ` : ''}
+
                 <p style="font-size: 14px; color: #666; margin: 30px 0 0;">
                   À très bientôt !<br>
                   <strong>L'équipe High Level Business</strong>
                 </p>
               </div>
+
               ${EMAIL_FOOTER}
             </div>
           </body>
           </html>
         `;
+
         await sendConfirmationEmail(reg.email, subject, html);
         sent++;
       } catch (error) {
         errors++;
+        console.error(`Failed to send email to ${reg.email}:`, error);
       }
     }
   } catch (error) {
-    console.error('❌ Error sending bulk emails:', error);
+    console.error('Error sending bulk email:', error);
+    throw error;
   }
 
   return { sent, errors };
 }
 
-/**
- * Envoie un email à un prospect (hors masterclass)
- */
-export async function sendProspectEmail(
-  to: string,
-  subject: string,
-  message: string,
-  firstName?: string
-): Promise<boolean> {
-  try {
-    const html = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>${subject}</title>
-      </head>
-      <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: white;">
-          <div style="padding: 20px 0; text-align: center; background-color: white;">
-            <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
-          </div>
-          <div style="padding: 40px 30px;">
-            <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
-              Bonjour ${firstName || 'Cher prospect'},
-            </p>
-            <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
-              ${message.replace(/\{\{firstName\}\}/g, firstName || 'Cher prospect')}
-            </p>
-            <p style="font-size: 14px; color: #666; margin: 30px 0 0;">
-              À très bientôt !<br>
-              <strong>L'équipe High Level Business</strong>
-            </p>
-          </div>
-          ${EMAIL_FOOTER}
-        </div>
-      </body>
-      </html>
-    `;
-    await sendConfirmationEmail(to, subject, html);
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
 
 /**
- * Envoie un email groupé à plusieurs prospects
+ * Envoie un email personnalisé à une liste de prospects
  */
 export async function sendEmailToProspects(
   prospectIds: number[],
@@ -385,11 +369,11 @@ export async function sendEmailToProspects(
   let errors = 0;
 
   try {
-    const targetProspects = await db.query.prospects.findMany({
+    const prospectsList = await db.query.prospects.findMany({
       where: inArray(prospects.id, prospectIds),
     });
 
-    for (const p of targetProspects) {
+    for (const prospect of prospectsList) {
       try {
         const html = `
           <!DOCTYPE html>
@@ -401,34 +385,40 @@ export async function sendEmailToProspects(
           </head>
           <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
             <div style="max-width: 600px; margin: 0 auto; background-color: white;">
-              <div style="padding: 20px 0; text-align: center; background-color: white;">
-                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+              <!-- Header -->
+              <div style="background: linear-gradient(135deg, #00c4ea 0%, #004c85 100%); padding: 40px 30px; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 24px; font-weight: 700;">
+                  High Level Business
+                </h1>
               </div>
+
+              <!-- Content -->
               <div style="padding: 40px 30px;">
                 <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
-                  Bonjour ${p.firstName || 'Cher prospect'},
+                  Bonjour ${prospect.firstName || ''},
                 </p>
-                <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
-                  ${message.replace(/\{\{firstName\}\}/g, p.firstName || 'Cher prospect')}
-                </p>
-                <p style="font-size: 14px; color: #666; margin: 30px 0 0;">
-                  À très bientôt !<br>
-                  <strong>L'équipe High Level Business</strong>
-                </p>
+                
+                <div style="font-size: 16px; color: #333; line-height: 1.6;">
+                  ${message.replace(/\n/g, '<br>')}
+                </div>
               </div>
+
               ${EMAIL_FOOTER}
             </div>
           </body>
           </html>
         `;
-        await sendConfirmationEmail(p.email, subject, html);
+
+        await sendConfirmationEmail(prospect.email, subject, html);
         sent++;
       } catch (error) {
         errors++;
+        console.error(`Failed to send email to ${prospect.email}:`, error);
       }
     }
   } catch (error) {
-    console.error('❌ Error sending bulk prospect emails:', error);
+    console.error('Error sending email to prospects:', error);
+    throw error;
   }
 
   return { sent, errors };

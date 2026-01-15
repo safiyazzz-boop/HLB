@@ -1,9 +1,0 @@
-{
-  "query": "INSERT INTO admin_accounts (email, name, password_hash, email_verified, created_at) VALUES ('samantha@high-level.business', 'Samantha', '$2a$12$dummyhashforsamantha', 1, NOW()) ON DUPLICATE KEY UPDATE email_verified = 1;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO admin_accounts (email, name, password_hash, email_verified, created_at) VALUES ('samantha@high-level.business', 'Samantha', '$2a$12$dummyhashforsamantha', 1, NOW()) ON DUPLICATE KEY UPDATE email_verified = 1;",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 429
-}
