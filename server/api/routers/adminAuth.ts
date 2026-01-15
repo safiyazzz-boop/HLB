@@ -387,6 +387,7 @@ export const adminAuthRouter = router({
 
   // ===== GET CURRENT ADMIN =====
   me: publicProcedure.query(async ({ ctx }) => {
+    try {
     const sessionToken = ctx.req.cookies?.admin_session;
     
     if (!sessionToken) {
@@ -421,6 +422,10 @@ export const adminAuthRouter = router({
       lastLoginAt: account.lastLoginAt,
       createdAt: account.createdAt,
     };
+    } catch (error) {
+      console.error('Error in adminAuth.me:', error);
+      return null;
+    }
   }),
 
   // ===== RESEND VERIFICATION EMAIL =====
