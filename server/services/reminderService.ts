@@ -57,7 +57,7 @@ function generateReminderEmailHtml(reminder: ReminderToSend): string {
       <div style="max-width: 600px; margin: 0 auto; background-color: white;">
         <!-- Header avec logo centré -->
         <div style="padding: 20px 0; text-align: center; background-color: white;">
-          <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+          <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="width: 200px; max-width: 100%; height: auto;" />
         </div>
 
         <!-- Content -->
@@ -282,7 +282,7 @@ export async function sendBulkEmailToMasterclassRegistrants(
           <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
             <div style="max-width: 600px; margin: 0 auto; background-color: white;">
               <div style="padding: 20px 0; text-align: center; background-color: white;">
-                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="width: 200px; max-width: 100%; height: auto;" />
               </div>
               <div style="padding: 40px 30px;">
                 <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
@@ -346,7 +346,7 @@ export async function sendProspectEmail(
       <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
         <div style="max-width: 600px; margin: 0 auto; background-color: white;">
           <div style="padding: 20px 0; text-align: center; background-color: white;">
-            <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+            <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="width: 200px; max-width: 100%; height: auto;" />
           </div>
           <div style="padding: 40px 30px;">
             <p style="font-size: 16px; color: #333; margin: 0 0 20px;">
@@ -402,7 +402,7 @@ export async function sendEmailToProspects(
           <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5;">
             <div style="max-width: 600px; margin: 0 auto; background-color: white;">
               <div style="padding: 20px 0; text-align: center; background-color: white;">
-                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto;" />
+                <img src="https://highlevel.business/logo-full.png" alt="High Level Business Logo" style="width: 200px; max-width: 100%; height: auto;" />
               </div>
               <div style="padding: 40px 30px;">
                 <p style="font-size: 16px; color: #333; margin: 0 0 20px;">

@@ -17,7 +17,7 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Check if already logged in
-  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery(undefined, { retry: false });
+  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery();
 
   useEffect(() => {
     if (currentAdmin) {

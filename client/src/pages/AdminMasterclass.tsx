@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil, UserPlus } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -51,31 +51,13 @@ const initialFormData: MasterclassFormData = {
   visible: 1,
 };
 
-interface AddParticipantFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  companyType: string;
-}
-
-const initialParticipantData: AddParticipantFormData = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  phone: '',
-  companyType: '',
-};
-
 export default function AdminMasterclass() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [showRegistrants, setShowRegistrants] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
-  const [showAddParticipantModal, setShowAddParticipantModal] = useState(false);
   const [selectedMasterclassId, setSelectedMasterclassId] = useState<number | null>(null);
   const [formData, setFormData] = useState<MasterclassFormData>(initialFormData);
-  const [participantData, setParticipantData] = useState<AddParticipantFormData>(initialParticipantData);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailMessage, setEmailMessage] = useState('');
@@ -171,21 +153,6 @@ export default function AdminMasterclass() {
     },
   });
 
-  const addManualParticipantMutation = trpc.admin.addManualParticipant.useMutation({
-    onSuccess: () => {
-      toast.success('Participant ajouté avec succès');
-      setShowAddParticipantModal(false);
-      setParticipantData(initialParticipantData);
-      utils.admin.getMasterclasses.invalidate();
-      if (selectedMasterclassId) {
-        utils.admin.getMasterclassRegistrants.invalidate({ masterclassId: selectedMasterclassId });
-      }
-    },
-    onError: (error) => {
-      toast.error(error.message || 'Erreur lors de l\'ajout');
-    },
-  });
-
   const handleOpenTeamsLinkModal = (mc: any) => {
     setSelectedMasterclassId(mc.id);
     setTeamsLinkInput(mc.teamsLink || '');
@@ -200,25 +167,17 @@ export default function AdminMasterclass() {
     });
   };
 
+  const handleDeleteTeamsLink = () => {
+    if (!selectedMasterclassId) return;
+    updateTeamsLinkMutation.mutate({
+      id: selectedMasterclassId,
+      teamsLink: null,
+    });
+  };
+
   const handleViewRegistrants = (masterclassId: number) => {
     setSelectedMasterclassId(masterclassId);
     setShowRegistrants(true);
-  };
-
-  const handleOpenAddParticipant = (masterclassId: number) => {
-    setSelectedMasterclassId(masterclassId);
-    setShowAddParticipantModal(true);
-  };
-
-  const handleAddParticipant = () => {
-    if (!selectedMasterclassId || !participantData.email || !participantData.firstName) {
-      toast.error('Veuillez remplir les champs obligatoires');
-      return;
-    }
-    addManualParticipantMutation.mutate({
-      masterclassId: selectedMasterclassId,
-      ...participantData,
-    });
   };
 
   const handleCloseRegistrants = () => {
@@ -302,6 +261,7 @@ export default function AdminMasterclass() {
     const mc = masterclasses?.find((m) => m.id === masterclassId);
     setSelectedMasterclassId(masterclassId);
     
+    // Préformater l'email avec les infos de la masterclass
     if (mc) {
       const date = new Date(mc.date);
       const formattedDate = date.toLocaleDateString('fr-FR', {
@@ -478,21 +438,19 @@ export default function AdminMasterclass() {
                         <td className="py-3 px-4">{mc.priceHt} €</td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleViewRegistrants(mc.id)}
-                              className={`px-2 py-1 rounded text-xs font-semibold hover:opacity-80 transition-opacity ${getParticipationBgColor(
+                            <span
+                              className={`px-2 py-1 rounded text-xs font-semibold ${getParticipationBgColor(
                                 mc.registrationCount
                               )} ${getParticipationColor(mc.registrationCount)}`}
-                              title="Voir les inscrits"
                             >
                               {mc.registrationCount} / {mc.placesTotal}
-                            </button>
+                            </span>
                             <button
-                              onClick={() => handleOpenAddParticipant(mc.id)}
+                              onClick={() => handleViewRegistrants(mc.id)}
                               className="p-1 hover:bg-slate-200 rounded"
-                              title="Ajouter un participant"
+                              title="Voir les inscrits"
                             >
-                              <UserPlus size={18} className="text-slate-600" />
+                              <Users size={18} className="text-slate-600" />
                             </button>
                           </div>
                         </td>
@@ -653,6 +611,7 @@ export default function AdminMasterclass() {
               )}
             </DialogDescription>
           </DialogHeader>
+          {/* Bouton envoyer email aux sélectionnés */}
           {registrants && registrants.length > 0 && (
             <div className="flex items-center justify-between mb-4 p-3 bg-slate-50 rounded-lg">
               <div className="flex items-center gap-3">
@@ -714,10 +673,8 @@ export default function AdminMasterclass() {
                         {reg.firstName} {reg.lastName}
                       </td>
                       <td className="py-2 px-3">{reg.email}</td>
-                      <td className="py-2 px-3">{reg.phone || '-'}
-                      </td>
-                      <td className="py-2 px-3">{reg.companyType || '-'}
-                      </td>
+                      <td className="py-2 px-3">{reg.phone || '-'}</td>
+                      <td className="py-2 px-3">{reg.companyType || '-'}</td>
                       <td className="py-2 px-3">
                         <span
                           className={`px-2 py-1 rounded text-xs font-semibold ${getParticipationBgColor(
@@ -748,75 +705,6 @@ export default function AdminMasterclass() {
           ) : (
             <div className="text-center py-8 text-slate-500">Aucun inscrit</div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Add Participant Modal */}
-      <Dialog open={showAddParticipantModal} onOpenChange={setShowAddParticipantModal}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Ajouter un participant manuellement</DialogTitle>
-            <DialogDescription>
-              Inscrire une personne à la masterclass : <strong>{selectedMasterclass?.title}</strong>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 mt-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-medium">Prénom *</label>
-                <Input
-                  value={participantData.firstName}
-                  onChange={(e) => setParticipantData({ ...participantData, firstName: e.target.value })}
-                  placeholder="Prénom"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium">Nom</label>
-                <Input
-                  value={participantData.lastName}
-                  onChange={(e) => setParticipantData({ ...participantData, lastName: e.target.value })}
-                  placeholder="Nom"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium">Email *</label>
-              <Input
-                type="email"
-                value={participantData.email}
-                onChange={(e) => setParticipantData({ ...participantData, email: e.target.value })}
-                placeholder="email@exemple.com"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Téléphone</label>
-              <Input
-                value={participantData.phone}
-                onChange={(e) => setParticipantData({ ...participantData, phone: e.target.value })}
-                placeholder="06..."
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Type d'entreprise</label>
-              <Input
-                value={participantData.companyType}
-                onChange={(e) => setParticipantData({ ...participantData, companyType: e.target.value })}
-                placeholder="EI, SASU, EURL..."
-              />
-            </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <Button variant="outline" onClick={() => setShowAddParticipantModal(false)}>
-                Annuler
-              </Button>
-              <Button 
-                onClick={handleAddParticipant} 
-                disabled={addManualParticipantMutation.isPending}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                {addManualParticipantMutation.isPending ? 'Ajout...' : 'Ajouter le participant'}
-              </Button>
-            </div>
-          </div>
         </DialogContent>
       </Dialog>
 
