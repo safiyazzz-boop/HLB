@@ -17,7 +17,7 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Check if already logged in
-  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery();
+  const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery(undefined, { retry: false });
 
   useEffect(() => {
     if (currentAdmin) {
@@ -133,15 +133,7 @@ export default function AdminLogin() {
             </Button>
 
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={() => setLocation('/admin/register')}
-            >
-              <UserPlus className="w-4 h-4 mr-2" />
-              Créer un compte
-            </Button>
+
 
             <Button
               type="button"
