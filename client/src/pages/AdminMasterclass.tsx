@@ -461,7 +461,7 @@ export default function AdminMasterclass() {
           boxShadow: '0 2px 10px rgba(0,0,0,0.05)'
         }}>
           <div style={{ backgroundColor: '#ffffff', padding: '20px', textAlign: 'center', borderBottom: '1px solid #f0f0f0' }}>
-            <img src="https://highlevel.business/logo-full.png" alt="Logo" style={{ maxWidth: '150px' }} />
+            <img src="https://highlevel.business/logo-full.png" alt="Logo" style={{ maxWidth: '150px', margin: '0 auto', display: 'block' }} />
             <h2 style={{ color: '#0055A5', fontSize: '18px', margin: '15px 0 0' }}>Confirmation d'inscription</h2>
           </div>
           <div style={{ padding: '30px', color: '#333', fontSize: '15px', lineHeight: '1.6' }}>
