@@ -3,7 +3,7 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil, UserPlus } from 'lucide-react';
+import { Edit2, Trash2, Eye, EyeOff, Plus, Users, X, Copy, ExternalLink, CopyPlus, Mail, Send, Link, Pencil, UserPlus, Eye as PreviewIcon } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import {
   Dialog,
@@ -62,7 +62,6 @@ const initialFormData: MasterclassFormData = {
 };
 
 export default function AdminMasterclass() {
-  const copyTeamsLink = (link: string) => { navigator.clipboard.writeText(link); toast.success("Lien copié !"); };
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [showRegistrants, setShowRegistrants] = useState(false);
@@ -79,6 +78,7 @@ export default function AdminMasterclass() {
   const [selectAll, setSelectAll] = useState(false);
   const [showTeamsLinkModal, setShowTeamsLinkModal] = useState(false);
   const [teamsLinkInput, setTeamsLinkInput] = useState('');
+  const [showEmailPreview, setShowEmailPreview] = useState(false);
 
   const utils = trpc.useUtils();
   const { data: masterclasses, isLoading } = trpc.admin.getMasterclasses.useQuery();
@@ -86,6 +86,11 @@ export default function AdminMasterclass() {
     { masterclassId: selectedMasterclassId || 0 },
     { enabled: !!selectedMasterclassId && showRegistrants }
   );
+
+  const copyTeamsLink = (link: string) => {
+    navigator.clipboard.writeText(link);
+    toast.success("Lien copié !");
+  };
 
   const createMutation = trpc.admin.createMasterclass.useMutation({
     onSuccess: () => {
@@ -288,28 +293,16 @@ export default function AdminMasterclass() {
     setSelectedMasterclassId(masterclassId);
     
     if (mc) {
-      const date = new Date(mc.date);
-      const formattedDate = date.toLocaleDateString('fr-FR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      
-      setEmailSubject(`Rappel : ${mc.title}`);
-      setEmailMessage(`Bonjour,\n\nVous êtes inscrit(e) à la masterclass "${mc.title}" qui aura lieu le ${formattedDate}.\n\n${mc.teamsLink ? `Lien pour rejoindre la session :\n${mc.teamsLink}\n\n` : ''}Nous avons hâte de vous retrouver !\n\nCordialement,\nHigh Level Business`);
+      setEmailSubject(`Confirmation d'inscription : ${mc.title}`);
+      setEmailMessage(`Bonjour {{firstName}},\n\nMerci pour votre inscription à la masterclass\n« ${mc.title} ».\n\n📅 Date : {{date}}\n⏰ Horaire : de {{time}} à 11h30 (UTC-4, heure de Martinique)\n\n👉 Lien pour rejoindre la masterclass :\n{{teamsLink}}\n\nJe me réjouis de vous retrouver pour ce temps d’échange et de vous accompagner dans votre réflexion stratégique autour du choix de structure juridique.\n\nÀ très bientôt,\n\nBien cordialement,\n\nSamantha\nHigh Level Business`);
     }
     
     setShowEmailModal(true);
   };
 
   const handleSendBulkEmail = () => {
-    if (!selectedMasterclassId || !emailSubject || !emailMessage) {
-      toast.error('Veuillez remplir tous les champs');
-      return;
-    }
+    if (!selectedMasterclassId || !emailSubject || !emailMessage) return;
+    
     sendBulkEmailMutation.mutate({
       masterclassId: selectedMasterclassId,
       subject: emailSubject,
@@ -327,14 +320,14 @@ export default function AdminMasterclass() {
   const handleSelectAllParticipants = () => {
     if (selectAll) {
       setSelectedParticipants([]);
-    } else {
-      setSelectedParticipants(registrants?.map(r => r.id) || []);
+    } else if (registrants) {
+      setSelectedParticipants(registrants.map(r => r.id));
     }
     setSelectAll(!selectAll);
   };
 
-  const handleOpenManualRegister = (masterclassId: number) => {
-    setSelectedMasterclassId(masterclassId);
+  const handleOpenManualRegister = (id: number) => {
+    setSelectedMasterclassId(id);
     setShowManualRegisterModal(true);
   };
 
@@ -353,12 +346,12 @@ export default function AdminMasterclass() {
     deleteRegistrantMutation.mutate({ id });
   };
 
-  const selectedMasterclass = masterclasses?.find((mc) => mc.id === selectedMasterclassId);
+  const selectedMasterclass = masterclasses?.find(m => m.id === selectedMasterclassId);
 
   const MasterclassForm = ({ isEdit = false }: { isEdit?: boolean }) => (
-    <div className="space-y-4">
+    <div className="space-y-4 mt-4">
       <div>
-        <label className="text-sm font-medium">Titre *</label>
+        <label className="block text-sm font-medium mb-1">Titre *</label>
         <Input
           value={formData.title}
           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -366,17 +359,17 @@ export default function AdminMasterclass() {
         />
       </div>
       <div>
-        <label className="text-sm font-medium">Description</label>
+        <label className="block text-sm font-medium mb-1">Description</label>
         <textarea
           value={formData.description}
           onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          className="w-full h-24 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          placeholder="Description optionnelle"
+          className="w-full h-24 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          placeholder="Description..."
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-medium">Date *</label>
+          <label className="block text-sm font-medium mb-1">Date *</label>
           <Input
             type="date"
             value={formData.date}
@@ -384,7 +377,7 @@ export default function AdminMasterclass() {
           />
         </div>
         <div>
-          <label className="text-sm font-medium">Heure *</label>
+          <label className="block text-sm font-medium mb-1">Heure *</label>
           <Input
             type="time"
             value={formData.time}
@@ -394,7 +387,7 @@ export default function AdminMasterclass() {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-medium">Prix HT (€)</label>
+          <label className="block text-sm font-medium mb-1">Prix HT (€)</label>
           <Input
             type="number"
             value={formData.priceHt}
@@ -402,7 +395,7 @@ export default function AdminMasterclass() {
           />
         </div>
         <div>
-          <label className="text-sm font-medium">Places totales</label>
+          <label className="block text-sm font-medium mb-1">Places totales</label>
           <Input
             type="number"
             value={formData.placesTotal}
@@ -411,18 +404,15 @@ export default function AdminMasterclass() {
         </div>
       </div>
       <div>
-        <label className="text-sm font-medium">Lien Teams</label>
+        <label className="block text-sm font-medium mb-1">Lien Teams</label>
         <Input
           value={formData.teamsLink}
           onChange={(e) => setFormData({ ...formData, teamsLink: e.target.value })}
           placeholder="https://teams.microsoft.com/..."
         />
       </div>
-      <div className="flex justify-end gap-2 pt-4">
-        <Button
-          variant="outline"
-          onClick={() => (isEdit ? setIsEditOpen(false) : setIsCreateOpen(false))}
-        >
+      <div className="flex justify-end gap-2 pt-2">
+        <Button variant="outline" onClick={() => (isEdit ? setIsEditOpen(false) : setIsCreateOpen(false))}>
           Annuler
         </Button>
         <Button
@@ -430,76 +420,119 @@ export default function AdminMasterclass() {
           disabled={createMutation.isPending || updateMutation.isPending}
           className="bg-blue-600 hover:bg-blue-700"
         >
-          {isEdit ? 'Mettre à jour' : 'Créer'}
+          {isEdit ? 'Mettre à jour' : 'Créer la masterclass'}
         </Button>
       </div>
     </div>
   );
 
+  const renderEmailPreview = () => {
+    if (!selectedMasterclass) return null;
+    
+    const date = new Date(selectedMasterclass.date);
+    const formattedDate = date.toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    const formattedTime = date.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const previewMessage = emailMessage
+      .replace(/{{firstName}}/g, '<strong>Prénom</strong>')
+      .replace(/{{title}}/g, `<strong>${selectedMasterclass.title}</strong>`)
+      .replace(/{{date}}/g, `<strong>${formattedDate}</strong>`)
+      .replace(/{{time}}/g, `<strong>${formattedTime}</strong>`)
+      .replace(/{{teamsLink}}/g, selectedMasterclass.teamsLink ? `<a href="${selectedMasterclass.teamsLink}" style="color: #0055A5; text-decoration: underline;">Lien Teams</a>` : '<strong>[Lien Teams]</strong>')
+      .replace(/\n/g, '<br>');
+
+    return (
+      <div className="bg-slate-100 p-4 rounded-lg border border-slate-200 max-h-[500px] overflow-y-auto">
+        <div style={{
+          fontFamily: 'sans-serif',
+          maxWidth: '600px',
+          margin: '0 auto',
+          backgroundColor: '#ffffff',
+          borderRadius: '8px',
+          overflow: 'hidden',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.05)'
+        }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '20px', textAlign: 'center', borderBottom: '1px solid #f0f0f0' }}>
+            <img src="https://highlevel.business/logo-full.png" alt="Logo" style={{ maxWidth: '150px' }} />
+            <h2 style={{ color: '#0055A5', fontSize: '18px', margin: '15px 0 0' }}>Confirmation d'inscription</h2>
+          </div>
+          <div style={{ padding: '30px', color: '#333', fontSize: '15px', lineHeight: '1.6' }}>
+            <div dangerouslySetInnerHTML={{ __html: previewMessage }} />
+            {selectedMasterclass.teamsLink && (
+              <div style={{ textAlign: 'center', margin: '30px 0' }}>
+                <a href={selectedMasterclass.teamsLink} style={{
+                  backgroundColor: '#0055A5',
+                  color: '#ffffff',
+                  padding: '12px 24px',
+                  borderRadius: '6px',
+                  textDecoration: 'none',
+                  fontWeight: 'bold',
+                  display: 'inline-block'
+                }}>
+                  Rejoindre la session Teams
+                </a>
+              </div>
+            )}
+          </div>
+          <div style={{ backgroundColor: '#0a1628', color: '#ffffff', padding: '20px', textAlign: 'center', fontSize: '12px' }}>
+            <p>© 2026 High Level Business. Tous droits réservés.</p>
+            <p><a href="https://highlevel.business" style={{ color: '#00c4ea' }}>www.highlevel.business</a></p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <AdminLayout currentPage="masterclass">
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Gestion des Masterclasses</h1>
-            <p className="text-slate-500">Créez et gérez vos sessions de masterclass</p>
-          </div>
-          <Button
-            onClick={() => {
-              setFormData(initialFormData);
-              setIsCreateOpen(true);
-            }}
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            <Plus size={20} className="mr-2" />
-            Nouvelle Masterclass
+      <div className="p-6 space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-slate-800">Gestion des Masterclass</h1>
+          <Button onClick={() => setIsCreateOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-4 h-4 mr-2" /> Ajouter une Masterclass
           </Button>
         </div>
 
         <Card>
           <CardContent className="p-0">
-            {isLoading ? (
-              <div className="text-center py-12 text-slate-500">Chargement...</div>
-            ) : masterclasses && masterclasses.length > 0 ? (
+            {!isLoading ? (
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-slate-50 border-b">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-50 border-b text-slate-600 font-medium">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Masterclass</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Date & Heure</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Inscrits</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Lien Teams</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Visible</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-600">Actions</th>
+                      <th className="py-3 px-4">Titre</th>
+                      <th className="py-3 px-4">Date</th>
+                      <th className="py-3 px-4">Heure</th>
+                      <th className="py-3 px-4">Prix</th>
+                      <th className="py-3 px-4">Inscrits</th>
+                      <th className="py-3 px-4">Teams</th>
+                      <th className="py-3 px-4">Visible</th>
+                      <th className="py-3 px-4">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {masterclasses.map((mc) => {
+                  <tbody className="divide-y">
+                    {masterclasses?.map((mc) => {
                       const date = new Date(mc.date);
-                      const formattedDate = date.toLocaleDateString('fr-FR', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      });
-                      const formattedTime = date.toLocaleTimeString('fr-FR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      });
-
                       return (
-                        <tr key={mc.id} className="border-b hover:bg-slate-50 transition">
-                          <td className="py-3 px-4">
-                            <div className="font-medium text-slate-800">{mc.title}</div>
-                            <div className="text-xs text-slate-500">{mc.priceHt}€ HT</div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="text-sm">{formattedDate}</div>
-                            <div className="text-xs text-slate-500">{formattedTime}</div>
-                          </td>
+                        <tr key={mc.id} className="hover:bg-slate-50 transition">
+                          <td className="py-3 px-4 font-medium text-slate-800">{mc.title}</td>
+                          <td className="py-3 px-4">{date.toLocaleDateString('fr-FR')}</td>
+                          <td className="py-3 px-4">{date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td>
+                          <td className="py-3 px-4">€{mc.priceHt}</td>
                           <td className="py-3 px-4">
                             <button
                               onClick={() => handleViewRegistrants(mc.id)}
-                              className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-100 transition"
+                              className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold transition ${getParticipationBgColor(
+                                mc.registrationCount || 0
+                              )} ${getParticipationColor(mc.registrationCount || 0)}`}
                             >
                               <Users size={14} />
                               {mc.registrationCount || 0} / {mc.placesTotal}
@@ -892,9 +925,10 @@ export default function AdminMasterclass() {
           if (!open) {
             setEmailSubject('');
             setEmailMessage('');
+            setShowEmailPreview(false);
           }
         }}>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Mail className="w-5 h-5 text-green-600" />
@@ -906,54 +940,84 @@ export default function AdminMasterclass() {
                     Masterclass : <strong>{selectedMasterclass.title}</strong>
                     <br />
                     <span className="text-sm text-slate-500">
-                      {selectedMasterclass.registrationCount || 0} inscrit(s)
+                      {selectedParticipants.length > 0 
+                        ? `${selectedParticipants.length} participant(s) sélectionné(s)`
+                        : `${selectedMasterclass.registrationCount || 0} inscrit(s)`}
                     </span>
                   </span>
                 )}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 mt-4">
-              <div>
-                <label className="block text-sm font-medium mb-1">Objet de l'email</label>
-                <Input
-                  value={emailSubject}
-                  onChange={(e) => setEmailSubject(e.target.value)}
-                  placeholder="Ex: Information importante concernant la masterclass"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Message</label>
-                <textarea
-                  value={emailMessage}
-                  onChange={(e) => setEmailMessage(e.target.value)}
-                  placeholder="Votre message..."
-                  className="w-full h-40 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                />
-                <p className="text-xs text-slate-500 mt-1">
-                  Le lien Teams sera automatiquement inclus si disponible.
-                </p>
-              </div>
-              <div className="flex justify-end gap-2">
+            
+            <div className="grid grid-cols-1 gap-6 mt-4">
+              {!showEmailPreview ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Objet de l'email</label>
+                    <Input
+                      value={emailSubject}
+                      onChange={(e) => setEmailSubject(e.target.value)}
+                      placeholder="Ex: Confirmation d'inscription"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1 flex justify-between">
+                      <span>Message</span>
+                      <span className="text-xs text-slate-400">Variables: {"{{firstName}}"}, {"{{title}}"}, {"{{date}}"}, {"{{time}}"}, {"{{teamsLink}}"}</span>
+                    </label>
+                    <textarea
+                      value={emailMessage}
+                      onChange={(e) => setEmailMessage(e.target.value)}
+                      placeholder="Votre message..."
+                      className="w-full h-64 px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none font-mono text-sm"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium">Aperçu du rendu final</label>
+                  {renderEmailPreview()}
+                </div>
+              )}
+              
+              <div className="flex justify-between items-center pt-2">
                 <Button
-                  variant="outline"
-                  onClick={() => setShowEmailModal(false)}
+                  variant="ghost"
+                  onClick={() => setShowEmailPreview(!showEmailPreview)}
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                 >
-                  Annuler
-                </Button>
-                <Button
-                  onClick={handleSendBulkEmail}
-                  disabled={sendBulkEmailMutation.isPending || !emailSubject || !emailMessage}
-                  className="bg-green-600 hover:bg-green-700"
-                >
-                  {sendBulkEmailMutation.isPending ? (
-                    'Envoi en cours...'
+                  {showEmailPreview ? (
+                    <>Modifier le texte</>
                   ) : (
                     <>
-                      <Send size={16} className="mr-2" />
-                      Envoyer
+                      <PreviewIcon size={16} className="mr-2" />
+                      Voir l'aperçu visuel
                     </>
                   )}
                 </Button>
+                
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowEmailModal(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    onClick={handleSendBulkEmail}
+                    disabled={sendBulkEmailMutation.isPending || !emailSubject || !emailMessage}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {sendBulkEmailMutation.isPending ? (
+                      'Envoi en cours...'
+                    ) : (
+                      <>
+                        <Send size={16} className="mr-2" />
+                        Envoyer l'email
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
             </div>
           </DialogContent>
