@@ -121,7 +121,7 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
           </>
         ) : (
           <div className="text-center py-16">
-            <div className="h-24"></div>
+            <div className="h-40"></div>
             <h2 className="text-4xl font-bold text-green-600 mb-8">Merci !</h2>
             <p className="text-xl mb-12">Votre ebook est prêt.<br />Vous pouvez le télécharger maintenant.</p>
             <a 
