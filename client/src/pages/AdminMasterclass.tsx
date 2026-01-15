@@ -450,7 +450,7 @@ export default function AdminMasterclass() {
       .replace(/\n/g, '<br>');
 
     return (
-      <div className="bg-slate-100 p-4 rounded-lg border border-slate-200 max-h-[500px] overflow-y-auto">
+      <div className="bg-slate-100 p-4 rounded-lg border border-slate-200">
         <div style={{
           fontFamily: 'sans-serif',
           maxWidth: '600px',
@@ -928,7 +928,7 @@ export default function AdminMasterclass() {
             setShowEmailPreview(false);
           }
         }}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Mail className="w-5 h-5 text-green-600" />
