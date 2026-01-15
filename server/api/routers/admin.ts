@@ -8,6 +8,35 @@ import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../
 
 export const adminRouter = router({
   registerParticipant: adminProcedure.input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() })).mutation(async ({ ctx, input }) => { await ctx.db.insert(masterclassRegistrations).values({ masterclassId: input.masterclassId, firstName: input.firstName, lastName: input.lastName, email: input.email, status: 'confirmed' }); return { success: true }; }),
+
+  addManualParticipant: adminProcedure
+    .input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() }))
+    .mutation(async ({ ctx, input }) => {
+      const existingRegistration = await ctx.db.query.masterclassRegistrations.findFirst({
+        where: and(
+          eq(masterclassRegistrations.masterclassId, input.masterclassId),
+          eq(masterclassRegistrations.email, input.email)
+        ),
+      });
+
+      if (existingRegistration) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'Ce participant est deja inscrit a cette masterclass',
+        });
+      }
+
+      await ctx.db.insert(masterclassRegistrations).values({
+        masterclassId: input.masterclassId,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        email: input.email,
+        status: 'confirmed',
+      });
+
+      return { success: true, message: 'Participant ajoute avec succes' };
+    }),
+
   deleteMasterclassRegistrant: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
