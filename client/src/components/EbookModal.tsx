@@ -121,6 +121,7 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
           </>
         ) : (
           <div className="text-center py-16">
+            <div className="h-24"></div>
             <h2 className="text-4xl font-bold text-green-600 mb-8">Merci !</h2>
             <p className="text-xl mb-12">Votre ebook est prêt.<br />Vous pouvez le télécharger maintenant.</p>
             <a 
@@ -134,7 +135,7 @@ export function EbookModal({ isOpen, onClose }: EbookModalProps) {
               onClick={handleClose}
               className="modal-cancel-btn mt-8"
             >
-              Annuler
+              Revenir au site
             </button>
           </div>
         )}
