@@ -644,3 +644,8 @@
 - [x] Créer un script de test des rappels sans envoi réel (testReminders.ts)
 - [x] Vérifier que le système de rappels fonctionne correctement
 - [x] Confirmer que les rappels seront envoyés automatiquement quand les masterclasses approchent
+
+- [x] Mettre à jour la date de la masterclass "Entrepreneur individuel, EURL ou SASU" du 18/01 au 25/01/2026
+
+- [x] Créer une nouvelle masterclass du 25/01/2026 avec le même thème "Entrepreneur individuel, EURL ou SASU"
+- [x] Conserver les 4 participants du 18/01/2026 sur leur date originale

@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, title, date FROM masterclasses ORDER BY date;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, date FROM masterclasses ORDER BY date;",
+  "rows": [
+    {
+      "id": "1",
+      "title": "Entrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU",
+      "date": "2026-01-18 14:00:00"
+    },
+    {
+      "id": "2",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "date": "2026-01-25 14:00:00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdate\n1\tEntrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU\t2026-01-18 14:00:00\n2\tOptimiser sa rémunération et préparer l'avenir avec une holding\t2026-01-25 14:00:00\n",
+  "stderr": "",
+  "execution_time_ms": 370
+}
