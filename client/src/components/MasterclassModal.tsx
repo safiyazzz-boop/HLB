@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { trpc } from '@/lib/trpc';
+import { getZonedParts } from '@shared/timezone';
 import '@/styles/masterclass-modal.css';
 
 const formSchema = z.object({
@@ -33,6 +34,35 @@ export function MasterclassModal({
 }: MasterclassModalProps) {
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>(masterclassDate);
+  
+  // Récupérer toutes les masterclasses
+  const { data: masterclassesData } = trpc.masterclass.getMasterclasses.useQuery();
+  
+  // Filtrer les masterclasses futures et visibles
+  const futureMasterclasses = useMemo(() => {
+    if (!masterclassesData) return [];
+    const now = new Date();
+    const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
+    return masterclassesData
+      .filter(mc => mc.visible && mc.date)
+      .filter(mc => {
+        const mcDate = new Date(mc.date);
+        return mcDate > now;
+      })
+      .map(mc => {
+        const parts = getZonedParts(new Date(mc.date), userTimezone);
+        const formattedDate = new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute)
+          .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return {
+          id: mc.id,
+          title: mc.title,
+          date: formattedDate,
+          rawDate: mc.date,
+        };
+      })
+      .sort((a, b) => new Date(a.rawDate).getTime() - new Date(b.rawDate).getTime());
+  }, [masterclassesData]);
 
   const createCheckoutMutation = trpc.masterclass.createCheckoutSession.useMutation();
 
@@ -130,7 +160,7 @@ export function MasterclassModal({
             <label>Type de société</label>
             <input {...register('companyType')} placeholder="Ex: SARL, SASU, EI..." />
 
-            {masterclassId === 1 && (
+            {masterclassId === 1 && futureMasterclasses.length > 0 && (
               <>
                 <label>Date de la masterclass *</label>
                 <select
@@ -147,9 +177,11 @@ export function MasterclassModal({
                   }}
                 >
                   <option value="">Sélectionnez une date</option>
-                  <option value="Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)">
-                    Dimanche 18 janvier 2026 · 10h00
-                  </option>
+                  {futureMasterclasses.map((mc) => (
+                    <option key={mc.id} value={mc.date}>
+                      {mc.date}
+                    </option>
+                  ))}
                 </select>
               </>
             )}
