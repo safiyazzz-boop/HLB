@@ -545,6 +545,7 @@ export const adminRouter = router({
         title: z.string().min(1, 'Le titre est requis'),
         description: z.string().optional(),
         date: z.string(), // ISO date string
+        timezone: z.string().default('UTC'),
         priceHt: z.string(),
         placesTotal: z.number().default(20),
         teamsLink: z.string().optional(),
@@ -556,6 +557,7 @@ export const adminRouter = router({
         title: input.title,
         description: input.description,
         date: new Date(input.date),
+        timezone: input.timezone,
         priceHt: input.priceHt,
         placesTotal: input.placesTotal,
         placesAvailable: input.placesTotal,
@@ -573,6 +575,7 @@ export const adminRouter = router({
         title: z.string().optional(),
         description: z.string().optional(),
         date: z.string().optional(),
+        timezone: z.string().optional(),
         priceHt: z.string().optional(),
         placesTotal: z.number().optional(),
         teamsLink: z.string().optional(),
@@ -584,6 +587,7 @@ export const adminRouter = router({
       if (input.title !== undefined) updateData.title = input.title;
       if (input.description !== undefined) updateData.description = input.description;
       if (input.date !== undefined) updateData.date = new Date(input.date);
+      if (input.timezone !== undefined) updateData.timezone = input.timezone;
       if (input.priceHt !== undefined) updateData.priceHt = input.priceHt;
       if (input.placesTotal !== undefined) updateData.placesTotal = input.placesTotal;
       if (input.teamsLink !== undefined) updateData.teamsLink = input.teamsLink;

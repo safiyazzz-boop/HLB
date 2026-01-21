@@ -658,3 +658,18 @@
 
 - [x] Mettre à jour la première masterclass au 25/01/2026 à 10h00 (date passée 18/01 remplacée)
 - [x] Confirmer que la deuxième masterclass est au 25/01/2026 à 14h00
+
+
+## Phase 58 - Système de Gestion des Fuseau Horaires
+
+- [ ] Ajouter la détection du fuseau horaire de l'utilisateur
+- [ ] Modifier le schéma de base de données pour stocker le fuseau horaire
+- [ ] Mettre à jour le formulaire de création/édition pour enregistrer l'heure locale
+- [ ] Modifier l'affichage pour convertir au fuseau horaire de chaque utilisateur
+- [ ] Tester avec différents fuseau horaires (Martinique, France Hexagonale, etc.)
+
+- [x] Ajouter la colonne timezone à la table masterclasses
+- [x] Mettre à jour AdminMasterclass.tsx pour détecter le fuseau horaire de l'utilisateur
+- [x] Mettre à jour les procédures tRPC createMasterclass et updateMasterclass
+- [x] Ajouter l'affichage du fuseau horaire dans le dashboard
+- [x] Implémenter la conversion de fuseau horaire pour l'affichage

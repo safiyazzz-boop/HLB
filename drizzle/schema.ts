@@ -66,6 +66,7 @@ export const masterclasses = mysqlTable('masterclasses', {
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description'),
   date: datetime('date').notNull(),
+  timezone: varchar('timezone', { length: 100 }).default('UTC'), // Fuseau horaire de l'admin qui a créé la masterclass
   priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
   placesTotal: int('places_total').default(20),
   placesAvailable: int('places_available').default(20),
