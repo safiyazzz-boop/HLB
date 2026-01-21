@@ -227,7 +227,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
       },
     },
     masterclasses: {
-      total: masterclassesInPeriod.length,
+      total: sessionsInPeriod.length,
       details: masterclassDetails,
     },
     ebooks: {

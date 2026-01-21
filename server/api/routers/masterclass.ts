@@ -5,9 +5,8 @@ import {
   masterclasses,
   masterclassSessions,
   masterclassRegistrations,
-  stripePayments,
 } from '../../../drizzle/schema';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gte } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -22,14 +21,14 @@ function getAppUrl() {
 }
 
 export const masterclassRouter = router({
-  getMasterclasses: publicProcedure.query(async ({ ctx }) => {
+  listVisible: publicProcedure.query(async ({ ctx }) => {
     const now = new Date();
 
     const rows = await ctx.db.query.masterclasses.findMany({
-      where: eq(masterclasses.visible, 1),
+      where: eq(masterclasses.isVisible, 1),
       with: {
         sessions: {
-          where: and(gt(masterclassSessions.startAtUtc, now), eq(masterclassSessions.isActive, 1)),
+          where: and(gte(masterclassSessions.startAtUtc, now), eq(masterclassSessions.isActive, 1)),
           orderBy: (s, { asc }) => [asc(s.startAtUtc)],
         },
       },
@@ -39,6 +38,21 @@ export const masterclassRouter = router({
     return rows.filter((m) => (m.sessions?.length ?? 0) > 0);
   }),
 
+  getUpcomingSessions: publicProcedure
+    .input(z.object({ masterclassId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      const now = new Date();
+
+      return ctx.db.query.masterclassSessions.findMany({
+        where: and(
+          eq(masterclassSessions.masterclassId, input.masterclassId),
+          eq(masterclassSessions.isActive, 1),
+          gte(masterclassSessions.startAtUtc, now)
+        ),
+        orderBy: (s, { asc }) => [asc(s.startAtUtc)],
+      });
+    }),
+
   createCheckoutSession: publicProcedure
     .input(
       z.object({
@@ -46,45 +60,35 @@ export const masterclassRouter = router({
         sessionId: z.number(),
         firstName: z.string().min(1),
         lastName: z.string().min(1),
-        phone: z.string().optional(),
         email: z.string().email(),
-        companyType: z.string().optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const [mc] = await ctx.db.select().from(masterclasses).where(eq(masterclasses.id, input.masterclassId)).limit(1);
+      const [mc] = await ctx.db
+        .select()
+        .from(masterclasses)
+        .where(eq(masterclasses.id, input.masterclassId))
+        .limit(1);
+
       if (!mc) throw new Error('Masterclass non trouvée');
+      if (!mc.isVisible) throw new Error('Masterclass non disponible');
 
       const [session] = await ctx.db
         .select()
         .from(masterclassSessions)
-        .where(and(eq(masterclassSessions.id, input.sessionId), eq(masterclassSessions.masterclassId, input.masterclassId)))
+        .where(
+          and(
+            eq(masterclassSessions.id, input.sessionId),
+            eq(masterclassSessions.masterclassId, input.masterclassId),
+            eq(masterclassSessions.isActive, 1),
+            gte(masterclassSessions.startAtUtc, new Date())
+          )
+        )
         .limit(1);
 
-      if (!session) throw new Error('Session non trouvée');
-      if (session.isActive !== 1) throw new Error('Session inactive');
+      if (!session) throw new Error('Session non disponible');
 
-      if ((session.placesAvailable ?? 0) <= 0) throw new Error('Plus de places disponibles');
-
-      const priceHt = Number(mc.priceHt);
-      const priceTtcCents = Math.round(priceHt * 1.085 * 100);
-
-      const db = await getDb();
-      const [payment] = await db.insert(stripePayments).values({
-        email: input.email,
-        amount: (priceTtcCents / 100).toString(),
-        currency: 'EUR',
-        status: 'pending',
-        metadata: JSON.stringify({
-          type: 'masterclass',
-          masterclassId: input.masterclassId,
-          sessionId: input.sessionId,
-          firstName: input.firstName,
-          lastName: input.lastName,
-          phone: input.phone || '',
-          companyType: input.companyType || '',
-        }),
-      }).$returningId();
+      const priceCents = mc.priceCents;
 
       const appUrl = getAppUrl();
       const successUrl = `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`;
@@ -92,30 +96,30 @@ export const masterclassRouter = router({
 
       const stripeSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
-        line_items: [{
-          price_data: {
-            currency: 'eur',
-            product_data: { name: mc.title },
-            unit_amount: priceTtcCents,
+        line_items: [
+          {
+            price_data: {
+              currency: mc.currency.toLowerCase(),
+              product_data: { name: mc.title },
+              unit_amount: priceCents,
+            },
+            quantity: 1,
           },
-          quantity: 1,
-        }],
+        ],
         mode: 'payment',
         customer_email: input.email,
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
-          paymentId: payment.id.toString(),
           type: 'masterclass',
           masterclassId: input.masterclassId.toString(),
           sessionId: input.sessionId.toString(),
           firstName: input.firstName,
           lastName: input.lastName,
-          phone: input.phone || '',
+          email: input.email,
         },
       });
 
-      await db.update(stripePayments).set({ sessionId: stripeSession.id }).where(eq(stripePayments.id, payment.id));
       return { url: stripeSession.url, sessionId: stripeSession.id };
     }),
 
@@ -125,54 +129,57 @@ export const masterclassRouter = router({
       const db = await getDb();
       const stripeSession = await stripe.checkout.sessions.retrieve(input.sessionId);
 
-      const [payment] = await db.select().from(stripePayments).where(eq(stripePayments.sessionId, input.sessionId));
-      if (!payment) throw new Error('Paiement non trouvé');
       if (stripeSession.payment_status !== 'paid') throw new Error('Paiement non complété');
 
-      await db.update(stripePayments).set({ status: 'completed' }).where(eq(stripePayments.id, payment.id));
+      const metadata = stripeSession.metadata;
+      if (!metadata || metadata.type !== 'masterclass') return { ok: true };
 
-      const meta = JSON.parse(payment.metadata || '{}');
-      if (meta.type !== 'masterclass') return { ok: true };
+      const masterclassId = Number(metadata.masterclassId);
+      const sessionId = Number(metadata.sessionId);
 
-      const [mc] = await db.select().from(masterclasses).where(eq(masterclasses.id, meta.masterclassId));
+      const [mc] = await db
+        .select()
+        .from(masterclasses)
+        .where(eq(masterclasses.id, masterclassId));
+
       if (!mc) throw new Error('Masterclass non trouvée');
 
       const [sess] = await db
         .select()
         .from(masterclassSessions)
-        .where(eq(masterclassSessions.id, meta.sessionId));
+        .where(eq(masterclassSessions.id, sessionId));
 
       if (!sess) throw new Error('Session non trouvée');
 
+      // Vérifier si l'email est déjà inscrit à cette session (unicité)
       const [existing] = await db
         .select()
         .from(masterclassRegistrations)
-        .where(and(eq(masterclassRegistrations.email, payment.email), eq(masterclassRegistrations.sessionId, meta.sessionId)));
+        .where(
+          and(
+            eq(masterclassRegistrations.email, metadata.email),
+            eq(masterclassRegistrations.sessionId, sessionId)
+          )
+        );
 
       if (!existing) {
         await db.insert(masterclassRegistrations).values({
-          masterclassId: meta.masterclassId,
-          sessionId: meta.sessionId,
-          firstName: meta.firstName,
-          lastName: meta.lastName,
-          email: payment.email,
-          phone: meta.phone || null,
-          companyType: meta.companyType || null,
+          masterclassId: masterclassId,
+          sessionId: sessionId,
+          firstName: metadata.firstName,
+          lastName: metadata.lastName,
+          email: metadata.email,
+          stripeCheckoutSessionId: input.sessionId,
           status: 'confirmed',
         });
-
-        await db
-          .update(masterclassSessions)
-          .set({ placesAvailable: Math.max((sess.placesAvailable ?? 0) - 1, 0) })
-          .where(eq(masterclassSessions.id, meta.sessionId));
       }
 
-      const teamsLink = sess.teamsLink || 'https://teams.microsoft.com';
+      const meetingUrl = sess.meetingUrl || 'https://teams.microsoft.com';
 
       await sendConfirmationEmail(
-        payment.email,
+        metadata.email,
         `Confirmation d'inscription - ${mc.title}`,
-        `<p>Votre inscription est confirmée.</p><p>Lien Teams: <a href="${teamsLink}">${teamsLink}</a></p>`
+        `<p>Votre inscription est confirmée.</p><p>Lien de la session: <a href="${meetingUrl}">${meetingUrl}</a></p>`
       );
 
       return { ok: true };
