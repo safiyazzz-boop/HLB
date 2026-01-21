@@ -649,3 +649,6 @@
 
 - [x] Créer une nouvelle masterclass du 25/01/2026 avec le même thème "Entrepreneur individuel, EURL ou SASU"
 - [x] Conserver les 4 participants du 18/01/2026 sur leur date originale
+
+- [x] Redémarrer le serveur pour synchroniser l'affichage des deux masterclasses
+- [x] Vérifier que le front affiche correctement les dates 18/01 et 25/01/2026
