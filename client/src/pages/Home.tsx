@@ -7,6 +7,7 @@ import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 import { ContactModal } from "@/components/ContactModal";
 import { trpc } from "@/lib/trpc";
+import { getZonedParts } from "@shared/timezone";
 
 interface MasterclassState {
   id: number;
@@ -286,10 +287,13 @@ export default function Home() {
                     // Chercher la masterclass avec le titre correspondant dans la DB
                     const mc = visibleMasterclasses.find(m => m.title?.includes('EURL ou SASU') || m.title?.includes('Entrepreneur individuel'));
                     if (mc) {
+                      const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                      const parts = mc.date ? getZonedParts(new Date(mc.date), userTimezone) : null;
+                      const formattedDate = parts ? new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
                       setMasterclassOpen({
                         id: mc.id,
                         title: mc.title || 'Masterclass',
-                        date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+                        date: formattedDate
                       });
                     } else {
                       // Fallback si la masterclass n'est pas trouvée dans la DB
@@ -339,10 +343,13 @@ export default function Home() {
                   // Chercher la masterclass holding dans la DB
                   const mc = visibleMasterclasses.find(m => m.title?.includes('holding') || m.title?.includes('Optimiser sa rémunération'));
                   if (mc) {
-                    setMasterclassOpen({
+                    const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                      const parts = mc.date ? getZonedParts(new Date(mc.date), userTimezone) : null;
+                      const formattedDate = parts ? new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                      setMasterclassOpen({
                       id: mc.id,
                       title: mc.title || 'Masterclass',
-                      date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+                      date: formattedDate
                     });
                   } else {
                     // Fallback si la masterclass n'est pas trouvée dans la DB
