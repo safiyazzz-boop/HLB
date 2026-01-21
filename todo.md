@@ -655,3 +655,6 @@
 
 - [x] Mettre à jour l'heure de la masterclass holding à 14h00
 - [x] Ajouter la date 25/01/2026 au bouton "S'inscrire et payer" de la deuxième masterclass
+
+- [x] Mettre à jour la première masterclass au 25/01/2026 à 10h00 (date passée 18/01 remplacée)
+- [x] Confirmer que la deuxième masterclass est au 25/01/2026 à 14h00
