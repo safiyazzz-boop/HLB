@@ -8,6 +8,8 @@ import { masterclassRouter } from "./api/routers/masterclass";
 import { contactRouter } from "./api/routers/contact";
 import { adminRouter } from "./api/routers/admin";
 import { adminAuthRouter } from "./api/routers/adminAuth";
+import { adminMasterclassRouter } from "./api/routers/adminMasterclass";
+import { paymentsRouter } from "./api/routers/payments";
 
 export const appRouter = router({
   system: systemRouter,
@@ -27,6 +29,8 @@ export const appRouter = router({
   contact: contactRouter,
   admin: adminRouter,
   adminAuth: adminAuthRouter,
+  adminMasterclass: adminMasterclassRouter,
+  payments: paymentsRouter,
 });
 
 export type AppRouter = typeof appRouter;
