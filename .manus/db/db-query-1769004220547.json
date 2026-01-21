@@ -1,0 +1,13 @@
+{
+  "query": "SELECT DISTINCT timezone FROM masterclasses ORDER BY timezone;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT DISTINCT timezone FROM masterclasses ORDER BY timezone;",
+  "rows": [
+    {
+      "timezone": "UTC-4, heure de Martinique"
+    }
+  ],
+  "messages": [],
+  "stdout": "timezone\nUTC-4, heure de Martinique\n",
+  "stderr": "",
+  "execution_time_ms": 367
+}

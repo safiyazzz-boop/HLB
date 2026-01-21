@@ -681,3 +681,6 @@
 
 - [x] Créer et exécuter le script fix-masterclass-legacy-dates.ts
 - [x] Corriger les 3 masterclasses avec les mauvaises heures en base de données
+
+- [x] Correction SQL des dates Martinique: ajouter 4 heures (UTC = local + 4)
+- [x] Normalisation de la colonne timezone: 'UTC-4, heure de Martinique' → 'America/Martinique'
