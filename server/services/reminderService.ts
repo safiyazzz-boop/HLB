@@ -88,55 +88,57 @@ export async function checkAndSendReminders() {
   const db = await getDb();
   const now = new Date();
   
-  // Vérifier les masterclasses dans 24 heures
+  // Vérifier les sessions dans 24 heures
   const in24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const in25Hours = new Date(now.getTime() + 25 * 60 * 60 * 1000);
   
-  const masterclasses24h = await db
+  const sessions24h = await db
     .select()
-    .from(schema.masterclasses)
+    .from(schema.masterclassSessions)
     .where(
       and(
-        gte(schema.masterclasses.date, in24Hours),
-        lte(schema.masterclasses.date, in25Hours)
+        gte(schema.masterclassSessions.startAtUtc, in24Hours),
+        lte(schema.masterclassSessions.startAtUtc, in25Hours)
       )
-    );
+    )
+    .innerJoin(schema.masterclasses, eq(schema.masterclassSessions.masterclassId, schema.masterclasses.id));
 
-  // Vérifier les masterclasses dans 1 heure
+  // Vérifier les sessions dans 1 heure
   const in1Hour = new Date(now.getTime() + 60 * 60 * 1000);
   const in2Hours = new Date(now.getTime() + 2 * 60 * 60 * 1000);
   
-  const masterclasses1h = await db
+  const sessions1h = await db
     .select()
-    .from(schema.masterclasses)
+    .from(schema.masterclassSessions)
     .where(
       and(
-        gte(schema.masterclasses.date, in1Hour),
-        lte(schema.masterclasses.date, in2Hours)
+        gte(schema.masterclassSessions.startAtUtc, in1Hour),
+        lte(schema.masterclassSessions.startAtUtc, in2Hours)
       )
-    );
+    )
+    .innerJoin(schema.masterclasses, eq(schema.masterclassSessions.masterclassId, schema.masterclasses.id));
 
   // Envoyer les rappels 24h
-  for (const masterclass of masterclasses24h) {
+  for (const row of sessions24h) {
     const registrations = await db
       .select()
       .from(schema.masterclassRegistrations)
-      .where(eq(schema.masterclassRegistrations.masterclassId, masterclass.id));
+      .where(eq(schema.masterclassRegistrations.sessionId, row.masterclass_sessions.id));
 
     for (const registration of registrations) {
-      await sendReminderEmail(registration.email, masterclass.title, masterclass.date, 24);
+      await sendReminderEmail(registration.email, row.masterclasses.title, new Date(row.masterclass_sessions.startAtUtc), 24);
     }
   }
 
   // Envoyer les rappels 1h
-  for (const masterclass of masterclasses1h) {
+  for (const row of sessions1h) {
     const registrations = await db
       .select()
       .from(schema.masterclassRegistrations)
-      .where(eq(schema.masterclassRegistrations.masterclassId, masterclass.id));
+      .where(eq(schema.masterclassRegistrations.sessionId, row.masterclass_sessions.id));
 
     for (const registration of registrations) {
-      await sendReminderEmail(registration.email, masterclass.title, masterclass.date, 1);
+      await sendReminderEmail(registration.email, row.masterclasses.title, new Date(row.masterclass_sessions.startAtUtc), 1);
     }
   }
 
