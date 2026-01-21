@@ -4,58 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
 import { Mail, Plus, Trash2, Edit2 } from 'lucide-react';
+import { formatForDatetimeLocal } from '@shared/timezone';
 
 // Fonction pour obtenir le fuseau horaire de l'utilisateur
 function getUserTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
-// Fonction pour convertir une date d'un fuseau horaire à un autre
-function convertTimezone(date: Date, fromTz: string, toTz: string): Date {
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: fromTz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  const parts = formatter.formatToParts(date);
-  const dateObj = {
-    year: parseInt(parts.find(p => p.type === 'year')?.value || '2026'),
-    month: parseInt(parts.find(p => p.type === 'month')?.value || '1') - 1,
-    day: parseInt(parts.find(p => p.type === 'day')?.value || '1'),
-    hour: parseInt(parts.find(p => p.type === 'hour')?.value || '0'),
-    minute: parseInt(parts.find(p => p.type === 'minute')?.value || '0'),
-    second: parseInt(parts.find(p => p.type === 'second')?.value || '0'),
-  };
-
-  const utcDate = new Date(Date.UTC(dateObj.year, dateObj.month, dateObj.day, dateObj.hour, dateObj.minute, dateObj.second));
-  
-  const toFormatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: toTz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  const toParts = toFormatter.formatToParts(utcDate);
-  const toYear = parseInt(toParts.find(p => p.type === 'year')?.value || '2026');
-  const toMonth = parseInt(toParts.find(p => p.type === 'month')?.value || '1') - 1;
-  const toDay = parseInt(toParts.find(p => p.type === 'day')?.value || '1');
-  const toHour = parseInt(toParts.find(p => p.type === 'hour')?.value || '0');
-  const toMinute = parseInt(toParts.find(p => p.type === 'minute')?.value || '0');
-  const toSecond = parseInt(toParts.find(p => p.type === 'second')?.value || '0');
-
-  const diff = (new Date(toYear, toMonth, toDay, toHour, toMinute, toSecond).getTime()) - (utcDate.getTime());
-  return new Date(date.getTime() + diff);
 }
 
 // Fonction pour formater une date avec le fuseau horaire
@@ -132,7 +85,8 @@ export default function AdminMasterclass() {
     setFormData({
       title: masterclass.title,
       description: masterclass.description || '',
-      date: masterclass.date.split('T')[0],
+      // Populate the datetime-local input using the viewer's timezone.
+      date: formatForDatetimeLocal(new Date(masterclass.date), userTimezone),
       priceHt: masterclass.priceHt.toString(),
       placesTotal: masterclass.placesTotal.toString(),
       teamsLink: masterclass.teamsLink || '',

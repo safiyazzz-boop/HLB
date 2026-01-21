@@ -673,3 +673,8 @@
 - [x] Mettre à jour les procédures tRPC createMasterclass et updateMasterclass
 - [x] Ajouter l'affichage du fuseau horaire dans le dashboard
 - [x] Implémenter la conversion de fuseau horaire pour l'affichage
+
+- [x] Créer shared/timezone.ts avec helpers robustes (getZonedParts, parseDatetimeLocal, zonedTimeToUtc, formatForDatetimeLocal)
+- [x] Mettre à jour AdminMasterclass.tsx pour utiliser formatForDatetimeLocal
+- [x] Mettre à jour admin.ts createMasterclass pour utiliser zonedTimeToUtc
+- [x] Mettre à jour admin.ts updateMasterclass pour utiliser zonedTimeToUtc avec fallback timezone

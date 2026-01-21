@@ -5,6 +5,7 @@ import { users, prospects, actionHistory, ebooks, reminders, analytics, mastercl
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
 import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants, sendEmailToProspects } from '../../services/reminderService';
 import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
+import { zonedTimeToUtc } from '@shared/timezone';
 
 export const adminRouter = router({
   registerParticipant: adminProcedure.input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() })).mutation(async ({ ctx, input }) => { await ctx.db.insert(masterclassRegistrations).values({ masterclassId: input.masterclassId, firstName: input.firstName, lastName: input.lastName, email: input.email, status: 'confirmed' }); return { success: true }; }),
@@ -553,10 +554,12 @@ export const adminRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      // `datetime-local` has no timezone. Interpret it in the creator's timezone, then store UTC.
+      const utcDate = zonedTimeToUtc(input.date, input.timezone ?? 'UTC');
       const result = await ctx.db.insert(masterclasses).values({
         title: input.title,
         description: input.description,
-        date: new Date(input.date),
+        date: utcDate,
         timezone: input.timezone,
         priceHt: input.priceHt,
         placesTotal: input.placesTotal,
@@ -586,7 +589,19 @@ export const adminRouter = router({
       const updateData: any = {};
       if (input.title !== undefined) updateData.title = input.title;
       if (input.description !== undefined) updateData.description = input.description;
-      if (input.date !== undefined) updateData.date = new Date(input.date);
+
+      if (input.date !== undefined) {
+        // If timezone isn't provided in the update payload, fallback to the existing record timezone.
+        let tz = input.timezone;
+        if (!tz) {
+          const existing = await ctx.db.query.masterclasses.findFirst({
+            where: eq(masterclasses.id, input.id),
+            columns: { timezone: true },
+          });
+          tz = existing?.timezone ?? 'UTC';
+        }
+        updateData.date = zonedTimeToUtc(input.date, tz);
+      }
       if (input.timezone !== undefined) updateData.timezone = input.timezone;
       if (input.priceHt !== undefined) updateData.priceHt = input.priceHt;
       if (input.placesTotal !== undefined) updateData.placesTotal = input.placesTotal;
