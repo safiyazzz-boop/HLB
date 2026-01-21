@@ -684,3 +684,7 @@
 
 - [x] Correction SQL des dates Martinique: ajouter 4 heures (UTC = local + 4)
 - [x] Normalisation de la colonne timezone: 'UTC-4, heure de Martinique' → 'America/Martinique'
+
+- [x] Vérifier que tous les paiements sont au statut 'completed'
+- [ ] Vérifier que le paiement de Myriam est lié à une inscription
+- [ ] Vérifier que le dashboard calcule correctement les conversions et revenus

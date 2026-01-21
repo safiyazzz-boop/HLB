@@ -653,7 +653,7 @@ export const adminRouter = router({
   getDashboardStats: adminProcedure
     .input(
       z.object({
-        days: z.number().default(7),
+        days: z.number().default(30),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -766,6 +766,28 @@ export const adminRouter = router({
           sql`JSON_EXTRACT(metadata, '$.type') = 'appointment'`
         ));
 
+      // Revenue since beginning of year (01/01/2026)
+      const yearStartDate = new Date(2026, 0, 1); // 01/01/2026
+      const revenueYearData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, yearStartDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const revenueYear = parseFloat(revenueYearData[0]?.total || '0');
+
+      // Revenue since beginning of activity (01/01/2026)
+      const activityStartDate = new Date(2026, 0, 1); // 01/01/2026
+      const revenueActivityData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, activityStartDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const revenueActivity = parseFloat(revenueActivityData[0]?.total || '0');
+
       // Recent activity
       const recentActivity = await ctx.db.query.actionHistory.findMany({
         orderBy: desc(actionHistory.actionDate),
@@ -809,6 +831,8 @@ export const adminRouter = router({
           appointment: parseFloat(appointmentRevenue[0]?.total || '0'),
           other: totalRevenue - parseFloat(masterclassRevenue[0]?.total || '0') - parseFloat(appointmentRevenue[0]?.total || '0'),
         },
+        revenueYear,
+        revenueActivity,
         recentActivity: formattedActivity,
       };
     }),

@@ -24,7 +24,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
 };
 
 export default function AdminDashboard() {
-  const { data: dashboardStats, isLoading } = trpc.admin.getDashboardStats.useQuery({ days: 7 });
+  const { data: dashboardStats, isLoading } = trpc.admin.getDashboardStats.useQuery({ days: 30 });
 
   // Format data for visitor chart
   const chartData = useMemo(() => {
@@ -49,7 +49,7 @@ export default function AdminDashboard() {
 
   const stats = [
     {
-      title: 'Visiteurs (7 jours)',
+      title: 'Visiteurs (30 jours)',
       value: dashboardStats?.totalVisitors?.toLocaleString() || '0',
       change: dashboardStats?.visitorsChange || '0%',
       icon: Eye,
@@ -63,7 +63,7 @@ export default function AdminDashboard() {
       color: 'bg-green-100 text-green-600',
     },
     {
-      title: 'Revenus',
+      title: 'Revenus (30 jours)',
       value: `€${(dashboardStats?.totalRevenue || 0).toFixed(2)}`,
       change: dashboardStats?.revenueChange || '0%',
       icon: DollarSign,
@@ -127,12 +127,48 @@ export default function AdminDashboard() {
           })}
         </div>
 
+        {/* Revenue Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Revenus depuis le debut de l'annee</CardTitle>
+              <DollarSign className="h-4 w-4 text-slate-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">€{(dashboardStats?.revenueYear || 0).toFixed(2)}</div>
+              <p className="text-xs text-slate-500 mt-1">Depuis 01/01/2026</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Revenus depuis le debut de l'activite</CardTitle>
+              <DollarSign className="h-4 w-4 text-slate-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">€{(dashboardStats?.revenueActivity || 0).toFixed(2)}</div>
+              <p className="text-xs text-slate-500 mt-1">Depuis 01/01/2026</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Revenus (30 jours)</CardTitle>
+              <DollarSign className="h-4 w-4 text-slate-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">€{(dashboardStats?.totalRevenue || 0).toFixed(2)}</div>
+              <p className="text-xs text-slate-500 mt-1">Derniers 30 jours</p>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Visitor Trends */}
           <Card>
             <CardHeader>
-              <CardTitle>Tendance des Visiteurs (7 jours)</CardTitle>
+              <CardTitle>Tendance des Visiteurs (30 jours)</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-64 w-full">

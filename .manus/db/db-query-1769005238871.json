@@ -1,0 +1,45 @@
+{
+  "query": "SELECT id, email, status, amount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_date FROM stripe_payments LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, email, status, amount, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') as created_date FROM stripe_payments LIMIT 5;",
+  "rows": [
+    {
+      "id": "1",
+      "email": "safiyazzz@gmail.com",
+      "status": "pending",
+      "amount": "107.42",
+      "created_date": "2026-01-13 14:14:06"
+    },
+    {
+      "id": "30001",
+      "email": "safiyazzz@gmail.com",
+      "status": "pending",
+      "amount": "53.17",
+      "created_date": "2026-01-13 20:59:32"
+    },
+    {
+      "id": "30002",
+      "email": "samanthapl1978@gmail.com",
+      "status": "pending",
+      "amount": "53.17",
+      "created_date": "2026-01-13 21:14:48"
+    },
+    {
+      "id": "60001",
+      "email": "samanthamilome@gmail.com",
+      "status": "pending",
+      "amount": "53.17",
+      "created_date": "2026-01-13 21:52:13"
+    },
+    {
+      "id": "60002",
+      "email": "samanthamilome@gmail.com",
+      "status": "pending",
+      "amount": "53.17",
+      "created_date": "2026-01-13 21:58:43"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tstatus\tamount\tcreated_date\n1\tsafiyazzz@gmail.com\tpending\t107.42\t2026-01-13 14:14:06\n30001\tsafiyazzz@gmail.com\tpending\t53.17\t2026-01-13 20:59:32\n30002\tsamanthapl1978@gmail.com\tpending\t53.17\t2026-01-13 21:14:48\n60001\tsamanthamilome@gmail.com\tpending\t53.17\t2026-01-13 21:52:13\n60002\tsamanthamilome@gmail.com\tpending\t53.17\t2026-01-13 21:58:43\n",
+  "stderr": "",
+  "execution_time_ms": 364
+}
