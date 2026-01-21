@@ -1,0 +1,9 @@
+{
+  "query": "SELECT * FROM masterclass_registrations WHERE masterclass_id IN (SELECT id FROM masterclasses WHERE date = '2026-01-18');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT * FROM masterclass_registrations WHERE masterclass_id IN (SELECT id FROM masterclasses WHERE date = '2026-01-18');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 360
+}

@@ -19,10 +19,7 @@ async function main() {
   console.log('='.repeat(50));
 
   try {
-    const result = await checkAndSendReminders();
-    console.log(`\n📊 Results:`);
-    console.log(`   - Reminders sent: ${result.sent}`);
-    console.log(`   - Errors: ${result.errors}`);
+    await checkAndSendReminders();
   } catch (error) {
     console.error('❌ Cron job failed:', error);
     process.exit(1);

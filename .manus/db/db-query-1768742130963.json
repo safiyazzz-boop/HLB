@@ -1,0 +1,24 @@
+{
+  "query": "SELECT m.id, m.title, m.date, COUNT(r.id) as participant_count, GROUP_CONCAT(r.email) as emails FROM masterclasses m LEFT JOIN masterclass_registrations r ON m.id = r.masterclass_id GROUP BY m.id ORDER BY m.date DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT m.id, m.title, m.date, COUNT(r.id) as participant_count, GROUP_CONCAT(r.email) as emails FROM masterclasses m LEFT JOIN masterclass_registrations r ON m.id = r.masterclass_id GROUP BY m.id ORDER BY m.date DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "2",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "date": "2026-01-25 14:00:00",
+      "participant_count": "1",
+      "emails": "safiyazzz@gmail.com"
+    },
+    {
+      "id": "1",
+      "title": "Entrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU",
+      "date": "2026-01-18 14:00:00",
+      "participant_count": "4",
+      "emails": "samanthapl1978@gmail.com,safiyazzz@gmail.com,haidaramyriam@gmail.com,mayowa.services@gmail.com"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdate\tparticipant_count\temails\n2\tOptimiser sa rémunération et préparer l'avenir avec une holding\t2026-01-25 14:00:00\t1\tsafiyazzz@gmail.com\n1\tEntrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU\t2026-01-18 14:00:00\t4\tsamanthapl1978@gmail.com,safiyazzz@gmail.com,haidaramyriam@gmail.com,mayowa.services@gmail.com\n",
+  "stderr": "",
+  "execution_time_ms": 512
+}
