@@ -652,3 +652,6 @@
 
 - [x] Redémarrer le serveur pour synchroniser l'affichage des deux masterclasses
 - [x] Vérifier que le front affiche correctement les dates 18/01 et 25/01/2026
+
+- [x] Mettre à jour l'heure de la masterclass holding à 14h00
+- [x] Ajouter la date 25/01/2026 au bouton "S'inscrire et payer" de la deuxième masterclass
