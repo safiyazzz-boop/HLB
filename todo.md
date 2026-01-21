@@ -634,3 +634,13 @@
 ## Phase 55 - Endpoints Admin (Liste et Suppression)
 - [x] Endpoint pour lister les comptes admin (adminAuth.listAdmins)
 - [x] Endpoint pour supprimer les comptes admin (adminAuth.deleteAdmin)
+
+
+## Phase 57 - Synchronisation des Participants et Système de Rappels
+- [x] Créer le script de synchronisation forcée des participants (forceSyncParticipants.ts)
+- [x] Vérifier que les 4 participants sont bien inscrits en base de données
+- [x] Créer le service de rappels complet (reminderService.ts)
+- [x] Corriger le cron job de rappels (reminderCron.ts)
+- [x] Créer un script de test des rappels sans envoi réel (testReminders.ts)
+- [x] Vérifier que le système de rappels fonctionne correctement
+- [x] Confirmer que les rappels seront envoyés automatiquement quand les masterclasses approchent

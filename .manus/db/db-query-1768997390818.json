@@ -1,0 +1,91 @@
+{
+  "query": "SELECT id, masterclass_id, first_name, last_name, email, status, created_at FROM masterclass_registrations ORDER BY created_at DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, first_name, last_name, email, status, created_at FROM masterclass_registrations ORDER BY created_at DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "390001",
+      "masterclass_id": "1",
+      "first_name": "Guilaine",
+      "last_name": "Milôme",
+      "email": "mayowa.services@gmail.com",
+      "status": "confirmed",
+      "created_at": "2026-01-15 04:16:53"
+    },
+    {
+      "id": "360001",
+      "masterclass_id": "1",
+      "first_name": "Myriam",
+      "last_name": "Haidara",
+      "email": "haidaramyriam@gmail.com",
+      "status": "confirmed",
+      "created_at": "2026-01-15 01:11:32"
+    },
+    {
+      "id": "60001",
+      "masterclass_id": "2",
+      "first_name": "vxv",
+      "last_name": "vqvq",
+      "email": "safiyazzz@gmail.com",
+      "status": "confirmed",
+      "created_at": "2026-01-05 06:02:49"
+    },
+    {
+      "id": "30001",
+      "masterclass_id": "1",
+      "first_name": "tfxn",
+      "last_name": "nxnx",
+      "email": "safiyazzz@gmail.com",
+      "status": "confirmed",
+      "created_at": "2026-01-05 05:35:59"
+    },
+    {
+      "id": "6",
+      "masterclass_id": "60019",
+      "first_name": "Test",
+      "last_name": "User",
+      "email": "test@example.com",
+      "status": "confirmed",
+      "created_at": "2026-01-04 02:40:48"
+    },
+    {
+      "id": "5",
+      "masterclass_id": "1",
+      "first_name": "gqgq",
+      "last_name": "gqg",
+      "email": "samanthapl1978@gmail.com",
+      "status": "confirmed",
+      "created_at": "2026-01-04 02:23:54"
+    },
+    {
+      "id": "3",
+      "masterclass_id": "60015",
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "test@example.com",
+      "status": "confirmed",
+      "created_at": "2026-01-04 02:19:57"
+    },
+    {
+      "id": "2",
+      "masterclass_id": "60013",
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "test@example.com",
+      "status": "confirmed",
+      "created_at": "2026-01-04 02:19:52"
+    },
+    {
+      "id": "1",
+      "masterclass_id": "60011",
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "test@example.com",
+      "status": "confirmed",
+      "created_at": "2026-01-04 02:19:46"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\tfirst_name\tlast_name\temail\tstatus\tcreated_at\n390001\t1\tGuilaine\tMilôme\tmayowa.services@gmail.com\tconfirmed\t2026-01-15 04:16:53\n360001\t1\tMyriam\tHaidara\thaidaramyriam@gmail.com\tconfirmed\t2026-01-15 01:11:32\n60001\t2\tvxv\tvqvq\tsafiyazzz@gmail.com\tconfirmed\t2026-01-05 06:02:49\n30001\t1\ttfxn\tnxnx\tsafiyazzz@gmail.com\tconfirmed\t2026-01-05 05:35:59\n6\t60019\tTest\tUser\ttest@example.com\tconfirmed\t2026-01-04 02:40:48\n5\t1\tgqgq\tgqg\tsamanthapl1978@gmail.com\tconfirmed\t2026-01-04 02:23:54\n3\t60015\tJohn\tDoe\ttest@example.com\tconfirmed\t2026-01-04 02:19:57\n2\t60013\tJohn\tDoe\ttest@example.com\tconfirmed\t2026-01-04 02:19:52\n1\t60011\tJohn\tDoe\ttest@example.com\tconfirmed\t2026-01-04 02:19:46\n",
+  "stderr": "",
+  "execution_time_ms": 832
+}
