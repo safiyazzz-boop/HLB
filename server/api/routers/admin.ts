@@ -2,13 +2,36 @@ import { z } from 'zod';
 import { zonedTimeToUtc } from '@shared/timezone';
 import { protectedProcedure, publicProcedure, router, adminProcedure } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
-import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
+import { asc } from 'drizzle-orm';
+import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads, masterclassSessions } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
 import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants, sendEmailToProspects } from '../../services/reminderService';
+import { notifyOwner } from '../../services/notifications';
 import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
-  registerParticipant: adminProcedure.input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() })).mutation(async ({ ctx, input }) => { await ctx.db.insert(masterclassRegistrations).values({ masterclassId: input.masterclassId, firstName: input.firstName, lastName: input.lastName, email: input.email, status: 'confirmed' }); return { success: true }; }),
+  registerParticipant: adminProcedure
+    .input(
+      z.object({
+        masterclassId: z.number(),
+        sessionId: z.number(),
+        firstName: z.string(),
+        lastName: z.string(),
+        email: z.string().email(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.insert(masterclassRegistrations).values({
+        masterclassId: input.masterclassId,
+        sessionId: input.sessionId,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        email: input.email,
+        status: 'confirmed',
+        createdAt: new Date(),
+      });
+      return { success: true };
+    }),
   deleteMasterclassRegistrant: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
