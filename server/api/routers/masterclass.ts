@@ -23,6 +23,7 @@ function getAppUrl() {
 export const masterclassRouter = router({
   listVisible: publicProcedure.query(async ({ ctx }) => {
     const now = new Date();
+    console.log('[masterclass.listVisible] now =', now.toISOString());
 
     const rows = await ctx.db.query.masterclasses.findMany({
       where: eq(masterclasses.isVisible, 1),
@@ -35,7 +36,9 @@ export const masterclassRouter = router({
       orderBy: (m, { asc }) => [asc(m.id)],
     });
 
-    return rows.filter((m) => (m.sessions?.length ?? 0) > 0);
+    const result = rows.filter((m) => (m.sessions?.length ?? 0) > 0);
+    console.log('[masterclass.listVisible] returning', result.length, 'masterclasses');
+    return result;
   }),
 
   getUpcomingSessions: publicProcedure

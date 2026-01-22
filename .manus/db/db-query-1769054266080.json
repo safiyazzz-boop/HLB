@@ -1,0 +1,18 @@
+{
+  "query": "SELECT id, title FROM masterclasses",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title FROM masterclasses",
+  "rows": [
+    {
+      "id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS"
+    },
+    {
+      "id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\n60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\n",
+  "stderr": "",
+  "execution_time_ms": 362
+}

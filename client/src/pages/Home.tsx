@@ -271,7 +271,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-4xl md:text-5xl font-bold">{Number(mc.priceHt).toFixed(2)}€</div>
+                      <div className="text-4xl md:text-5xl font-bold">{(mc.priceCents / 100).toFixed(2)}€</div>
                       <div className="text-sm opacity-90">HT</div>
                     </div>
                   </div>

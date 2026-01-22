@@ -1,0 +1,21 @@
+{
+  "query": "SELECT * FROM masterclasses LIMIT 1",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT * FROM masterclasses LIMIT 1",
+  "rows": [
+    {
+      "id": "2",
+      "title": "Test Masterclass",
+      "subtitle": "Test Subtitle",
+      "description": "Test Description",
+      "price_cents": "4900",
+      "currency": "EUR",
+      "is_visible": "1",
+      "created_at": "2026-01-22 01:25:24",
+      "updated_at": "2026-01-22 01:25:24"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tsubtitle\tdescription\tprice_cents\tcurrency\tis_visible\tcreated_at\tupdated_at\n2\tTest Masterclass\tTest Subtitle\tTest Description\t4900\tEUR\t1\t2026-01-22 01:25:24\t2026-01-22 01:25:24\n",
+  "stderr": "",
+  "execution_time_ms": 364
+}

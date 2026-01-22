@@ -1,0 +1,32 @@
+{
+  "query": "SELECT * FROM masterclasses LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT * FROM masterclasses LIMIT 5",
+  "rows": [
+    {
+      "id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS",
+      "subtitle": "Optimiser votre statut fiscal",
+      "description": "Découvrez comment changer de statut juridique pour réduire vos impôts et améliorer votre crédibilité bancaire.",
+      "price_cents": "4900",
+      "currency": "EUR",
+      "is_visible": "1",
+      "created_at": "2026-01-22 03:57:37",
+      "updated_at": "2026-01-22 03:57:37"
+    },
+    {
+      "id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "subtitle": "Structuration avancée",
+      "description": "Apprenez à utiliser une holding pour optimiser votre rémunération, protéger votre patrimoine et préparer votre succession.",
+      "price_cents": "4900",
+      "currency": "EUR",
+      "is_visible": "1",
+      "created_at": "2026-01-22 03:57:37",
+      "updated_at": "2026-01-22 03:57:37"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tsubtitle\tdescription\tprice_cents\tcurrency\tis_visible\tcreated_at\tupdated_at\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\tOptimiser votre statut fiscal\tDécouvrez comment changer de statut juridique pour réduire vos impôts et améliorer votre crédibilité bancaire.\t4900\tEUR\t1\t2026-01-22 03:57:37\t2026-01-22 03:57:37\n60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\tStructuration avancée\tApprenez à utiliser une holding pour optimiser votre rémunération, protéger votre patrimoine et préparer votre succession.\t4900\tEUR\t1\t2026-01-22 03:57:37\t2026-01-22 03:57:37\n",
+  "stderr": "",
+  "execution_time_ms": 381
+}

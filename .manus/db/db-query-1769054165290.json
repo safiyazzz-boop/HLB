@@ -1,0 +1,45 @@
+{
+  "query": "SELECT id, masterclass_id, start_at_utc, is_active, capacity FROM masterclass_sessions ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, start_at_utc, is_active, capacity FROM masterclass_sessions ORDER BY id",
+  "rows": [
+    {
+      "id": "30001",
+      "masterclass_id": "2",
+      "start_at_utc": "2026-01-29 02:10:05",
+      "is_active": "1",
+      "capacity": "20"
+    },
+    {
+      "id": "30002",
+      "masterclass_id": "7",
+      "start_at_utc": "2026-01-29 02:10:05",
+      "is_active": "1",
+      "capacity": "20"
+    },
+    {
+      "id": "30003",
+      "masterclass_id": "11",
+      "start_at_utc": "2026-01-29 02:10:05",
+      "is_active": "1",
+      "capacity": "20"
+    },
+    {
+      "id": "30004",
+      "masterclass_id": "16",
+      "start_at_utc": "2026-01-29 02:10:05",
+      "is_active": "1",
+      "capacity": "20"
+    },
+    {
+      "id": "30005",
+      "masterclass_id": "30002",
+      "start_at_utc": "2026-01-25 14:00:00",
+      "is_active": "1",
+      "capacity": "20"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\tstart_at_utc\tis_active\tcapacity\n30001\t2\t2026-01-29 02:10:05\t1\t20\n30002\t7\t2026-01-29 02:10:05\t1\t20\n30003\t11\t2026-01-29 02:10:05\t1\t20\n30004\t16\t2026-01-29 02:10:05\t1\t20\n30005\t30002\t2026-01-25 14:00:00\t1\t20\n",
+  "stderr": "",
+  "execution_time_ms": 382
+}

@@ -1,0 +1,61 @@
+{
+  "query": "SHOW CREATE TABLE masterclass_sessions\\G",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SHOW CREATE TABLE masterclass_sessions\\G",
+  "rows": [
+    {
+      "*************************** 1. row ***************************": "       Table: masterclass_sessions"
+    },
+    {
+      "*************************** 1. row ***************************": "Create Table: CREATE TABLE `masterclass_sessions` ("
+    },
+    {
+      "*************************** 1. row ***************************": "  `id` int(11) NOT NULL AUTO_INCREMENT,"
+    },
+    {
+      "*************************** 1. row ***************************": "  `masterclass_id` int(11) NOT NULL,"
+    },
+    {
+      "*************************** 1. row ***************************": "  `start_at_utc` datetime NOT NULL,"
+    },
+    {
+      "*************************** 1. row ***************************": "  `duration_minutes` int(11) NOT NULL DEFAULT '90',"
+    },
+    {
+      "*************************** 1. row ***************************": "  `is_active` tinyint(1) NOT NULL DEFAULT '1',"
+    },
+    {
+      "*************************** 1. row ***************************": "  `capacity` int(11) NOT NULL DEFAULT '20',"
+    },
+    {
+      "*************************** 1. row ***************************": "  `meeting_url` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,"
+    },
+    {
+      "*************************** 1. row ***************************": "  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+    },
+    {
+      "*************************** 1. row ***************************": "  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
+    },
+    {
+      "*************************** 1. row ***************************": "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,"
+    },
+    {
+      "*************************** 1. row ***************************": "  KEY `mcs_masterclass_idx` (`masterclass_id`),"
+    },
+    {
+      "*************************** 1. row ***************************": "  KEY `mcs_start_idx` (`start_at_utc`),"
+    },
+    {
+      "*************************** 1. row ***************************": "  UNIQUE KEY `mcs_unique_masterclass_start` (`masterclass_id`,`start_at_utc`),"
+    },
+    {
+      "*************************** 1. row ***************************": "  CONSTRAINT `fk_mcs_masterclass` FOREIGN KEY (`masterclass_id`) REFERENCES `FVbv3tX5RrSGQop4q7mFFy`.`masterclasses` (`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+    },
+    {
+      "*************************** 1. row ***************************": ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=90001"
+    }
+  ],
+  "messages": [],
+  "stdout": "*************************** 1. row ***************************\n       Table: masterclass_sessions\nCreate Table: CREATE TABLE `masterclass_sessions` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `masterclass_id` int(11) NOT NULL,\n  `start_at_utc` datetime NOT NULL,\n  `duration_minutes` int(11) NOT NULL DEFAULT '90',\n  `is_active` tinyint(1) NOT NULL DEFAULT '1',\n  `capacity` int(11) NOT NULL DEFAULT '20',\n  `meeting_url` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  KEY `mcs_masterclass_idx` (`masterclass_id`),\n  KEY `mcs_start_idx` (`start_at_utc`),\n  UNIQUE KEY `mcs_unique_masterclass_start` (`masterclass_id`,`start_at_utc`),\n  CONSTRAINT `fk_mcs_masterclass` FOREIGN KEY (`masterclass_id`) REFERENCES `FVbv3tX5RrSGQop4q7mFFy`.`masterclasses` (`id`) ON DELETE CASCADE ON UPDATE CASCADE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=90001\n",
+  "stderr": "",
+  "execution_time_ms": 373
+}

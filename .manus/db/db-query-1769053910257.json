@@ -1,0 +1,46 @@
+{
+  "query": "SELECT m.id, m.title, COUNT(s.id) as session_count, MAX(s.start_at_utc) as latest_session FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id GROUP BY m.id, m.title",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT m.id, m.title, COUNT(s.id) as session_count, MAX(s.start_at_utc) as latest_session FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id GROUP BY m.id, m.title",
+  "rows": [
+    {
+      "id": "7",
+      "title": "Test Masterclass",
+      "session_count": "1",
+      "latest_session": "2026-01-29 02:10:05"
+    },
+    {
+      "id": "30001",
+      "title": "Entrepreneur individuel, EURL ou SARL -> Passer en SASU ou SAS",
+      "session_count": "0",
+      "latest_session": "NULL"
+    },
+    {
+      "id": "30002",
+      "title": "Entrepreneur individuel, EURL ou SARL -> passez à la SASU / SAS",
+      "session_count": "1",
+      "latest_session": "2026-01-25 14:00:00"
+    },
+    {
+      "id": "16",
+      "title": "Test Masterclass",
+      "session_count": "1",
+      "latest_session": "2026-01-29 02:10:05"
+    },
+    {
+      "id": "2",
+      "title": "Test Masterclass",
+      "session_count": "1",
+      "latest_session": "2026-01-29 02:10:05"
+    },
+    {
+      "id": "11",
+      "title": "Test Masterclass",
+      "session_count": "1",
+      "latest_session": "2026-01-29 02:10:05"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tsession_count\tlatest_session\n7\tTest Masterclass\t1\t2026-01-29 02:10:05\n30001\tEntrepreneur individuel, EURL ou SARL -> Passer en SASU ou SAS\t0\tNULL\n30002\tEntrepreneur individuel, EURL ou SARL -> passez à la SASU / SAS\t1\t2026-01-25 14:00:00\n16\tTest Masterclass\t1\t2026-01-29 02:10:05\n2\tTest Masterclass\t1\t2026-01-29 02:10:05\n11\tTest Masterclass\t1\t2026-01-29 02:10:05\n",
+  "stderr": "",
+  "execution_time_ms": 365
+}
