@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, title, is_visible, created_at FROM masterclasses ORDER BY created_at DESC LIMIT 10",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, is_visible, created_at FROM masterclasses ORDER BY created_at DESC LIMIT 10",
+  "rows": [
+    {
+      "id": "30001",
+      "title": "Entrepreneur individuel, EURL ou SARL -> Passer en SASU ou SAS",
+      "is_visible": "1",
+      "created_at": "2026-01-22 02:19:51"
+    },
+    {
+      "id": "16",
+      "title": "Test Masterclass",
+      "is_visible": "1",
+      "created_at": "2026-01-22 01:26:18"
+    },
+    {
+      "id": "11",
+      "title": "Test Masterclass",
+      "is_visible": "1",
+      "created_at": "2026-01-22 01:25:56"
+    },
+    {
+      "id": "7",
+      "title": "Test Masterclass",
+      "is_visible": "1",
+      "created_at": "2026-01-22 01:25:32"
+    },
+    {
+      "id": "2",
+      "title": "Test Masterclass",
+      "is_visible": "1",
+      "created_at": "2026-01-22 01:25:24"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tis_visible\tcreated_at\n30001\tEntrepreneur individuel, EURL ou SARL -> Passer en SASU ou SAS\t1\t2026-01-22 02:19:51\n16\tTest Masterclass\t1\t2026-01-22 01:26:18\n11\tTest Masterclass\t1\t2026-01-22 01:25:56\n7\tTest Masterclass\t1\t2026-01-22 01:25:32\n2\tTest Masterclass\t1\t2026-01-22 01:25:24\n",
+  "stderr": "",
+  "execution_time_ms": 385
+}
