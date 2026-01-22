@@ -122,8 +122,8 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {!showPaymentModal && (
         <div className="modal-overlay">
           <div className="modal-content modal-content-compact" style={{ maxWidth: '520px', maxHeight: '90vh', width: '100%' }}>
-            <div className="modal-header">
-              <h2 style={{ fontSize: '24px', margin: '0' }}>Prendre un rendez-vous</h2>
+            <div className="modal-header" style={{ padding: '12px 20px' }}>
+              <h2 style={{ fontSize: '18px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
                 onClick={handleCloseAll}
                 className="modal-close-btn"
@@ -208,15 +208,16 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                   </div>
                   <button
                     onClick={handleConfirmSelection}
+                    disabled={true}
                     style={{
-                      background: '#8DC63F',
-                      color: 'white',
+                      background: '#ccc',
+                      color: '#999',
                       padding: '12px 24px',
                       fontSize: '14px',
                       fontWeight: '600',
                       border: 'none',
                       borderRadius: '6px',
-                      cursor: 'pointer',
+                      cursor: 'not-allowed',
                       width: '100%',
                       transition: 'all 0.3s ease',
                       marginBottom: '10px',
