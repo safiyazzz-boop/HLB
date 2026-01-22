@@ -249,10 +249,7 @@ export default function Home() {
           </p>
 
           <div className="space-y-8">
-            {visibleMasterclasses.length === 0 ? (
-              <p className="text-gray-500 text-center py-12">Aucune masterclass planifiée pour le moment. Revenez bientôt !</p>
-            ) : (
-            visibleMasterclasses.map((mc: any) => {
+            {visibleMasterclasses.map((mc: any) => {
               const next = mc.sessions?.[0];
               const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -274,7 +271,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-4xl md:text-5xl font-bold">{(mc.priceCents / 100).toFixed(2)}€</div>
+                      <div className="text-4xl md:text-5xl font-bold">{Number(mc.priceHt).toFixed(2)}€</div>
                       <div className="text-sm opacity-90">HT</div>
                     </div>
                   </div>
@@ -292,8 +289,7 @@ export default function Home() {
                   </div>
                 </div>
               );
-            })
-            )}
+            })}
           </div>
         </div>
       </section>

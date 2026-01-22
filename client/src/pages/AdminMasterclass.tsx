@@ -31,7 +31,7 @@ export default function AdminMasterclass() {
   const [mcForm, setMcForm] = useState({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
 
   const [newSessionFor, setNewSessionFor] = useState<number | null>(null);
-  const [sessionForm, setSessionForm] = useState({ startLocal: '', capacity: 20, meetingUrl: '' });
+  const [sessionForm, setSessionForm] = useState({ startLocal: '', placesTotal: 20, teamsLink: '' });
   const [mcFormState, setMcFormState] = useState<'create' | 'edit'>('create');
 
   useEffect(() => setTz(getUserTimezone()), []);
@@ -173,7 +173,7 @@ export default function AdminMasterclass() {
                   <p className="font-semibold">Dates (sessions)</p>
                   <Button size="sm" onClick={() => {
                     setNewSessionFor(mc.id);
-                    setSessionForm({ startLocal: '', capacity: 20, meetingUrl: '' });
+                    setSessionForm({ startLocal: '', placesTotal: 20, teamsLink: '' });
                   }}>
                     <Plus className="w-4 h-4 mr-2" /> Ajouter une date
                   </Button>
@@ -188,10 +188,10 @@ export default function AdminMasterclass() {
                           <div className="text-sm font-medium">
                             {formatInTz(new Date(s.startAtUtc), tz)} {isPast ? <span className="text-gray-500">(passée)</span> : null}
                           </div>
-
-                          <div className="text-sm mt-1">Participants: {s.registrationCount}/{s.capacity}</div>
-                          {s.meetingUrl && (
-                            <a className="text-sm text-blue-600 underline" href={s.meetingUrl} target="_blank" rel="noreferrer">
+                          <div className="text-xs text-gray-500">Créée en: {s.creatorTimezone}</div>
+                          <div className="text-sm mt-1">Participants: {s.registrationCount}/{s.placesTotal}</div>
+                          {s.teamsLink && (
+                            <a className="text-sm text-blue-600 underline" href={s.teamsLink} target="_blank" rel="noreferrer">
                               Lien Teams
                             </a>
                           )}
@@ -214,13 +214,13 @@ export default function AdminMasterclass() {
                     />
                     <Input
                       type="number"
-                      value={sessionForm.capacity}
-                      onChange={(e) => setSessionForm(v => ({ ...v, capacity: Number(e.target.value) }))}
+                      value={sessionForm.placesTotal}
+                      onChange={(e) => setSessionForm(v => ({ ...v, placesTotal: Number(e.target.value) }))}
                       placeholder="Places"
                     />
                     <Input
-                      value={sessionForm.meetingUrl}
-                      onChange={(e) => setSessionForm(v => ({ ...v, meetingUrl: e.target.value }))}
+                      value={sessionForm.teamsLink}
+                      onChange={(e) => setSessionForm(v => ({ ...v, teamsLink: e.target.value }))}
                       placeholder="Lien Teams"
                     />
                     <div className="flex gap-2">
@@ -230,8 +230,8 @@ export default function AdminMasterclass() {
                             masterclassId: mc.id,
                             startLocal: sessionForm.startLocal,
                             timezone: tz,
-                            capacity: sessionForm.capacity,
-                            meetingUrl: sessionForm.meetingUrl || undefined,
+                            capacity: sessionForm.placesTotal,
+                            meetingUrl: sessionForm.teamsLink || undefined,
                             isActive: 1,
                           });
                         }}
