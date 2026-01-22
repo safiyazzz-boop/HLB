@@ -1,6 +1,6 @@
 // server/api/routers/masterclass.ts
 import { z } from 'zod';
-import { publicProcedure, router } from '../../_core/trpc';
+import { publicProcedure, protectedProcedure, router } from '../../_core/trpc';
 import {
   masterclasses,
   masterclassSessions,
@@ -208,5 +208,17 @@ export const masterclassRouter = router({
       );
 
       return { ok: true };
+    }),
+
+  // List all masterclass registrations (for admin prospects page)
+  listRegistrations: protectedProcedure
+    .query(async ({ ctx }) => {
+      if (ctx.user?.role !== 'admin') {
+        throw new Error('Unauthorized');
+      }
+      return await ctx.db.query.masterclassRegistrations.findMany({
+        with: { session: true },
+        orderBy: (registrations, { desc }) => [desc(registrations.createdAt)],
+      });
     }),
 });

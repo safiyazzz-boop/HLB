@@ -357,4 +357,15 @@ export const ebookRouter = router({
 
       return { valid: true, source: token.source };
     }),
+
+  // List all ebook downloads (for admin prospects page)
+  listDownloads: protectedProcedure
+    .query(async ({ ctx }) => {
+      if (ctx.user?.role !== 'admin') {
+        throw new Error('Unauthorized');
+      }
+      return await ctx.db.query.ebookDownloads.findMany({
+        orderBy: (downloads, { desc }) => [desc(downloads.createdAt)],
+      });
+    }),
 });

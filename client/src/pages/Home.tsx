@@ -251,7 +251,9 @@ export default function Home() {
 
           <div className="space-y-8">
             {visibleMasterclasses.map((mc: any) => {
-              const next = mc.sessions?.[0];
+              const now = new Date();
+              const activeSessions = (mc.sessions ?? []).filter((s: any) => new Date(s.startAtUtc) > now && s.isActive === 1);
+              const next = activeSessions?.[0];
               const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
               const formatted =
@@ -260,6 +262,8 @@ export default function Home() {
                   return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute)
                     .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 })() : '';
+
+              if (!next) return null;
 
               return (
                 <div key={mc.id} className="rounded-2xl overflow-hidden border-2 border-[#00c4ea]">

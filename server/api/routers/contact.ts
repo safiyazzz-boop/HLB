@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { publicProcedure, router } from '../../_core/trpc';
+import { publicProcedure, protectedProcedure, router } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import { sendConfirmationEmail } from '../../email';
 import { prospects, actionHistory } from '../../../drizzle/schema';
@@ -136,4 +136,16 @@ export const contactRouter = router({
     console.log('✅ [CONTACT] Reponse retournée au client\n');
     return { success: true, message: 'Votre message a ete envoye avec succes' };
   }),
+
+  // List all contact messages (for admin prospects page)
+  listMessages: protectedProcedure
+    .query(async ({ ctx }) => {
+      if (ctx.user?.role !== 'admin') {
+        throw new Error('Unauthorized');
+      }
+      return await ctx.db.query.actionHistory.findMany({
+        where: (ah, { eq }) => eq(ah.actionType, 'contact'),
+        orderBy: (ah, { desc }) => [desc(ah.createdAt)],
+      });
+    }),
 });

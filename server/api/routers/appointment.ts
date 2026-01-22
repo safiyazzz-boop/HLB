@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { publicProcedure, router } from '../../_core/trpc';
+import { publicProcedure, protectedProcedure, router } from '../../_core/trpc';
 import { appointmentSlots, appointments, stripePayments } from '../../../drizzle/schema';
 import { eq, gte, lte, and, asc } from 'drizzle-orm';
 import { sendNotificationEmail, sendConfirmationEmail } from '../../email';
@@ -497,5 +497,17 @@ export const appointmentRouter = router({
         console.error('Erreur confirmation paiement rendez-vous:', error);
         throw new Error('Impossible de confirmer le paiement');
       }
+    }),
+
+  // List all appointment requests (for admin prospects page)
+  listRequests: protectedProcedure
+    .query(async ({ ctx }) => {
+      if (ctx.user?.role !== 'admin') {
+        throw new Error('Unauthorized');
+      }
+      return await ctx.db.query.appointments.findMany({
+        with: { slot: true },
+        orderBy: (appointments, { desc }) => [desc(appointments.createdAt)],
+      });
     }),
 });
