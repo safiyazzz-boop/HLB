@@ -173,7 +173,7 @@ export default function BioLinks() {
                   }
                   className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
-                  Découvrir &gt;
+                  25/01/2026 &gt;
                 </button>
               </div>
             </div>
