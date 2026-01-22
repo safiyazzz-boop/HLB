@@ -3,6 +3,7 @@ import { CalendarModal } from "@/components/CalendarModal";
 import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 import { ContactModal } from "@/components/ContactModal";
+import { trpc } from "@/lib/trpc";
 
 interface MasterclassState {
   id: number;
@@ -57,6 +58,9 @@ export default function BioLinks() {
   const [ebookOpen, setEbookOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
+  
+  // Charger les masterclass au montage
+  trpc.masterclass.listVisible.useQuery();
 
   const whatsappLink = "https://wa.me/33749028341";
 
@@ -225,7 +229,6 @@ export default function BioLinks() {
         <CalendarModal isOpen={rdvOpen} onClose={() => setRdvOpen(false)} />
         <EbookModal isOpen={ebookOpen} onClose={() => setEbookOpen(false)} />
         <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
-
         {masterclassOpen && (
           <MasterclassModal
             isOpen={!!masterclassOpen}

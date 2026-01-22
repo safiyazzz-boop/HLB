@@ -24,7 +24,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   const [loading, setLoading] = useState(false);
   const [selectedSessionId, setSelectedSessionId] = useState<number | ''>('');
 
-  const { data } = trpc.masterclass.listVisible.useQuery();
+  const { data, isLoading } = trpc.masterclass.listVisible.useQuery();
   const checkout = trpc.payments.createMasterclassCheckout.useMutation();
 
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -70,11 +70,23 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   };
 
   if (!isOpen) return null;
-  // Afficher le modal même si les données ne sont pas chargées
-  if (!mc && !data) return null;
 
-  // Si pas de masterclass trouvée mais données en cours de chargement, afficher un loader
-  if (!mc && data) {
+  // En cours de chargement
+  if (isLoading) {
+    return (
+      <div className="masterclass-modal-overlay">
+        <div className="masterclass-modal-content">
+          <div className="masterclass-modal-header">
+            <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
+            <h2>Chargement...</h2>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Données chargées mais masterclass non trouvée
+  if (!mc) {
     return (
       <div className="masterclass-modal-overlay">
         <div className="masterclass-modal-content">
@@ -93,8 +105,8 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
       <div className="masterclass-modal-content">
         <div className="masterclass-modal-header">
           <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
-          <h2>{mc?.title || 'Chargement...'}</h2>
-          {mc?.subtitle && <p className="date">{mc.subtitle}</p>}
+          <h2>{mc.title}</h2>
+          {mc.subtitle && <p className="date">{mc.subtitle}</p>}
           {mc && <p className="price">{(mc.priceCents / 100).toFixed(2)}{mc.currency} TTC</p>}
         </div>
 
@@ -107,29 +119,29 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
           <form onSubmit={handleSubmit(onSubmit)}>
             <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e0e0e0' }}>
               <label style={{ marginTop: '16px', display: 'block' }}>Prénom *</label>
-            <input {...register('firstName')} />
-            {errors.firstName && <p style={{ color: 'red', fontSize: 14 }}>{errors.firstName.message}</p>}
+              <input {...register('firstName')} />
+              {errors.firstName && <p style={{ color: 'red', fontSize: 14 }}>{errors.firstName.message}</p>}
 
-            <label>Nom *</label>
-            <input {...register('lastName')} />
-            {errors.lastName && <p style={{ color: 'red', fontSize: 14 }}>{errors.lastName.message}</p>}
+              <label>Nom *</label>
+              <input {...register('lastName')} />
+              {errors.lastName && <p style={{ color: 'red', fontSize: 14 }}>{errors.lastName.message}</p>}
 
-            <label>Email *</label>
-            <input type="email" {...register('email')} />
-            {errors.email && <p style={{ color: 'red', fontSize: 14 }}>{errors.email.message}</p>}
+              <label>Email *</label>
+              <input type="email" {...register('email')} />
+              {errors.email && <p style={{ color: 'red', fontSize: 14 }}>{errors.email.message}</p>}
 
-            <label>Date de la masterclass *</label>
-            <select
-              value={selectedSessionId}
-              onChange={(e) => setSelectedSessionId(e.target.value ? Number(e.target.value) : '')}
-            >
-              <option value="">-- Sélectionner une date --</option>
-              {options.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              <label>Date de la masterclass *</label>
+              <select
+                value={selectedSessionId}
+                onChange={(e) => setSelectedSessionId(e.target.value ? Number(e.target.value) : '')}
+              >
+                <option value="">-- Sélectionner une date --</option>
+                {options.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
 
               <button type="submit" disabled={loading} style={{ marginTop: '16px', width: '100%', padding: '12px', backgroundColor: '#0055A5', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                 {loading ? 'Chargement...' : 'Procéder au paiement'}
