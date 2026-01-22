@@ -1,4 +1,3 @@
-'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,8 +33,10 @@ export default function AdminMasterclass() {
   const [mcForm, setMcForm] = useState({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
   const [newSessionFor, setNewSessionFor] = useState<number | null>(null);
   const [sessionForm, setSessionForm] = useState({ startLocal: '', placesTotal: 20, teamsLink: '' });
-  const [editingTeamsFor, setEditingTeamsFor] = useState<number | null>(null);
-  const [teamsUrl, setTeamsUrl] = useState('');
+  const [editingSessionId, setEditingSessionId] = useState<number | null>(null);
+  const [editSessionForm, setEditSessionForm] = useState({ capacity: 20, meetingUrl: '', startLocal: '' });
+  const [viewingRegistrantsFor, setViewingRegistrantsFor] = useState<number | null>(null);
+  const [sendingEmailFor, setSendingEmailFor] = useState<number | null>(null);
 
   useEffect(() => setTz(getUserTimezone()), []);
 
@@ -46,7 +47,7 @@ export default function AdminMasterclass() {
   const deleteMc = trpc.admin.deleteMasterclass.useMutation({ onSuccess: () => refetch() });
   const addSession = trpc.admin.addMasterclassSession.useMutation({ onSuccess: () => { refetch(); setNewSessionFor(null); } });
   const deleteSession = trpc.admin.deleteMasterclassSession.useMutation({ onSuccess: () => refetch() });
-  const updateSession = trpc.admin.updateMasterclassSession.useMutation({ onSuccess: () => { refetch(); setEditingTeamsFor(null); } });
+  const updateSession = trpc.admin.updateMasterclassSession.useMutation({ onSuccess: () => { refetch(); setEditingSessionId(null); } });
 
   const now = new Date();
 
@@ -120,37 +121,56 @@ export default function AdminMasterclass() {
               }}
             />
             <div className="flex gap-2">
-              <Button
-                onClick={() => {
-                  if (editingMasterclassId === 0) {
-                    createMc.mutate({ ...mcForm, isVisible: 1 });
-                  } else {
-                    updateMc.mutate({ id: editingMasterclassId, ...mcForm });
-                  }
-                  setEditingMasterclassId(null);
-                }}
-              >
+              <Button onClick={() => {
+                if (editingMasterclassId === 0) {
+                  createMc.mutate({
+                    title: mcForm.title,
+                    subtitle: mcForm.subtitle,
+                    description: mcForm.description,
+                    priceCents: mcForm.priceCents,
+                    currency: mcForm.currency,
+                  });
+                } else {
+                  updateMc.mutate({
+                    id: editingMasterclassId,
+                    title: mcForm.title,
+                    subtitle: mcForm.subtitle,
+                    description: mcForm.description,
+                    priceCents: mcForm.priceCents,
+                    currency: mcForm.currency,
+                  });
+                }
+                setEditingMasterclassId(null);
+              }}>
                 Enregistrer
               </Button>
               <Button variant="outline" onClick={() => setEditingMasterclassId(null)}>Annuler</Button>
+              {editingMasterclassId !== 0 && (
+                <Button variant="destructive" onClick={() => {
+                  deleteMc.mutate({ id: editingMasterclassId });
+                  setEditingMasterclassId(null);
+                }}>
+                  Supprimer
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
       )}
 
       {/* Tableau des sessions */}
-      <div className="overflow-x-auto border rounded">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-100 border-b">
+      <div className="border rounded overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-gray-100">
             <tr>
-              <th className="px-4 py-2 text-left font-semibold">Titre</th>
-              <th className="px-4 py-2 text-left font-semibold">Date</th>
-              <th className="px-4 py-2 text-left font-semibold">Heure</th>
-              <th className="px-4 py-2 text-left font-semibold">Prix</th>
-              <th className="px-4 py-2 text-left font-semibold">Inscrits</th>
-              <th className="px-4 py-2 text-left font-semibold">Teams</th>
-              <th className="px-4 py-2 text-left font-semibold">Visible</th>
-              <th className="px-4 py-2 text-left font-semibold">Actions</th>
+              <th className="px-4 py-2 text-left">Titre</th>
+              <th className="px-4 py-2 text-left">Date</th>
+              <th className="px-4 py-2 text-left">Heure</th>
+              <th className="px-4 py-2 text-left">Prix</th>
+              <th className="px-4 py-2 text-left">Inscrits</th>
+              <th className="px-4 py-2 text-left">Teams</th>
+              <th className="px-4 py-2 text-left">Visible</th>
+              <th className="px-4 py-2 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -162,12 +182,12 @@ export default function AdminMasterclass() {
                 <td className="px-4 py-2">€{(row.masterclass.priceCents / 100).toFixed(2)} HT</td>
                 <td className="px-4 py-2">
                   <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
-                    {row.session.registrationCount}/{row.session.placesTotal}
+                    {row.session.registrationCount}/{row.session.capacity}
                   </span>
                 </td>
                 <td className="px-4 py-2">
-                  {row.session.teamsLink ? (
-                    <a href={row.session.teamsLink} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+                  {row.session.meetingUrl ? (
+                    <a href={row.session.meetingUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
                       <Link2 className="w-4 h-4" />
                     </a>
                   ) : (
@@ -175,24 +195,28 @@ export default function AdminMasterclass() {
                   )}
                 </td>
                 <td className="px-4 py-2">
-                  <Button size="sm" variant="ghost" onClick={() => toggleVis.mutate({ id: row.masterclass.id })}>
+                  <Button size="sm" variant="ghost" onClick={() => toggleVis.mutate({ id: row.masterclass.id })} title={row.masterclass.visible ? "Masquer" : "Afficher"}>
                     {row.masterclass.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </Button>
                 </td>
                 <td className="px-4 py-2 flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => {
-                    setEditingTeamsFor(row.session.id);
-                    setTeamsUrl(row.session.teamsLink || '');
-                  }} title="Modifier Teams">
+                    setEditingSessionId(row.session.id);
+                    setEditSessionForm({
+                      capacity: row.session.capacity,
+                      meetingUrl: row.session.meetingUrl || '',
+                      startLocal: row.session.startAtUtc ? new Date(row.session.startAtUtc).toISOString().slice(0, 16) : ''
+                    });
+                  }} title="Modifier la session">
                     <Edit2 className="w-4 h-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" title="Voir inscrits">
+                  <Button size="sm" variant="ghost" title="Voir inscrits" onClick={() => setViewingRegistrantsFor(row.session.id)}>
                     <Users className="w-4 h-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" title="Envoyer email">
+                  <Button size="sm" variant="ghost" title="Envoyer email" onClick={() => setSendingEmailFor(row.session.id)}>
                     <Mail className="w-4 h-4" />
                   </Button>
-                  <Button size="sm" variant="destructive" onClick={() => deleteSession.mutate({ id: row.session.id })}>
+                  <Button size="sm" variant="destructive" onClick={() => deleteSession.mutate({ id: row.session.id })} title="Supprimer cette date">
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </td>
@@ -262,26 +286,101 @@ export default function AdminMasterclass() {
         </Button>
       </div>
 
-      {/* Modifier Teams */}
-      {editingTeamsFor !== null && (
+      {/* Modifier la session */}
+      {editingSessionId !== null && (
         <Card>
           <CardHeader>
-            <CardTitle>Modifier le lien Teams</CardTitle>
+            <CardTitle>Modifier la session</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Input
-              value={teamsUrl}
-              onChange={(e) => setTeamsUrl(e.target.value)}
-              placeholder="https://teams.microsoft.com/..."
-            />
+            <div>
+              <label className="text-sm font-medium">Date et heure (en {tz})</label>
+              <Input
+                type="datetime-local"
+                value={editSessionForm.startLocal}
+                onChange={(e) => setEditSessionForm(v => ({ ...v, startLocal: e.target.value }))}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Places</label>
+              <Input
+                type="number"
+                value={editSessionForm.capacity}
+                onChange={(e) => setEditSessionForm(v => ({ ...v, capacity: Number(e.target.value) }))}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Lien Teams</label>
+              <Input
+                value={editSessionForm.meetingUrl}
+                onChange={(e) => setEditSessionForm(v => ({ ...v, meetingUrl: e.target.value }))}
+                placeholder="https://teams.microsoft.com/..."
+              />
+            </div>
             <div className="flex gap-2">
               <Button onClick={() => {
-                updateSession.mutate({ id: editingTeamsFor, meetingUrl: teamsUrl });
+                updateSession.mutate({
+                  id: editingSessionId,
+                  startLocal: editSessionForm.startLocal,
+                  timezone: tz,
+                  capacity: editSessionForm.capacity,
+                  meetingUrl: editSessionForm.meetingUrl || undefined
+                });
               }}>
                 Enregistrer
               </Button>
-              <Button variant="outline" onClick={() => setEditingTeamsFor(null)}>Annuler</Button>
+              <Button variant="outline" onClick={() => setEditingSessionId(null)}>Annuler</Button>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Modale: Voir inscrits */}
+      {viewingRegistrantsFor !== null && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Inscrits à cette session</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(() => {
+              const row = filtered.find((r: any) => r.session.id === viewingRegistrantsFor);
+              if (!row) return <p>Session non trouvée</p>;
+              if (row.session.registrationCount === 0) {
+                return <p className="text-gray-500">Aucun inscrit pour le moment</p>;
+              }
+              return (
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">{row.session.registrationCount} inscrit(s)</p>
+                  <p className="text-xs text-gray-400">Fonctionnalité en développement</p>
+                </div>
+              );
+            })()}
+            <Button variant="outline" onClick={() => setViewingRegistrantsFor(null)}>Fermer</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Modale: Envoyer email */}
+      {sendingEmailFor !== null && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Envoyer un email</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(() => {
+              const row = filtered.find((r: any) => r.session.id === sendingEmailFor);
+              if (!row) return <p>Session non trouvée</p>;
+              if (row.session.registrationCount === 0) {
+                return <p className="text-gray-500">Aucun inscrit pour envoyer un email</p>;
+              }
+              return (
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">Envoyer à {row.session.registrationCount} inscrit(s)</p>
+                  <p className="text-xs text-gray-400">Fonctionnalité en développement</p>
+                </div>
+              );
+            })()}
+            <Button variant="outline" onClick={() => setSendingEmailFor(null)}>Fermer</Button>
           </CardContent>
         </Card>
       )}

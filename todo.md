@@ -722,3 +722,16 @@
 - [x] Vérifier que samantha@highlevel.business fonctionne en production
 - [x] Optimiser la procédure getMasterclasses (requêtes séparées au lieu de with: { sessions })
 - [ ] Republier en production et tester l'affichage des masterclass
+
+
+## Phase 61 - Amélioration ergonomie AdminMasterclass (étape par étape)
+- [x] Étape 1: Ajouter tooltips sur les boutons d'actions (👁️, 👤, ✉️, ✏️, 🗑️)
+- [x] Étape 2: Activer les boutons même sans inscrits avec messages informatifs
+- [x] Étape 3: Améliorer le formulaire de modification des sessions (Teams + titre/sous-titre/description/heure)
+- [ ] Étape 4: Améliorer l'ergonomie du formulaire 'Nouvelle masterclass' (modal ou sidebar)
+- [ ] Étape 5: Tester et créer checkpoint final
+
+## Phase 62 - Checkpoint: Améliorations AdminMasterclass Étapes 1-3
+- [x] Tooltips sur tous les boutons d'actions
+- [x] Boutons "Voir inscrits" et "Envoyer email" actifs avec modales
+- [x] Formulaire de modification complet (date, heure, places, Teams)
