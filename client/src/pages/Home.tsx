@@ -249,7 +249,10 @@ export default function Home() {
           </p>
 
           <div className="space-y-8">
-            {visibleMasterclasses.map((mc: any) => {
+            {visibleMasterclasses.length === 0 ? (
+              <p className="text-gray-500 text-center py-12">Aucune masterclass planifiée pour le moment. Revenez bientôt !</p>
+            ) : (
+            visibleMasterclasses.map((mc: any) => {
               const next = mc.sessions?.[0];
               const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -289,7 +292,8 @@ export default function Home() {
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       </section>
