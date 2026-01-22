@@ -331,26 +331,11 @@ export const adminRouter = router({
         page: z.number().default(1),
         limit: z.number().default(20),
         status: z.string().optional(),
-        search: z.string().optional(),
       })
     )
     .query(async ({ ctx, input }) => {
       const offset = (input.page - 1) * input.limit;
-      const conditions: any[] = [];
-
-      if (input.status) {
-        conditions.push(eq(stripePayments.status, input.status));
-      }
-      if (input.search) {
-        conditions.push(
-          or(
-            sql`${stripePayments.email} LIKE ${`%${input.search}%`}`,
-            sql`${stripePayments.sessionId} LIKE ${`%${input.search}%`}`
-          )
-        );
-      }
-
-      const where = conditions.length > 0 ? and(...conditions) : undefined;
+      const where = input.status ? eq(stripePayments.status, input.status) : undefined;
 
       const data = await ctx.db.query.stripePayments.findMany({
         where,
@@ -372,32 +357,59 @@ export const adminRouter = router({
       };
     }),
 
-  // ===== NOTIFICATIONS =====
-  getNotifications: adminProcedure.query(async ({ ctx }) => {
-    // Get recent activity as notifications with prospect info
-    const recentActivity = await ctx.db.query.actionHistory.findMany({
-      orderBy: desc(actionHistory.createdAt),
-      limit: 50,
+  // ===== ACTIVITY LOG =====
+  getActivityLog: adminProcedure
+    .input(
+      z.object({
+        page: z.number().default(1),
+        limit: z.number().default(20),
+        actionType: z.string().optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const offset = (input.page - 1) * input.limit;
+      const where = input.actionType ? eq(actionHistory.actionType, input.actionType) : undefined;
+
+      const data = await ctx.db.query.actionHistory.findMany({
+        where,
+        limit: input.limit,
+        offset,
+        orderBy: desc(actionHistory.actionDate),
+      });
+
+      const total = await ctx.db.query.actionHistory.findMany({
+        where,
+        columns: { id: true },
+      });
+
+      return {
+        data,
+        total: total.length,
+        page: input.page,
+        pages: Math.ceil(total.length / input.limit),
+      };
+    }),
+
+  getRecentActivities: adminProcedure.query(async ({ ctx }) => {
+    const activities = await ctx.db.query.actionHistory.findMany({
+      limit: 20,
+      orderBy: desc(actionHistory.actionDate),
     });
 
-    // Get prospect emails for each activity
     const activitiesWithEmail = await Promise.all(
-      recentActivity.map(async (activity) => {
+      activities.map(async (activity) => {
         const prospect = await ctx.db.query.prospects.findFirst({
           where: eq(prospects.id, activity.prospectId),
         });
 
-        let type = 'info';
+        let type = 'default';
         let title = 'Activité';
 
-        if (activity.actionType.includes('payment')) {
-          type = 'success';
-          title = 'Paiement Reçu';
-        } else if (activity.actionType.includes('masterclass')) {
+        if (activity.actionType.includes('registration')) {
           type = 'success';
           title = 'Inscription Masterclass';
         } else if (activity.actionType.includes('ebook')) {
-          type = 'info';
+          type = 'warning';
           title = 'Demande Ebook';
         } else if (activity.actionType.includes('contact')) {
           type = 'info';
@@ -679,5 +691,122 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
       return await ctx.db.query.masterclassRegistrations.findMany({
         where: eq(masterclassRegistrations.sessionId, input.sessionId),
       });
+    }),
+
+  // ===== DASHBOARD STATS =====
+  getDashboardStats: adminProcedure.query(async ({ ctx }) => {
+    const totalProspects = await ctx.db
+      .select({ count: count() })
+      .from(prospects);
+
+    const totalRegistrations = await ctx.db
+      .select({ count: count() })
+      .from(masterclassRegistrations);
+
+    const totalRevenue = await ctx.db
+      .select({ total: sql<number>`SUM(amount_cents)` })
+      .from(stripePayments)
+      .where(eq(stripePayments.status, 'succeeded'));
+
+    const recentActivity = await ctx.db.query.actionHistory.findMany({
+      limit: 10,
+      orderBy: desc(actionHistory.actionDate),
+    });
+
+    return {
+      totalProspects: totalProspects[0]?.count || 0,
+      totalRegistrations: totalRegistrations[0]?.count || 0,
+      totalRevenue: (totalRevenue[0]?.total || 0) / 100,
+      recentActivity,
+    };
+  }),
+
+  // ===== PROSPECTS CRUD =====
+  createProspect: adminProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+        phone: z.string().optional(),
+        company: z.string().optional(),
+        industry: z.string().optional(),
+        source: z.string().optional(),
+        status: z.string().default('new'),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const result = await ctx.db.insert(prospects).values({
+        email: input.email,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        phone: input.phone,
+        company: input.company,
+        industry: input.industry,
+        source: input.source,
+        status: input.status,
+      });
+      return { success: true, id: result[0] };
+    }),
+
+  deleteProspect: adminProcedure
+    .input(z.object({ prospectId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.delete(prospects).where(eq(prospects.id, input.prospectId));
+      return { success: true };
+    }),
+
+  sendEmailToProspects: adminProcedure
+    .input(
+      z.object({
+        prospectIds: z.array(z.number()),
+        subject: z.string(),
+        message: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const selectedProspects = await ctx.db.query.prospects.findMany({
+        where: inArray(prospects.id, input.prospectIds),
+      });
+
+      // Send emails using reminderService
+      await sendEmailToProspects(selectedProspects, input.subject, input.message);
+
+      return { success: true, sent: selectedProspects.length };
+    }),
+
+  // ===== REPORTING =====
+  getReport: adminProcedure
+    .input(
+      z.object({
+        startDate: z.date().optional(),
+        endDate: z.date().optional(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      return await generateReportData(ctx.db, input.startDate, input.endDate);
+    }),
+
+  exportReportCSV: adminProcedure
+    .input(
+      z.object({
+        startDate: z.date().optional(),
+        endDate: z.date().optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const reportData = await generateReportData(ctx.db, input.startDate, input.endDate);
+      const csv = await generateReportCSV(reportData);
+      return { csv, filename: `report_${new Date().toISOString().split('T')[0]}.csv` };
+    }),
+
+  sendMonthlyReportEmail: adminProcedure
+    .mutation(async ({ ctx }) => {
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - 1);
+      const endDate = new Date();
+
+      await sendMonthlyReport(ctx.db, startDate, endDate);
+      return { success: true };
     }),
 });
