@@ -40,6 +40,40 @@ ulimit -n 1048576
 pnpm run dev
 ```
 
+## Optimisations du Watcher (prévention)
+
+### Option 1: Polling au lieu d'inotify (moins de watchers)
+```bash
+CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=200 pnpm run dev
+```
+
+### Option 2: Exclure les dossiers non-essentiels
+Créer `.watchmanconfig` ou configurer dans `package.json`:
+```json
+{
+  "watchman": {
+    "ignore_dirs": ["node_modules", ".git", "dist", "build", ".next", "logs"]
+  }
+}
+```
+
+## Diagnostic si le problème revient
+
+### Vérifier les processus
+```bash
+ps aux | grep -E "tsx|node" | grep -v grep
+ss -lntp | grep :3000
+```
+
+### Comparer avec le checkpoint stable
+Si le problème persiste:
+```bash
+git checkout abeb6443
+pnpm install
+pnpm dev
+```
+Si ça marche: une modif récente a élargi le scope de watch.
+
 ## Vérification
 Le serveur doit répondre sur le port 3000:
 ```bash
@@ -49,4 +83,5 @@ curl http://localhost:3000/
 ## Références
 - EMFILE = "Error: too Many open FIlEs"
 - Classique avec Node.js + tsx watch + node_modules volumineux
-- Solution: augmenter les limites inotify du kernel
+- Cause racine: watchers inotify dépassent la limite du kernel
+- Solution: limites inotify + polling + exclusions de dossiers
