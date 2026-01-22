@@ -700,3 +700,13 @@
 - [x] Vérifier que tous les paiements sont au statut 'completed'
 - [ ] Vérifier que le paiement de Myriam est lié à une inscription
 - [ ] Vérifier que le dashboard calcule correctement les conversions et revenus
+
+
+## Phase 45 - Reconstruction Dashboard Admin Masterclass
+- [ ] Analyser les données de masterclass et inscrits dans la base de données
+- [ ] Créer procédure TRPC pour récupérer masterclass avec inscrits et paiements
+- [ ] Reconstruire AdminMasterclass avec tableau complet (Titre, Date, Heure, Prix, Inscrits, Teams, Visible, Actions)
+- [ ] Implémenter menu Actions: ajouter participants, modifier lien Teams, envoyer emails, supprimer
+- [ ] Filtrer les paiements de test du dashboard (afficher uniquement les vrais paiements)
+- [ ] Afficher les inscrits avec statut de paiement (payé, en attente, remboursé)
+- [ ] Tester les fonctionnalités du dashboard
