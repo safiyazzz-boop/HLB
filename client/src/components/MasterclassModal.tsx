@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -100,18 +100,18 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
             <select
               value={selectedSessionId}
               onChange={(e) => setSelectedSessionId(e.target.value ? Number(e.target.value) : '')}
-              style={{ width: '100%', padding: 12, border: '1px solid #ddd', borderRadius: 4 }}
             >
-              <option value="">Sélectionnez une date</option>
-              {options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+              <option value="">-- Sélectionner une date --</option>
+              {options.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
 
-            <div className="masterclass-modal-footer" style={{ flexDirection: 'column' }}>
-              <button type="submit" disabled={loading} className="masterclass-btn-pay">
-                {loading ? 'Chargement…' : 'Payer'}
-              </button>
-              <button type="button" onClick={onClose} className="masterclass-btn-cancel">Annuler</button>
-            </div>
+            <button type="submit" disabled={loading}>
+              {loading ? 'Chargement...' : 'Procéder au paiement'}
+            </button>
           </form>
         </div>
       </div>
