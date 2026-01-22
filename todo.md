@@ -735,3 +735,6 @@
 - [x] Tooltips sur tous les boutons d'actions
 - [x] Boutons "Voir inscrits" et "Envoyer email" actifs avec modales
 - [x] Formulaire de modification complet (date, heure, places, Teams)
+
+## Phase 63 - Fix: Masterclass SASU remise visible
+- [x] Rendre la masterclass "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS" visible (is_visible = 1)

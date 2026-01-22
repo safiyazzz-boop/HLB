@@ -1,0 +1,18 @@
+{
+  "query": "SELECT * FROM masterclasses WHERE title LIKE '%SASU%' OR title LIKE '%passer%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT * FROM masterclasses WHERE title LIKE '%SASU%' OR title LIKE '%passer%';",
+  "rows": [],
+  "messages": [
+    "60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\tDimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)\tBeaucoup d'entrepreneurs choisissent leur statut par défaut.",
+    "Puis passent des années à composer avec une rémunération contrainte, une trésorerie tendue et peu de marge de manœuvre.",
+    "Cette masterclass apporte une lecture claire et concrète des statuts les plus utilisés, pour comprendre ce qu'ils permettent réellement — et ce qu'ils limitent dans la pratique.",
+    "J'y explique pourquoi la SAS / SASU constitue, dans la majorité des cas, un cadre plus structurant pour piloter une activité, se rémunérer intelligemment et conserver des options d'évolution.",
+    "L'objectif n'est pas de comparer des statuts sur le papier,",
+    "mais de permettre des choix éclairés, alignés avec une vision de long terme.",
+    "Parce qu'un bon statut n'est pas un détail administratif.",
+    "C'est un levier stratégique.\t4900\tEUR\t0\t2026-01-22 03:57:37\t2026-01-22 12:21:06"
+  ],
+  "stdout": "id\ttitle\tsubtitle\tdescription\tprice_cents\tcurrency\tis_visible\tcreated_at\tupdated_at\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\tDimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)\tBeaucoup d'entrepreneurs choisissent leur statut par défaut.\nPuis passent des années à composer avec une rémunération contrainte, une trésorerie tendue et peu de marge de manœuvre.\n\nCette masterclass apporte une lecture claire et concrète des statuts les plus utilisés, pour comprendre ce qu'ils permettent réellement — et ce qu'ils limitent dans la pratique.\n\nJ'y explique pourquoi la SAS / SASU constitue, dans la majorité des cas, un cadre plus structurant pour piloter une activité, se rémunérer intelligemment et conserver des options d'évolution.\n\nL'objectif n'est pas de comparer des statuts sur le papier,\nmais de permettre des choix éclairés, alignés avec une vision de long terme.\n\nParce qu'un bon statut n'est pas un détail administratif.\nC'est un levier stratégique.\t4900\tEUR\t0\t2026-01-22 03:57:37\t2026-01-22 12:21:06\n",
+  "stderr": "",
+  "execution_time_ms": 413
+}
