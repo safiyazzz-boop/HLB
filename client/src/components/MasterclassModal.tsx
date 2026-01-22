@@ -70,21 +70,43 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   };
 
   if (!isOpen) return null;
-  if (!mc) return null;
+  // Afficher le modal même si les données ne sont pas chargées
+  if (!mc && !data) return null;
+
+  // Si pas de masterclass trouvée mais données en cours de chargement, afficher un loader
+  if (!mc && data) {
+    return (
+      <div className="masterclass-modal-overlay">
+        <div className="masterclass-modal-content">
+          <div className="masterclass-modal-header">
+            <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
+            <h2>Masterclass non trouvée</h2>
+            <p className="date">Veuillez réessayer</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="masterclass-modal-overlay">
       <div className="masterclass-modal-content">
         <div className="masterclass-modal-header">
           <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
-          <h2>{mc.title}</h2>
-          {mc.subtitle && <p className="date">{mc.subtitle}</p>}
-          <p className="price">{(mc.priceCents / 100).toFixed(2)}{mc.currency} TTC</p>
+          <h2>{mc?.title || 'Chargement...'}</h2>
+          {mc?.subtitle && <p className="date">{mc.subtitle}</p>}
+          {mc && <p className="price">{(mc.priceCents / 100).toFixed(2)}{mc.currency} TTC</p>}
         </div>
 
         <div className="masterclass-modal-body">
+          {mc?.description && (
+            <div className="masterclass-description" style={{ marginBottom: '24px', lineHeight: '1.6', fontSize: '14px', color: '#333', whiteSpace: 'pre-wrap' }}>
+              {mc.description}
+            </div>
+          )}
           <form onSubmit={handleSubmit(onSubmit)}>
-            <label>Prénom *</label>
+            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e0e0e0' }}>
+              <label style={{ marginTop: '16px', display: 'block' }}>Prénom *</label>
             <input {...register('firstName')} />
             {errors.firstName && <p style={{ color: 'red', fontSize: 14 }}>{errors.firstName.message}</p>}
 
@@ -109,9 +131,10 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
               ))}
             </select>
 
-            <button type="submit" disabled={loading}>
-              {loading ? 'Chargement...' : 'Procéder au paiement'}
-            </button>
+              <button type="submit" disabled={loading} style={{ marginTop: '16px', width: '100%', padding: '12px', backgroundColor: '#0055A5', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+                {loading ? 'Chargement...' : 'Procéder au paiement'}
+              </button>
+            </div>
           </form>
         </div>
       </div>
