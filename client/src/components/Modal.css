@@ -148,8 +148,8 @@
 }
 
 .modal-content-compact {
-  max-width: 480px !important;
-  max-height: 90vh !important;
+  max-width: 600px !important;
+  max-height: 98vh !important;
   display: flex;
   flex-direction: column;
 }
