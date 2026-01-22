@@ -227,8 +227,6 @@ export default function BioLinks() {
             isOpen={!!masterclassOpen}
             onClose={() => setMasterclassOpen(null)}
             masterclassId={masterclassOpen.id}
-            masterclassTitle={masterclassOpen.title}
-            masterclassDate={masterclassOpen.date}
           />
         )}
       </div>

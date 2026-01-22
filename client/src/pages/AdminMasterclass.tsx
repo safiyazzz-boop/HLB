@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,10 +28,11 @@ export default function AdminMasterclass() {
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
 
   const [editingMasterclassId, setEditingMasterclassId] = useState<number | null>(null);
-  const [mcForm, setMcForm] = useState({ title: '', subtitle: '', description: '', priceHt: '49.00' });
+  const [mcForm, setMcForm] = useState({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
 
   const [newSessionFor, setNewSessionFor] = useState<number | null>(null);
   const [sessionForm, setSessionForm] = useState({ startLocal: '', placesTotal: 20, teamsLink: '' });
+  const [mcFormState, setMcFormState] = useState<'create' | 'edit'>('create');
 
   useEffect(() => setTz(getUserTimezone()), []);
 
@@ -94,12 +96,12 @@ export default function AdminMasterclass() {
             <Input placeholder="Titre" value={mcForm.title} onChange={(e) => setMcForm(v => ({ ...v, title: e.target.value }))} />
             <Input placeholder="Sous-titre" value={mcForm.subtitle} onChange={(e) => setMcForm(v => ({ ...v, subtitle: e.target.value }))} />
             <textarea className="w-full p-2 border rounded" placeholder="Description" value={mcForm.description} onChange={(e) => setMcForm(v => ({ ...v, description: e.target.value }))} />
-            <Input type="number" step="0.01" placeholder="Prix HT" value={mcForm.priceHt} onChange={(e) => setMcForm(v => ({ ...v, priceHt: e.target.value }))} />
+            <Input type="number" step="0.01" placeholder="Prix (cents)" value={mcForm.priceCents} onChange={(e) => setMcForm(v => ({ ...v, priceCents: Number(e.target.value) }))} />
             <div className="flex gap-2">
               <Button
                 onClick={() => {
                   if (editingMasterclassId === 0) {
-                    createMc.mutate({ ...mcForm, visible: 1 });
+                    createMc.mutate({ ...mcForm, isVisible: 1 });
                   } else {
                     updateMc.mutate({ id: editingMasterclassId, ...mcForm });
                   }
@@ -137,7 +139,8 @@ export default function AdminMasterclass() {
                       title: mc.title ?? '',
                       subtitle: mc.subtitle ?? '',
                       description: mc.description ?? '',
-                      priceHt: String(mc.priceHt ?? '49.00'),
+                      priceCents: mc.priceCents ?? 4900,
+                      currency: mc.currency ?? 'EUR',
                     });
                   }}>
                     <Edit2 className="w-4 h-4" />
@@ -214,8 +217,8 @@ export default function AdminMasterclass() {
                             masterclassId: mc.id,
                             startLocal: sessionForm.startLocal,
                             timezone: tz,
-                            placesTotal: sessionForm.placesTotal,
-                            teamsLink: sessionForm.teamsLink || undefined,
+                            capacity: sessionForm.placesTotal,
+                            meetingUrl: sessionForm.teamsLink || undefined,
                             isActive: 1,
                           });
                         }}

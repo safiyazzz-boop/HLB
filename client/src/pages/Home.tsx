@@ -22,10 +22,10 @@ export default function Home() {
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
 
   // Charger les masterclass depuis l'API
-  const { data: masterclassesData } = trpc.masterclass.getMasterclasses.useQuery();
+  const { data: masterclassesData } = trpc.masterclass.listVisible.useQuery();
   
-  // Filtrer les masterclass visibles
-  const visibleMasterclasses = masterclassesData?.filter(m => m.visible) || [];
+  // Les masterclass sont déjà filtrées par listVisible
+  const visibleMasterclasses = masterclassesData || [];
 
   // Check if coming from Instagram link and open ebook modal
   useEffect(() => {

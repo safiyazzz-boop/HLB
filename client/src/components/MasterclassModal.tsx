@@ -9,9 +9,7 @@ import '@/styles/masterclass-modal.css';
 const formSchema = z.object({
   firstName: z.string().min(1, 'Prénom obligatoire'),
   lastName: z.string().min(1, 'Nom obligatoire'),
-  phone: z.string().optional(),
   email: z.string().email('Email invalide'),
-  companyType: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -26,12 +24,12 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   const [loading, setLoading] = useState(false);
   const [selectedSessionId, setSelectedSessionId] = useState<number | ''>('');
 
-  const { data } = trpc.masterclass.getMasterclasses.useQuery();
-  const checkout = trpc.masterclass.createCheckoutSession.useMutation();
+  const { data } = trpc.masterclass.listVisible.useQuery();
+  const checkout = trpc.payments.createMasterclassCheckout.useMutation();
 
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  const mc = useMemo(() => (data ?? []).find((m: any) => m.id === masterclassId), [data, masterclassId]);
+  const mc = useMemo(() => (data ?? []).find((m) => m.id === masterclassId), [data, masterclassId]);
   const sessions = useMemo(() => (mc?.sessions ?? []), [mc]);
 
   const options = useMemo(() => {
@@ -60,9 +58,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
         sessionId: Number(selectedSessionId),
         firstName: form.firstName,
         lastName: form.lastName,
-        phone: form.phone || '',
         email: form.email,
-        companyType: form.companyType || '',
       });
       if (res.url) window.location.href = res.url;
       else alert('Erreur: impossible de créer le paiement');
@@ -83,7 +79,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
           <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
           <h2>{mc.title}</h2>
           {mc.subtitle && <p className="date">{mc.subtitle}</p>}
-          <p className="price">{mc.priceHt}€ HT (≈ {(Number(mc.priceHt) * 1.085).toFixed(2)}€ TTC)</p>
+          <p className="price">{(mc.priceCents / 100).toFixed(2)}{mc.currency} TTC</p>
         </div>
 
         <div className="masterclass-modal-body">
@@ -96,15 +92,9 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
             <input {...register('lastName')} />
             {errors.lastName && <p style={{ color: 'red', fontSize: 14 }}>{errors.lastName.message}</p>}
 
-            <label>Téléphone</label>
-            <input {...register('phone')} />
-
             <label>Email *</label>
             <input type="email" {...register('email')} />
             {errors.email && <p style={{ color: 'red', fontSize: 14 }}>{errors.email.message}</p>}
-
-            <label>Type de société</label>
-            <input {...register('companyType')} />
 
             <label>Date de la masterclass *</label>
             <select

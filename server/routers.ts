@@ -5,11 +5,10 @@ import { publicProcedure, router } from "./_core/trpc";
 import { appointmentRouter } from "./api/routers/appointment";
 import { ebookRouter } from "./api/routers/ebook";
 import { masterclassRouter } from "./api/routers/masterclass";
+import { paymentsRouter } from "./api/routers/payments";
 import { contactRouter } from "./api/routers/contact";
 import { adminRouter } from "./api/routers/admin";
 import { adminAuthRouter } from "./api/routers/adminAuth";
-import { adminMasterclassRouter } from "./api/routers/adminMasterclass";
-import { paymentsRouter } from "./api/routers/payments";
 
 export const appRouter = router({
   system: systemRouter,
@@ -26,11 +25,10 @@ export const appRouter = router({
   appointment: appointmentRouter,
   ebook: ebookRouter,
   masterclass: masterclassRouter,
+  payments: paymentsRouter,
   contact: contactRouter,
   admin: adminRouter,
   adminAuth: adminAuthRouter,
-  adminMasterclass: adminMasterclassRouter,
-  payments: paymentsRouter,
 });
 
 export type AppRouter = typeof appRouter;

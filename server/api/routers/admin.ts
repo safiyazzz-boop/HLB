@@ -6,7 +6,7 @@ import { asc } from 'drizzle-orm';
 import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads, masterclassSessions } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
 import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants, sendEmailToProspects } from '../../services/reminderService';
-import { notifyOwner } from '../../services/notifications';
+import { notifyOwner } from '../../_core/notification';
 import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
@@ -531,10 +531,10 @@ export const adminRouter = router({
     ? await ctx.db
         .select({
           sessionId: masterclassRegistrations.sessionId,
-          c: count(),
+          c: sql<number>`count(*)`
         })
         .from(masterclassRegistrations)
-        .where((r, { inArray }) => inArray(r.sessionId, sessionIds))
+        .where(inArray(masterclassRegistrations.sessionId, sessionIds))
         .groupBy(masterclassRegistrations.sessionId)
     : [];
 
@@ -561,15 +561,17 @@ createMasterclass: adminProcedure.input(z.object({
   title: z.string().min(1),
   subtitle: z.string().optional(),
   description: z.string().optional(),
-  priceHt: z.string(),
-  visible: z.number().default(1),
+  priceCents: z.number(),
+  currency: z.string().default('EUR'),
+  isVisible: z.number().default(1),
 })).mutation(async ({ ctx, input }) => {
   const result = await ctx.db.insert(masterclasses).values({
     title: input.title,
     subtitle: input.subtitle,
     description: input.description,
-    priceHt: input.priceHt,
-    visible: input.visible,
+    priceCents: input.priceCents,
+    currency: input.currency,
+    isVisible: input.isVisible,
   });
   return { success: true, id: result[0] };
 }),
@@ -579,15 +581,17 @@ updateMasterclass: adminProcedure.input(z.object({
   title: z.string().optional(),
   subtitle: z.string().optional(),
   description: z.string().optional(),
-  priceHt: z.string().optional(),
-  visible: z.number().optional(),
+  priceCents: z.number().optional(),
+  currency: z.string().optional(),
+  isVisible: z.number().optional(),
 })).mutation(async ({ ctx, input }) => {
-  const updateData = {};
+  const updateData: any = {};
   if (input.title !== undefined) updateData.title = input.title;
   if (input.subtitle !== undefined) updateData.subtitle = input.subtitle;
   if (input.description !== undefined) updateData.description = input.description;
-  if (input.priceHt !== undefined) updateData.priceHt = input.priceHt;
-  if (input.visible !== undefined) updateData.visible = input.visible;
+  if (input.priceCents !== undefined) updateData.priceCents = input.priceCents;
+  if (input.currency !== undefined) updateData.currency = input.currency;
+  if (input.isVisible !== undefined) updateData.isVisible = input.isVisible;
 
   await ctx.db.update(masterclasses).set(updateData).where(eq(masterclasses.id, input.id));
   return { success: true };
@@ -597,17 +601,17 @@ toggleMasterclassVisibility: adminProcedure.input(z.object({ id: z.number() }))
   .mutation(async ({ ctx, input }) => {
     const mc = await ctx.db.query.masterclasses.findFirst({ where: eq(masterclasses.id, input.id) });
     if (!mc) throw new Error('Masterclass non trouvée');
-    const newVisibility = mc.visible === 1 ? 0 : 1;
-    await ctx.db.update(masterclasses).set({ visible: newVisibility }).where(eq(masterclasses.id, input.id));
-    return { success: true, visible: newVisibility };
+    const newVisibility = mc.isVisible === 1 ? 0 : 1;
+    await ctx.db.update(masterclasses).set({ isVisible: newVisibility }).where(eq(masterclasses.id, input.id));
+    return { success: true, isVisible: newVisibility };
   }),
 
 addMasterclassSession: adminProcedure.input(z.object({
   masterclassId: z.number(),
   startLocal: z.string(),
   timezone: z.string(),
-  placesTotal: z.number().default(20),
-  teamsLink: z.string().optional(),
+  capacity: z.number().default(20),
+  meetingUrl: z.string().optional(),
   isActive: z.number().default(1),
 })).mutation(async ({ ctx, input }) => {
   const startAtUtc = zonedTimeToUtc(input.startLocal, input.timezone);
@@ -615,10 +619,8 @@ addMasterclassSession: adminProcedure.input(z.object({
   const result = await ctx.db.insert(masterclassSessions).values({
     masterclassId: input.masterclassId,
     startAtUtc,
-    creatorTimezone: input.timezone,
-    placesTotal: input.placesTotal,
-    placesAvailable: input.placesTotal,
-    teamsLink: input.teamsLink,
+    capacity: input.capacity,
+    meetingUrl: input.meetingUrl,
     isActive: input.isActive,
   });
 
@@ -629,19 +631,18 @@ updateMasterclassSession: adminProcedure.input(z.object({
   id: z.number(),
   startLocal: z.string().optional(),
   timezone: z.string().optional(),
-  placesTotal: z.number().optional(),
-  teamsLink: z.string().optional(),
+  capacity: z.number().optional(),
+  meetingUrl: z.string().optional(),
   isActive: z.number().optional(),
 })).mutation(async ({ ctx, input }) => {
-  const updateData = {};
+  const updateData: any = {};
 
   if (input.startLocal !== undefined) {
     const tz = input.timezone || 'UTC';
     updateData.startAtUtc = zonedTimeToUtc(input.startLocal, tz);
-    updateData.creatorTimezone = tz;
   }
-  if (input.placesTotal !== undefined) updateData.placesTotal = input.placesTotal;
-  if (input.teamsLink !== undefined) updateData.teamsLink = input.teamsLink;
+  if (input.capacity !== undefined) updateData.capacity = input.capacity;
+  if (input.meetingUrl !== undefined) updateData.meetingUrl = input.meetingUrl;
   if (input.isActive !== undefined) updateData.isActive = input.isActive;
 
   await ctx.db.update(masterclassSessions).set(updateData).where(eq(masterclassSessions.id, input.id));
@@ -664,10 +665,9 @@ deleteMasterclass: adminProcedure
 
       const ids = sessions.map(s => s.id);
       if (ids.length) {
-        await ctx.db.delete(masterclassRegistrations).where((r, { inArray }) => inArray(r.sessionId, ids));
-        await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.masterclassId, input.id));
+        await ctx.db.delete(masterclassRegistrations).where(inArray(masterclassRegistrations.sessionId, ids));
       }
-
+      await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.masterclassId, input.id));
       await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
       return { success: true };
     }),
@@ -910,17 +910,8 @@ deleteMasterclass: adminProcedure
     }),
 
   // ===== UPDATE MASTERCLASS TEAMS LINK =====
-  updateMasterclassTeamsLink: adminProcedure
-    .input(z.object({
-      id: z.number(),
-      teamsLink: z.string().nullable(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db.update(masterclasses)
-        .set({ teamsLink: input.teamsLink || '' })
-        .where(eq(masterclasses.id, input.id));
-      return { success: true };
-    }),
+  // Note: meetingUrl est maintenant dans masterclassSessions, pas dans masterclasses
+  // Utiliser updateMasterclassSession pour modifier le lien de la session
 
   // ===== DUPLICATE MASTERCLASS =====
   duplicateMasterclass: adminProcedure
@@ -937,19 +928,13 @@ deleteMasterclass: adminProcedure
         });
       }
 
-      // Créer une copie avec une nouvelle date (7 jours plus tard)
-      const newDate = new Date(original.date);
-      newDate.setDate(newDate.getDate() + 7);
-
+      // Créer une copie - les sessions doivent être créées séparément
       const result = await ctx.db.insert(masterclasses).values({
         title: `${original.title} (copie)`,
         description: original.description,
-        date: newDate,
-        priceHt: original.priceHt,
-        placesTotal: original.placesTotal,
-        placesAvailable: original.placesTotal,
-        teamsLink: '', // Lien Teams vide pour la copie
-        visible: 0, // Non visible par défaut
+        priceCents: original.priceCents,
+        currency: original.currency,
+        isVisible: 0, // Non visible par défaut
       });
 
       return { success: true, id: result[0] };

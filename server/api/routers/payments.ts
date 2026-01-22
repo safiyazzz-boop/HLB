@@ -1,4 +1,3 @@
-// server/api/routers/payments.ts
 import { z } from 'zod';
 import { publicProcedure, router } from '../../_core/trpc';
 import {
@@ -6,17 +5,9 @@ import {
   masterclassSessions,
   masterclassRegistrations,
 } from '../../../drizzle/schema';
-import { and, eq, gte } from 'drizzle-orm';
-import { TRPCError } from '@trpc/server';
+import { and, eq, gte, count } from 'drizzle-orm';
+import { getStripe } from '../../services/stripe';
 import { ENV } from '../../_core/env';
-
-// Lazy Stripe initialization
-function getStripe() {
-  const Stripe = require('stripe');
-  return new Stripe.default(process.env.STRIPE_CLE_SECRETE || '', {
-    apiVersion: '2023-10-16',
-  });
-}
 
 function getAppUrl() {
   const url = ENV.appUrl;
@@ -36,9 +27,17 @@ export const paymentsRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const now = new Date();
+      const stripe = await getStripe();
 
-      // Sécurité: vérifier que la session existe et est disponible
+      const [mc] = await ctx.db
+        .select()
+        .from(masterclasses)
+        .where(eq(masterclasses.id, input.masterclassId))
+        .limit(1);
+
+      if (!mc) throw new Error('Masterclass non trouvée');
+      if (!mc.isVisible) throw new Error('Masterclass non disponible');
+
       const [session] = await ctx.db
         .select()
         .from(masterclassSessions)
@@ -47,49 +46,31 @@ export const paymentsRouter = router({
             eq(masterclassSessions.id, input.sessionId),
             eq(masterclassSessions.masterclassId, input.masterclassId),
             eq(masterclassSessions.isActive, 1),
-            gte(masterclassSessions.startAtUtc, now)
+            gte(masterclassSessions.startAtUtc, new Date())
           )
         )
         .limit(1);
 
-      if (!session) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Session non disponible',
-        });
+      if (!session) throw new Error('Session non disponible');
+
+      // Vérifier la capacité
+      const registrationCount = await ctx.db
+        .select({ count: count() })
+        .from(masterclassRegistrations)
+        .where(eq(masterclassRegistrations.sessionId, input.sessionId));
+
+      const currentCount = registrationCount[0]?.count || 0;
+      if (currentCount >= session.capacity) {
+        throw new Error('Session complète');
       }
 
-      // Vérifier que la masterclass existe et est visible
-      const [mc] = await ctx.db
-        .select()
-        .from(masterclasses)
-        .where(
-          and(
-            eq(masterclasses.id, input.masterclassId),
-            eq(masterclasses.isVisible, 1)
-          )
-        )
-        .limit(1);
+      const priceCents = mc.priceCents;
 
-      if (!mc) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Masterclass non disponible',
-        });
-      }
-
-      // Vérifier les places disponibles
-      if (session.placesAvailable <= 0) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Plus de places disponibles',
-        });
-      }
-
-      const stripe = getStripe();
       const appUrl = getAppUrl();
+      const successUrl = `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`;
+      const cancelUrl = `${appUrl}/masterclass-cancel`;
 
-      const checkoutSession = await stripe.checkout.sessions.create({
+      const stripeSession = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
           {
@@ -97,19 +78,18 @@ export const paymentsRouter = router({
               currency: mc.currency.toLowerCase(),
               product_data: {
                 name: mc.title,
-                description: mc.subtitle || mc.description,
+                description: mc.description || undefined,
               },
-              unit_amount: mc.priceCents,
+              unit_amount: priceCents,
             },
             quantity: 1,
           },
         ],
         mode: 'payment',
+        success_url: successUrl,
+        cancel_url: cancelUrl,
         customer_email: input.email,
-        success_url: `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${appUrl}/masterclass-cancel`,
         metadata: {
-          type: 'masterclass',
           masterclassId: input.masterclassId.toString(),
           sessionId: input.sessionId.toString(),
           firstName: input.firstName,
@@ -118,101 +98,6 @@ export const paymentsRouter = router({
         },
       });
 
-      return {
-        url: checkoutSession.url,
-        sessionId: checkoutSession.id,
-      };
-    }),
-
-  confirmPayment: publicProcedure
-    .input(z.object({ checkoutSessionId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const stripe = getStripe();
-
-      // Récupérer la session Stripe
-      const stripeSession = await stripe.checkout.sessions.retrieve(input.checkoutSessionId);
-
-      if (stripeSession.payment_status !== 'paid') {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Paiement non complété',
-        });
-      }
-
-      const metadata = stripeSession.metadata;
-      if (!metadata || metadata.type !== 'masterclass') {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Métadonnées invalides',
-        });
-      }
-
-      const masterclassId = Number(metadata.masterclassId);
-      const sessionId = Number(metadata.sessionId);
-
-      // Vérifier que la masterclass et la session existent
-      const [mc] = await ctx.db
-        .select()
-        .from(masterclasses)
-        .where(eq(masterclasses.id, masterclassId))
-        .limit(1);
-
-      if (!mc) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Masterclass non trouvée',
-        });
-      }
-
-      const [sess] = await ctx.db
-        .select()
-        .from(masterclassSessions)
-        .where(eq(masterclassSessions.id, sessionId))
-        .limit(1);
-
-      if (!sess) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Session non trouvée',
-        });
-      }
-
-      // Vérifier l'unicité email + session
-      const [existing] = await ctx.db
-        .select()
-        .from(masterclassRegistrations)
-        .where(
-          and(
-            eq(masterclassRegistrations.email, metadata.email),
-            eq(masterclassRegistrations.sessionId, sessionId)
-          )
-        )
-        .limit(1);
-
-      if (existing) {
-        // L'inscription existe déjà, c'est OK (idempotent)
-        return { ok: true, alreadyRegistered: true };
-      }
-
-      // Créer l'inscription
-      await ctx.db.insert(masterclassRegistrations).values({
-        masterclassId: masterclassId,
-        sessionId: sessionId,
-        firstName: metadata.firstName,
-        lastName: metadata.lastName,
-        email: metadata.email,
-        stripeCheckoutSessionId: input.checkoutSessionId,
-        status: 'confirmed',
-      });
-
-      // Décrémenter les places disponibles
-      await ctx.db
-        .update(masterclassSessions)
-        .set({
-          placesAvailable: Math.max(0, (sess.placesAvailable || 0) - 1),
-        })
-        .where(eq(masterclassSessions.id, sessionId));
-
-      return { ok: true, alreadyRegistered: false };
+      return { url: stripeSession.url };
     }),
 });
