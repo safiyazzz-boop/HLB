@@ -1,0 +1,20 @@
+{
+  "query": "UPDATE masterclasses SET subtitle = 'dimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)' WHERE id = 60001; UPDATE masterclasses SET subtitle = 'dimanche 25 janvier 2026 à 14h (heure Martinique, Guadeloupe - 12h Guyane - 19h France, 22h La Réunion)' WHERE id = 60002; SELECT id, title, subtitle FROM masterclasses WHERE id IN (60001, 60002);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute UPDATE masterclasses SET subtitle = 'dimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)' WHERE id = 60001; UPDATE masterclasses SET subtitle = 'dimanche 25 janvier 2026 à 14h (heure Martinique, Guadeloupe - 12h Guyane - 19h France, 22h La Réunion)' WHERE id = 60002; SELECT id, title, subtitle FROM masterclasses WHERE id IN (60001, 60002);",
+  "rows": [
+    {
+      "id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS",
+      "subtitle": "dimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)"
+    },
+    {
+      "id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "subtitle": "dimanche 25 janvier 2026 à 14h (heure Martinique, Guadeloupe - 12h Guyane - 19h France, 22h La Réunion)"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tsubtitle\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\tdimanche 25 janvier 2026 à 10h (heure Martinique, Guadeloupe - 11h Guyane - 15h France, 18h La Réunion)\n60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\tdimanche 25 janvier 2026 à 14h (heure Martinique, Guadeloupe - 12h Guyane - 19h France, 22h La Réunion)\n",
+  "stderr": "",
+  "execution_time_ms": 604
+}
