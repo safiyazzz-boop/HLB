@@ -1,0 +1,8 @@
+{
+  "query": "SELECT m.id, m.title, m.isVisible, COUNT(s.id) as session_count FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id GROUP BY m.id ORDER BY m.id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT m.id, m.title, m.isVisible, COUNT(s.id) as session_count FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id GROUP BY m.id ORDER BY m.id",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'm.isvisible' in 'field list'"
+  ]
+}

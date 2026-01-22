@@ -31,7 +31,7 @@ export default function AdminMasterclass() {
   const [mcForm, setMcForm] = useState({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
 
   const [newSessionFor, setNewSessionFor] = useState<number | null>(null);
-  const [sessionForm, setSessionForm] = useState({ startLocal: '', placesTotal: 20, teamsLink: '' });
+  const [sessionForm, setSessionForm] = useState({ startLocal: '', capacity: 20, meetingUrl: '' });
   const [mcFormState, setMcFormState] = useState<'create' | 'edit'>('create');
 
   useEffect(() => setTz(getUserTimezone()), []);
@@ -79,7 +79,7 @@ export default function AdminMasterclass() {
         <Button
           onClick={() => {
             setEditingMasterclassId(0);
-            setMcForm({ title: '', subtitle: '', description: '', priceHt: '49.00' });
+            setMcForm({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
           }}
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -124,14 +124,14 @@ export default function AdminMasterclass() {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     {mc.title}
-                    <span className="text-xs font-normal text-gray-500">({mc.visible ? 'visible' : 'invisible'})</span>
+                    <span className="text-xs font-normal text-gray-500">({mc.isVisible ? 'visible' : 'invisible'})</span>
                   </CardTitle>
                   {mc.subtitle && <p className="text-sm text-gray-600 mt-1">{mc.subtitle}</p>}
-                  <p className="text-sm mt-2">Prix HT: {mc.priceHt}€</p>
+                  <p className="text-sm mt-2">Prix: {(mc.priceCents / 100).toFixed(2)}€</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => toggleVis.mutate({ id: mc.id })}>
-                    {mc.visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {mc.isVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => {
                     setEditingMasterclassId(mc.id);
@@ -160,7 +160,7 @@ export default function AdminMasterclass() {
                   <p className="font-semibold">Dates (sessions)</p>
                   <Button size="sm" onClick={() => {
                     setNewSessionFor(mc.id);
-                    setSessionForm({ startLocal: '', placesTotal: 20, teamsLink: '' });
+                    setSessionForm({ startLocal: '', capacity: 20, meetingUrl: '' });
                   }}>
                     <Plus className="w-4 h-4 mr-2" /> Ajouter une date
                   </Button>
@@ -175,10 +175,10 @@ export default function AdminMasterclass() {
                           <div className="text-sm font-medium">
                             {formatInTz(new Date(s.startAtUtc), tz)} {isPast ? <span className="text-gray-500">(passée)</span> : null}
                           </div>
-                          <div className="text-xs text-gray-500">Créée en: {s.creatorTimezone}</div>
-                          <div className="text-sm mt-1">Participants: {s.registrationCount}/{s.placesTotal}</div>
-                          {s.teamsLink && (
-                            <a className="text-sm text-blue-600 underline" href={s.teamsLink} target="_blank" rel="noreferrer">
+
+                          <div className="text-sm mt-1">Participants: {s.registrationCount}/{s.capacity}</div>
+                          {s.meetingUrl && (
+                            <a className="text-sm text-blue-600 underline" href={s.meetingUrl} target="_blank" rel="noreferrer">
                               Lien Teams
                             </a>
                           )}
@@ -201,14 +201,14 @@ export default function AdminMasterclass() {
                     />
                     <Input
                       type="number"
-                      value={sessionForm.placesTotal}
-                      onChange={(e) => setSessionForm(v => ({ ...v, placesTotal: Number(e.target.value) }))}
-                      placeholder="Places"
+                      value={sessionForm.capacity}
+                      onChange={(e) => setSessionForm(v => ({ ...v, capacity: Number(e.target.value) }))}
+                      placeholder="Capacité"
                     />
                     <Input
-                      value={sessionForm.teamsLink}
-                      onChange={(e) => setSessionForm(v => ({ ...v, teamsLink: e.target.value }))}
-                      placeholder="Lien Teams"
+                      value={sessionForm.meetingUrl}
+                      onChange={(e) => setSessionForm(v => ({ ...v, meetingUrl: e.target.value }))}
+                      placeholder="URL de réunion"
                     />
                     <div className="flex gap-2">
                       <Button
@@ -217,8 +217,8 @@ export default function AdminMasterclass() {
                             masterclassId: mc.id,
                             startLocal: sessionForm.startLocal,
                             timezone: tz,
-                            capacity: sessionForm.placesTotal,
-                            meetingUrl: sessionForm.teamsLink || undefined,
+                            capacity: sessionForm.capacity,
+                            meetingUrl: sessionForm.meetingUrl || undefined,
                             isActive: 1,
                           });
                         }}
