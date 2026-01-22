@@ -118,8 +118,8 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
         <div className="masterclass-modal-header">
           <button onClick={onClose} className="masterclass-modal-close-btn">✕</button>
           <h2>{mc.title}</h2>
-          {mc.subtitle && <p className="date">{mc.subtitle}</p>}
           {mc && <p className="price">{(mc.priceCents / 100).toFixed(2)}{mc.currency} TTC</p>}
+          {mc.subtitle && <p className="date"><span style={{ marginRight: '8px' }}>📅</span>{mc.subtitle}</p>}
         </div>
 
         <div className="masterclass-modal-body">
