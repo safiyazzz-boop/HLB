@@ -1,0 +1,32 @@
+{
+  "query": "DELETE FROM masterclass_sessions; INSERT INTO masterclass_sessions (masterclass_id, start_at_utc, duration_minutes, is_active, capacity, meeting_url) VALUES (60001, '2026-01-25 14:00:00', 90, 1, 100, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123'), (60002, '2026-01-25 18:00:00', 90, 1, 100, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_def456'); SELECT * FROM masterclass_sessions ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute DELETE FROM masterclass_sessions; INSERT INTO masterclass_sessions (masterclass_id, start_at_utc, duration_minutes, is_active, capacity, meeting_url) VALUES (60001, '2026-01-25 14:00:00', 90, 1, 100, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123'), (60002, '2026-01-25 18:00:00', 90, 1, 100, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_def456'); SELECT * FROM masterclass_sessions ORDER BY id;",
+  "rows": [
+    {
+      "id": "60013",
+      "masterclass_id": "60001",
+      "start_at_utc": "2026-01-25 14:00:00",
+      "duration_minutes": "90",
+      "is_active": "1",
+      "capacity": "100",
+      "meeting_url": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123",
+      "created_at": "2026-01-22 04:33:15",
+      "updated_at": "2026-01-22 04:33:15"
+    },
+    {
+      "id": "60014",
+      "masterclass_id": "60002",
+      "start_at_utc": "2026-01-25 18:00:00",
+      "duration_minutes": "90",
+      "is_active": "1",
+      "capacity": "100",
+      "meeting_url": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_def456",
+      "created_at": "2026-01-22 04:33:15",
+      "updated_at": "2026-01-22 04:33:15"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\tstart_at_utc\tduration_minutes\tis_active\tcapacity\tmeeting_url\tcreated_at\tupdated_at\n60013\t60001\t2026-01-25 14:00:00\t90\t1\t100\thttps://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123\t2026-01-22 04:33:15\t2026-01-22 04:33:15\n60014\t60002\t2026-01-25 18:00:00\t90\t1\t100\thttps://teams.microsoft.com/l/meetup-join/19%3ameeting_def456\t2026-01-22 04:33:15\t2026-01-22 04:33:15\n",
+  "stderr": "",
+  "execution_time_ms": 476
+}

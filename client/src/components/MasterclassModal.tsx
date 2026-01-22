@@ -23,6 +23,7 @@ interface MasterclassModalProps {
 export function MasterclassModal({ isOpen, onClose, masterclassId }: MasterclassModalProps) {
   const [loading, setLoading] = useState(false);
   const [selectedSessionId, setSelectedSessionId] = useState<number | ''>('');
+  const [sessionIdSet, setSessionIdSet] = useState(false);
 
   const { data, isLoading } = trpc.masterclass.listVisible.useQuery();
   const checkout = trpc.payments.createMasterclassCheckout.useMutation();
@@ -41,6 +42,14 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
       return { id: s.id, label: formatted, raw: s.startAtUtc };
     });
   }, [sessions, userTz]);
+
+  // Sélectionner la première session par défaut
+  React.useEffect(() => {
+    if (options.length > 0 && !sessionIdSet) {
+      setSelectedSessionId(options[0].id);
+      setSessionIdSet(true);
+    }
+  }, [options, sessionIdSet]);
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -69,7 +78,10 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    setSessionIdSet(false);
+    return null;
+  }
 
   // En cours de chargement
   if (isLoading) {

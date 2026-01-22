@@ -112,7 +112,7 @@ export default function BioLinks() {
                 <button
                   onClick={() =>
                     setMasterclassOpen({
-                      id: 1,
+                      id: 60001,
                       title: "Entrepreneur individuel, EURL ou SARL -> passez a la SASU / SAS",
                       date: "Dimanche 25 janvier 2026 - 10h00 (UTC-4, heure de Martinique)",
                     })
@@ -156,7 +156,7 @@ export default function BioLinks() {
                   <img src="/graduate-hat.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
                     <div className="font-bold text-2xl sm:text-3xl leading-tight">Masterclass</div>
-                    <div className="mt-1 text-lg font-medium opacity-95">Holding</div>
+                    <div className="mt-1 text-lg font-medium opacity-95">Holding : rémunération & succession optimisées</div>
                   </div>
                 </div>
               </div>
@@ -166,9 +166,9 @@ export default function BioLinks() {
                 <button
                   onClick={() =>
                     setMasterclassOpen({
-                      id: 2,
+                      id: 60002,
                       title: "Optimiser sa rémunération et préparer l'avenir avec une holding",
-                      date: "Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                      date: "Dimanche 25 janvier 2026 · 14h00 (UTC-4, heure de Martinique)",
                     })
                   }
                   className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
