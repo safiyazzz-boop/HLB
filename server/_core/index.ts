@@ -15,6 +15,8 @@ import path from "path";
 import fs from "fs";
 import { handleStripeWebhook } from "../api/webhooks/stripe";
 import sandboxBridgeRouter from "../api/routers/sandboxBridge";
+import cron from 'node-cron';
+import { checkAndSendReminders } from "../services/reminderService";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -121,6 +123,28 @@ async function startServer() {
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
   });
+
+  // Initialize reminder cron job (runs every hour)
+  console.log('🕐 Initializing reminder cron job (runs every hour)...');
+  cron.schedule('0 * * * *', async () => {
+    try {
+      await checkAndSendReminders();
+    } catch (error) {
+      console.error('❌ Reminder cron job failed:', error);
+    }
+  });
+  console.log('✅ Reminder cron job initialized');
 }
 
 startServer().catch(console.error);
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully...');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully...');
+  process.exit(0);
+});

@@ -51,7 +51,7 @@ export default function Home() {
     },
     {
       question: "Comment fonctionne le paiement des masterclass ?",
-      answer: "Les masterclass coûtent 49€ HT chacune (53.17€ TTC avec TVA). Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
+      answer: "Les masterclass coûtent 49€ HT chacune (53,17€ TTC avec 8,5% TVA). Vous pouvez vous inscrire directement en ligne avec paiement par carte bancaire via Stripe. Après le paiement, vous recevrez automatiquement par email le lien de connexion à la masterclass en visio (Teams).",
     },
     {
       question: "Puis-je assister à plusieurs masterclass ?",
@@ -223,6 +223,7 @@ export default function Home() {
             
             <div className="pt-4 flex items-center gap-4">
               <span className="text-2xl md:text-3xl font-bold text-[#004c85]">99€ HT</span>
+              <div className="text-sm opacity-90">+ 8,5% TVA</div>
             </div>
           </div>
           

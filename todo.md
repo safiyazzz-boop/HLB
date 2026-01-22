@@ -703,6 +703,7 @@
 
 
 ## Phase 45 - Reconstruction Dashboard Admin Masterclass
+- [x] Installer node-cron et initialiser le cron job
 - [ ] Analyser les données de masterclass et inscrits dans la base de données
 - [ ] Créer procédure TRPC pour récupérer masterclass avec inscrits et paiements
 - [ ] Reconstruire AdminMasterclass avec tableau complet (Titre, Date, Heure, Prix, Inscrits, Teams, Visible, Actions)

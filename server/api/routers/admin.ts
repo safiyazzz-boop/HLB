@@ -1020,4 +1020,77 @@ deleteMasterclass: adminProcedure
       );
       return result;
     }),
+
+  // ===== GET MASTERCLASSES WITH REGISTRATIONS AND PAYMENTS =====
+  getMasterclassesWithRegistrations: adminProcedure.query(async ({ ctx }) => {
+    const now = new Date();
+
+    const mcs = await ctx.db.query.masterclasses.findMany({
+      with: {
+        sessions: {
+          orderBy: (s, { asc }) => [asc(s.startAtUtc)],
+        },
+      },
+      orderBy: (m, { desc }) => [desc(m.createdAt)],
+    });
+
+    // Get all registrations with their payment status
+    const allRegistrations = await ctx.db.query.masterclassRegistrations.findMany();
+    
+    // Get all payments (excluding test payments)
+    const allPayments = await ctx.db.query.stripePayments.findMany({
+      where: eq(stripePayments.status, 'succeeded'),
+    });
+
+    const paymentMap = new Map();
+    for (const payment of allPayments) {
+      if (payment.metadata) {
+        try {
+          const meta = JSON.parse(payment.metadata);
+          if (meta.type === 'masterclass' && meta.id) {
+            paymentMap.set(payment.sessionId || `${meta.id}`, { status: 'paid', amount: payment.amount });
+          }
+        } catch (e) {
+          // Ignore parse errors
+        }
+      }
+    }
+
+    return mcs.map(mc => {
+      const sessions = mc.sessions.map(session => {
+        const registrations = allRegistrations
+          .filter(r => r.sessionId === session.id)
+          .map(reg => {
+            const payment = paymentMap.get(session.id);
+            return {
+              ...reg,
+              paymentStatus: payment ? 'paid' : 'pending',
+              paymentAmount: payment?.amount || null,
+            };
+          });
+
+        return {
+          ...session,
+          registrations,
+          registrationCount: registrations.length,
+          isPast: new Date(session.startAtUtc) <= now,
+        };
+      });
+
+      return {
+        ...mc,
+        sessions,
+        totalRegistrations: sessions.reduce((sum, s) => sum + s.registrationCount, 0),
+      };
+    });
+  }),
+
+  sendTestReminder: adminProcedure
+    .input(z.object({ email: z.string().email(), masterclassTitle: z.string(), hoursUntil: z.number() }))
+    .mutation(async ({ input }) => {
+      const { sendReminderEmail } = await import('../../services/reminderService');
+      const testDate = new Date(Date.now() + input.hoursUntil * 60 * 60 * 1000);
+      const success = await sendReminderEmail(input.email, input.masterclassTitle, testDate, input.hoursUntil);
+      return { success };
+    }),
 });

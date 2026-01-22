@@ -33,6 +33,11 @@ export default function AdminMasterclass() {
   const [newSessionFor, setNewSessionFor] = useState<number | null>(null);
   const [sessionForm, setSessionForm] = useState({ startLocal: '', placesTotal: 20, teamsLink: '' });
   const [mcFormState, setMcFormState] = useState<'create' | 'edit'>('create');
+  const [addingParticipantFor, setAddingParticipantFor] = useState<number | null>(null);
+  const [participantForm, setParticipantForm] = useState({ firstName: '', lastName: '', email: '' });
+  const [editingTeamsFor, setEditingTeamsFor] = useState<number | null>(null);
+  const [teamsUrl, setTeamsUrl] = useState('');
+
 
   useEffect(() => setTz(getUserTimezone()), []);
 
@@ -45,6 +50,9 @@ export default function AdminMasterclass() {
 
   const addSession = trpc.admin.addMasterclassSession.useMutation({ onSuccess: () => { refetch(); setNewSessionFor(null); } });
   const deleteSession = trpc.admin.deleteMasterclassSession.useMutation({ onSuccess: () => refetch() });
+  const registerParticipant = trpc.admin.registerParticipant.useMutation({ onSuccess: () => { refetch(); setAddingParticipantFor(null); } });
+  const deleteParticipant = trpc.admin.deleteMasterclassRegistrant.useMutation({ onSuccess: () => refetch() });
+  const updateSession = trpc.admin.updateMasterclassSession.useMutation({ onSuccess: () => { refetch(); setEditingTeamsFor(null); } });
 
   const rows = useMemo(() => data ?? [], [data]);
   const now = new Date();
@@ -194,6 +202,24 @@ export default function AdminMasterclass() {
                             <a className="text-sm text-blue-600 underline" href={s.teamsLink} target="_blank" rel="noreferrer">
                               Lien Teams
                             </a>
+                          )}
+                          {/* Afficher les inscrits */}
+                          {s.registrations && s.registrations.length > 0 && (
+                            <div className="mt-2 text-xs">
+                              <p className="font-semibold">Inscrits:</p>
+                              <ul className="space-y-1">
+                                {s.registrations.map((reg: any) => (
+                                  <li key={reg.id} className="text-gray-700">
+                                    {reg.firstName} {reg.lastName} ({reg.email})
+                                    <span className={`ml-2 px-2 py-0.5 rounded text-xs ${
+                                      reg.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                    }`}>
+                                      {reg.paymentStatus === 'paid' ? '✓ Payé' : '⏳ En attente'}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
                         <Button size="sm" variant="destructive" onClick={() => deleteSession.mutate({ id: s.id })}>

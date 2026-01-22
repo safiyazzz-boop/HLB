@@ -65,6 +65,9 @@ export const paymentsRouter = router({
       }
 
       const priceCents = mc.priceCents;
+      // Ajouter 8,5% de TVA
+      const vatRate = 0.085;
+      const priceTtcCents = Math.round(priceCents * (1 + vatRate));
 
       const appUrl = getAppUrl();
       const successUrl = `${appUrl}/masterclass-success?session_id={CHECKOUT_SESSION_ID}`;
@@ -80,7 +83,7 @@ export const paymentsRouter = router({
                 name: mc.title,
                 description: mc.description || undefined,
               },
-              unit_amount: priceCents,
+              unit_amount: priceTtcCents,
             },
             quantity: 1,
           },
