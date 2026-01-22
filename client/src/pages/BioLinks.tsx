@@ -105,14 +105,18 @@ export default function BioLinks() {
               
               {/* Sous-section avec le bouton - marge pour laisser voir la bordure colorée */}
               <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
-                <a
-                  href="https://buy.stripe.com/fZu9AUb1G7GUeLagVles005"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap inline-block"
+                <button
+                  onClick={() =>
+                    setMasterclassOpen({
+                      id: 1,
+                      title: "EI / SARL / EURL -> SASU / SAS",
+                      date: "Samedi 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)",
+                    })
+                  }
+                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
-                  18 janvier &gt;
-                </a>
+                  25 janvier &gt;
+                </button>
               </div>
             </div>
 
