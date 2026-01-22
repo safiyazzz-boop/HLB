@@ -159,7 +159,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
                 ref={calendlyContainerRef}
                 style={{ 
                   minWidth: '320px', 
-                  height: '700px',
+                  height: '900px',
                   borderRadius: '8px',
                   overflow: 'hidden',
                   flex: 1,
