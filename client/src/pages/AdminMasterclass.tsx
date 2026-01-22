@@ -79,7 +79,7 @@ export default function AdminMasterclass() {
         <Button
           onClick={() => {
             setEditingMasterclassId(0);
-            setMcForm({ title: '', subtitle: '', description: '', priceHt: '49.00' });
+            setMcForm({ title: '', subtitle: '', description: '', priceCents: 4900, currency: 'EUR' });
           }}
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -96,7 +96,20 @@ export default function AdminMasterclass() {
             <Input placeholder="Titre" value={mcForm.title} onChange={(e) => setMcForm(v => ({ ...v, title: e.target.value }))} />
             <Input placeholder="Sous-titre" value={mcForm.subtitle} onChange={(e) => setMcForm(v => ({ ...v, subtitle: e.target.value }))} />
             <textarea className="w-full p-2 border rounded" placeholder="Description" value={mcForm.description} onChange={(e) => setMcForm(v => ({ ...v, description: e.target.value }))} />
-            <Input type="number" step="0.01" placeholder="Prix (cents)" value={mcForm.priceCents} onChange={(e) => setMcForm(v => ({ ...v, priceCents: Number(e.target.value) }))} />
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Prix (€)"
+              value={Number((mcForm.priceCents / 100).toFixed(2))}
+              onChange={(e) => {
+                const euros = Number(e.target.value);
+                setMcForm(v => ({
+                  ...v,
+                  priceCents: Number.isFinite(euros) ? Math.round(euros * 100) : 0,
+                }));
+              }}
+            />
             <div className="flex gap-2">
               <Button
                 onClick={() => {

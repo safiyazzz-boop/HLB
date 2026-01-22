@@ -208,6 +208,18 @@
 
 ## Phase 20 - Footer Finalisé
 - [x] Remonter le bloc logo + sous-titre de -5 pixels (-mt-1.25)
+
+## Phase 44 - Refactorisation Masterclass (Stripe Lazy Init + Capacity-Based)
+- [x] Stripe lazy init (getStripe helper) - evite les crashes au boot
+- [x] Payments router cree (createMasterclassCheckout)
+- [x] Webhook Stripe aligne (sessionId, sans phone, gestion idempotente)
+- [x] Admin masterclass router refactorise (priceCents, isVisible, capacity, meetingUrl)
+- [x] Front corrige (Home.tsx, MasterclassModal.tsx, AdminMasterclass.tsx, BioLinks.tsx)
+- [x] forceSyncParticipants.ts corrige (sessionId, sans phone)
+- [x] TypeScript: 0 erreurs
+- [x] Tests vitest: 59 tests passent (5 tests payments.test.ts)
+- [x] Validation de capacite cote serveur (checkout + webhook)
+- [x] Idempotence webhook (email + sessionId unique)
 - [x] Remonter le bloc logo + sous-titre de -5 pixels supplémentaires (-mt-2.5, total -10px)
 - [x] Ajouter documentation complète des spécifications du footer
 - [x] Fixer la version du footer une fois pour toutes avec avertissement DO NOT MODIFY
