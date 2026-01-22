@@ -1,6 +1,5 @@
 import { mysqlTable, serial, datetime, tinyint, timestamp, varchar, text, int, decimal } from 'drizzle-orm/mysql-core';
 import { relations } from 'drizzle-orm';
-import { index, uniqueIndex } from 'drizzle-orm/mysql-core';
 
 export const appointmentSlots = mysqlTable('appointment_slots', {
   id: serial('id').primaryKey(),
@@ -65,11 +64,13 @@ export type InsertEbookToken = typeof ebookTokens.$inferInsert;
 export const masterclasses = mysqlTable('masterclasses', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
-  subtitle: varchar('subtitle', { length: 255 }),
   description: text('description'),
-  priceCents: int('price_cents').notNull().default(0),
-  currency: varchar('currency', { length: 10 }).notNull().default('EUR'),
-  isVisible: tinyint('is_visible').notNull().default(1),
+  date: datetime('date').notNull(),
+  priceHt: decimal('price_ht', { precision: 10, scale: 2 }).notNull(),
+  placesTotal: int('places_total').default(20),
+  placesAvailable: int('places_available').default(20),
+  teamsLink: varchar('teams_link', { length: 500 }),
+  visible: tinyint('visible').default(1),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 });
@@ -77,75 +78,21 @@ export const masterclasses = mysqlTable('masterclasses', {
 export type Masterclass = typeof masterclasses.$inferSelect;
 export type InsertMasterclass = typeof masterclasses.$inferInsert;
 
-export const masterclassSessions = mysqlTable(
-  'masterclass_sessions',
-  {
-    id: serial('id').primaryKey(),
-    masterclassId: int('masterclass_id').notNull().references(() => masterclasses.id, { onDelete: 'cascade' }),
-    startAtUtc: datetime('start_at_utc').notNull(),
-    durationMinutes: int('duration_minutes').notNull().default(90),
-    isActive: tinyint('is_active').notNull().default(1),
-    capacity: int('capacity').notNull().default(20),
-    meetingUrl: text('meeting_url'),
-    createdAt: timestamp('created_at').defaultNow(),
-    updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
-  },
-  (t) => ({
-    masterclassIdx: index('mcs_masterclass_idx').on(t.masterclassId),
-    startIdx: index('mcs_start_idx').on(t.startAtUtc),
-    uniqMasterclassStart: uniqueIndex('mcs_unique_masterclass_start').on(t.masterclassId, t.startAtUtc),
-  })
-);
-
-export type MasterclassSession = typeof masterclassSessions.$inferSelect;
-export type InsertMasterclassSession = typeof masterclassSessions.$inferInsert;
-
-export const masterclassRegistrations = mysqlTable(
-  'masterclass_registrations',
-  {
-    id: serial('id').primaryKey(),
-    masterclassId: int('masterclass_id').notNull().references(() => masterclasses.id, { onDelete: 'cascade' }),
-    sessionId: int('session_id').notNull().references(() => masterclassSessions.id, { onDelete: 'cascade' }),
-    firstName: varchar('first_name', { length: 120 }).notNull().default(''),
-    lastName: varchar('last_name', { length: 120 }).notNull().default(''),
-    email: varchar('email', { length: 255 }).notNull(),
-    stripeCheckoutSessionId: varchar('stripe_checkout_session_id', { length: 255 }),
-    stripePaymentIntentId: varchar('stripe_payment_intent_id', { length: 255 }),
-    status: varchar('status', { length: 32 }).notNull().default('confirmed'),
-    createdAt: timestamp('created_at').defaultNow(),
-  },
-  (t) => ({
-    sessionIdx: index('mcr_session_idx').on(t.sessionId),
-    emailIdx: index('mcr_email_idx').on(t.email),
-    uniqEmailPerSession: uniqueIndex('mcr_unique_email_session').on(t.sessionId, t.email),
-  })
-);
+export const masterclassRegistrations = mysqlTable('masterclass_registrations', {
+  id: serial('id').primaryKey(),
+  masterclassId: int('masterclass_id').notNull(),
+  firstName: varchar('first_name', { length: 255 }).notNull(),
+  lastName: varchar('last_name', { length: 255 }).notNull(),
+  phone: varchar('phone', { length: 50 }),
+  email: varchar('email', { length: 255 }).notNull(),
+  companyType: varchar('company_type', { length: 255 }),
+  selectedDate: varchar('selected_date', { length: 255 }), // Date sélectionnée par l'utilisateur
+  status: varchar('status', { length: 32 }).notNull().default('pending'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
 
 export type MasterclassRegistration = typeof masterclassRegistrations.$inferSelect;
 export type InsertMasterclassRegistration = typeof masterclassRegistrations.$inferInsert;
-
-export const masterclassesRelations = relations(masterclasses, ({ many }) => ({
-  sessions: many(masterclassSessions),
-}));
-
-export const masterclassSessionsRelations = relations(masterclassSessions, ({ one, many }) => ({
-  masterclass: one(masterclasses, {
-    fields: [masterclassSessions.masterclassId],
-    references: [masterclasses.id],
-  }),
-  registrations: many(masterclassRegistrations),
-}));
-
-export const masterclassRegistrationsRelations = relations(masterclassRegistrations, ({ one }) => ({
-  masterclass: one(masterclasses, {
-    fields: [masterclassRegistrations.masterclassId],
-    references: [masterclasses.id],
-  }),
-  session: one(masterclassSessions, {
-    fields: [masterclassRegistrations.sessionId],
-    references: [masterclassSessions.id],
-  }),
-}));
 
 export const stripePayments = mysqlTable('stripe_payments', {
   id: serial('id').primaryKey(),

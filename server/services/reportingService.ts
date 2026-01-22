@@ -1,5 +1,5 @@
 import { getDb } from '../db/client';
-import { masterclasses, masterclassSessions, masterclassRegistrations, stripePayments, ebookDownloads, ebooks } from '../../drizzle/schema';
+import { masterclasses, masterclassRegistrations, stripePayments, ebookDownloads, ebooks } from '../../drizzle/schema';
 import { eq, and, gte, lte, count, sql, desc } from 'drizzle-orm';
 import { sendNotificationEmail, EMAIL_FOOTER } from '../email';
 
@@ -113,35 +113,36 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
   const otherRevenue = totalRevenue - masterclassRevenue - appointmentRevenue - ebookRevenue;
 
   // ===== MASTERCLASSES =====
-  const sessionsInPeriod = await db.query.masterclassSessions.findMany({
+  const masterclassesInPeriod = await db.query.masterclasses.findMany({
     where: and(
-      gte(masterclassSessions.startAtUtc, startDate),
-      lte(masterclassSessions.startAtUtc, endDate)
+      gte(masterclasses.date, startDate),
+      lte(masterclasses.date, endDate)
     ),
-    with: { masterclass: true },
-    orderBy: desc(masterclassSessions.startAtUtc),
+    orderBy: desc(masterclasses.date),
   });
 
   const masterclassDetails = await Promise.all(
-    sessionsInPeriod.map(async (session) => {
+    masterclassesInPeriod.map(async (mc) => {
+      // Nombre d'inscrits
       const registrationCount = await db
         .select({ count: count() })
         .from(masterclassRegistrations)
-        .where(eq(masterclassRegistrations.sessionId, session.id));
+        .where(eq(masterclassRegistrations.masterclassId, mc.id));
 
+      // Revenu de cette masterclass
       const mcRevenue = await db
         .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
         .from(stripePayments)
         .where(and(
           eq(stripePayments.status, 'completed'),
           sql`JSON_EXTRACT(metadata, '$.type') = 'masterclass'`,
-          sql`JSON_EXTRACT(metadata, '$.sessionId') = ${session.id}`
+          sql`JSON_EXTRACT(metadata, '$.masterclassId') = ${mc.id}`
         ));
 
       return {
-        id: session.masterclass.id,
-        title: session.masterclass.title,
-        date: new Date(session.startAtUtc),
+        id: mc.id,
+        title: mc.title,
+        date: new Date(mc.date),
         registrations: registrationCount[0]?.count || 0,
         revenue: parseFloat(mcRevenue[0]?.total || '0'),
       };
@@ -227,7 +228,7 @@ export async function generateReportData(startDate: Date, endDate: Date): Promis
       },
     },
     masterclasses: {
-      total: sessionsInPeriod.length,
+      total: masterclassesInPeriod.length,
       details: masterclassDetails,
     },
     ebooks: {

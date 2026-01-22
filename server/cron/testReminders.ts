@@ -1,7 +1,7 @@
 /**
  * Script de test des rappels (sans envoi réel)
  * 
- * Ce script teste la logique de détection des sessions
+ * Ce script teste la logique de détection des masterclasses
  * et affiche les participants qui recevraient des rappels,
  * SANS envoyer les emails réellement.
  * 
@@ -23,34 +23,33 @@ async function main() {
     
     console.log(`\n📅 Current time: ${now.toISOString()}`);
     
-    // Vérifier les sessions dans 24 heures
+    // Vérifier les masterclasses dans 24 heures
     const in24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     const in25Hours = new Date(now.getTime() + 25 * 60 * 60 * 1000);
     
-    console.log(`\n🔍 Checking for sessions between ${in24Hours.toISOString()} and ${in25Hours.toISOString()}`);
+    console.log(`\n🔍 Checking for masterclasses between ${in24Hours.toISOString()} and ${in25Hours.toISOString()}`);
     
-    const sessions24h = await db
+    const masterclasses24h = await db
       .select()
-      .from(schema.masterclassSessions)
+      .from(schema.masterclasses)
       .where(
         and(
-          gte(schema.masterclassSessions.startAtUtc, in24Hours),
-          lte(schema.masterclassSessions.startAtUtc, in25Hours)
+          gte(schema.masterclasses.date, in24Hours),
+          lte(schema.masterclasses.date, in25Hours)
         )
-      )
-      .innerJoin(schema.masterclasses, eq(schema.masterclassSessions.masterclassId, schema.masterclasses.id));
+      );
 
-    console.log(`Found ${sessions24h.length} session(s) in 24h window`);
+    console.log(`Found ${masterclasses24h.length} masterclass(es) in 24h window`);
     
-    if (sessions24h.length > 0) {
-      for (const row of sessions24h) {
-        console.log(`\n📚 Masterclass: ${row.masterclasses.title}`);
-        console.log(`   Date: ${row.masterclass_sessions.startAtUtc}`);
+    if (masterclasses24h.length > 0) {
+      for (const masterclass of masterclasses24h) {
+        console.log(`\n📚 Masterclass: ${masterclass.title}`);
+        console.log(`   Date: ${masterclass.date.toISOString()}`);
         
         const registrations = await db
           .select()
           .from(schema.masterclassRegistrations)
-          .where(eq(schema.masterclassRegistrations.sessionId, row.masterclass_sessions.id));
+          .where(eq(schema.masterclassRegistrations.masterclassId, masterclass.id));
 
         console.log(`   Participants: ${registrations.length}`);
         for (const reg of registrations) {
@@ -59,34 +58,33 @@ async function main() {
       }
     }
 
-    // Vérifier les sessions dans 1 heure
+    // Vérifier les masterclasses dans 1 heure
     const in1Hour = new Date(now.getTime() + 60 * 60 * 1000);
     const in2Hours = new Date(now.getTime() + 2 * 60 * 60 * 1000);
     
-    console.log(`\n🔍 Checking for sessions between ${in1Hour.toISOString()} and ${in2Hours.toISOString()}`);
+    console.log(`\n🔍 Checking for masterclasses between ${in1Hour.toISOString()} and ${in2Hours.toISOString()}`);
     
-    const sessions1h = await db
+    const masterclasses1h = await db
       .select()
-      .from(schema.masterclassSessions)
+      .from(schema.masterclasses)
       .where(
         and(
-          gte(schema.masterclassSessions.startAtUtc, in1Hour),
-          lte(schema.masterclassSessions.startAtUtc, in2Hours)
+          gte(schema.masterclasses.date, in1Hour),
+          lte(schema.masterclasses.date, in2Hours)
         )
-      )
-      .innerJoin(schema.masterclasses, eq(schema.masterclassSessions.masterclassId, schema.masterclasses.id));
+      );
 
-    console.log(`Found ${sessions1h.length} session(s) in 1h window`);
+    console.log(`Found ${masterclasses1h.length} masterclass(es) in 1h window`);
     
-    if (sessions1h.length > 0) {
-      for (const row of sessions1h) {
-        console.log(`\n📚 Masterclass: ${row.masterclasses.title}`);
-        console.log(`   Date: ${row.masterclass_sessions.startAtUtc}`);
+    if (masterclasses1h.length > 0) {
+      for (const masterclass of masterclasses1h) {
+        console.log(`\n📚 Masterclass: ${masterclass.title}`);
+        console.log(`   Date: ${masterclass.date.toISOString()}`);
         
         const registrations = await db
           .select()
           .from(schema.masterclassRegistrations)
-          .where(eq(schema.masterclassRegistrations.sessionId, row.masterclass_sessions.id));
+          .where(eq(schema.masterclassRegistrations.masterclassId, masterclass.id));
 
         console.log(`   Participants: ${registrations.length}`);
         for (const reg of registrations) {
@@ -95,18 +93,17 @@ async function main() {
       }
     }
 
-    // Afficher toutes les sessions futures
-    console.log(`\n📋 All upcoming sessions:`);
-    const allSessions = await db
+    // Afficher toutes les masterclasses futures
+    console.log(`\n📋 All upcoming masterclasses:`);
+    const allMasterclasses = await db
       .select()
-      .from(schema.masterclassSessions)
-      .where(gte(schema.masterclassSessions.startAtUtc, now))
-      .innerJoin(schema.masterclasses, eq(schema.masterclassSessions.masterclassId, schema.masterclasses.id));
+      .from(schema.masterclasses)
+      .where(gte(schema.masterclasses.date, now));
 
-    console.log(`Total: ${allSessions.length}`);
-    for (const row of allSessions) {
-      const timeUntil = Math.round((new Date(row.masterclass_sessions.startAtUtc).getTime() - now.getTime()) / (1000 * 60 * 60));
-      console.log(`  - ${row.masterclasses.title} (${row.masterclass_sessions.startAtUtc}) - ${timeUntil}h away`);
+    console.log(`Total: ${allMasterclasses.length}`);
+    for (const mc of allMasterclasses) {
+      const timeUntil = Math.round((mc.date.getTime() - now.getTime()) / (1000 * 60 * 60));
+      console.log(`  - ${mc.title} (${mc.date.toISOString()}) - ${timeUntil}h away`);
     }
 
   } catch (error) {

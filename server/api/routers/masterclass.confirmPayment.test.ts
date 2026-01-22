@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { getDb } from '../../db';
+import { masterclassRegistrations, masterclasses } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
-import { masterclassRegistrations, masterclasses, masterclassSessions } from '../../../drizzle/schema';
 
 /**
  * Test pour vérifier que le champ status existe et fonctionne correctement
- * dans masterclassRegistrations avec sessionId obligatoire
+ * dans masterclassRegistrations
  */
 describe('masterclass.confirmPayment', () => {
   let db: any;
@@ -14,39 +14,30 @@ describe('masterclass.confirmPayment', () => {
     db = await getDb();
   });
 
-  it('should create a masterclass registration with status field and sessionId', async () => {
+  it('should create a masterclass registration with status field', async () => {
     // Créer une masterclass de test
     const [masterclass] = await db
       .insert(masterclasses)
       .values({
         title: 'Test Masterclass',
-        priceCents: 4900,
-        currency: 'EUR',
-        isVisible: 1,
+        date: new Date('2026-02-01T10:00:00'),
+        priceHt: '49.00',
+        placesTotal: 20,
+        placesAvailable: 20,
+        teamsLink: 'https://teams.microsoft.com/test',
       })
       .$returningId();
 
-    const [session] = await db
-      .insert(masterclassSessions)
-      .values({
-        masterclassId: masterclass.id,
-        startAtUtc: new Date('2026-02-01T10:00:00'),
-        durationMinutes: 90,
-        capacity: 20,
-        meetingUrl: 'https://teams.microsoft.com/test',
-        isActive: 1,
-      })
-      .$returningId();
-
-    // Créer une inscription avec le champ status et sessionId
+    // Créer une inscription avec le champ status
     const [registration] = await db
       .insert(masterclassRegistrations)
       .values({
         masterclassId: masterclass.id,
-        sessionId: session.id,
         firstName: 'John',
         lastName: 'Doe',
         email: 'test@example.com',
+        phone: '0123456789',
+        companyType: 'SARL',
         status: 'confirmed',
       })
       .$returningId();
@@ -63,50 +54,36 @@ describe('masterclass.confirmPayment', () => {
     expect(created.lastName).toBe('Doe');
     expect(created.email).toBe('test@example.com');
     expect(created.masterclassId).toBe(masterclass.id);
-    expect(created.sessionId).toBe(session.id);
 
     // Nettoyer
     await db
       .delete(masterclassRegistrations)
       .where(eq(masterclassRegistrations.id, registration.id));
-    await db.delete(masterclassSessions).where(eq(masterclassSessions.id, session.id));
     await db.delete(masterclasses).where(eq(masterclasses.id, masterclass.id));
   });
 
-  it('should have meetingUrl as optional field in sessions', async () => {
-    // Créer une masterclass
+  it('should have teamsLink as optional field in masterclasses', async () => {
+    // Créer une masterclass sans teamsLink
     const [masterclass] = await db
       .insert(masterclasses)
       .values({
         title: 'Test Masterclass 2',
-        priceCents: 4900,
-        currency: 'EUR',
-        isVisible: 1,
+        date: new Date('2026-02-08T10:00:00'),
+        priceHt: '49.00',
+        placesTotal: 20,
+        placesAvailable: 20,
       })
       .$returningId();
 
-    // Créer une session sans meetingUrl
-    const [session] = await db
-      .insert(masterclassSessions)
-      .values({
-        masterclassId: masterclass.id,
-        startAtUtc: new Date('2026-02-08T10:00:00'),
-        durationMinutes: 90,
-        capacity: 20,
-        isActive: 1,
-      })
-      .$returningId();
-
-    // Vérifier que meetingUrl est null
+    // Vérifier que teamsLink est null
     const [created] = await db
       .select()
-      .from(masterclassSessions)
-      .where(eq(masterclassSessions.id, session.id));
+      .from(masterclasses)
+      .where(eq(masterclasses.id, masterclass.id));
 
-    expect(created.meetingUrl).toBeNull();
+    expect(created.teamsLink).toBeNull();
 
     // Nettoyer
-    await db.delete(masterclassSessions).where(eq(masterclassSessions.id, session.id));
     await db.delete(masterclasses).where(eq(masterclasses.id, masterclass.id));
   });
 });

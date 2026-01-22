@@ -1,1 +1,0 @@
-ALTER TABLE `masterclasses` ADD `timezone` varchar(100) DEFAULT 'UTC';

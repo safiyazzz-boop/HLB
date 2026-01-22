@@ -9,9 +9,8 @@
  */
 
 import Stripe from 'stripe';
-import { getDb } from '../db';
-import { masterclassRegistrations, masterclassSessions } from '../../drizzle/schema';
-import { and, eq, gte } from 'drizzle-orm';
+import { getDb, schema } from '../db';
+import { eq } from 'drizzle-orm';
 
 const stripe = new Stripe(process.env.STRIPE_CLE_SECRETE || '', {
   apiVersion: '2025-11-17.clover' as any,
@@ -38,7 +37,6 @@ async function main() {
     for (const charge of charges.data) {
       const metadata = charge.metadata || {};
       const masterclassId = metadata.masterclass_id;
-      const sessionId = metadata.session_id;
       const email = charge.billing_details?.email || metadata.email;
 
       if (!masterclassId || !email) {
@@ -47,41 +45,11 @@ async function main() {
         continue;
       }
 
-      // Si pas de sessionId, chercher la prochaine session active
-      let finalSessionId = sessionId ? parseInt(sessionId) : null;
-
-      if (!finalSessionId) {
-        const [nextSession] = await db
-          .select()
-          .from(masterclassSessions)
-          .where(
-            and(
-              eq(masterclassSessions.masterclassId, parseInt(masterclassId)),
-              eq(masterclassSessions.isActive, 1),
-              gte(masterclassSessions.startAtUtc, new Date())
-            )
-          )
-          .limit(1);
-
-        if (!nextSession) {
-          console.log(`⏭️  Skipping charge ${charge.id} - no active session found`);
-          skipped++;
-          continue;
-        }
-
-        finalSessionId = nextSession.id;
-      }
-
-      // Vérifier si l'inscription existe déjà (unicité email + session)
+      // Vérifier si l'inscription existe déjà
       const existing = await db
         .select()
-        .from(masterclassRegistrations)
-        .where(
-          and(
-            eq(masterclassRegistrations.email, email),
-            eq(masterclassRegistrations.sessionId, finalSessionId)
-          )
-        )
+        .from(schema.masterclassRegistrations)
+        .where(eq(schema.masterclassRegistrations.email, email))
         .limit(1);
 
       if (existing.length > 0) {
@@ -92,17 +60,16 @@ async function main() {
 
       // Créer l'inscription
       try {
-        await db.insert(masterclassRegistrations).values({
+        await db.insert(schema.masterclassRegistrations).values({
           masterclassId: parseInt(masterclassId),
-          sessionId: finalSessionId,
           email,
           firstName: metadata.name || 'Unknown',
           lastName: '',
-          stripeCheckoutSessionId: metadata.stripe_session_id,
-          status: 'confirmed',
+          phone: metadata.phone || null,
+          createdAt: new Date(),
         });
 
-        console.log(`✅ Synced ${email} to masterclass ${masterclassId} session ${finalSessionId}`);
+        console.log(`✅ Synced ${email} to masterclass ${masterclassId}`);
         synced++;
       } catch (error) {
         console.error(`❌ Error syncing ${email}:`, error);

@@ -1,8 +1,0 @@
-{
-  "query": "RENAME TABLE masterclass_registrations TO masterclass_registrations_legacy_20260121, masterclass_sessions TO masterclass_sessions_legacy_20260121, masterclasses TO masterclasses_legacy_20260121;",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute RENAME TABLE masterclass_registrations TO masterclass_registrations_legacy_20260121, masterclass_sessions TO masterclass_sessions_legacy_20260121, masterclasses TO masterclasses_legacy_20260121;",
-  "returncode": 1,
-  "logs": [
-    "ERROR 1146 (42S02) at line 1: Table 'FVbv3tX5RrSGQop4q7mFFy.masterclass_sessions' doesn't exist"
-  ]
-}
