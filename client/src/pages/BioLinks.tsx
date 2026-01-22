@@ -97,7 +97,7 @@ export default function BioLinks() {
             <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border-b border-[#f39a00]/20">
               <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4">
                 <div className="flex items-center gap-4">
-                  <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
+                  <img src="/graduate-hat.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
                     <div className="font-bold text-2xl sm:text-3xl leading-tight">Masterclass</div>
                     <div className="mt-1 text-lg font-medium opacity-95">
@@ -153,7 +153,7 @@ export default function BioLinks() {
             <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border-b border-[#f39a00]/20">
               <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4">
                 <div className="flex items-center gap-4">
-                  <img src="/conference.png" alt="" className="w-12 h-12 object-contain" />
+                  <img src="/graduate-hat.png" alt="" className="w-12 h-12 object-contain" />
                   <div>
                     <div className="font-bold text-2xl sm:text-3xl leading-tight">Masterclass</div>
                     <div className="mt-1 text-lg font-medium opacity-95">Holding</div>
