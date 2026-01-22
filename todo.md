@@ -750,3 +750,7 @@
 - [ ] Remplacer les 4 inscrits de test par les vrais (Myriam, Guilaine, Samantha PL, Samantha PPL)
 - [ ] Activer le bouton mail (enveloppe) pour envoyer des emails
 - [ ] Créer 3 templates d'emails préformatés (Confirmation, Rappel, Remerciement)
+
+## Phase 66 - Fix: Corepack pnpm Hash Mismatch
+- [x] Ajouter "packageManager": "pnpm@10.15.1" dans package.json
+- [ ] Republier en production pour tester le fix

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
+  "packageManager": "pnpm@10.15.1",
   "scripts": {
     "dev": "concurrently -n WEB,API -c auto \"pnpm dev:web\" \"pnpm dev:api\"",
     "dev:web": "vite",
