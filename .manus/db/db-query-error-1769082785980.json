@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO admin_accounts (email, name, password_hash, email_verified) VALUES ('safiyazzz@gmail.com', 'Test Admin', '$2b$10$V.Az1APv034RkoZsqzR.xuDZ0fSa2XDFoOaEDK2bjIlfqmSpJSNL6', 1);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO admin_accounts (email, name, password_hash, email_verified) VALUES ('safiyazzz@gmail.com', 'Test Admin', '$2b$10$V.Az1APv034RkoZsqzR.xuDZ0fSa2XDFoOaEDK2bjIlfqmSpJSNL6', 1);",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1062 (23000) at line 1: Duplicate entry '?' for key 'admin_accounts.email'"
+  ]
+}

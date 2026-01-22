@@ -276,7 +276,7 @@ export default function AdminMasterclass() {
             />
             <div className="flex gap-2">
               <Button onClick={() => {
-                updateSession.mutate({ id: editingTeamsFor, teamsLink: teamsUrl });
+                updateSession.mutate({ id: editingTeamsFor, meetingUrl: teamsUrl });
               }}>
                 Enregistrer
               </Button>

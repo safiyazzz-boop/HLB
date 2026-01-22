@@ -17,14 +17,15 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Utilisation de publicProcedure.me avec gestion d'erreur silencieuse
-  // On désactive les retries et on ignore les erreurs pour éviter le message 10002
+  // On desactive les retries et on ignore les erreurs pour eviter le message 10002
   const { data: currentAdmin, isLoading: checkingAuth } = trpc.adminAuth.me.useQuery(undefined, {
     retry: false,
     staleTime: Infinity,
     gcTime: 0,
+    throwOnError: false,
   });
 
-  // Redirection si déjà connecté
+  // Redirection si deja connecte
   useEffect(() => {
     if (currentAdmin) {
       setLocation('/admin');
@@ -37,7 +38,7 @@ export default function AdminLogin() {
       window.location.href = '/admin';
     },
     onError: (err) => {
-      setError(err.message);
+      setError(err.message || 'Erreur de connexion. Veuillez verifier vos identifiants.');
     },
   });
 
@@ -55,7 +56,7 @@ export default function AdminLogin() {
       <div className="min-h-screen bg-[#0a1628] flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-300">Vérification...</p>
+          <p className="text-slate-300">Verification...</p>
         </div>
       </div>
     );
@@ -70,7 +71,7 @@ export default function AdminLogin() {
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">Admin Dashboard</CardTitle>
           <CardDescription className="text-gray-600">
-            Connectez-vous pour accéder à la gestion
+            Connectez-vous pour acceder a la gestion
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,8 +102,8 @@ export default function AdminLogin() {
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <Label htmlFor="password" className="text-gray-700 font-medium">Mot de passe</Label>
-                <Link href="/admin/forgot-password" title="Mot de passe oublié ?" className="text-xs text-[#0055A5] hover:underline">
-                  Oublié ?
+                <Link href="/admin/forgot-password" title="Mot de passe oublie ?" className="text-xs text-[#0055A5] hover:underline">
+                  Oublie ?
                 </Link>
               </div>
               <div className="relative">
@@ -156,7 +157,7 @@ export default function AdminLogin() {
           
           <div className="mt-8 pt-6 border-t border-gray-100 text-center">
             <p className="text-xs text-gray-400 uppercase tracking-widest font-semibold">
-              Accès Sécurisé HLB
+              Acces Securise HLB
             </p>
           </div>
         </CardContent>

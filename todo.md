@@ -711,3 +711,6 @@
 - [ ] Filtrer les paiements de test du dashboard (afficher uniquement les vrais paiements)
 - [ ] Afficher les inscrits avec statut de paiement (payé, en attente, remboursé)
 - [ ] Tester les fonctionnalités du dashboard
+
+## Phase 59 - Correction TypeScript AdminMasterclass
+- [x] Corriger l'erreur TypeScript: teamsLink → meetingUrl (ligne 279)
