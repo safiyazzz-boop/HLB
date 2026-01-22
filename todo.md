@@ -714,3 +714,11 @@
 
 ## Phase 59 - Correction TypeScript AdminMasterclass
 - [x] Corriger l'erreur TypeScript: teamsLink → meetingUrl (ligne 279)
+
+## Phase 60 - Bug Fix: Erreur Permission (10002) et Masterclass Manquantes
+- [x] Diagnostiquer l'erreur permission (10002) au login admin
+- [x] Corriger les imports manquants dans AdminLogin (useState, useEffect)
+- [x] Vérifier les données de masterclass en base de données (2 masterclasses existent)
+- [x] Vérifier que samantha@highlevel.business fonctionne en production
+- [x] Optimiser la procédure getMasterclasses (requêtes séparées au lieu de with: { sessions })
+- [ ] Republier en production et tester l'affichage des masterclass

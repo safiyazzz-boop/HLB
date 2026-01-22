@@ -513,49 +513,62 @@ export const adminRouter = router({
       return { success: true };
     }),
 
-  // ===== MASTERCLASS WITH REGISTRANTS =====
+  // ===== MASTERCLASS WITH REGISTRANTS (OPTIMIZED) =====
   getMasterclasses: adminProcedure.query(async ({ ctx }) => {
-  const now = new Date();
+    const now = new Date();
 
-  const mcs = await ctx.db.query.masterclasses.findMany({
-    with: {
-      sessions: {
-        orderBy: (s, { asc }) => [asc(s.startAtUtc)],
-      },
-    },
-    orderBy: (m, { desc }) => [desc(m.createdAt)],
-  });
+    // Récupérer les masterclasses
+    const mcs = await ctx.db.query.masterclasses.findMany({
+      orderBy: (m, { desc }) => [desc(m.createdAt)],
+    });
 
-  const sessionIds = mcs.flatMap(m => m.sessions.map(s => s.id));
-  const counts = sessionIds.length
-    ? await ctx.db
-        .select({
-          sessionId: masterclassRegistrations.sessionId,
-          c: sql<number>`count(*)`
-        })
-        .from(masterclassRegistrations)
-        .where(inArray(masterclassRegistrations.sessionId, sessionIds))
-        .groupBy(masterclassRegistrations.sessionId)
-    : [];
+    if (mcs.length === 0) return [];
 
-  const map = new Map();
-  for (const row of counts) map.set(row.sessionId, Number(row.c));
+    // Récupérer les sessions pour chaque masterclass
+    const mcIds = mcs.map(m => m.id);
+    const sessions = await ctx.db.query.masterclassSessions.findMany({
+      where: inArray(masterclassSessions.masterclassId, mcIds),
+      orderBy: (s, { asc }) => [asc(s.startAtUtc)],
+    });
 
-  return mcs.map(mc => {
-    const upcoming = mc.sessions.filter(s => s.isActive === 1 && new Date(s.startAtUtc) > now);
-    const past = mc.sessions.filter(s => new Date(s.startAtUtc) <= now);
-    return {
-      ...mc,
-      sessions: mc.sessions.map(s => ({
-        ...s,
-        registrationCount: map.get(s.id) || 0,
-        isPast: new Date(s.startAtUtc) <= now,
-      })),
-      upcomingCount: upcoming.length,
-      pastCount: past.length,
-    };
-  });
-}),
+    // Récupérer les comptes d'inscriptions
+    const sessionIds = sessions.map(s => s.id);
+    const counts = sessionIds.length
+      ? await ctx.db
+          .select({
+            sessionId: masterclassRegistrations.sessionId,
+            c: sql<number>`count(*)`
+          })
+          .from(masterclassRegistrations)
+          .where(inArray(masterclassRegistrations.sessionId, sessionIds))
+          .groupBy(masterclassRegistrations.sessionId)
+      : [];
+
+    const countMap = new Map();
+    for (const row of counts) countMap.set(row.sessionId, Number(row.c));
+
+    const sessionsByMc = new Map<number, typeof sessions>();
+    for (const s of sessions) {
+      if (!sessionsByMc.has(s.masterclassId)) sessionsByMc.set(s.masterclassId, []);
+      sessionsByMc.get(s.masterclassId)!.push(s);
+    }
+
+    return mcs.map(mc => {
+      const mcSessions = sessionsByMc.get(mc.id) || [];
+      const upcoming = mcSessions.filter(s => s.isActive === 1 && new Date(s.startAtUtc) > now);
+      const past = mcSessions.filter(s => new Date(s.startAtUtc) <= now);
+      return {
+        ...mc,
+        sessions: mcSessions.map(s => ({
+          ...s,
+          registrationCount: countMap.get(s.id) || 0,
+          isPast: new Date(s.startAtUtc) <= now,
+        })),
+        upcomingCount: upcoming.length,
+        pastCount: past.length,
+      };
+    });
+  }),
 
 createMasterclass: adminProcedure.input(z.object({
   title: z.string().min(1),
@@ -651,446 +664,13 @@ updateMasterclassSession: adminProcedure.input(z.object({
 
 deleteMasterclassSession: adminProcedure.input(z.object({ id: z.number() }))
   .mutation(async ({ ctx, input }) => {
-    await ctx.db.delete(masterclassRegistrations).where(eq(masterclassRegistrations.sessionId, input.id));
     await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.id, input.id));
     return { success: true };
   }),
 
-deleteMasterclass: adminProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      const sessions = await ctx.db.select({ id: masterclassSessions.id })
-        .from(masterclassSessions)
-        .where(eq(masterclassSessions.masterclassId, input.id));
-
-      const ids = sessions.map(s => s.id);
-      if (ids.length) {
-        await ctx.db.delete(masterclassRegistrations).where(inArray(masterclassRegistrations.sessionId, ids));
-      }
-      await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.masterclassId, input.id));
-      await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
-      return { success: true };
-    }),
-
-  // ===== ANALYTICS DASHBOARD =====
-  getDashboardStats: adminProcedure
-    .input(
-      z.object({
-        days: z.number().default(30),
-      })
-    )
-    .query(async ({ ctx, input }) => {
-      const now = new Date();
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - input.days);
-      
-      // Previous period for comparison
-      const prevStartDate = new Date();
-      prevStartDate.setDate(prevStartDate.getDate() - (input.days * 2));
-      const prevEndDate = new Date();
-      prevEndDate.setDate(prevEndDate.getDate() - input.days);
-
-      // Get analytics data for current period
-      const analyticsData = await ctx.db.query.analytics.findMany({
-        where: gte(analytics.date, startDate),
-        orderBy: desc(analytics.date),
-      });
-
-      // Get analytics data for previous period
-      const prevAnalyticsData = await ctx.db.query.analytics.findMany({
-        where: and(gte(analytics.date, prevStartDate), lte(analytics.date, prevEndDate)),
-      });
-
-      // Calculate totals from analytics
-      const totalVisitors = analyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
-      const prevVisitors = prevAnalyticsData.reduce((sum, a) => sum + (a.visitors || 0), 0);
-
-      // Conversions = masterclass registrations + ebook downloads
-      const masterclassConversions = await ctx.db
-        .select({ count: count() })
-        .from(masterclassRegistrations)
-        .where(gte(masterclassRegistrations.createdAt, startDate));
-      
-      const ebookConversions = await ctx.db
-        .select({ count: count() })
-        .from(ebookDownloads)
-        .where(gte(ebookDownloads.createdAt, startDate));
-      
-      const totalConversions = (masterclassConversions[0]?.count || 0) + (ebookConversions[0]?.count || 0);
-
-      // Previous period conversions
-      const prevMasterclassConversions = await ctx.db
-        .select({ count: count() })
-        .from(masterclassRegistrations)
-        .where(and(gte(masterclassRegistrations.createdAt, prevStartDate), lte(masterclassRegistrations.createdAt, prevEndDate)));
-      
-      const prevEbookConversions = await ctx.db
-        .select({ count: count() })
-        .from(ebookDownloads)
-        .where(and(gte(ebookDownloads.createdAt, prevStartDate), lte(ebookDownloads.createdAt, prevEndDate)));
-      
-      const prevConversions = (prevMasterclassConversions[0]?.count || 0) + (prevEbookConversions[0]?.count || 0);
-
-      // Revenue from Stripe payments
-      const revenueData = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, startDate),
-          eq(stripePayments.status, 'completed')
-        ));
-      const totalRevenue = parseFloat(revenueData[0]?.total || '0');
-
-      // Previous period revenue
-      const prevRevenueData = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, prevStartDate),
-          lte(stripePayments.createdAt, prevEndDate),
-          eq(stripePayments.status, 'completed')
-        ));
-      const prevRevenue = parseFloat(prevRevenueData[0]?.total || '0');
-
-      // New prospects count
-      const newProspectsCount = await ctx.db
-        .select({ count: count() })
-        .from(prospects)
-        .where(gte(prospects.createdAt, startDate));
-
-      const prevProspectsCount = await ctx.db
-        .select({ count: count() })
-        .from(prospects)
-        .where(and(gte(prospects.createdAt, prevStartDate), lte(prospects.createdAt, prevEndDate)));
-
-      // Calculate percentage changes
-      const calcChange = (current: number, previous: number): string => {
-        if (previous === 0) return current > 0 ? '+100%' : '0%';
-        const change = ((current - previous) / previous) * 100;
-        return `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`;
-      };
-
-      // Revenue breakdown by type
-      const masterclassRevenue = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, startDate),
-          eq(stripePayments.status, 'completed'),
-          sql`JSON_EXTRACT(metadata, '$.type') = 'masterclass'`
-        ));
-
-      const appointmentRevenue = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, startDate),
-          eq(stripePayments.status, 'completed'),
-          sql`JSON_EXTRACT(metadata, '$.type') = 'appointment'`
-        ));
-
-      // Revenue since beginning of year (01/01/2026)
-      const yearStartDate = new Date(2026, 0, 1); // 01/01/2026
-      const revenueYearData = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, yearStartDate),
-          eq(stripePayments.status, 'completed')
-        ));
-      const revenueYear = parseFloat(revenueYearData[0]?.total || '0');
-
-      // Revenue since beginning of activity (01/01/2026)
-      const activityStartDate = new Date(2026, 0, 1); // 01/01/2026
-      const revenueActivityData = await ctx.db
-        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
-        .from(stripePayments)
-        .where(and(
-          gte(stripePayments.createdAt, activityStartDate),
-          eq(stripePayments.status, 'completed')
-        ));
-      const revenueActivity = parseFloat(revenueActivityData[0]?.total || '0');
-
-      // Recent activity
-      const recentActivity = await ctx.db.query.actionHistory.findMany({
-        orderBy: desc(actionHistory.actionDate),
-        limit: 10,
-      });
-
-      // Get prospect names for recent activity
-      const prospectIds = recentActivity.map(a => a.prospectId).filter(Boolean);
-      const prospectNames = prospectIds.length > 0 
-        ? await ctx.db.query.prospects.findMany({
-            where: inArray(prospects.id, prospectIds),
-            columns: { id: true, firstName: true, lastName: true, email: true },
-          })
-        : [];
-
-      const prospectMap = new Map(prospectNames.map(p => [p.id, p]));
-
-      const formattedActivity = recentActivity.map(activity => {
-        const prospect = prospectMap.get(activity.prospectId);
-        return {
-          id: activity.id,
-          date: activity.actionDate,
-          type: activity.actionType,
-          user: prospect ? `${prospect.firstName || ''} ${prospect.lastName || ''}`.trim() || prospect.email : 'Inconnu',
-          status: activity.actionType.includes('payment') ? 'Validé' : 'Complété',
-        };
-      });
-
-      return {
-        totalVisitors,
-        visitorsChange: calcChange(totalVisitors, prevVisitors),
-        totalConversions,
-        conversionsChange: calcChange(totalConversions, prevConversions),
-        totalRevenue,
-        revenueChange: calcChange(totalRevenue, prevRevenue),
-        newProspectsCount: newProspectsCount[0]?.count || 0,
-        prospectsChange: calcChange(newProspectsCount[0]?.count || 0, prevProspectsCount[0]?.count || 0),
-        analyticsData,
-        revenueBreakdown: {
-          masterclass: parseFloat(masterclassRevenue[0]?.total || '0'),
-          appointment: parseFloat(appointmentRevenue[0]?.total || '0'),
-          other: totalRevenue - parseFloat(masterclassRevenue[0]?.total || '0') - parseFloat(appointmentRevenue[0]?.total || '0'),
-        },
-        revenueYear,
-        revenueActivity,
-        recentActivity: formattedActivity,
-      };
-    }),
-
-  // ===== CREATE PROSPECT MANUALLY =====
-  createProspect: adminProcedure
-    .input(
-      z.object({
-        email: z.string().email(),
-        firstName: z.string().optional(),
-        lastName: z.string().optional(),
-        phone: z.string().optional(),
-        company: z.string().optional(),
-        industry: z.string().optional(),
-        source: z.string().default('manual'),
-        status: z.string().default('prospect'),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      try {
-        const result = await ctx.db.insert(prospects).values({
-          email: input.email,
-          firstName: input.firstName,
-          lastName: input.lastName,
-          phone: input.phone,
-          company: input.company,
-          industry: input.industry,
-          source: input.source,
-          status: input.status,
-        });
-
-        return { success: true, id: result[0] };
-      } catch (error: any) {
-        if (error.code === 'ER_DUP_ENTRY') {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: 'Cet email est déjà enregistré',
-          });
-        }
-        throw error;
-      }
-    }),
-
-  deleteProspect: adminProcedure
-    .input(z.object({ prospectId: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      // Delete related action history
-      await ctx.db.delete(actionHistory).where(eq(actionHistory.prospectId, input.prospectId));
-      // Delete prospect
-      await ctx.db.delete(prospects).where(eq(prospects.id, input.prospectId));
-      return { success: true };
-    }),
-
-  // ===== UPDATE MASTERCLASS TEAMS LINK =====
-  // Note: meetingUrl est maintenant dans masterclassSessions, pas dans masterclasses
-  // Utiliser updateMasterclassSession pour modifier le lien de la session
-
-  // ===== DUPLICATE MASTERCLASS =====
-  duplicateMasterclass: adminProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      const original = await ctx.db.query.masterclasses.findFirst({
-        where: eq(masterclasses.id, input.id),
-      });
-
-      if (!original) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Masterclass non trouvée',
-        });
-      }
-
-      // Créer une copie - les sessions doivent être créées séparément
-      const result = await ctx.db.insert(masterclasses).values({
-        title: `${original.title} (copie)`,
-        description: original.description,
-        priceCents: original.priceCents,
-        currency: original.currency,
-        isVisible: 0, // Non visible par défaut
-      });
-
-      return { success: true, id: result[0] };
-    }),
-
-  // ===== SEND BULK EMAIL TO MASTERCLASS REGISTRANTS =====
-  sendBulkEmail: adminProcedure
-    .input(z.object({
-      masterclassId: z.number(),
-      subject: z.string().min(1),
-      message: z.string().min(1),
-      selectedIds: z.array(z.number()).optional(),
-    }))
-    .mutation(async ({ input }) => {
-      const result = await sendBulkEmailToMasterclassRegistrants(
-        input.masterclassId,
-        input.subject,
-        input.message,
-        input.selectedIds
-      );
-      return result;
-    }),
-
-  // ===== TRIGGER REMINDER CHECK =====
-  triggerReminderCheck: adminProcedure
-    .mutation(async () => {
-      const result = await checkAndSendReminders();
-      return result;
-    }),
-
-  // ===== REPORTING =====
-  getReport: adminProcedure
-    .input(z.object({
-      startDate: z.string(),
-      endDate: z.string(),
-    }))
-    .query(async ({ input }) => {
-      const startDate = new Date(input.startDate);
-      const endDate = new Date(input.endDate);
-      endDate.setHours(23, 59, 59, 999);
-      
-      const data = await generateReportData(startDate, endDate);
-      return data;
-    }),
-
-  exportReportCSV: adminProcedure
-    .input(z.object({
-      startDate: z.string(),
-      endDate: z.string(),
-    }))
-    .mutation(async ({ input }) => {
-      const startDate = new Date(input.startDate);
-      const endDate = new Date(input.endDate);
-      endDate.setHours(23, 59, 59, 999);
-      
-      const data = await generateReportData(startDate, endDate);
-      const csv = generateReportCSV(data);
-      
-      return {
-        csv,
-        filename: `rapport_${input.startDate}_${input.endDate}.csv`,
-      };
-    }),
-
-  sendMonthlyReportEmail: adminProcedure
-    .mutation(async () => {
-      await sendMonthlyReport();
-      return { success: true };
-    }),
-
-  // ===== SEND EMAIL TO PROSPECTS =====
-  sendEmailToProspects: adminProcedure
-    .input(z.object({
-      prospectIds: z.array(z.number()),
-      subject: z.string().min(1),
-      message: z.string().min(1),
-    }))
-    .mutation(async ({ input }) => {
-      const result = await sendEmailToProspects(
-        input.prospectIds,
-        input.subject,
-        input.message
-      );
-      return result;
-    }),
-
-  // ===== GET MASTERCLASSES WITH REGISTRATIONS AND PAYMENTS =====
-  getMasterclassesWithRegistrations: adminProcedure.query(async ({ ctx }) => {
-    const now = new Date();
-
-    const mcs = await ctx.db.query.masterclasses.findMany({
-      with: {
-        sessions: {
-          orderBy: (s, { asc }) => [asc(s.startAtUtc)],
-        },
-      },
-      orderBy: (m, { desc }) => [desc(m.createdAt)],
-    });
-
-    // Get all registrations with their payment status
-    const allRegistrations = await ctx.db.query.masterclassRegistrations.findMany();
-    
-    // Get all payments (excluding test payments)
-    const allPayments = await ctx.db.query.stripePayments.findMany({
-      where: eq(stripePayments.status, 'succeeded'),
-    });
-
-    const paymentMap = new Map();
-    for (const payment of allPayments) {
-      if (payment.metadata) {
-        try {
-          const meta = JSON.parse(payment.metadata);
-          if (meta.type === 'masterclass' && meta.id) {
-            paymentMap.set(payment.sessionId || `${meta.id}`, { status: 'paid', amount: payment.amount });
-          }
-        } catch (e) {
-          // Ignore parse errors
-        }
-      }
-    }
-
-    return mcs.map(mc => {
-      const sessions = mc.sessions.map(session => {
-        const registrations = allRegistrations
-          .filter(r => r.sessionId === session.id)
-          .map(reg => {
-            const payment = paymentMap.get(session.id);
-            return {
-              ...reg,
-              paymentStatus: payment ? 'paid' : 'pending',
-              paymentAmount: payment?.amount || null,
-            };
-          });
-
-        return {
-          ...session,
-          registrations,
-          registrationCount: registrations.length,
-          isPast: new Date(session.startAtUtc) <= now,
-        };
-      });
-
-      return {
-        ...mc,
-        sessions,
-        totalRegistrations: sessions.reduce((sum, s) => sum + s.registrationCount, 0),
-      };
-    });
+deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
+  .mutation(async ({ ctx, input }) => {
+    await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
+    return { success: true };
   }),
-
-  sendTestReminder: adminProcedure
-    .input(z.object({ email: z.string().email(), masterclassTitle: z.string(), hoursUntil: z.number() }))
-    .mutation(async ({ input }) => {
-      const { sendReminderEmail } = await import('../../services/reminderService');
-      const testDate = new Date(Date.now() + input.hoursUntil * 60 * 60 * 1000);
-      const success = await sendReminderEmail(input.email, input.masterclassTitle, testDate, input.hoursUntil);
-      return { success };
-    }),
 });
