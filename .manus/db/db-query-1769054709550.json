@@ -1,0 +1,26 @@
+{
+  "query": "SELECT m.id, m.title, m.is_visible, s.id as session_id, s.start_at_utc, s.is_active FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id ORDER BY m.id, s.start_at_utc",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT m.id, m.title, m.is_visible, s.id as session_id, s.start_at_utc, s.is_active FROM masterclasses m LEFT JOIN masterclass_sessions s ON m.id = s.masterclass_id ORDER BY m.id, s.start_at_utc",
+  "rows": [
+    {
+      "id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS",
+      "is_visible": "1",
+      "session_id": "NULL",
+      "start_at_utc": "NULL",
+      "is_active": "NULL"
+    },
+    {
+      "id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "is_visible": "1",
+      "session_id": "NULL",
+      "start_at_utc": "NULL",
+      "is_active": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tis_visible\tsession_id\tstart_at_utc\tis_active\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\t1\tNULL\tNULL\tNULL\n60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\t1\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 420
+}

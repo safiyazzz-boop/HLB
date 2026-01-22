@@ -1,0 +1,20 @@
+{
+  "query": "UPDATE masterclasses SET subtitle = 'Dimanche 25 Janvier 2026, 10h heure de Martinique, Guadeloupe (11h Guyane, 15h France, UTC-4)' WHERE id = 1; UPDATE masterclasses SET subtitle = 'Dimanche 25 Janvier 2026, 14h heure de Martinique, Guadeloupe (15h Guyane, 20h France, UTC-4)' WHERE id = 2; SELECT id, title, subtitle FROM masterclasses;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute UPDATE masterclasses SET subtitle = 'Dimanche 25 Janvier 2026, 10h heure de Martinique, Guadeloupe (11h Guyane, 15h France, UTC-4)' WHERE id = 1; UPDATE masterclasses SET subtitle = 'Dimanche 25 Janvier 2026, 14h heure de Martinique, Guadeloupe (15h Guyane, 20h France, UTC-4)' WHERE id = 2; SELECT id, title, subtitle FROM masterclasses;",
+  "rows": [
+    {
+      "id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS",
+      "subtitle": "Optimiser votre statut fiscal"
+    },
+    {
+      "id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "subtitle": "Structuration avancée"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tsubtitle\n60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\tOptimiser votre statut fiscal\n60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\tStructuration avancée\n",
+  "stderr": "",
+  "execution_time_ms": 552
+}

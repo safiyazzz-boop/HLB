@@ -6,7 +6,7 @@ import {
   masterclassSessions,
   masterclassRegistrations,
 } from '../../../drizzle/schema';
-import { and, eq, gte } from 'drizzle-orm';
+import { and, eq, gte, asc, inArray } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -23,22 +23,44 @@ function getAppUrl() {
 export const masterclassRouter = router({
   listVisible: publicProcedure.query(async ({ ctx }) => {
     const now = new Date();
-    console.log('[masterclass.listVisible] now =', now.toISOString());
 
-    const rows = await ctx.db.query.masterclasses.findMany({
-      where: eq(masterclasses.isVisible, 1),
-      with: {
-        sessions: {
-          where: and(gte(masterclassSessions.startAtUtc, now), eq(masterclassSessions.isActive, 1)),
-          orderBy: (s, { asc }) => [asc(s.startAtUtc)],
-        },
-      },
-      orderBy: (m, { asc }) => [asc(m.id)],
-    });
+    // 1) masterclasses visibles
+    const mcs = await ctx.db
+      .select()
+      .from(masterclasses)
+      .where(eq(masterclasses.isVisible, 1))
+      .orderBy(asc(masterclasses.id));
 
-    const result = rows.filter((m) => (m.sessions?.length ?? 0) > 0);
-    console.log('[masterclass.listVisible] returning', result.length, 'masterclasses');
-    return result;
+    if (mcs.length === 0) return [];
+
+    const ids = mcs.map((m) => m.id);
+
+    // 2) sessions futures + actives, liées à ces masterclasses
+    const sessions = await ctx.db
+      .select()
+      .from(masterclassSessions)
+      .where(
+        and(
+          inArray(masterclassSessions.masterclassId, ids),
+          eq(masterclassSessions.isActive, 1),
+          gte(masterclassSessions.startAtUtc, now)
+        )
+      )
+      .orderBy(asc(masterclassSessions.startAtUtc));
+
+    // 3) group by masterclassId
+    const byMcId = new Map<number, typeof sessions>();
+    for (const s of sessions) {
+      const arr = byMcId.get(s.masterclassId) ?? [];
+      arr.push(s);
+      byMcId.set(s.masterclassId, arr);
+    }
+
+    // 4) format identique à ce qu'attend le front (mc.sessions)
+    return mcs.map((mc) => ({
+      ...mc,
+      sessions: byMcId.get(mc.id) ?? [],
+    }));
   }),
 
   getUpcomingSessions: publicProcedure
