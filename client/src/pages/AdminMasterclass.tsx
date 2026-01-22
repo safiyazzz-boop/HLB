@@ -48,10 +48,13 @@ export default function AdminMasterclass() {
   const addSession = trpc.admin.addMasterclassSession.useMutation({ onSuccess: () => { refetch(); setNewSessionFor(null); } });
   const deleteSession = trpc.admin.deleteMasterclassSession.useMutation({ onSuccess: () => refetch() });
   const updateSession = trpc.admin.updateMasterclassSession.useMutation({ onSuccess: () => { refetch(); setEditingSessionId(null); } });
+  const getRegistrants = trpc.admin.getSessionRegistrants.useQuery(
+    { sessionId: viewingRegistrantsFor || 0 },
+    { enabled: viewingRegistrantsFor !== null }
+  );
 
   const now = new Date();
 
-  // Construire un tableau plat: une ligne par session
   const tableRows = useMemo(() => {
     const rows: any[] = [];
     (data ?? []).forEach((mc: any) => {
@@ -66,7 +69,6 @@ export default function AdminMasterclass() {
     return rows;
   }, [data]);
 
-  // Filtrer par tab
   const filtered = useMemo(() => {
     return tableRows.filter(row => tab === 'upcoming' ? !row.isPast : row.isPast);
   }, [tableRows, tab]);
@@ -158,7 +160,6 @@ export default function AdminMasterclass() {
         </Card>
       )}
 
-      {/* Tableau des sessions */}
       <div className="border rounded overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-100">
@@ -226,7 +227,6 @@ export default function AdminMasterclass() {
         </table>
       </div>
 
-      {/* Ajouter une date */}
       <div className="border rounded p-4 space-y-3">
         <p className="font-semibold">Ajouter une date à une masterclass</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -255,6 +255,7 @@ export default function AdminMasterclass() {
             <label className="text-sm font-medium">Places</label>
             <Input
               type="number"
+              min="1"
               value={sessionForm.placesTotal}
               onChange={(e) => setSessionForm(v => ({ ...v, placesTotal: Number(e.target.value) }))}
             />
@@ -262,31 +263,30 @@ export default function AdminMasterclass() {
           <div>
             <label className="text-sm font-medium">Lien Teams</label>
             <Input
+              placeholder="https://teams.microsoft.com/..."
               value={sessionForm.teamsLink}
               onChange={(e) => setSessionForm(v => ({ ...v, teamsLink: e.target.value }))}
-              placeholder="https://teams.microsoft.com/..."
             />
           </div>
         </div>
         <Button onClick={() => {
-          if (newSessionFor) {
-            addSession.mutate({
-              masterclassId: newSessionFor,
-              startLocal: sessionForm.startLocal,
-              timezone: tz,
-              capacity: sessionForm.placesTotal,
-              meetingUrl: sessionForm.teamsLink || undefined,
-              isActive: 1,
-            });
-            setSessionForm({ startLocal: '', placesTotal: 20, teamsLink: '' });
-            setNewSessionFor(null);
+          if (!newSessionFor || !sessionForm.startLocal) {
+            alert('Veuillez remplir tous les champs');
+            return;
           }
+          addSession.mutate({
+            masterclassId: newSessionFor,
+            startLocal: sessionForm.startLocal,
+            capacity: sessionForm.placesTotal,
+            meetingUrl: sessionForm.teamsLink,
+            timezone: tz,
+          });
         }}>
-          <Plus className="w-4 h-4 mr-2" /> Ajouter la date
+          <Plus className="w-4 h-4 mr-2" />
+          Ajouter la date
         </Button>
       </div>
 
-      {/* Modifier la session */}
       {editingSessionId !== null && (
         <Card>
           <CardHeader>
@@ -305,6 +305,7 @@ export default function AdminMasterclass() {
               <label className="text-sm font-medium">Places</label>
               <Input
                 type="number"
+                min="1"
                 value={editSessionForm.capacity}
                 onChange={(e) => setEditSessionForm(v => ({ ...v, capacity: Number(e.target.value) }))}
               />
@@ -312,19 +313,19 @@ export default function AdminMasterclass() {
             <div>
               <label className="text-sm font-medium">Lien Teams</label>
               <Input
+                placeholder="https://teams.microsoft.com/..."
                 value={editSessionForm.meetingUrl}
                 onChange={(e) => setEditSessionForm(v => ({ ...v, meetingUrl: e.target.value }))}
-                placeholder="https://teams.microsoft.com/..."
               />
             </div>
             <div className="flex gap-2">
               <Button onClick={() => {
                 updateSession.mutate({
                   id: editingSessionId,
+                  capacity: editSessionForm.capacity,
+                  meetingUrl: editSessionForm.meetingUrl,
                   startLocal: editSessionForm.startLocal,
                   timezone: tz,
-                  capacity: editSessionForm.capacity,
-                  meetingUrl: editSessionForm.meetingUrl || undefined
                 });
               }}>
                 Enregistrer
@@ -335,32 +336,31 @@ export default function AdminMasterclass() {
         </Card>
       )}
 
-      {/* Modale: Voir inscrits */}
       {viewingRegistrantsFor !== null && (
-        <Card>
+        <Card className="mb-6">
           <CardHeader>
             <CardTitle>Inscrits à cette session</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {(() => {
-              const row = filtered.find((r: any) => r.session.id === viewingRegistrantsFor);
-              if (!row) return <p>Session non trouvée</p>;
-              if (row.session.registrationCount === 0) {
-                return <p className="text-gray-500">Aucun inscrit pour le moment</p>;
-              }
-              return (
-                <div>
-                  <p className="text-sm text-gray-600 mb-2">{row.session.registrationCount} inscrit(s)</p>
-                  <p className="text-xs text-gray-400">Fonctionnalité en développement</p>
-                </div>
-              );
-            })()}
+            {getRegistrants.isLoading ? (
+              <p>Chargement...</p>
+            ) : getRegistrants.data && getRegistrants.data.length > 0 ? (
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {getRegistrants.data.map((reg: any) => (
+                  <div key={reg.id} className="p-2 bg-gray-50 rounded border border-gray-200">
+                    <p className="text-sm font-medium">{reg.firstName} {reg.lastName}</p>
+                    <p className="text-xs text-gray-600">{reg.email}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500">Aucun inscrit pour le moment</p>
+            )}
             <Button variant="outline" onClick={() => setViewingRegistrantsFor(null)}>Fermer</Button>
           </CardContent>
         </Card>
       )}
 
-      {/* Modale: Envoyer email */}
       {sendingEmailFor !== null && (
         <Card>
           <CardHeader>

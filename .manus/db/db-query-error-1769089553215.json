@@ -1,0 +1,8 @@
+{
+  "query": "SELECT ms.id, ms.masterclass_id, ms.start_at_utc, ms.capacity, COUNT(mr.id) as registration_count, m.title FROM masterclass_sessions ms LEFT JOIN masterclass_registrations mr ON ms.id = mr.session_id LEFT JOIN masterclasses m ON ms.masterclass_id = m.id WHERE ms.start_at_utc < NOW() GROUP BY ms.id ORDER BY ms.start_at_utc DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT ms.id, ms.masterclass_id, ms.start_at_utc, ms.capacity, COUNT(mr.id) as registration_count, m.title FROM masterclass_sessions ms LEFT JOIN masterclass_registrations mr ON ms.id = mr.session_id LEFT JOIN masterclasses m ON ms.masterclass_id = m.id WHERE ms.start_at_utc < NOW() GROUP BY ms.id ORDER BY ms.start_at_utc DESC;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1055 (42000) at line 1: Expression #6 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'FVbv3tX5RrSGQop4q7mFFy.m.title' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by"
+  ]
+}

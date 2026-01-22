@@ -738,3 +738,15 @@
 
 ## Phase 63 - Fix: Masterclass SASU remise visible
 - [x] Rendre la masterclass "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS" visible (is_visible = 1)
+
+
+## Phase 64 - Fix: Configuration Vite + Proxy tRPC
+- [x] Ajouter proxy Vite pour /api/trpc -> http://localhost:3000
+- [x] Corriger package.json avec scripts dev:web et dev:api
+- [x] Lancer Vite + Express en parallèle avec concurrently
+- [x] Configurer Vite pour écouter sur 0.0.0.0:5173
+
+## Phase 65 - Fix: Inscrits et Emails (EN COURS)
+- [ ] Remplacer les 4 inscrits de test par les vrais (Myriam, Guilaine, Samantha PL, Samantha PPL)
+- [ ] Activer le bouton mail (enveloppe) pour envoyer des emails
+- [ ] Créer 3 templates d'emails préformatés (Confirmation, Rappel, Remerciement)

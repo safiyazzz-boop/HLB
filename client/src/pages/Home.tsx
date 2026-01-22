@@ -244,7 +244,7 @@ export default function Home() {
       {/* Masterclass Section */}
       <section id="masterclass" className="py-12 md:py-20 bg-white">
         <div className="container px-4 md:px-0">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à venir</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclasses à venir</h2>
           <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
             Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
           </p>

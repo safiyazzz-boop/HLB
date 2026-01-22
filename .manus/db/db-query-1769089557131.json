@@ -1,0 +1,9 @@
+{
+  "query": "SELECT ms.id, ms.masterclass_id, ms.start_at_utc, ms.capacity, COUNT(mr.id) as registration_count FROM masterclass_sessions ms LEFT JOIN masterclass_registrations mr ON ms.id = mr.session_id WHERE ms.start_at_utc < NOW() GROUP BY ms.id ORDER BY ms.start_at_utc DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT ms.id, ms.masterclass_id, ms.start_at_utc, ms.capacity, COUNT(mr.id) as registration_count FROM masterclass_sessions ms LEFT JOIN masterclass_registrations mr ON ms.id = mr.session_id WHERE ms.start_at_utc < NOW() GROUP BY ms.id ORDER BY ms.start_at_utc DESC;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 363
+}

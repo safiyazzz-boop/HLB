@@ -25,8 +25,10 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    port: 5173,
+    strictPort: true,
     hmr: false,
-    host: true,
+    host: "0.0.0.0",
     allowedHosts: [
       ".manuspre.computer",
       ".manus.computer",
@@ -39,6 +41,17 @@ export default defineConfig({
     fs: {
       strict: true,
       deny: ["**/.*"],
+    },
+    proxy: {
+      "/api/trpc": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+        ws: true,
+      },
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
     },
   },
 });

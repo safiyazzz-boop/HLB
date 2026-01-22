@@ -555,7 +555,7 @@ export const adminRouter = router({
 
     return mcs.map(mc => {
       const mcSessions = sessionsByMc.get(mc.id) || [];
-      const upcoming = mcSessions.filter(s => s.isActive === 1 && new Date(s.startAtUtc) > now);
+      const upcoming = mcSessions.filter(s => new Date(s.startAtUtc) > now);
       const past = mcSessions.filter(s => new Date(s.startAtUtc) <= now);
       return {
         ...mc,
@@ -673,4 +673,11 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
     await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
     return { success: true };
   }),
+
+  getSessionRegistrants: adminProcedure.input(z.object({ sessionId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      return await ctx.db.query.masterclassRegistrations.findMany({
+        where: eq(masterclassRegistrations.sessionId, input.sessionId),
+      });
+    }),
 });
