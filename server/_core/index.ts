@@ -37,9 +37,20 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
   throw new Error(`No available port found starting from ${startPort}`);
 }
 
+let isServerReady = false;
+
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  
+  // Healthcheck endpoint - MUST be first for orchestration/wait-on
+  app.get('/healthz', (req, res) => {
+    if (isServerReady) {
+      res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+    } else {
+      res.status(503).json({ status: 'initializing' });
+    }
+  });
   
   // Trust proxy - OBLIGATOIRE derrière Cloudflare/reverse proxy pour les cookies Secure
   app.set('trust proxy', 1);
@@ -122,6 +133,8 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    isServerReady = true;
+    console.log(`✅ Server is ready and accepting requests`);
   });
 
   // Initialize reminder cron job (runs every hour)

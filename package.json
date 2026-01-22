@@ -3,9 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
-
   "scripts": {
-    "dev": "concurrently -n WEB,API -c auto \"pnpm dev:web\" \"pnpm dev:api\"",
+    "dev": "concurrently -n API,WEB -c auto \"pnpm dev:api\" \"wait-on http://localhost:3000/healthz && pnpm dev:web\"",
     "dev:web": "vite",
     "dev:api": "NODE_ENV=development tsx watch server/_core/index.ts",
     "build": "pnpm build:web && pnpm build:api",
@@ -127,9 +126,9 @@
     "typescript": "5.9.3",
     "vite": "^7.1.7",
     "vite-plugin-manus-runtime": "^0.0.56",
-    "vitest": "^2.1.4"
+    "vitest": "^2.1.4",
+    "wait-on": "^9.0.3"
   },
-
   "pnpm": {
     "allowedDeprecatedVersions": {
       "concurrently": "9.1.0"
