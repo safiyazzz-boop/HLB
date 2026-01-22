@@ -97,7 +97,7 @@ export default function BioLinks() {
             <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border-b border-[#f39a00]/20">
               <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4">
                 <div className="flex items-center gap-4">
-                  <img src="/graduate-hat.png" alt="" className="w-12 h-12 object-contain" />
+                  <img src="/graduate-hat.png" alt="" className="w-16 h-16 object-contain" />
                   <div>
                     <div className="font-bold text-2xl sm:text-3xl leading-tight">Masterclass</div>
                     <div className="mt-1 text-lg font-medium opacity-95">
@@ -117,7 +117,7 @@ export default function BioLinks() {
                       date: "Dimanche 25 janvier 2026 - 10h00 (UTC-4, heure de Martinique)",
                     })
                   }
-                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
+                  className="px-6 py-2 rounded-lg bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
                   25 janvier &gt;
                 </button>
@@ -142,7 +142,7 @@ export default function BioLinks() {
               <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-end gap-4 rounded-xl mx-1 mb-1">
                 <button
                   onClick={() => setEbookOpen(true)}
-                  className="px-6 py-2 rounded-full bg-[#59c300] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
+                  className="px-6 py-2 rounded-lg bg-[#59c300] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
                   Télécharger &gt;
                 </button>
@@ -153,7 +153,7 @@ export default function BioLinks() {
             <div className="w-full rounded-2xl text-white shadow-md bg-[#f39a00] overflow-hidden border-b border-[#f39a00]/20">
               <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4">
                 <div className="flex items-center gap-4">
-                  <img src="/graduate-hat.png" alt="" className="w-12 h-12 object-contain" />
+                  <img src="/graduate-hat.png" alt="" className="w-16 h-16 object-contain" />
                   <div>
                     <div className="font-bold text-2xl sm:text-3xl leading-tight">Masterclass</div>
                     <div className="mt-1 text-lg font-medium opacity-95">Holding : rémunération & succession optimisées</div>
@@ -171,7 +171,7 @@ export default function BioLinks() {
                       date: "Dimanche 25 janvier 2026 · 14h00 (UTC-4, heure de Martinique)",
                     })
                   }
-                  className="px-6 py-2 rounded-full bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
+                  className="px-6 py-2 rounded-lg bg-[#f39a00] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
                   25/01/2026 &gt;
                 </button>
@@ -196,7 +196,7 @@ export default function BioLinks() {
               <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
                 <button
                   onClick={() => setContactOpen(true)}
-                  className="px-6 py-2 rounded-full bg-[#3a88c6] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
+                  className="px-6 py-2 rounded-lg bg-[#3a88c6] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
                   Me contacter &gt;
                 </button>
