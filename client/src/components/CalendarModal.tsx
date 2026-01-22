@@ -121,7 +121,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {/* Modal Calendly */}
       {!showPaymentModal && (
         <div className="modal-overlay">
-          <div className="modal-content modal-content-compact" style={{ maxWidth: '520px', maxHeight: '90vh', width: '100%' }}>
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '600px', maxHeight: '95vh', width: '100%' }}>
             <div className="modal-header" style={{ padding: '12px 20px' }}>
               <h2 style={{ fontSize: '18px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
