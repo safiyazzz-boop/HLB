@@ -121,7 +121,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
       {/* Modal Calendly */}
       {!showPaymentModal && (
         <div className="modal-overlay">
-          <div className="modal-content modal-content-compact" style={{ maxWidth: '600px', maxHeight: '95vh', width: '100%' }}>
+          <div className="modal-content modal-content-compact" style={{ maxWidth: '600px', maxHeight: '98vh', width: '100%', display: 'flex', flexDirection: 'column' }}>
             <div className="modal-header" style={{ padding: '12px 20px' }}>
               <h2 style={{ fontSize: '18px', margin: '0' }}>Prendre un rendez-vous</h2>
               <button
@@ -132,7 +132,7 @@ export function CalendarModal({ isOpen, onClose }: CalendarModalProps) {
               </button>
             </div>
 
-            <div className="modal-body" style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="modal-body" style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
               {/* Infos tarif et durée */}
               <div style={{
                 display: 'flex',
