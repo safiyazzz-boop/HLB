@@ -1,0 +1,9 @@
+{
+  "query": "SELECT id, masterclass_id, start_at_utc, is_active, capacity FROM masterclass_sessions WHERE start_at_utc > NOW() ORDER BY start_at_utc LIMIT 10",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, start_at_utc, is_active, capacity FROM masterclass_sessions WHERE start_at_utc > NOW() ORDER BY start_at_utc LIMIT 10",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 361
+}

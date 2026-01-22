@@ -14,32 +14,32 @@ import { eq } from 'drizzle-orm';
 // Données des participants à inscrire
 const PARTICIPANTS = [
   {
-    masterclassId: 1, // Masterclass du 18/01/2026
+    masterclassId: 1,
+    sessionId: 1, // Session du 18/01/2026
     firstName: 'Mayowa',
     lastName: 'Services',
     email: 'mayowa.services@gmail.com',
-    phone: null,
   },
   {
     masterclassId: 1,
+    sessionId: 1,
     firstName: 'Myriam',
     lastName: 'Haidar',
     email: 'haidaramyriam@gmail.com',
-    phone: null,
   },
   {
     masterclassId: 1,
+    sessionId: 1,
     firstName: 'Safiya',
     lastName: 'User',
     email: 'safiyazzz@gmail.com',
-    phone: null,
   },
   {
     masterclassId: 1,
+    sessionId: 1,
     firstName: 'Samantha',
     lastName: 'Admin',
     email: 'samanthapl1978@gmail.com',
-    phone: null,
   },
 ];
 
@@ -73,12 +73,11 @@ async function main() {
         // Insérer le participant
         await db.insert(schema.masterclassRegistrations).values({
           masterclassId: participant.masterclassId,
+          sessionId: participant.sessionId,
           firstName: participant.firstName,
           lastName: participant.lastName,
           email: participant.email,
-          phone: participant.phone,
           status: 'confirmed',
-          createdAt: new Date(),
         });
 
         console.log(`✅ ${participant.firstName} ${participant.lastName} (${participant.email}) - Registered to masterclass ${participant.masterclassId}`);

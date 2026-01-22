@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "c466fd1e-8381-4796-af97-d7e28e7f41d8",
-  "prevId": "e2401a0e-f2ae-4cb0-9494-475f2ce42ba0",
+  "id": "69ce31af-e91c-43ce-910a-a17763b4ffa9",
+  "prevId": "c466fd1e-8381-4796-af97-d7e28e7f41d8",
   "tables": {
     "action_history": {
       "name": "action_history",
@@ -794,6 +794,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'UTC'"
         },
         "price_ht": {
           "name": "price_ht",

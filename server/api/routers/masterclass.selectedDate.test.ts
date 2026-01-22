@@ -1,57 +1,64 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { getDb } from '../../db';
-import { masterclassRegistrations, masterclasses } from '../../../drizzle/schema';
+import { masterclassRegistrations, masterclasses, masterclassSessions } from '../../../drizzle/schema';
 import { eq } from 'drizzle-orm';
 
 /**
- * Test pour vérifier que le champ selectedDate est enregistré correctement
+ * Test pour vérifier que sessionId est obligatoire et fonctionne correctement
  * dans masterclassRegistrations
  */
-describe('masterclass.selectedDate', () => {
+describe('masterclass.sessionId', () => {
   let db: any;
 
   beforeAll(async () => {
     db = await getDb();
   });
 
-  it('should create a masterclass registration with selectedDate field', async () => {
+  it('should create a masterclass registration with sessionId', async () => {
     // Créer une masterclass de test
     const [masterclass] = await db
       .insert(masterclasses)
       .values({
-        title: 'Test Masterclass with Date Selection',
-        date: new Date('2026-02-01T10:00:00'),
-        priceHt: '49.00',
-        placesTotal: 20,
-        placesAvailable: 20,
-        teamsLink: 'https://teams.microsoft.com/test',
+        title: 'Test Masterclass with Session',
+        priceCents: 4900,
+        currency: 'EUR',
+        isVisible: 1,
       })
       .$returningId();
 
-    // Créer une inscription avec le champ selectedDate
-    const selectedDate = 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)';
+    const [session] = await db
+      .insert(masterclassSessions)
+      .values({
+        masterclassId: masterclass.id,
+        startAtUtc: new Date('2026-02-01T10:00:00'),
+        durationMinutes: 90,
+        capacity: 20,
+        meetingUrl: 'https://teams.microsoft.com/test',
+        isActive: 1,
+      })
+      .$returningId();
+
+    // Créer une inscription avec sessionId
     const [registration] = await db
       .insert(masterclassRegistrations)
       .values({
         masterclassId: masterclass.id,
+        sessionId: session.id,
         firstName: 'Jane',
         lastName: 'Smith',
         email: 'jane@example.com',
-        phone: '0123456789',
-        companyType: 'SASU',
-        selectedDate: selectedDate,
         status: 'confirmed',
       })
       .$returningId();
 
-    // Vérifier que l'inscription a été créée avec la date sélectionnée
+    // Vérifier que l'inscription a été créée avec sessionId
     const [created] = await db
       .select()
       .from(masterclassRegistrations)
       .where(eq(masterclassRegistrations.id, registration.id));
 
     expect(created).toBeDefined();
-    expect(created.selectedDate).toBe(selectedDate);
+    expect(created.sessionId).toBe(session.id);
     expect(created.firstName).toBe('Jane');
     expect(created.lastName).toBe('Smith');
     expect(created.email).toBe('jane@example.com');
@@ -62,74 +69,54 @@ describe('masterclass.selectedDate', () => {
     await db
       .delete(masterclassRegistrations)
       .where(eq(masterclassRegistrations.id, registration.id));
+    await db.delete(masterclassSessions).where(eq(masterclassSessions.id, session.id));
     await db.delete(masterclasses).where(eq(masterclasses.id, masterclass.id));
   });
 
-  it('should allow null selectedDate if not provided', async () => {
+  it('should allow multiple registrations for different sessions', async () => {
     // Créer une masterclass de test
     const [masterclass] = await db
       .insert(masterclasses)
       .values({
-        title: 'Test Masterclass without Date Selection',
-        date: new Date('2026-02-08T10:00:00'),
-        priceHt: '49.00',
-        placesTotal: 20,
-        placesAvailable: 20,
+        title: 'Test Masterclass with Multiple Sessions',
+        priceCents: 4900,
+        currency: 'EUR',
+        isVisible: 1,
       })
       .$returningId();
 
-    // Créer une inscription sans selectedDate
-    const [registration] = await db
-      .insert(masterclassRegistrations)
+    // Créer deux sessions
+    const [session1] = await db
+      .insert(masterclassSessions)
       .values({
         masterclassId: masterclass.id,
-        firstName: 'Bob',
-        lastName: 'Johnson',
-        email: 'bob@example.com',
-        status: 'pending',
+        startAtUtc: new Date('2026-02-01T10:00:00'),
+        durationMinutes: 90,
+        capacity: 20,
+        isActive: 1,
       })
       .$returningId();
 
-    // Vérifier que selectedDate est null
-    const [created] = await db
-      .select()
-      .from(masterclassRegistrations)
-      .where(eq(masterclassRegistrations.id, registration.id));
-
-    expect(created.selectedDate).toBeNull();
-
-    // Nettoyer
-    await db
-      .delete(masterclassRegistrations)
-      .where(eq(masterclassRegistrations.id, registration.id));
-    await db.delete(masterclasses).where(eq(masterclasses.id, masterclass.id));
-  });
-
-  it('should store both date options correctly', async () => {
-    // Créer une masterclass de test
-    const [masterclass] = await db
-      .insert(masterclasses)
+    const [session2] = await db
+      .insert(masterclassSessions)
       .values({
-        title: 'Test Masterclass with Multiple Dates',
-        date: new Date('2026-02-15T10:00:00'),
-        priceHt: '49.00',
-        placesTotal: 20,
-        placesAvailable: 20,
+        masterclassId: masterclass.id,
+        startAtUtc: new Date('2026-02-08T10:00:00'),
+        durationMinutes: 90,
+        capacity: 20,
+        isActive: 1,
       })
       .$returningId();
 
-    // Créer deux inscriptions avec des dates différentes
-    const date1 = 'Dimanche 11 janvier 2026 · 10h00 (UTC-4, heure de Martinique)';
-    const date2 = 'Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)';
-
+    // Créer deux inscriptions pour différentes sessions
     const [registration1] = await db
       .insert(masterclassRegistrations)
       .values({
         masterclassId: masterclass.id,
+        sessionId: session1.id,
         firstName: 'Alice',
         lastName: 'Williams',
         email: 'alice@example.com',
-        selectedDate: date1,
         status: 'confirmed',
       })
       .$returningId();
@@ -138,10 +125,10 @@ describe('masterclass.selectedDate', () => {
       .insert(masterclassRegistrations)
       .values({
         masterclassId: masterclass.id,
+        sessionId: session2.id,
         firstName: 'Charlie',
         lastName: 'Brown',
         email: 'charlie@example.com',
-        selectedDate: date2,
         status: 'confirmed',
       })
       .$returningId();
@@ -157,8 +144,8 @@ describe('masterclass.selectedDate', () => {
       .from(masterclassRegistrations)
       .where(eq(masterclassRegistrations.id, registration2.id));
 
-    expect(created1.selectedDate).toBe(date1);
-    expect(created2.selectedDate).toBe(date2);
+    expect(created1.sessionId).toBe(session1.id);
+    expect(created2.sessionId).toBe(session2.id);
 
     // Nettoyer
     await db
@@ -167,6 +154,8 @@ describe('masterclass.selectedDate', () => {
     await db
       .delete(masterclassRegistrations)
       .where(eq(masterclassRegistrations.id, registration2.id));
+    await db.delete(masterclassSessions).where(eq(masterclassSessions.id, session1.id));
+    await db.delete(masterclassSessions).where(eq(masterclassSessions.id, session2.id));
     await db.delete(masterclasses).where(eq(masterclasses.id, masterclass.id));
   });
 });

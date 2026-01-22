@@ -1,13 +1,37 @@
 import { z } from 'zod';
+import { zonedTimeToUtc } from '@shared/timezone';
 import { protectedProcedure, publicProcedure, router, adminProcedure } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
-import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads } from '../../../drizzle/schema';
+import { asc } from 'drizzle-orm';
+import { users, prospects, actionHistory, ebooks, reminders, analytics, masterclasses, masterclassRegistrations, stripePayments, ebookDownloads, masterclassSessions } from '../../../drizzle/schema';
 import { eq, desc, and, gte, lte, count, sql, or, inArray } from 'drizzle-orm';
 import { checkAndSendReminders, sendBulkEmailToMasterclassRegistrants, sendEmailToProspects } from '../../services/reminderService';
+import { notifyOwner } from '../../_core/notification';
 import { generateReportData, generateReportCSV, sendMonthlyReport } from '../../services/reportingService';
 
 export const adminRouter = router({
-  registerParticipant: adminProcedure.input(z.object({ masterclassId: z.number(), firstName: z.string(), lastName: z.string(), email: z.string().email() })).mutation(async ({ ctx, input }) => { await ctx.db.insert(masterclassRegistrations).values({ masterclassId: input.masterclassId, firstName: input.firstName, lastName: input.lastName, email: input.email, status: 'confirmed' }); return { success: true }; }),
+  registerParticipant: adminProcedure
+    .input(
+      z.object({
+        masterclassId: z.number(),
+        sessionId: z.number(),
+        firstName: z.string(),
+        lastName: z.string(),
+        email: z.string().email(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db.insert(masterclassRegistrations).values({
+        masterclassId: input.masterclassId,
+        sessionId: input.sessionId,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        email: input.email,
+        status: 'confirmed',
+        createdAt: new Date(),
+      });
+      return { success: true };
+    }),
   deleteMasterclassRegistrant: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
@@ -491,141 +515,159 @@ export const adminRouter = router({
 
   // ===== MASTERCLASS WITH REGISTRANTS =====
   getMasterclasses: adminProcedure.query(async ({ ctx }) => {
-    const allMasterclasses = await ctx.db.query.masterclasses.findMany({
-      orderBy: desc(masterclasses.date),
-    });
+  const now = new Date();
 
-    // Get registration count for each masterclass
-    const masterclassesWithCount = await Promise.all(
-      allMasterclasses.map(async (mc) => {
-        const registrationCount = await ctx.db
-          .select({ count: count() })
-          .from(masterclassRegistrations)
-          .where(eq(masterclassRegistrations.masterclassId, mc.id));
+  const mcs = await ctx.db.query.masterclasses.findMany({
+    with: {
+      sessions: {
+        orderBy: (s, { asc }) => [asc(s.startAtUtc)],
+      },
+    },
+    orderBy: (m, { desc }) => [desc(m.createdAt)],
+  });
 
-        return {
-          ...mc,
-          registrationCount: registrationCount[0]?.count || 0,
-        };
-      })
-    );
+  const sessionIds = mcs.flatMap(m => m.sessions.map(s => s.id));
+  const counts = sessionIds.length
+    ? await ctx.db
+        .select({
+          sessionId: masterclassRegistrations.sessionId,
+          c: sql<number>`count(*)`
+        })
+        .from(masterclassRegistrations)
+        .where(inArray(masterclassRegistrations.sessionId, sessionIds))
+        .groupBy(masterclassRegistrations.sessionId)
+    : [];
 
-    return masterclassesWithCount;
+  const map = new Map();
+  for (const row of counts) map.set(row.sessionId, Number(row.c));
+
+  return mcs.map(mc => {
+    const upcoming = mc.sessions.filter(s => s.isActive === 1 && new Date(s.startAtUtc) > now);
+    const past = mc.sessions.filter(s => new Date(s.startAtUtc) <= now);
+    return {
+      ...mc,
+      sessions: mc.sessions.map(s => ({
+        ...s,
+        registrationCount: map.get(s.id) || 0,
+        isPast: new Date(s.startAtUtc) <= now,
+      })),
+      upcomingCount: upcoming.length,
+      pastCount: past.length,
+    };
+  });
+}),
+
+createMasterclass: adminProcedure.input(z.object({
+  title: z.string().min(1),
+  subtitle: z.string().optional(),
+  description: z.string().optional(),
+  priceCents: z.number(),
+  currency: z.string().default('EUR'),
+  isVisible: z.number().default(1),
+})).mutation(async ({ ctx, input }) => {
+  const result = await ctx.db.insert(masterclasses).values({
+    title: input.title,
+    subtitle: input.subtitle,
+    description: input.description,
+    priceCents: input.priceCents,
+    currency: input.currency,
+    isVisible: input.isVisible,
+  });
+  return { success: true, id: result[0] };
+}),
+
+updateMasterclass: adminProcedure.input(z.object({
+  id: z.number(),
+  title: z.string().optional(),
+  subtitle: z.string().optional(),
+  description: z.string().optional(),
+  priceCents: z.number().optional(),
+  currency: z.string().optional(),
+  isVisible: z.number().optional(),
+})).mutation(async ({ ctx, input }) => {
+  const updateData: any = {};
+  if (input.title !== undefined) updateData.title = input.title;
+  if (input.subtitle !== undefined) updateData.subtitle = input.subtitle;
+  if (input.description !== undefined) updateData.description = input.description;
+  if (input.priceCents !== undefined) updateData.priceCents = input.priceCents;
+  if (input.currency !== undefined) updateData.currency = input.currency;
+  if (input.isVisible !== undefined) updateData.isVisible = input.isVisible;
+
+  await ctx.db.update(masterclasses).set(updateData).where(eq(masterclasses.id, input.id));
+  return { success: true };
+}),
+
+toggleMasterclassVisibility: adminProcedure.input(z.object({ id: z.number() }))
+  .mutation(async ({ ctx, input }) => {
+    const mc = await ctx.db.query.masterclasses.findFirst({ where: eq(masterclasses.id, input.id) });
+    if (!mc) throw new Error('Masterclass non trouvée');
+    const newVisibility = mc.isVisible === 1 ? 0 : 1;
+    await ctx.db.update(masterclasses).set({ isVisible: newVisibility }).where(eq(masterclasses.id, input.id));
+    return { success: true, isVisible: newVisibility };
   }),
 
-  getMasterclassRegistrants: adminProcedure
-    .input(z.object({ masterclassId: z.number() }))
-    .query(async ({ ctx, input }) => {
-      const registrations = await ctx.db.query.masterclassRegistrations.findMany({
-        where: eq(masterclassRegistrations.masterclassId, input.masterclassId),
-        orderBy: desc(masterclassRegistrations.createdAt),
-      });
+addMasterclassSession: adminProcedure.input(z.object({
+  masterclassId: z.number(),
+  startLocal: z.string(),
+  timezone: z.string(),
+  capacity: z.number().default(20),
+  meetingUrl: z.string().optional(),
+  isActive: z.number().default(1),
+})).mutation(async ({ ctx, input }) => {
+  const startAtUtc = zonedTimeToUtc(input.startLocal, input.timezone);
 
-      // Get participation count for each registrant
-      const registrantsWithCount = await Promise.all(
-        registrations.map(async (reg) => {
-          const participationCount = await ctx.db
-            .select({ count: count() })
-            .from(masterclassRegistrations)
-            .where(eq(masterclassRegistrations.email, reg.email));
+  const result = await ctx.db.insert(masterclassSessions).values({
+    masterclassId: input.masterclassId,
+    startAtUtc,
+    capacity: input.capacity,
+    meetingUrl: input.meetingUrl,
+    isActive: input.isActive,
+  });
 
-          return {
-            ...reg,
-            participationCount: participationCount[0]?.count || 0,
-          };
-        })
-      );
+  return { success: true, id: result[0] };
+}),
 
-      return registrantsWithCount;
-    }),
+updateMasterclassSession: adminProcedure.input(z.object({
+  id: z.number(),
+  startLocal: z.string().optional(),
+  timezone: z.string().optional(),
+  capacity: z.number().optional(),
+  meetingUrl: z.string().optional(),
+  isActive: z.number().optional(),
+})).mutation(async ({ ctx, input }) => {
+  const updateData: any = {};
 
-  createMasterclass: adminProcedure
-    .input(
-      z.object({
-        title: z.string().min(1, 'Le titre est requis'),
-        description: z.string().optional(),
-        date: z.string(), // ISO date string
-        priceHt: z.string(),
-        placesTotal: z.number().default(20),
-        teamsLink: z.string().optional(),
-        visible: z.number().default(1),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      const result = await ctx.db.insert(masterclasses).values({
-        title: input.title,
-        description: input.description,
-        date: new Date(input.date),
-        priceHt: input.priceHt,
-        placesTotal: input.placesTotal,
-        placesAvailable: input.placesTotal,
-        teamsLink: input.teamsLink,
-        visible: input.visible,
-      });
+  if (input.startLocal !== undefined) {
+    const tz = input.timezone || 'UTC';
+    updateData.startAtUtc = zonedTimeToUtc(input.startLocal, tz);
+  }
+  if (input.capacity !== undefined) updateData.capacity = input.capacity;
+  if (input.meetingUrl !== undefined) updateData.meetingUrl = input.meetingUrl;
+  if (input.isActive !== undefined) updateData.isActive = input.isActive;
 
-      return { success: true, id: result[0] };
-    }),
+  await ctx.db.update(masterclassSessions).set(updateData).where(eq(masterclassSessions.id, input.id));
+  return { success: true };
+}),
 
-  updateMasterclass: adminProcedure
-    .input(
-      z.object({
-        id: z.number(),
-        title: z.string().optional(),
-        description: z.string().optional(),
-        date: z.string().optional(),
-        priceHt: z.string().optional(),
-        placesTotal: z.number().optional(),
-        teamsLink: z.string().optional(),
-        visible: z.number().optional(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      const updateData: any = {};
-      if (input.title !== undefined) updateData.title = input.title;
-      if (input.description !== undefined) updateData.description = input.description;
-      if (input.date !== undefined) updateData.date = new Date(input.date);
-      if (input.priceHt !== undefined) updateData.priceHt = input.priceHt;
-      if (input.placesTotal !== undefined) updateData.placesTotal = input.placesTotal;
-      if (input.teamsLink !== undefined) updateData.teamsLink = input.teamsLink;
-      if (input.visible !== undefined) updateData.visible = input.visible;
+deleteMasterclassSession: adminProcedure.input(z.object({ id: z.number() }))
+  .mutation(async ({ ctx, input }) => {
+    await ctx.db.delete(masterclassRegistrations).where(eq(masterclassRegistrations.sessionId, input.id));
+    await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.id, input.id));
+    return { success: true };
+  }),
 
-      await ctx.db
-        .update(masterclasses)
-        .set(updateData)
-        .where(eq(masterclasses.id, input.id));
-
-      return { success: true };
-    }),
-
-  toggleMasterclassVisibility: adminProcedure
+deleteMasterclass: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
-      const mc = await ctx.db.query.masterclasses.findFirst({
-        where: eq(masterclasses.id, input.id),
-      });
+      const sessions = await ctx.db.select({ id: masterclassSessions.id })
+        .from(masterclassSessions)
+        .where(eq(masterclassSessions.masterclassId, input.id));
 
-      if (!mc) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Masterclass non trouvée',
-        });
+      const ids = sessions.map(s => s.id);
+      if (ids.length) {
+        await ctx.db.delete(masterclassRegistrations).where(inArray(masterclassRegistrations.sessionId, ids));
       }
-
-      const newVisibility = mc.visible === 1 ? 0 : 1;
-      await ctx.db
-        .update(masterclasses)
-        .set({ visible: newVisibility })
-        .where(eq(masterclasses.id, input.id));
-
-      return { success: true, visible: newVisibility };
-    }),
-
-  deleteMasterclass: adminProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ ctx, input }) => {
-      // Delete related registrations first
-      await ctx.db.delete(masterclassRegistrations).where(eq(masterclassRegistrations.masterclassId, input.id));
-      // Delete masterclass
+      await ctx.db.delete(masterclassSessions).where(eq(masterclassSessions.masterclassId, input.id));
       await ctx.db.delete(masterclasses).where(eq(masterclasses.id, input.id));
       return { success: true };
     }),
@@ -634,7 +676,7 @@ export const adminRouter = router({
   getDashboardStats: adminProcedure
     .input(
       z.object({
-        days: z.number().default(7),
+        days: z.number().default(30),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -747,6 +789,28 @@ export const adminRouter = router({
           sql`JSON_EXTRACT(metadata, '$.type') = 'appointment'`
         ));
 
+      // Revenue since beginning of year (01/01/2026)
+      const yearStartDate = new Date(2026, 0, 1); // 01/01/2026
+      const revenueYearData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, yearStartDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const revenueYear = parseFloat(revenueYearData[0]?.total || '0');
+
+      // Revenue since beginning of activity (01/01/2026)
+      const activityStartDate = new Date(2026, 0, 1); // 01/01/2026
+      const revenueActivityData = await ctx.db
+        .select({ total: sql<string>`COALESCE(SUM(amount), 0)` })
+        .from(stripePayments)
+        .where(and(
+          gte(stripePayments.createdAt, activityStartDate),
+          eq(stripePayments.status, 'completed')
+        ));
+      const revenueActivity = parseFloat(revenueActivityData[0]?.total || '0');
+
       // Recent activity
       const recentActivity = await ctx.db.query.actionHistory.findMany({
         orderBy: desc(actionHistory.actionDate),
@@ -790,6 +854,8 @@ export const adminRouter = router({
           appointment: parseFloat(appointmentRevenue[0]?.total || '0'),
           other: totalRevenue - parseFloat(masterclassRevenue[0]?.total || '0') - parseFloat(appointmentRevenue[0]?.total || '0'),
         },
+        revenueYear,
+        revenueActivity,
         recentActivity: formattedActivity,
       };
     }),
@@ -844,17 +910,8 @@ export const adminRouter = router({
     }),
 
   // ===== UPDATE MASTERCLASS TEAMS LINK =====
-  updateMasterclassTeamsLink: adminProcedure
-    .input(z.object({
-      id: z.number(),
-      teamsLink: z.string().nullable(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db.update(masterclasses)
-        .set({ teamsLink: input.teamsLink || '' })
-        .where(eq(masterclasses.id, input.id));
-      return { success: true };
-    }),
+  // Note: meetingUrl est maintenant dans masterclassSessions, pas dans masterclasses
+  // Utiliser updateMasterclassSession pour modifier le lien de la session
 
   // ===== DUPLICATE MASTERCLASS =====
   duplicateMasterclass: adminProcedure
@@ -871,19 +928,13 @@ export const adminRouter = router({
         });
       }
 
-      // Créer une copie avec une nouvelle date (7 jours plus tard)
-      const newDate = new Date(original.date);
-      newDate.setDate(newDate.getDate() + 7);
-
+      // Créer une copie - les sessions doivent être créées séparément
       const result = await ctx.db.insert(masterclasses).values({
         title: `${original.title} (copie)`,
         description: original.description,
-        date: newDate,
-        priceHt: original.priceHt,
-        placesTotal: original.placesTotal,
-        placesAvailable: original.placesTotal,
-        teamsLink: '', // Lien Teams vide pour la copie
-        visible: 0, // Non visible par défaut
+        priceCents: original.priceCents,
+        currency: original.currency,
+        isVisible: 0, // Non visible par défaut
       });
 
       return { success: true, id: result[0] };

@@ -208,6 +208,18 @@
 
 ## Phase 20 - Footer Finalisé
 - [x] Remonter le bloc logo + sous-titre de -5 pixels (-mt-1.25)
+
+## Phase 44 - Refactorisation Masterclass (Stripe Lazy Init + Capacity-Based)
+- [x] Stripe lazy init (getStripe helper) - evite les crashes au boot
+- [x] Payments router cree (createMasterclassCheckout)
+- [x] Webhook Stripe aligne (sessionId, sans phone, gestion idempotente)
+- [x] Admin masterclass router refactorise (priceCents, isVisible, capacity, meetingUrl)
+- [x] Front corrige (Home.tsx, MasterclassModal.tsx, AdminMasterclass.tsx, BioLinks.tsx)
+- [x] forceSyncParticipants.ts corrige (sessionId, sans phone)
+- [x] TypeScript: 0 erreurs
+- [x] Tests vitest: 59 tests passent (5 tests payments.test.ts)
+- [x] Validation de capacite cote serveur (checkout + webhook)
+- [x] Idempotence webhook (email + sessionId unique)
 - [x] Remonter le bloc logo + sous-titre de -5 pixels supplémentaires (-mt-2.5, total -10px)
 - [x] Ajouter documentation complète des spécifications du footer
 - [x] Fixer la version du footer une fois pour toutes avec avertissement DO NOT MODIFY
@@ -644,3 +656,47 @@
 - [x] Créer un script de test des rappels sans envoi réel (testReminders.ts)
 - [x] Vérifier que le système de rappels fonctionne correctement
 - [x] Confirmer que les rappels seront envoyés automatiquement quand les masterclasses approchent
+
+- [x] Mettre à jour la date de la masterclass "Entrepreneur individuel, EURL ou SASU" du 18/01 au 25/01/2026
+
+- [x] Créer une nouvelle masterclass du 25/01/2026 avec le même thème "Entrepreneur individuel, EURL ou SASU"
+- [x] Conserver les 4 participants du 18/01/2026 sur leur date originale
+
+- [x] Redémarrer le serveur pour synchroniser l'affichage des deux masterclasses
+- [x] Vérifier que le front affiche correctement les dates 18/01 et 25/01/2026
+
+- [x] Mettre à jour l'heure de la masterclass holding à 14h00
+- [x] Ajouter la date 25/01/2026 au bouton "S'inscrire et payer" de la deuxième masterclass
+
+- [x] Mettre à jour la première masterclass au 25/01/2026 à 10h00 (date passée 18/01 remplacée)
+- [x] Confirmer que la deuxième masterclass est au 25/01/2026 à 14h00
+
+
+## Phase 58 - Système de Gestion des Fuseau Horaires
+
+- [ ] Ajouter la détection du fuseau horaire de l'utilisateur
+- [ ] Modifier le schéma de base de données pour stocker le fuseau horaire
+- [ ] Mettre à jour le formulaire de création/édition pour enregistrer l'heure locale
+- [ ] Modifier l'affichage pour convertir au fuseau horaire de chaque utilisateur
+- [ ] Tester avec différents fuseau horaires (Martinique, France Hexagonale, etc.)
+
+- [x] Ajouter la colonne timezone à la table masterclasses
+- [x] Mettre à jour AdminMasterclass.tsx pour détecter le fuseau horaire de l'utilisateur
+- [x] Mettre à jour les procédures tRPC createMasterclass et updateMasterclass
+- [x] Ajouter l'affichage du fuseau horaire dans le dashboard
+- [x] Implémenter la conversion de fuseau horaire pour l'affichage
+
+- [x] Créer shared/timezone.ts avec helpers robustes (getZonedParts, parseDatetimeLocal, zonedTimeToUtc, formatForDatetimeLocal)
+- [x] Mettre à jour AdminMasterclass.tsx pour utiliser formatForDatetimeLocal
+- [x] Mettre à jour admin.ts createMasterclass pour utiliser zonedTimeToUtc
+- [x] Mettre à jour admin.ts updateMasterclass pour utiliser zonedTimeToUtc avec fallback timezone
+
+- [x] Créer et exécuter le script fix-masterclass-legacy-dates.ts
+- [x] Corriger les 3 masterclasses avec les mauvaises heures en base de données
+
+- [x] Correction SQL des dates Martinique: ajouter 4 heures (UTC = local + 4)
+- [x] Normalisation de la colonne timezone: 'UTC-4, heure de Martinique' → 'America/Martinique'
+
+- [x] Vérifier que tous les paiements sont au statut 'completed'
+- [ ] Vérifier que le paiement de Myriam est lié à une inscription
+- [ ] Vérifier que le dashboard calcule correctement les conversions et revenus

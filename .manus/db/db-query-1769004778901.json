@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, title, timezone, DATE_FORMAT(date, '%Y-%m-%d %H:%i:%s') as date_utc FROM masterclasses ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, timezone, DATE_FORMAT(date, '%Y-%m-%d %H:%i:%s') as date_utc FROM masterclasses ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "title": "Entrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU",
+      "timezone": "America/Martinique",
+      "date_utc": "2026-01-25 22:00:00"
+    },
+    {
+      "id": "2",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "timezone": "America/Martinique",
+      "date_utc": "2026-01-26 02:00:00"
+    },
+    {
+      "id": "510001",
+      "title": "Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie",
+      "timezone": "America/Martinique",
+      "date_utc": "2026-01-25 22:00:00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\ttimezone\tdate_utc\n1\tEntrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU\tAmerica/Martinique\t2026-01-25 22:00:00\n2\tOptimiser sa rémunération et préparer l'avenir avec une holding\tAmerica/Martinique\t2026-01-26 02:00:00\n510001\tEntrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie\tAmerica/Martinique\t2026-01-25 22:00:00\n",
+  "stderr": "",
+  "execution_time_ms": 356
+}

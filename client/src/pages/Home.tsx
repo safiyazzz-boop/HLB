@@ -7,11 +7,10 @@ import { EbookModal } from "@/components/EbookModal";
 import { MasterclassModal } from "@/components/MasterclassModal";
 import { ContactModal } from "@/components/ContactModal";
 import { trpc } from "@/lib/trpc";
+import { getZonedParts } from "@shared/timezone";
 
 interface MasterclassState {
   id: number;
-  title: string;
-  date: string;
 }
 
 export default function Home() {
@@ -23,10 +22,10 @@ export default function Home() {
   const [masterclassOpen, setMasterclassOpen] = useState<MasterclassState | null>(null);
 
   // Charger les masterclass depuis l'API
-  const { data: masterclassesData } = trpc.masterclass.getMasterclasses.useQuery();
+  const { data: masterclassesData } = trpc.masterclass.listVisible.useQuery();
   
-  // Filtrer les masterclass visibles
-  const visibleMasterclasses = masterclassesData?.filter(m => m.visible) || [];
+  // Les masterclass sont déjà filtrées par listVisible
+  const visibleMasterclasses = masterclassesData || [];
 
   // Check if coming from Instagram link and open ebook modal
   useEffect(() => {
@@ -246,126 +245,61 @@ export default function Home() {
         <div className="container px-4 md:px-0">
           <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-4 text-[#004c85]">Masterclass à venir</h2>
           <p className="text-sm md:text-base text-gray-600 mb-8 md:mb-12 max-w-3xl">
-            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.<br />
-            Chaque masterclass est indépendante et coûte 49 € HT.
+            Des masterclass en visio, accessibles et concrètes, pour comprendre avant de décider.
           </p>
-          
-          {/* Masterclass 1 */}
-          <div className="mb-8 rounded-2xl overflow-hidden border-2 border-[#00c4ea]">
-            <div className="bg-[#00c4ea] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
-              <div className="flex-1 mb-4 md:mb-0">
-                <h3 className="text-xl md:text-2xl font-bold mb-2">Entrepreneur individuel, EURL ou SASU : comment choisir le statut qui sert vraiment votre rémunération et votre trésorerie ?</h3>
-                <div className="flex items-center gap-2 text-white text-sm md:text-base opacity-90">
-                  <span>📅</span>
-                  <span>Dimanche 18 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-4xl md:text-5xl font-bold">49.00€</div>
-                <div className="text-sm opacity-90">HT</div>
-              </div>
-            </div>
-            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base bg-white">
-              <p>Beaucoup d'entrepreneurs démarrent avec un statut « par défaut ».</p>
-              <p>Puis passent des années à subir leur rémunération, leur trésorerie et leurs charges.</p>
-              <p>Cette masterclass vous aide à comprendre ce que chaque statut permet réellement — et surtout ce qu'il limite — afin de reprendre le contrôle dès maintenant, sans attendre « plus tard ».</p>
-              <p>Elle met notamment en lumière pourquoi la SASU (et la SAS) offrent, dans de nombreux cas, une liberté de décision et d'optimisation largement supérieure aux statuts les plus courants.</p>
-              <p className="font-semibold">Au programme :</p>
-              <ul className="list-disc list-inside space-y-2 ml-2">
-                <li>Panorama clair des statuts les plus utilisés : entreprise individuelle, EURL, SASU</li>
-                <li>Ce que « responsabilité limitée » signifie concrètement... et ce que ça ne change pas dans la vraie vie</li>
-                <li>Se rémunérer intelligemment : salaire, dividendes, indemnités, arbitrages possibles</li>
-                <li>Comment les charges et la fiscalité s'articulent selon vos choix, pas seulement selon votre chiffre d'affaires</li>
-                <li>Impact réel du statut sur la trésorerie, la crédibilité et les options futures</li>
-              </ul>
-              <p className="font-semibold">Une masterclass pour comprendre les statuts, leurs impacts réels sur votre rémunération et votre trésorerie, et éviter les choix par défaut.</p>
-              <p className="text-gray-600">Parce qu'un bon départ peut faire gagner des mois — parfois des années.</p>
-              <div className="flex flex-col md:flex-row gap-3 mt-4">
-                <button
-                  onClick={() => {
-                    // Chercher la masterclass avec le titre correspondant dans la DB
-                    const mc = visibleMasterclasses.find(m => m.title?.includes('EURL ou SASU') || m.title?.includes('Entrepreneur individuel'));
-                    if (mc) {
-                      setMasterclassOpen({
-                        id: mc.id,
-                        title: mc.title || 'Masterclass',
-                        date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
-                      });
-                    } else {
-                      // Fallback si la masterclass n'est pas trouvée dans la DB
-                      alert('Cette masterclass n\'est pas disponible pour le moment. Veuillez réessayer plus tard.');
-                    }
-                  }}
-                  className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 w-fit"
-                >
-                  S'inscrire et payer : 18/01/2026
-                </button>
-              </div>
-            </div>
-          </div>
 
-          {/* Masterclass 2 */}
-          <div className="mb-8 rounded-2xl overflow-hidden border-2 border-[#00c4ea]">
-            <div className="bg-[#00c4ea] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
-              <div className="flex-1 mb-4 md:mb-0">
-                <h3 className="text-xl md:text-2xl font-bold mb-2">Optimiser sa rémunération et préparer l'avenir avec une holding</h3>
-                <div className="flex items-center gap-2 text-white text-sm md:text-base opacity-90">
-                  <span>📅</span>
-                  <span>Dimanche 25 janvier 2026 · 10h00 (UTC-4, heure de Martinique)</span>
+          <div className="space-y-8">
+            {visibleMasterclasses.map((mc: any) => {
+              const next = mc.sessions?.[0];
+              const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+              const formatted =
+                next ? (() => {
+                  const parts = getZonedParts(new Date(next.startAtUtc), userTz);
+                  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute)
+                    .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                })() : '';
+
+              return (
+                <div key={mc.id} className="rounded-2xl overflow-hidden border-2 border-[#00c4ea]">
+                  <div className="bg-[#00c4ea] text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div className="flex-1 mb-4 md:mb-0">
+                      <h3 className="text-xl md:text-2xl font-bold mb-2">{mc.title}</h3>
+                      <div className="flex items-center gap-2 text-white text-sm md:text-base opacity-90">
+                        <span>📅</span>
+                        <span>{formatted}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-4xl md:text-5xl font-bold">{(mc.priceCents / 100).toFixed(2)}€</div>
+                      <div className="text-sm opacity-90">HT</div>
+                    </div>
+                  </div>
+
+                  <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base bg-white">
+                    {mc.subtitle && <p className="font-semibold">{mc.subtitle}</p>}
+                    {mc.description && <p className="whitespace-pre-line">{mc.description}</p>}
+
+                    <button
+                      onClick={() => setMasterclassOpen({ id: mc.id })}
+                      className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition text-base md:text-lg flex items-center justify-center h-12 w-fit"
+                    >
+                      S'inscrire et payer
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="text-right">
-                <div className="text-4xl md:text-5xl font-bold">49.00€</div>
-                <div className="text-sm opacity-90">HT</div>
-              </div>
-            </div>
-            <div className="p-6 space-y-4 text-gray-700 text-sm md:text-base bg-white">
-              <p>Beaucoup d'entrepreneurs raisonnent d'abord en chiffre d'affaires.</p>
-              <p>La rémunération est alors souvent pensée sous la forme d'un salaire.<br />Parfois viennent les dividendes.</p>
-              <p>Plus rarement, la réflexion s'élargit à ce qui existe au-delà :<br />ce que l'on se verse, ce que l'on paie en impôts, et les marges de manœuvre qui existent pour faire autrement.</p>
-              <p>Cette masterclass propose une lecture claire du rôle d'une holding, non comme un montage réservé aux grandes entreprises, mais comme un outil de structuration pertinent dès lors que l'on cherche à élargir ses options de rémunération et de décision.</p>
-              <p>Elle montre comment une holding peut permettre de sortir d'une logique limitée au salaire ou au dividende, de réduire certains frottements fiscaux, de préserver la trésorerie du groupe et d'anticiper certaines décisions importantes — sans attendre d'être « assez grand ».</p>
-              <p className="font-semibold">Au programme :</p>
-              <ul className="list-disc list-inside space-y-2 ml-2">
-                <li>À quoi sert réellement une holding, et dans quels cas elle n'apporte pas de valeur</li>
-                <li>Sortir d'une logique salaire / dividende pour penser la rémunération autrement</li>
-                <li>Réduire les frottements fiscaux à l'échelle du groupe</li>
-                <li>Anticiper la transmission et la succession sans improvisation</li>
-                <li>Cas pratiques pour comprendre les mécanismes, pas seulement les schémas</li>
-              </ul>
-              <p className="font-semibold">Une masterclass pour comprendre comment une holding élargit les options de rémunération et change la manière de raisonner la fiscalité et les décisions de long terme.</p>
-              <button
-                onClick={() => {
-                  // Chercher la masterclass holding dans la DB
-                  const mc = visibleMasterclasses.find(m => m.title?.includes('holding') || m.title?.includes('Optimiser sa rémunération'));
-                  if (mc) {
-                    setMasterclassOpen({
-                      id: mc.id,
-                      title: mc.title || 'Masterclass',
-                      date: mc.date ? new Date(mc.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
-                    });
-                  } else {
-                    // Fallback si la masterclass n'est pas trouvée dans la DB
-                    alert('Cette masterclass n\'est pas disponible pour le moment. Veuillez réessayer plus tard.');
-                  }
-                }}
-                className="bg-[#00c4ea] hover:bg-[#0087b2] text-white px-8 py-3 rounded-lg font-semibold transition mt-4 text-base md:text-lg flex items-center justify-center h-12 w-fit"
-              >
-                S'inscrire et payer
-              </button>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Masterclass Modal */}
+            {/* Masterclass Modal */}
       {masterclassOpen && (
         <MasterclassModal
           isOpen={!!masterclassOpen}
           onClose={() => setMasterclassOpen(null)}
           masterclassId={masterclassOpen.id}
-          masterclassTitle={masterclassOpen.title}
-          masterclassDate={masterclassOpen.date}
         />
       )}
 

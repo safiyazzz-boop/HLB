@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, title, date FROM masterclasses WHERE title LIKE '%Entrepreneur individuel%' OR date = '2026-01-18 10:00:00';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, title, date FROM masterclasses WHERE title LIKE '%Entrepreneur individuel%' OR date = '2026-01-18 10:00:00';",
+  "rows": [
+    {
+      "id": "1",
+      "title": "Entrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU",
+      "date": "2026-01-18 14:00:00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdate\n1\tEntrepreneur individuel, EURL ou SASU -> passez à la SAS / SASU\t2026-01-18 14:00:00\n",
+  "stderr": "",
+  "execution_time_ms": 359
+}
