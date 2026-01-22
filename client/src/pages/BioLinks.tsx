@@ -195,10 +195,10 @@ export default function BioLinks() {
               {/* Sous-section avec le bouton - marge pour laisser voir la bordure colorée */}
               <div className="bg-white px-3 sm:px-6 py-3 sm:py-4 flex justify-end rounded-xl mx-1 mb-1">
                 <button
-                  onClick={() => setContactOpen(true)}
+                  onClick={() => setRdvOpen(true)}
                   className="px-6 py-2 rounded-lg bg-[#3a88c6] text-white font-bold text-sm hover:brightness-110 active:translate-y-0.5 transition whitespace-nowrap"
                 >
-                  Me contacter &gt;
+                  Prendre rdv &gt;
                 </button>
               </div>
             </div>
@@ -209,6 +209,16 @@ export default function BioLinks() {
             <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="hover:underline">
               +33 7 49 02 83 41
             </a>
+          </div>
+
+          {/* Me contacter link */}
+          <div className="mt-4 sm:mt-6 text-center">
+            <button
+              onClick={() => setContactOpen(true)}
+              className="text-[#3a88c6] hover:text-[#2a6fa6] font-semibold text-base transition"
+            >
+              Me contacter
+            </button>
           </div>
 
           {/* Footer - Réseaux sociaux */}
