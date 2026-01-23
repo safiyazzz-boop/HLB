@@ -1,0 +1,25 @@
+{
+  "query": "SELECT id, masterclass_id, TIME(start_at_utc) FROM masterclass_sessions WHERE DATE(start_at_utc) = '2026-01-18' ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, TIME(start_at_utc) FROM masterclass_sessions WHERE DATE(start_at_utc) = '2026-01-18' ORDER BY id;",
+  "rows": [
+    {
+      "id": "120005",
+      "masterclass_id": "60001",
+      "TIME(start_at_utc)": "14:00:00"
+    },
+    {
+      "id": "120006",
+      "masterclass_id": "60002",
+      "TIME(start_at_utc)": "18:00:00"
+    },
+    {
+      "id": "120007",
+      "masterclass_id": "60001",
+      "TIME(start_at_utc)": "10:00:00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\tTIME(start_at_utc)\n120005\t60001\t14:00:00\n120006\t60002\t18:00:00\n120007\t60001\t10:00:00\n",
+  "stderr": "",
+  "execution_time_ms": 362
+}

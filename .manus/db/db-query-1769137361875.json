@@ -1,0 +1,16 @@
+{
+  "query": "SELECT CONCAT('ID: ', id, ' | Masterclass: ', masterclass_id, ' | Date: ', start_at_utc, ' | Active: ', is_active) as session_info FROM masterclass_sessions ORDER BY start_at_utc;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT CONCAT('ID: ', id, ' | Masterclass: ', masterclass_id, ' | Date: ', start_at_utc, ' | Active: ', is_active) as session_info FROM masterclass_sessions ORDER BY start_at_utc;",
+  "rows": [
+    {
+      "session_info": "ID: 120005 | Masterclass: 60001 | Date: 2026-01-18 14:00:00 | Active: 1"
+    },
+    {
+      "session_info": "ID: 120006 | Masterclass: 60002 | Date: 2026-01-18 18:00:00 | Active: 1"
+    }
+  ],
+  "messages": [],
+  "stdout": "session_info\nID: 120005 | Masterclass: 60001 | Date: 2026-01-18 14:00:00 | Active: 1\nID: 120006 | Masterclass: 60002 | Date: 2026-01-18 18:00:00 | Active: 1\n",
+  "stderr": "",
+  "execution_time_ms": 362
+}

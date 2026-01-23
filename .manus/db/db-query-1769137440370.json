@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO masterclass_sessions (masterclass_id, start_at_utc, duration_minutes, is_active, capacity, meeting_url) \nVALUES (60001, '2026-01-18T10:00:00', 90, 1, 20, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123@thread.v2/0?context=%7b%22Tid%22%3a%22123%22%7d');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO masterclass_sessions (masterclass_id, start_at_utc, duration_minutes, is_active, capacity, meeting_url) \nVALUES (60001, '2026-01-18T10:00:00', 90, 1, 20, 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc123@thread.v2/0?context=%7b%22Tid%22%3a%22123%22%7d');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 379
+}

@@ -1,0 +1,13 @@
+{
+  "query": "SELECT id FROM masterclass_sessions WHERE masterclass_id = 60001 AND DATE(start_at_utc) = '2026-01-18' ORDER BY id DESC LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id FROM masterclass_sessions WHERE masterclass_id = 60001 AND DATE(start_at_utc) = '2026-01-18' ORDER BY id DESC LIMIT 1;",
+  "rows": [
+    {
+      "id": "120007"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\n120007\n",
+  "stderr": "",
+  "execution_time_ms": 370
+}
