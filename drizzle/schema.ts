@@ -284,3 +284,4 @@ export const reminders = mysqlTable('reminders', {
 
 export type Reminder = typeof reminders.$inferSelect;
 export type InsertReminder = typeof reminders.$inferInsert;
+

@@ -868,4 +868,32 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
         total: registrants.length,
       };
     }),
+
+  // ===== GET EMAIL HISTORY =====
+  getEmailHistory: adminProcedure
+    .input(
+      z.object({
+        sessionId: z.number().optional(),
+        masterclassId: z.number().optional(),
+      })
+    )
+    .query(async ({ input }) => {
+      const { getEmailLogs, getEmailLogsStats, getEmailLogsByMasterclass } = await import('../../services/emailHistoryService');
+      
+      let logs;
+      if (input.sessionId) {
+        logs = getEmailLogs(input.sessionId);
+      } else if (input.masterclassId) {
+        logs = getEmailLogsByMasterclass(input.masterclassId);
+      } else {
+        logs = getEmailLogs();
+      }
+      
+      const stats = getEmailLogsStats(input.sessionId || input.masterclassId);
+      
+      return {
+        logs: logs.sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime()),
+        stats,
+      };
+    }),
 });

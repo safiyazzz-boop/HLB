@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { getDb, schema } from '../db';
 import { eq, and, gte, lte, inArray } from 'drizzle-orm';
+import { addEmailLog } from './emailHistoryService';
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
@@ -174,9 +175,36 @@ export async function sendBulkEmailToMasterclassRegistrants(
         html: `<html><body><p>${message}</p><p>À très bientôt,<br><strong>Samantha</strong><br><strong>Équipe High Level Business</strong></p></body></html>`,
       });
       sent++;
+      
+      // Log the successful email send
+      addEmailLog({
+        sessionId: 0,
+        masterclassId,
+        recipientId: registration.id,
+        recipientEmail: registration.email,
+        recipientName: `${registration.firstName} ${registration.lastName}`,
+        subject,
+        templateType: 'custom',
+        status: 'sent',
+        sentAt: new Date(),
+      });
     } catch (error) {
       console.error(`Failed to send email to ${registration.email}:`, error);
       errors++;
+      
+      // Log the failed email send
+      addEmailLog({
+        sessionId: 0,
+        masterclassId,
+        recipientId: registration.id,
+        recipientEmail: registration.email,
+        recipientName: `${registration.firstName} ${registration.lastName}`,
+        subject,
+        templateType: 'custom',
+        status: 'failed',
+        errorMessage: error instanceof Error ? error.message : 'Unknown error',
+        sentAt: new Date(),
+      });
     }
   }
 
