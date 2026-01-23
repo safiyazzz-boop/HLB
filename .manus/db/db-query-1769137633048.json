@@ -1,0 +1,22 @@
+{
+  "query": "SELECT CAST(id AS CHAR) as session_id, CAST(masterclass_id AS CHAR) as mc_id FROM masterclass_sessions WHERE DATE(start_at_utc) = '2026-01-18';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT CAST(id AS CHAR) as session_id, CAST(masterclass_id AS CHAR) as mc_id FROM masterclass_sessions WHERE DATE(start_at_utc) = '2026-01-18';",
+  "rows": [
+    {
+      "session_id": "120007",
+      "mc_id": "60001"
+    },
+    {
+      "session_id": "120005",
+      "mc_id": "60001"
+    },
+    {
+      "session_id": "120006",
+      "mc_id": "60002"
+    }
+  ],
+  "messages": [],
+  "stdout": "session_id\tmc_id\n120007\t60001\n120005\t60001\n120006\t60002\n",
+  "stderr": "",
+  "execution_time_ms": 355
+}

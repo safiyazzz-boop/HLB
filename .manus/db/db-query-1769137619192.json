@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, masterclass_id, DATE_FORMAT(start_at_utc, '%d/%m/%Y %H:%i') as date_time, is_active FROM masterclass_sessions ORDER BY id DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, DATE_FORMAT(start_at_utc, '%d/%m/%Y %H:%i') as date_time, is_active FROM masterclass_sessions ORDER BY id DESC;",
+  "rows": [
+    {
+      "id": "120007",
+      "masterclass_id": "60001",
+      "date_time": "18/01/2026 10:00",
+      "is_active": "1"
+    },
+    {
+      "id": "120006",
+      "masterclass_id": "60002",
+      "date_time": "18/01/2026 18:00",
+      "is_active": "1"
+    },
+    {
+      "id": "120005",
+      "masterclass_id": "60001",
+      "date_time": "18/01/2026 14:00",
+      "is_active": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\tdate_time\tis_active\n120007\t60001\t18/01/2026 10:00\t1\n120006\t60002\t18/01/2026 18:00\t1\n120005\t60001\t18/01/2026 14:00\t1\n",
+  "stderr": "",
+  "execution_time_ms": 363
+}

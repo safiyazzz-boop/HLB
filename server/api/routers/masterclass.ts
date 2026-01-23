@@ -1,5 +1,7 @@
 // server/api/routers/masterclass.ts
 import { z } from 'zod';
+import { TRPCError } from '@trpc/server';
+import { sql } from 'drizzle-orm';
 import { publicProcedure, protectedProcedure, router } from '../../_core/trpc';
 import {
   masterclasses,
@@ -19,6 +21,22 @@ function getAppUrl() {
   if (!url) throw new Error('APP_URL is missing');
   return url.replace(/\/$/, '');
 }
+
+// Validation schema for creating session with participants
+const createSessionWithParticipantsSchema = z.object({
+  masterclassId: z.number().int().positive(),
+  startAtUtc: z.string().datetime(),
+  durationMinutes: z.number().int().positive(),
+  capacity: z.number().int().positive(),
+  meetingUrl: z.string().url(),
+  participants: z.array(
+    z.object({
+      firstName: z.string().min(1),
+      lastName: z.string().min(1),
+      email: z.string().email(),
+    })
+  ).min(1),
+});
 
 export const masterclassRouter = router({
   listVisible: publicProcedure.query(async ({ ctx }) => {
@@ -220,5 +238,96 @@ export const masterclassRouter = router({
         with: { session: true },
         orderBy: (registrations, { desc }) => [desc(registrations.createdAt)],
       });
+    }),
+
+  // Create session with participants (TRANSACTIONAL - robust)
+  createSessionWithParticipants: protectedProcedure
+    .input(createSessionWithParticipantsSchema)
+    .mutation(async ({ ctx, input }) => {
+      // Verify user is admin
+      if (ctx.user?.role !== 'admin') {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Only admins can create sessions',
+        });
+      }
+
+      try {
+        // Verify masterclass exists
+        const [mc] = await ctx.db
+          .select()
+          .from(masterclasses)
+          .where(eq(masterclasses.id, input.masterclassId))
+          .limit(1);
+
+        if (!mc) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Masterclass not found',
+          });
+        }
+
+        // Start transaction
+        return await ctx.db.transaction(async (tx) => {
+          // 1) Insert session and get ID via insertId
+          const res = await tx.insert(masterclassSessions).values({
+            masterclassId: input.masterclassId,
+            startAtUtc: new Date(input.startAtUtc),
+            durationMinutes: input.durationMinutes,
+            isActive: 1,
+            capacity: input.capacity,
+            meetingUrl: input.meetingUrl,
+          });
+
+          // drizzle/mysql2: insertId sur le résultat
+          const sessionId = Number((res as any).insertId);
+          if (!sessionId) {
+            throw new TRPCError({
+              code: 'INTERNAL_SERVER_ERROR',
+              message: 'Impossible de récupérer l\'ID de session (insertId manquant).',
+            });
+          }
+
+          // 2) Dedup côté code (évite les doublons email dans la liste)
+          const uniqueParticipants = Array.from(
+            new Map(input.participants.map((p) => [p.email, p])).values()
+          );
+
+          // 3) Insert participants (batch) + gestion doublons via unique(sessionId, email)
+          if (uniqueParticipants.length > 0) {
+            await tx
+              .insert(masterclassRegistrations)
+              .values(
+                uniqueParticipants.map((p) => ({
+                  masterclassId: input.masterclassId,
+                  sessionId,
+                  firstName: p.firstName,
+                  lastName: p.lastName,
+                  email: p.email,
+                  status: 'confirmed' as const,
+                }))
+              )
+              // no-op update pour ignorer les doublons (MySQL unique)
+              .onDuplicateKeyUpdate({ set: { email: sql`email` } });
+          }
+
+          return {
+            sessionId,
+            participantsCount: uniqueParticipants.length,
+            message: `Session créée avec ${uniqueParticipants.length} participant(s)`,
+          };
+        });
+      } catch (err: any) {
+        // La transaction a déjà rollback si elle a échoué
+        if (err instanceof TRPCError) {
+          throw err;
+        }
+        console.error('Error creating session with participants:', err);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'Échec de création de la session et des participants.',
+          cause: err,
+        });
+      }
     }),
 });
