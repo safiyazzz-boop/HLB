@@ -819,6 +819,7 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
         sessionId: z.number(),
         subject: z.string().min(1),
         message: z.string().min(1),
+        selectedIds: z.array(z.number()).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -856,7 +857,8 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
       const result = await sendBulkEmailToMasterclassRegistrants(
         session[0].masterclassId,
         input.subject,
-        input.message
+        input.message,
+        input.selectedIds
       );
 
       return {

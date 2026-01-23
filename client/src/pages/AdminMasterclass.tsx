@@ -28,6 +28,21 @@ function formatTime(date: Date, tz: string) {
   }).format(date);
 }
 
+const EMAIL_TEMPLATES = {
+  confirmation: {
+    subject: 'Confirmation de votre inscription à la masterclass',
+    message: 'Bonjour,\n\nMerci d\'avoir confirmé votre inscription à notre masterclass. Vous recevrez bientôt les détails de connexion et le lien Teams.\n\nÀ très bientôt !',
+  },
+  reminder: {
+    subject: 'Rappel : Votre masterclass commence bientôt',
+    message: 'Bonjour,\n\nVotre masterclass commence dans quelques heures. Préparez-vous et assurez-vous d\'avoir une bonne connexion internet.\n\nLe lien Teams vous sera envoyé 15 minutes avant le début.\n\nÀ bientôt !',
+  },
+  thanks: {
+    subject: 'Merci d\'avoir participé à notre masterclass',
+    message: 'Bonjour,\n\nMerci d\'avoir participé à notre masterclass ! Nous espérons que vous avez trouvé cela utile.\n\nN\'hésitez pas à nous contacter si vous avez des questions.\n\nCordialement,\nÉquipe High Level Business',
+  },
+};
+
 interface EmailSenderCardProps {
   sessionId: number;
   getRegistrants: any;
@@ -36,14 +51,17 @@ interface EmailSenderCardProps {
 }
 
 function EmailSenderCard({ sessionId, getRegistrants, onClose, onSuccess }: EmailSenderCardProps) {
+  const [templateType, setTemplateType] = useState<'confirmation' | 'reminder' | 'thanks' | 'custom'>('custom');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [showPreview, setShowPreview] = useState(false);
 
   const sendEmail = trpc.admin.sendEmailToMasterclassRegistrants.useMutation({
     onSuccess: (data) => {
       toast.success(`Email envoyé à ${data.sent} inscrit(s)`);
-      if (data.errors > 0) {
+      if (data.errors && data.errors > 0) {
         toast.warning(`${data.errors} erreur(s) lors de l'envoi`);
       }
       onSuccess();
@@ -53,9 +71,44 @@ function EmailSenderCard({ sessionId, getRegistrants, onClose, onSuccess }: Emai
     },
   });
 
+  const handleTemplateChange = (type: 'confirmation' | 'reminder' | 'thanks' | 'custom') => {
+    setTemplateType(type);
+    if (type !== 'custom') {
+      const template = EMAIL_TEMPLATES[type];
+      setSubject(template.subject);
+      setMessage(template.message);
+    } else {
+      setSubject('');
+      setMessage('');
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (selectedIds.size === (getRegistrants.data?.length || 0)) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set((getRegistrants.data || []).map((r: any) => r.id)));
+    }
+  };
+
+  const toggleRegistrant = (id: number) => {
+    const newSet = new Set(selectedIds);
+    if (newSet.has(id)) {
+      newSet.delete(id);
+    } else {
+      newSet.add(id);
+    }
+    setSelectedIds(newSet);
+  };
+
   const handleSend = async () => {
     if (!subject.trim() || !message.trim()) {
       toast.error('Veuillez remplir le sujet et le message');
+      return;
+    }
+
+    if (selectedIds.size === 0) {
+      toast.error('Veuillez sélectionner au moins un destinataire');
       return;
     }
 
@@ -65,6 +118,7 @@ function EmailSenderCard({ sessionId, getRegistrants, onClose, onSuccess }: Emai
         sessionId,
         subject,
         message,
+        selectedIds: Array.from(selectedIds),
       });
     } finally {
       setSending(false);
@@ -72,51 +126,163 @@ function EmailSenderCard({ sessionId, getRegistrants, onClose, onSuccess }: Emai
   };
 
   const registrantCount = getRegistrants.data?.length || 0;
+  const selectedCount = selectedIds.size;
+
+  const htmlPreview = `
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+          .content { background: white; padding: 20px; border-radius: 5px; }
+          p { margin: 10px 0; white-space: pre-wrap; }
+          .footer { margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="content">
+            <h2>${subject}</h2>
+            <div>${message.split('\n').map(line => `<p>${line}</p>`).join('')}</div>
+            <div class="footer">
+              <p>À très bientôt,<br><strong>Samantha</strong><br><strong>Équipe High Level Business</strong></p>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Envoyer un email</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {registrantCount === 0 ? (
-          <p className="text-gray-500">Aucun inscrit pour cette session</p>
-        ) : (
-          <>
-            <p className="text-sm text-gray-600">Envoyer à {registrantCount} inscrit(s)</p>
-            <div>
-              <label className="text-sm font-medium">Sujet *</label>
-              <Input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="Sujet de l'email"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Message *</label>
-              <Textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Contenu du message"
-                rows={5}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={handleSend}
-                disabled={sending || !subject.trim() || !message.trim()}
-                className="flex-1"
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Envoyer un email</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {registrantCount === 0 ? (
+            <p className="text-gray-500">Aucun inscrit pour cette session</p>
+          ) : (
+            <>
+              {/* Template Selection */}
+              <div>
+                <label className="text-sm font-medium block mb-2">Modèle d'email</label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { id: 'confirmation', label: 'Confirmation' },
+                    { id: 'reminder', label: 'Rappel' },
+                    { id: 'thanks', label: 'Remerciement' },
+                    { id: 'custom', label: 'Texte libre' },
+                  ].map((template) => (
+                    <button
+                      key={template.id}
+                      onClick={() => handleTemplateChange(template.id as any)}
+                      className={`p-2 rounded border text-sm transition ${
+                        templateType === template.id
+                          ? 'bg-blue-500 text-white border-blue-500'
+                          : 'bg-white border-gray-300 hover:border-gray-400'
+                      }`}
+                    >
+                      {template.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Subject */}
+              <div>
+                <label className="text-sm font-medium">Sujet *</label>
+                <Input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Sujet de l'email"
+                />
+              </div>
+
+              {/* Message */}
+              <div>
+                <label className="text-sm font-medium">Message *</label>
+                <Textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Contenu du message"
+                  rows={5}
+                />
+              </div>
+
+              {/* Preview Button */}
+              <button
+                onClick={() => setShowPreview(!showPreview)}
+                className="text-sm text-blue-500 hover:underline"
               >
-                {sending ? 'Envoi en cours...' : 'Envoyer'}
-              </Button>
-              <Button variant="outline" onClick={onClose}>
-                Annuler
-              </Button>
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+                {showPreview ? 'Masquer l\'aperçu' : 'Voir l\'aperçu HTML'}
+              </button>
+
+              {/* HTML Preview */}
+              {showPreview && (
+                <div className="border rounded p-3 bg-gray-50 max-h-96 overflow-y-auto">
+                  <iframe
+                    srcDoc={htmlPreview}
+                    className="w-full border-0 rounded"
+                    style={{ minHeight: '300px' }}
+                  />
+                </div>
+              )}
+
+              {/* Recipient Selection */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-medium">Destinataires ({selectedCount}/{registrantCount})</label>
+                  <button
+                    onClick={handleSelectAll}
+                    className="text-xs text-blue-500 hover:underline"
+                  >
+                    {selectedIds.size === registrantCount ? 'Désélectionner tout' : 'Sélectionner tout'}
+                  </button>
+                </div>
+                <div className="border rounded p-3 max-h-48 overflow-y-auto space-y-2 bg-gray-50">
+                  {getRegistrants.isLoading ? (
+                    <p className="text-sm text-gray-500">Chargement...</p>
+                  ) : (getRegistrants.data || []).length > 0 ? (
+                    (getRegistrants.data || []).map((registrant: any) => (
+                      <label key={registrant.id} className="flex items-center gap-2 cursor-pointer hover:bg-white p-2 rounded">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(registrant.id)}
+                          onChange={() => toggleRegistrant(registrant.id)}
+                          className="w-4 h-4"
+                        />
+                        <span className="text-sm">
+                          {registrant.firstName} {registrant.lastName}
+                        </span>
+                        <span className="text-xs text-gray-500">({registrant.email})</span>
+                      </label>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500">Aucun inscrit</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Send Button */}
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleSend}
+                  disabled={sending || !subject.trim() || !message.trim() || selectedIds.size === 0}
+                  className="flex-1"
+                >
+                  {sending ? `Envoi en cours... (${selectedCount})` : `Envoyer à ${selectedCount} inscrit(s)`}
+                </Button>
+                <Button variant="outline" onClick={onClose}>
+                  Annuler
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
