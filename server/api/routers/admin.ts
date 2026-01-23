@@ -811,4 +811,59 @@ deleteMasterclass: adminProcedure.input(z.object({ id: z.number() }))
       // await sendMonthlyReport(ctx.db, startDate, endDate);
       return { success: true };
     }),
+
+  // ===== SEND EMAIL TO MASTERCLASS REGISTRANTS =====
+  sendEmailToMasterclassRegistrants: adminProcedure
+    .input(
+      z.object({
+        sessionId: z.number(),
+        subject: z.string().min(1),
+        message: z.string().min(1),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      // Get all registrants for this session
+      const registrants = await ctx.db
+        .select()
+        .from(masterclassRegistrations)
+        .where(eq(masterclassRegistrations.sessionId, input.sessionId));
+
+      if (registrants.length === 0) {
+        return { success: true, sent: 0, message: 'Aucun inscrit pour cette session' };
+      }
+
+      // Get masterclass info for context
+      const session = await ctx.db
+        .select()
+        .from(masterclassSessions)
+        .where(eq(masterclassSessions.id, input.sessionId))
+        .limit(1);
+
+      if (!session || session.length === 0) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Session non trouvée',
+        });
+      }
+
+      const mc = await ctx.db
+        .select()
+        .from(masterclasses)
+        .where(eq(masterclasses.id, session[0].masterclassId))
+        .limit(1);
+
+      // Send emails using the reminderService function
+      const result = await sendBulkEmailToMasterclassRegistrants(
+        session[0].masterclassId,
+        input.subject,
+        input.message
+      );
+
+      return {
+        success: true,
+        sent: result.sent,
+        errors: result.errors,
+        total: registrants.length,
+      };
+    }),
 });

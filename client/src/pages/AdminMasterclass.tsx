@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { trpc } from '@/lib/trpc';
 import { Edit2, Eye, EyeOff, Plus, Trash2, Link2, Mail, Users } from 'lucide-react';
+import { toast } from 'sonner';
 
 function getUserTimezone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -24,6 +26,98 @@ function formatTime(date: Date, tz: string) {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);
+}
+
+interface EmailSenderCardProps {
+  sessionId: number;
+  getRegistrants: any;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+function EmailSenderCard({ sessionId, getRegistrants, onClose, onSuccess }: EmailSenderCardProps) {
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const sendEmail = trpc.admin.sendEmailToMasterclassRegistrants.useMutation({
+    onSuccess: (data) => {
+      toast.success(`Email envoyé à ${data.sent} inscrit(s)`);
+      if (data.errors > 0) {
+        toast.warning(`${data.errors} erreur(s) lors de l'envoi`);
+      }
+      onSuccess();
+    },
+    onError: (error) => {
+      toast.error(`Erreur: ${error.message}`);
+    },
+  });
+
+  const handleSend = async () => {
+    if (!subject.trim() || !message.trim()) {
+      toast.error('Veuillez remplir le sujet et le message');
+      return;
+    }
+
+    setSending(true);
+    try {
+      await sendEmail.mutateAsync({
+        sessionId,
+        subject,
+        message,
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const registrantCount = getRegistrants.data?.length || 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Envoyer un email</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {registrantCount === 0 ? (
+          <p className="text-gray-500">Aucun inscrit pour cette session</p>
+        ) : (
+          <>
+            <p className="text-sm text-gray-600">Envoyer à {registrantCount} inscrit(s)</p>
+            <div>
+              <label className="text-sm font-medium">Sujet *</label>
+              <Input
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="Sujet de l'email"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Message *</label>
+              <Textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Contenu du message"
+                rows={5}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={handleSend}
+                disabled={sending || !subject.trim() || !message.trim()}
+                className="flex-1"
+              >
+                {sending ? 'Envoi en cours...' : 'Envoyer'}
+              </Button>
+              <Button variant="outline" onClick={onClose}>
+                Annuler
+              </Button>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 export default function AdminMasterclass() {
@@ -99,107 +193,34 @@ export default function AdminMasterclass() {
         </Button>
       </div>
 
-      {editingMasterclassId !== null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{editingMasterclassId === 0 ? 'Créer' : 'Modifier'} une masterclass</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Input placeholder="Titre" value={mcForm.title} onChange={(e) => setMcForm(v => ({ ...v, title: e.target.value }))} />
-            <Input placeholder="Sous-titre" value={mcForm.subtitle} onChange={(e) => setMcForm(v => ({ ...v, subtitle: e.target.value }))} />
-            <textarea className="w-full p-2 border rounded" placeholder="Description" value={mcForm.description} onChange={(e) => setMcForm(v => ({ ...v, description: e.target.value }))} />
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="Prix HT (€)"
-              value={Number((mcForm.priceCents / 100).toFixed(2))}
-              onChange={(e) => {
-                const euros = Number(e.target.value);
-                setMcForm(v => ({
-                  ...v,
-                  priceCents: Number.isFinite(euros) ? Math.round(euros * 100) : 0,
-                }));
-              }}
-            />
-            <div className="flex gap-2">
-              <Button onClick={() => {
-                if (editingMasterclassId === 0) {
-                  createMc.mutate({
-                    title: mcForm.title,
-                    subtitle: mcForm.subtitle,
-                    description: mcForm.description,
-                    priceCents: mcForm.priceCents,
-                    currency: mcForm.currency,
-                  });
-                } else {
-                  updateMc.mutate({
-                    id: editingMasterclassId,
-                    title: mcForm.title,
-                    subtitle: mcForm.subtitle,
-                    description: mcForm.description,
-                    priceCents: mcForm.priceCents,
-                    currency: mcForm.currency,
-                  });
-                }
-                setEditingMasterclassId(null);
-              }}>
-                Enregistrer
-              </Button>
-              <Button variant="outline" onClick={() => setEditingMasterclassId(null)}>Annuler</Button>
-              {editingMasterclassId !== 0 && (
-                <Button variant="destructive" onClick={() => {
-                  deleteMc.mutate({ id: editingMasterclassId });
-                  setEditingMasterclassId(null);
-                }}>
-                  Supprimer
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="border rounded overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="px-4 py-2 text-left">Titre</th>
-              <th className="px-4 py-2 text-left">Date</th>
-              <th className="px-4 py-2 text-left">Heure</th>
-              <th className="px-4 py-2 text-left">Prix</th>
-              <th className="px-4 py-2 text-left">Inscrits</th>
-              <th className="px-4 py-2 text-left">Teams</th>
-              <th className="px-4 py-2 text-left">Visible</th>
-              <th className="px-4 py-2 text-left">Actions</th>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-100 border-b">
+              <th className="px-4 py-2 text-left font-semibold">Masterclass</th>
+              <th className="px-4 py-2 text-left font-semibold">Date</th>
+              <th className="px-4 py-2 text-left font-semibold">Places</th>
+              <th className="px-4 py-2 text-left font-semibold">Inscrits</th>
+              <th className="px-4 py-2 text-left font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row, idx) => (
-              <tr key={`${row.session.id}-${idx}`} className={row.isPast ? 'bg-gray-50' : ''}>
-                <td className="px-4 py-2 font-medium">{row.masterclass.title}</td>
-                <td className="px-4 py-2">{formatDate(new Date(row.session.startAtUtc), tz)}</td>
-                <td className="px-4 py-2">{formatTime(new Date(row.session.startAtUtc), tz)}</td>
-                <td className="px-4 py-2">€{(row.masterclass.priceCents / 100).toFixed(2)} HT</td>
+            {filtered.map((row: any, idx: number) => (
+              <tr key={idx} className="border-b hover:bg-gray-50">
                 <td className="px-4 py-2">
-                  <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
-                    {row.session.registrationCount}/{row.session.capacity}
-                  </span>
+                  <div>
+                    <p className="font-medium">{row.masterclass.title}</p>
+                    <p className="text-xs text-gray-500">{row.masterclass.subtitle}</p>
+                  </div>
                 </td>
                 <td className="px-4 py-2">
-                  {row.session.meetingUrl ? (
-                    <a href={row.session.meetingUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
-                      <Link2 className="w-4 h-4" />
-                    </a>
-                  ) : (
-                    <span className="text-gray-400">-</span>
-                  )}
+                  <div>
+                    <p>{formatDate(new Date(row.session.startAtUtc), tz)}</p>
+                    <p className="text-xs text-gray-500">{formatTime(new Date(row.session.startAtUtc), tz)}</p>
+                  </div>
                 </td>
-                <td className="px-4 py-2">
-                  <Button size="sm" variant="ghost" onClick={() => toggleVis.mutate({ id: row.masterclass.id })} title={row.masterclass.visible ? "Masquer" : "Afficher"}>
-                    {row.masterclass.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                  </Button>
-                </td>
+                <td className="px-4 py-2">{row.session.capacity}</td>
+                <td className="px-4 py-2">{row.session.registrationCount || 0}</td>
                 <td className="px-4 py-2 flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => {
                     setEditingSessionId(row.session.id);
@@ -362,27 +383,15 @@ export default function AdminMasterclass() {
       )}
 
       {sendingEmailFor !== null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Envoyer un email</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {(() => {
-              const row = filtered.find((r: any) => r.session.id === sendingEmailFor);
-              if (!row) return <p>Session non trouvée</p>;
-              if (row.session.registrationCount === 0) {
-                return <p className="text-gray-500">Aucun inscrit pour envoyer un email</p>;
-              }
-              return (
-                <div>
-                  <p className="text-sm text-gray-600 mb-2">Envoyer à {row.session.registrationCount} inscrit(s)</p>
-                  <p className="text-xs text-gray-400">Fonctionnalité en développement</p>
-                </div>
-              );
-            })()}
-            <Button variant="outline" onClick={() => setSendingEmailFor(null)}>Fermer</Button>
-          </CardContent>
-        </Card>
+        <EmailSenderCard
+          sessionId={sendingEmailFor}
+          getRegistrants={getRegistrants}
+          onClose={() => setSendingEmailFor(null)}
+          onSuccess={() => {
+            refetch();
+            setSendingEmailFor(null);
+          }}
+        />
       )}
     </div>
   );
