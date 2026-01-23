@@ -3,10 +3,14 @@ import { getDb } from '../../db';
 import {
   masterclassRegistrations,
   masterclassSessions,
+  masterclasses,
 } from '../../../drizzle/schema';
 import { and, eq, gte, asc, sql } from 'drizzle-orm';
 import { notifyOwner } from '../../_core/notification';
 import { getStripe } from '../../services/stripe';
+import nodemailer from 'nodemailer';
+import { getMasterclassConfirmationEmail } from '../emails/masterclassConfirmation';
+import { getMasterclassThankyouEmail } from '../emails/masterclassThankyou';
 
 export async function handleStripeWebhook(
   req: any,
@@ -86,7 +90,7 @@ export async function handleStripeWebhook(
           }
 
           // Créer l'inscription
-          await db.insert(masterclassRegistrations).values({
+          const registrationResult = await db.insert(masterclassRegistrations).values({
             masterclassId: masterclassId,
             sessionId: sessionId,
             firstName: metadata.firstName || '',
@@ -95,6 +99,53 @@ export async function handleStripeWebhook(
             stripeCheckoutSessionId: session.id,
             status: 'confirmed',
           });
+
+          // Récupérer les détails de la masterclass
+          const [masterclass] = await db
+            .select()
+            .from(masterclasses)
+            .where(eq(masterclasses.id, masterclassId))
+            .limit(1);
+
+          // Envoyer email de confirmation
+          if (masterclass && metadata.email) {
+            try {
+              const transporter = nodemailer.createTransport({
+                host: process.env.EMAIL_HOST,
+                port: parseInt(process.env.EMAIL_PORT || '587'),
+                secure: process.env.EMAIL_PORT === '465',
+                auth: {
+                  user: process.env.EMAIL_USER,
+                  pass: process.env.EMAIL_PASS,
+                },
+              });
+
+              const formattedDate = new Intl.DateTimeFormat('fr-FR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              }).format(sess.startAtUtc);
+
+              const confirmationHtml = getMasterclassConfirmationEmail({
+                firstName: metadata.firstName || 'Participant',
+                masterclassTitle: masterclass.title || 'Masterclass',
+                startDate: formattedDate,
+                teamsLink: (sess as any).meetingUrl || '#',
+              });
+
+              await transporter.sendMail({
+                from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+                to: metadata.email,
+                subject: `✅ Confirmation d'inscription - ${masterclass.title}`,
+                html: confirmationHtml,
+              });
+            } catch (emailError) {
+              console.error('Erreur envoi email confirmation:', emailError);
+            }
+          }
 
           await notifyOwner({
             title: '✅ Nouvelle inscription Masterclass',
