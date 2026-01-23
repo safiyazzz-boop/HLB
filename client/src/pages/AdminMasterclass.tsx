@@ -283,6 +283,9 @@ export default function AdminMasterclass() {
   const [editSessionForm, setEditSessionForm] = useState({ capacity: 20, meetingUrl: '', startLocal: '' });
   const [viewingRegistrantsFor, setViewingRegistrantsFor] = useState<number | null>(null);
   const [sendingEmailFor, setSendingEmailFor] = useState<number | null>(null);
+  const [showEmailHistory, setShowEmailHistory] = useState(false);
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'sent' | 'failed'>('all');
 
   useEffect(() => setTz(getUserTimezone()), []);
 
@@ -297,6 +300,10 @@ export default function AdminMasterclass() {
   const getRegistrants = trpc.admin.getSessionRegistrants.useQuery(
     { sessionId: viewingRegistrantsFor || 0 },
     { enabled: viewingRegistrantsFor !== null }
+  );
+  const emailHistory = trpc.admin.getEmailHistory.useQuery(
+    {},
+    { enabled: showEmailHistory }
   );
 
   const now = new Date();
@@ -351,17 +358,153 @@ export default function AdminMasterclass() {
           <button
             onClick={() => setTab('past')}
             className={`px-4 py-2 font-medium border-b-2 transition ${
-              tab === 'past'
+              tab === 'past' && !showEmailHistory
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
             Passées
           </button>
+          <button
+            onClick={() => setShowEmailHistory(true)}
+            className={`px-4 py-2 font-medium border-b-2 transition flex items-center gap-2 ${
+              showEmailHistory
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            📧 Historique
+          </button>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto border rounded-lg">
+        {/* Email History View */}
+        {showEmailHistory ? (
+          <div className="space-y-4">
+            {/* Search and Filter */}
+            <div className="flex gap-4 items-center">
+              <Input
+                placeholder="Rechercher par email ou sujet..."
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                className="flex-1"
+              />
+              <select
+                value={historyFilter}
+                onChange={(e) => setHistoryFilter(e.target.value as 'all' | 'sent' | 'failed')}
+                className="px-3 py-2 border rounded-lg bg-white"
+              >
+                <option value="all">Tous</option>
+                <option value="sent">✓ Envoyés</option>
+                <option value="failed">✗ Échoués</option>
+              </select>
+            </div>
+
+            {/* Stats */}
+            {emailHistory.data && (
+              <div className="grid grid-cols-4 gap-4">
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-blue-600">{emailHistory.data.stats.total}</p>
+                      <p className="text-sm text-gray-600">Total</p>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-green-600">{emailHistory.data.stats.sent}</p>
+                      <p className="text-sm text-gray-600">Envoyés</p>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-red-600">{emailHistory.data.stats.failed}</p>
+                      <p className="text-sm text-gray-600">Échoués</p>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <p className="text-sm text-gray-600 mb-2">Taux de succès</p>
+                      <p className="text-3xl font-bold text-blue-600">
+                        {emailHistory.data.stats.total > 0
+                          ? Math.round((emailHistory.data.stats.sent / emailHistory.data.stats.total) * 100)
+                          : 0}%
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* History Table */}
+            <div className="overflow-x-auto border rounded-lg">
+              <table className="w-full">
+                <thead className="bg-gray-100 border-b">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Date</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Destinataire</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Sujet</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Template</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Statut</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {emailHistory.data?.logs
+                    .filter(log => {
+                      const matchesSearch = historySearch === '' ||
+                        log.recipientEmail.toLowerCase().includes(historySearch.toLowerCase()) ||
+                        log.subject.toLowerCase().includes(historySearch.toLowerCase());
+                      const matchesFilter = historyFilter === 'all' || log.status === historyFilter;
+                      return matchesSearch && matchesFilter;
+                    })
+                    .map((log: any) => (
+                      <tr key={log.id} className="hover:bg-gray-50 transition">
+                        <td className="px-6 py-4 text-sm text-gray-900">
+                          {new Date(log.sentAt).toLocaleString('fr-FR')}
+                        </td>
+                        <td className="px-6 py-4">
+                          <div>
+                            <p className="font-medium text-gray-900">{log.recipientName}</p>
+                            <p className="text-sm text-gray-600">{log.recipientEmail}</p>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">{log.subject}</td>
+                        <td className="px-6 py-4 text-sm">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                            {log.templateType}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          {log.status === 'sent' ? (
+                            <span className="flex items-center gap-1 text-green-600 font-medium">
+                              <Check className="w-4 h-4" /> Envoyé
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-red-600 font-medium">
+                              <X className="w-4 h-4" /> Échoué
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+              {emailHistory.data?.logs.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  Aucun email envoyé pour le moment
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Table */}
+            <div className="overflow-x-auto border rounded-lg">
           <table className="w-full">
             <thead className="bg-gray-100 border-b">
               <tr>
@@ -432,8 +575,10 @@ export default function AdminMasterclass() {
                 </tr>
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+            </div>
+          </div>
+        )}
 
         {/* Viewing Registrants */}
         {viewingRegistrantsFor !== null && (
