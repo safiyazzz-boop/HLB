@@ -1,0 +1,33 @@
+{
+  "query": "SELECT id, masterclass_id, start_at_utc FROM masterclass_sessions ORDER BY start_at_utc DESC LIMIT 5;\nSELECT COUNT(*) as total_registrations FROM masterclass_registrations;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, masterclass_id, start_at_utc FROM masterclass_sessions ORDER BY start_at_utc DESC LIMIT 5;\nSELECT COUNT(*) as total_registrations FROM masterclass_registrations;",
+  "rows": [
+    {
+      "id": "120011",
+      "masterclass_id": "60002",
+      "start_at_utc": "2026-01-25 10:00:00"
+    },
+    {
+      "id": "120010",
+      "masterclass_id": "60001",
+      "start_at_utc": "2026-01-25 10:00:00"
+    },
+    {
+      "id": "120009",
+      "masterclass_id": "60001",
+      "start_at_utc": "2026-01-18 11:00:00"
+    },
+    {
+      "id": "120012",
+      "masterclass_id": "60001",
+      "start_at_utc": "2026-01-18 10:00:00"
+    }
+  ],
+  "messages": [
+    "total_registrations",
+    "4"
+  ],
+  "stdout": "id\tmasterclass_id\tstart_at_utc\n120011\t60002\t2026-01-25 10:00:00\n120010\t60001\t2026-01-25 10:00:00\n120009\t60001\t2026-01-18 11:00:00\n120012\t60001\t2026-01-18 10:00:00\ntotal_registrations\n4\n",
+  "stderr": "",
+  "execution_time_ms": 408
+}
