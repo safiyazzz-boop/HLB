@@ -1,9 +1,0 @@
-{
-  "query": "INSERT INTO masterclass_registrations (masterclass_id, session_id, first_name, last_name, email, status) VALUES\n(60001, 60013, 'Myriam', 'Haidara', 'haidaramyriam@gmail.com', 'confirmed'),\n(60001, 60013, 'Guilaine', 'Milôme', 'mayowa.services@gmail.com', 'confirmed'),\n(60002, 60014, 'Samantha', 'PL', 'samantha@highlevel.business', 'confirmed'),\n(60002, 60014, 'Samantha', 'PPL', 'samantha2@highlevel.business', 'confirmed');",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute INSERT INTO masterclass_registrations (masterclass_id, session_id, first_name, last_name, email, status) VALUES\n(60001, 60013, 'Myriam', 'Haidara', 'haidaramyriam@gmail.com', 'confirmed'),\n(60001, 60013, 'Guilaine', 'Milôme', 'mayowa.services@gmail.com', 'confirmed'),\n(60002, 60014, 'Samantha', 'PL', 'samantha@highlevel.business', 'confirmed'),\n(60002, 60014, 'Samantha', 'PPL', 'samantha2@highlevel.business', 'confirmed');",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 385
-}

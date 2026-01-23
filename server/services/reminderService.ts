@@ -1,7 +1,6 @@
 import nodemailer from 'nodemailer';
 import { getDb, schema } from '../db';
 import { eq, and, gte, lte, inArray } from 'drizzle-orm';
-import { getMasterclassReminderEmail } from '../api/emails/masterclassReminder';
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
@@ -28,15 +27,7 @@ export async function sendReminderEmail(email: string, masterclassTitle: string,
     ? `Rappel : Votre masterclass commence dans 24 heures`
     : `Rappel : Votre masterclass commence dans 1 heure`;
 
-  const htmlContent = getMasterclassReminderEmail({
-    firstName: email.split('@')[0],
-    masterclassTitle: masterclassTitle,
-    startDate: formattedDate,
-    teamsLink: 'https://teams.microsoft.com/l/meetup-join/...',
-  });
-
-  // Utiliser le template moderne
-  const oldHtmlContent = `
+  const htmlContent = `
     <html>
       <head>
         <meta charset="UTF-8">

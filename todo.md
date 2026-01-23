@@ -754,19 +754,3 @@
 ## Phase 66 - Fix: Corepack pnpm Hash Mismatch
 - [x] Ajouter "packageManager": "pnpm@10.15.1" dans package.json
 - [ ] Republier en production pour tester le fix
-
-
-## Phase 45 - Correction des Inscrits aux Masterclasses et Templates d'Emails
-- [x] Remplacer les 4 inscrits de test par les vrais contacts dans la base de données
-  - [x] Myriam Haidara (haidaramyriam@gmail.com)
-  - [x] Guilaine Milôme (mayowa.services@gmail.com)
-  - [x] Samantha PL (samantha@highlevel.business)
-  - [x] Samantha PPL (samantha2@highlevel.business)
-- [x] Créer les 3 templates d'emails HTML harmonisés au design
-  - [x] Template 1: Email de confirmation avec lien Teams (dégradé violet)
-  - [x] Template 2: Email de rappel 24h avant (dégradé orange)
-  - [x] Template 3: Email de remerciement post-masterclass (dégradé vert)
-- [x] Intégrer les templates dans le système d'envoi d'emails
-  - [x] Webhook Stripe: Email de confirmation après paiement
-  - [x] Service de rappel: Email 24h avant
-- [x] Tester le flux complet d'envoi d'emails (TypeScript compilation OK)
