@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,6 +28,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   const { data, isLoading } = trpc.masterclass.listVisible.useQuery();
   const checkout = trpc.payments.createMasterclassCheckout.useMutation();
 
+  // Get user's timezone for proper display
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const mc = useMemo(() => (data ?? []).find((m) => m.id === masterclassId), [data, masterclassId]);
@@ -36,15 +37,18 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   const options = useMemo(() => {
     return sessions.map((s: any) => {
       const parts = getZonedParts(new Date(s.startAtUtc), userTz);
-      const formatted = new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute)
-        .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      
+      // Format using the parts directly to avoid double-conversion
+      const date = new Date(parts.year, parts.month - 1, parts.day);
+      const dayName = date.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const formatted = `${dayName} ${parts.day} ${date.toLocaleDateString('fr-FR', { month: 'long' })} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
 
       return { id: s.id, label: formatted, raw: s.startAtUtc };
     });
   }, [sessions, userTz]);
 
-  // Sélectionner la première session par défaut
-  React.useEffect(() => {
+  // Select first session by default
+  useEffect(() => {
     if (options.length > 0 && !sessionIdSet) {
       setSelectedSessionId(options[0].id);
       setSessionIdSet(true);
@@ -53,6 +57,11 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+    },
   });
 
   const onSubmit = async (form: FormData) => {
