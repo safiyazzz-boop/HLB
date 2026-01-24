@@ -35,19 +35,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   // Get the first (and only) session
   const session = sessions.length > 0 ? sessions[0] : null;
   
-  // Format the session date/time
-  const sessionDisplay = useMemo(() => {
-    if (!session) return null;
-    
-    const raw = session.startAtUtc;
-    const parts = getZonedParts(new Date(raw), userTz);
-    
-    const tempDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
-    const dayName = tempDate.toLocaleDateString('fr-FR', { weekday: 'long' });
-    const monthNames = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    
-    return `${dayName} ${parts.day} ${monthNames[parts.month - 1]} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
-  }, [session, userTz]);
+
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -144,12 +132,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
               <input type="email" {...register('email')} />
               {errors.email && <p style={{ color: 'red', fontSize: 14 }}>{errors.email.message}</p>}
 
-              <label>Date de la masterclass *</label>
-              <div style={{ padding: '12px', backgroundColor: '#f5f5f5', borderRadius: '8px', marginBottom: '16px', fontWeight: '500' }}>
-                {sessionDisplay}
-              </div>
-
-              <button type="submit" disabled={loading} style={{ marginTop: '16px', width: '100%', padding: '12px', backgroundColor: '#0055A5', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+              <button type="submit" disabled={loading} style={{ marginTop: '24px', width: '100%', padding: '12px', backgroundColor: '#0055A5', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                 {loading ? 'Chargement...' : 'Procéder au paiement'}
               </button>
             </div>
