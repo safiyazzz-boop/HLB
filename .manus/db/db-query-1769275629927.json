@@ -1,0 +1,22 @@
+{
+  "query": "SELECT ms.id, ms.masterclass_id, m.title, ms.start_at_utc FROM masterclass_sessions ms JOIN masterclasses m ON m.id = ms.masterclass_id WHERE ms.start_at_utc >= '2026-01-25 00:00:00+00' AND ms.start_at_utc < '2026-01-26 00:00:00+00' ORDER BY ms.start_at_utc;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT ms.id, ms.masterclass_id, m.title, ms.start_at_utc FROM masterclass_sessions ms JOIN masterclasses m ON m.id = ms.masterclass_id WHERE ms.start_at_utc >= '2026-01-25 00:00:00+00' AND ms.start_at_utc < '2026-01-26 00:00:00+00' ORDER BY ms.start_at_utc;",
+  "rows": [
+    {
+      "id": "120011",
+      "masterclass_id": "60002",
+      "title": "Optimiser sa rémunération et préparer l'avenir avec une holding",
+      "start_at_utc": "2026-01-25 18:00:00"
+    },
+    {
+      "id": "120010",
+      "masterclass_id": "60001",
+      "title": "Entrepreneur individuel, EURL, SARL -> passer en SASU / SAS",
+      "start_at_utc": "2026-01-25 22:00:00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmasterclass_id\ttitle\tstart_at_utc\n120011\t60002\tOptimiser sa rémunération et préparer l'avenir avec une holding\t2026-01-25 18:00:00\n120010\t60001\tEntrepreneur individuel, EURL, SARL -> passer en SASU / SAS\t2026-01-25 22:00:00\n",
+  "stderr": "",
+  "execution_time_ms": 67
+}
