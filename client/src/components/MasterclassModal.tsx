@@ -22,8 +22,6 @@ interface MasterclassModalProps {
 
 export function MasterclassModal({ isOpen, onClose, masterclassId }: MasterclassModalProps) {
   const [loading, setLoading] = useState(false);
-  const [selectedSessionId, setSelectedSessionId] = useState<number | ''>('');
-  const [sessionIdSet, setSessionIdSet] = useState(false);
 
   const { data, isLoading } = trpc.masterclass.listVisible.useQuery();
   const checkout = trpc.payments.createMasterclassCheckout.useMutation();
@@ -33,38 +31,23 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
 
   const mc = useMemo(() => (data ?? []).find((m) => m.id === masterclassId), [data, masterclassId]);
   const sessions = useMemo(() => (mc?.sessions ?? []), [mc]);
-
-  const options = useMemo(() => {
-    return sessions.map((s: any) => {
-      const raw = s.startAtUtc ?? s.start_at_utc;
-      console.log('DEBUG - raw start_at_utc from API/db:', raw);
-      console.log('DEBUG - new Date(raw).toISOString():', new Date(raw).toISOString());
-      console.log('DEBUG - Intl tz:', userTz);
-      
-      const parts = getZonedParts(new Date(raw), userTz);
-      console.log('DEBUG - parts:', parts);
-      
-      // Format using the parts directly to avoid double-conversion
-      // Create a temporary date just for getting day name (use UTC to avoid local timezone)
-      const tempDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
-      const dayName = tempDate.toLocaleDateString('fr-FR', { weekday: 'long' });
-      // Use month name from parts
-      const monthNames = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-      const formatted = `${dayName} ${parts.day} ${monthNames[parts.month - 1]} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
-      
-      console.log('DEBUG - formatted dropdown label:', formatted);
-
-      return { id: s.id, label: formatted, raw: raw };
-    });
-  }, [sessions, userTz]);
-
-  // Select first session by default
-  useEffect(() => {
-    if (options.length > 0 && !sessionIdSet) {
-      setSelectedSessionId(options[0].id);
-      setSessionIdSet(true);
-    }
-  }, [options, sessionIdSet]);
+  
+  // Get the first (and only) session
+  const session = sessions.length > 0 ? sessions[0] : null;
+  
+  // Format the session date/time
+  const sessionDisplay = useMemo(() => {
+    if (!session) return null;
+    
+    const raw = session.startAtUtc;
+    const parts = getZonedParts(new Date(raw), userTz);
+    
+    const tempDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+    const dayName = tempDate.toLocaleDateString('fr-FR', { weekday: 'long' });
+    const monthNames = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    
+    return `${dayName} ${parts.day} ${monthNames[parts.month - 1]} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
+  }, [session, userTz]);
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -76,15 +59,15 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   });
 
   const onSubmit = async (form: FormData) => {
-    if (!selectedSessionId) {
-      alert('Veuillez sélectionner une date');
+    if (!session) {
+      alert('Erreur: session non trouvée');
       return;
     }
     setLoading(true);
     try {
       const res = await checkout.mutateAsync({
         masterclassId,
-        sessionId: Number(selectedSessionId),
+        sessionId: session.id,
         firstName: form.firstName,
         lastName: form.lastName,
         email: form.email,
@@ -99,7 +82,6 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   };
 
   if (!isOpen) {
-    setSessionIdSet(false);
     return null;
   }
 
@@ -118,7 +100,7 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
   }
 
   // Données chargées mais masterclass non trouvée
-  if (!mc) {
+  if (!mc || !session) {
     return (
       <div className="masterclass-modal-overlay">
         <div className="masterclass-modal-content">
@@ -163,17 +145,9 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
               {errors.email && <p style={{ color: 'red', fontSize: 14 }}>{errors.email.message}</p>}
 
               <label>Date de la masterclass *</label>
-              <select
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value ? Number(e.target.value) : '')}
-              >
-                <option value="">-- Sélectionner une date --</option>
-                {options.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <div style={{ padding: '12px', backgroundColor: '#f5f5f5', borderRadius: '8px', marginBottom: '16px', fontWeight: '500' }}>
+                {sessionDisplay}
+              </div>
 
               <button type="submit" disabled={loading} style={{ marginTop: '16px', width: '100%', padding: '12px', backgroundColor: '#0055A5', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                 {loading ? 'Chargement...' : 'Procéder au paiement'}
