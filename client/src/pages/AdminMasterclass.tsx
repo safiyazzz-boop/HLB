@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { trpc } from '@/lib/trpc';
-import { Edit2, Eye, EyeOff, Plus, Trash2, Link2, Mail, Users, ChevronDown, Check, X } from 'lucide-react';
+import { Edit2, Eye, EyeOff, Plus, Trash2, Link2, Mail, Users, ChevronDown, Check, X, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
+import { zonedTimeToUtc, formatForDatetimeLocal } from '../../../shared/timezone';
 
 function getUserTimezone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -286,8 +287,33 @@ export default function AdminMasterclass() {
   const [showEmailHistory, setShowEmailHistory] = useState(false);
   const [historySearch, setHistorySearch] = useState('');
   const [historyFilter, setHistoryFilter] = useState<'all' | 'sent' | 'failed'>('all');
+  const [showAddSessionForm, setShowAddSessionForm] = useState(false);
+  const [sessionFormData, setSessionFormData] = useState({ masterclassId: 0, startLocal: '', capacity: 20, meetingUrl: '' });
 
   useEffect(() => setTz(getUserTimezone()), []);
+
+  const handleAddSession = async () => {
+    if (!sessionFormData.startLocal || sessionFormData.masterclassId === 0) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    try {
+      // Conversion Martinique (UTC-4) → UTC
+      const startAtUtc = zonedTimeToUtc(sessionFormData.startLocal, 'America/Martinique');
+      await addSession.mutateAsync({
+        masterclassId: sessionFormData.masterclassId,
+        startLocal: sessionFormData.startLocal,
+        timezone: 'America/Martinique',
+        capacity: sessionFormData.capacity,
+        meetingUrl: sessionFormData.meetingUrl,
+      });
+      toast.success('Session ajoutée avec succès');
+      setSessionFormData({ masterclassId: 0, startLocal: '', capacity: 20, meetingUrl: '' });
+      setShowAddSessionForm(false);
+    } catch (error) {
+      toast.error('Erreur lors de l\'ajout de la session');
+    }
+  };
 
   const { data, refetch, isLoading } = trpc.admin.getMasterclasses.useQuery();
   const createMc = trpc.admin.createMasterclass.useMutation({ onSuccess: () => refetch() });
@@ -342,6 +368,82 @@ export default function AdminMasterclass() {
             Nouvelle masterclass
           </Button>
         </div>
+
+        {/* Add Session Form */}
+        {showAddSessionForm && (
+          <Card className="bg-blue-50 border-blue-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5" />
+                Ajouter une nouvelle session
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Masterclass</label>
+                  <select
+                    value={sessionFormData.masterclassId}
+                    onChange={(e) => setSessionFormData({ ...sessionFormData, masterclassId: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 border rounded-lg"
+                  >
+                    <option value={0}>Sélectionner une masterclass</option>
+                    {(data ?? []).map((mc: any) => (
+                      <option key={mc.id} value={mc.id}>{mc.title}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Date et heure (Martinique)</label>
+                  <input
+                    type="datetime-local"
+                    value={sessionFormData.startLocal}
+                    onChange={(e) => setSessionFormData({ ...sessionFormData, startLocal: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Capacité</label>
+                  <input
+                    type="number"
+                    value={sessionFormData.capacity}
+                    onChange={(e) => setSessionFormData({ ...sessionFormData, capacity: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 border rounded-lg"
+                    min="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Lien Teams (optionnel)</label>
+                  <input
+                    type="url"
+                    value={sessionFormData.meetingUrl}
+                    onChange={(e) => setSessionFormData({ ...sessionFormData, meetingUrl: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-lg"
+                    placeholder="https://teams.microsoft.com/..."
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowAddSessionForm(false);
+                    setSessionFormData({ masterclassId: 0, startLocal: '', capacity: 20, meetingUrl: '' });
+                  }}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  className="bg-blue-600 hover:bg-blue-700"
+                  onClick={handleAddSession}
+                  disabled={addSession.isPending}
+                >
+                  {addSession.isPending ? 'Ajout en cours...' : 'Ajouter la session'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Tabs */}
         <div className="flex gap-2 border-b">

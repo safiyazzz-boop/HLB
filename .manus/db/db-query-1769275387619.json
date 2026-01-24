@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE masterclass_sessions SET start_at_utc = '2026-01-25 14:00:00' WHERE id = 1; UPDATE masterclass_sessions SET start_at_utc = '2026-01-25 18:00:00' WHERE id = 2;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute UPDATE masterclass_sessions SET start_at_utc = '2026-01-25 14:00:00' WHERE id = 1; UPDATE masterclass_sessions SET start_at_utc = '2026-01-25 18:00:00' WHERE id = 2;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 57
+}
