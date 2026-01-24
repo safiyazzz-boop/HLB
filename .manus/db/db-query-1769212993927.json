@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, start_at_utc, DATE_FORMAT(start_at_utc, '%Y-%m-%d') as date_only FROM masterclass_sessions LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute SELECT id, start_at_utc, DATE_FORMAT(start_at_utc, '%Y-%m-%d') as date_only FROM masterclass_sessions LIMIT 5;",
+  "rows": [
+    {
+      "id": "120012",
+      "start_at_utc": "2026-01-18 10:00:00",
+      "date_only": "2026-01-18"
+    },
+    {
+      "id": "120009",
+      "start_at_utc": "2026-01-18 11:00:00",
+      "date_only": "2026-01-18"
+    },
+    {
+      "id": "120010",
+      "start_at_utc": "2026-01-25 14:00:00",
+      "date_only": "2026-01-25"
+    },
+    {
+      "id": "120011",
+      "start_at_utc": "2026-01-25 14:00:00",
+      "date_only": "2026-01-25"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tstart_at_utc\tdate_only\n120012\t2026-01-18 10:00:00\t2026-01-18\n120009\t2026-01-18 11:00:00\t2026-01-18\n120010\t2026-01-25 14:00:00\t2026-01-25\n120011\t2026-01-25 14:00:00\t2026-01-25\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

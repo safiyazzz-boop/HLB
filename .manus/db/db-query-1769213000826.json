@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE masterclass_sessions SET start_at_utc = DATE_ADD(start_at_utc, INTERVAL 4 HOUR) WHERE HOUR(start_at_utc) = 10 AND start_at_utc >= '2026-01-25 00:00:00' AND start_at_utc < '2026-01-26 00:00:00';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user cXoVwcCf4Xn2QCa.root --database FVbv3tX5RrSGQop4q7mFFy --execute UPDATE masterclass_sessions SET start_at_utc = DATE_ADD(start_at_utc, INTERVAL 4 HOUR) WHERE HOUR(start_at_utc) = 10 AND start_at_utc >= '2026-01-25 00:00:00' AND start_at_utc < '2026-01-26 00:00:00';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 177
+}

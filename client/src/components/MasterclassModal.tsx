@@ -36,14 +36,22 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
 
   const options = useMemo(() => {
     return sessions.map((s: any) => {
-      const parts = getZonedParts(new Date(s.startAtUtc), userTz);
+      const raw = s.startAtUtc ?? s.start_at_utc;
+      console.log('DEBUG - raw start_at_utc from API/db:', raw);
+      console.log('DEBUG - new Date(raw).toISOString():', new Date(raw).toISOString());
+      console.log('DEBUG - Intl tz:', userTz);
+      
+      const parts = getZonedParts(new Date(raw), userTz);
+      console.log('DEBUG - parts:', parts);
       
       // Format using the parts directly to avoid double-conversion
       const date = new Date(parts.year, parts.month - 1, parts.day);
       const dayName = date.toLocaleDateString('fr-FR', { weekday: 'long' });
       const formatted = `${dayName} ${parts.day} ${date.toLocaleDateString('fr-FR', { month: 'long' })} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
+      
+      console.log('DEBUG - formatted dropdown label:', formatted);
 
-      return { id: s.id, label: formatted, raw: s.startAtUtc };
+      return { id: s.id, label: formatted, raw: raw };
     });
   }, [sessions, userTz]);
 
