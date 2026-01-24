@@ -45,9 +45,12 @@ export function MasterclassModal({ isOpen, onClose, masterclassId }: Masterclass
       console.log('DEBUG - parts:', parts);
       
       // Format using the parts directly to avoid double-conversion
-      const date = new Date(parts.year, parts.month - 1, parts.day);
-      const dayName = date.toLocaleDateString('fr-FR', { weekday: 'long' });
-      const formatted = `${dayName} ${parts.day} ${date.toLocaleDateString('fr-FR', { month: 'long' })} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
+      // Create a temporary date just for getting day name (use UTC to avoid local timezone)
+      const tempDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+      const dayName = tempDate.toLocaleDateString('fr-FR', { weekday: 'long' });
+      // Use month name from parts
+      const monthNames = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+      const formatted = `${dayName} ${parts.day} ${monthNames[parts.month - 1]} ${parts.year} à ${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
       
       console.log('DEBUG - formatted dropdown label:', formatted);
 
