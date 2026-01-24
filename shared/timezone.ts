@@ -114,3 +114,16 @@ export function formatForDatetimeLocal(date: Date, timeZone: string): string {
   const p = getZonedParts(date, timeZone);
   return `${p.year}-${pad2(p.month)}-${pad2(p.day)}T${pad2(p.hour)}:${pad2(p.minute)}`;
 }
+
+/**
+ * Convert a Martinique local datetime string to UTC ISO string.
+ * Martinique is UTC-4 year-round (no DST).
+ * 
+ * @param startLocal - datetime-local string (YYYY-MM-DDTHH:mm)
+ * @returns ISO 8601 UTC string (YYYY-MM-DDTHH:mm:ss.sssZ)
+ */
+export function martiniqueLocalToUtcIso(startLocal: string): string {
+  const ENTRY_TZ = 'America/Martinique';
+  const utcDate = zonedTimeToUtc(startLocal, ENTRY_TZ);
+  return utcDate.toISOString();
+}

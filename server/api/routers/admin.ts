@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { zonedTimeToUtc } from '@shared/timezone';
+import { zonedTimeToUtc, martiniqueLocalToUtcIso } from '@shared/timezone';
 import { protectedProcedure, publicProcedure, router, adminProcedure } from '../../_core/trpc';
 import { TRPCError } from '@trpc/server';
 import { asc } from 'drizzle-orm';
@@ -663,8 +663,9 @@ updateMasterclassSession: adminProcedure.input(z.object({
   const updateData: any = {};
 
   if (input.startLocal !== undefined) {
-    const tz = input.timezone || 'UTC';
-    updateData.startAtUtc = zonedTimeToUtc(input.startLocal, tz);
+    // Conversion Martinique (UTC-4) → UTC
+    const startAtUtcIso = martiniqueLocalToUtcIso(input.startLocal);
+    updateData.startAtUtc = new Date(startAtUtcIso);
   }
   if (input.capacity !== undefined) updateData.capacity = input.capacity;
   if (input.meetingUrl !== undefined) updateData.meetingUrl = input.meetingUrl;
