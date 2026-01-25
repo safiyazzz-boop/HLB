@@ -27,6 +27,7 @@ import AdminForgotPassword from './pages/AdminForgotPassword';
 import AdminResetPassword from './pages/AdminResetPassword';
 import AdminChangePassword from './pages/AdminChangePassword';
 import BioLinks from './pages/BioLinks';
+import { Search } from './pages/Search';
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -35,6 +36,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/ebook"} component={Ebook} />
       <Route path={"/bio"} component={BioLinks} />
+      <Route path={"/search"} component={Search} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
       <Route path={"/admin/login"} component={AdminLogin} />

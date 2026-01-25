@@ -8,7 +8,7 @@ import {
   masterclassSessions,
   masterclassRegistrations,
 } from '../../../drizzle/schema';
-import { and, eq, gte, asc, inArray } from 'drizzle-orm';
+import { and, eq, gte, asc, inArray, or, like, lte } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from '../../db';
 import { ENV } from '../../_core/env';
@@ -238,6 +238,106 @@ export const masterclassRouter = router({
         with: { session: true },
         orderBy: (registrations, { desc }) => [desc(registrations.createdAt)],
       });
+    }),
+
+  // Advanced search with filters
+  searchMasterclasses: publicProcedure
+    .input(
+      z.object({
+        query: z.string().optional(),
+        minPrice: z.number().optional(),
+        maxPrice: z.number().optional(),
+        startDate: z.string().datetime().optional(),
+        endDate: z.string().datetime().optional(),
+        page: z.number().int().positive().default(1),
+        limit: z.number().int().positive().max(50).default(10),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const now = new Date();
+      const offset = (input.page - 1) * input.limit;
+
+      // Build WHERE conditions
+      const conditions: any[] = [eq(masterclasses.isVisible, 1)];
+
+      // Search by title or description
+      if (input.query && input.query.trim()) {
+        const searchTerm = `%${input.query.trim()}%`;
+        conditions.push(
+          or(
+            like(masterclasses.title, searchTerm),
+            like(masterclasses.description, searchTerm)
+          )
+        );
+      }
+
+      // Price filters
+      if (input.minPrice !== undefined) {
+        conditions.push(gte(masterclasses.priceCents, input.minPrice * 100));
+      }
+      if (input.maxPrice !== undefined) {
+        conditions.push(lte(masterclasses.priceCents, input.maxPrice * 100));
+      }
+
+      // Get visible masterclasses matching filters
+      const mcs = await ctx.db
+        .select()
+        .from(masterclasses)
+        .where(and(...conditions))
+        .orderBy(asc(masterclasses.id));
+
+      if (mcs.length === 0) {
+        return { masterclasses: [], total: 0, page: input.page, limit: input.limit };
+      }
+
+      const ids = mcs.map((m) => m.id);
+
+      // Get sessions matching date filters
+      const sessionConditions: any[] = [
+        inArray(masterclassSessions.masterclassId, ids),
+        eq(masterclassSessions.isActive, 1),
+        gte(masterclassSessions.startAtUtc, now),
+      ];
+
+      if (input.startDate) {
+        sessionConditions.push(gte(masterclassSessions.startAtUtc, new Date(input.startDate)));
+      }
+      if (input.endDate) {
+        sessionConditions.push(lte(masterclassSessions.startAtUtc, new Date(input.endDate)));
+      }
+
+      const sessions = await ctx.db
+        .select()
+        .from(masterclassSessions)
+        .where(and(...sessionConditions))
+        .orderBy(asc(masterclassSessions.startAtUtc));
+
+      // Filter masterclasses that have at least one matching session
+      const byMcId = new Map<number, typeof sessions>();
+      for (const s of sessions) {
+        const arr = byMcId.get(s.masterclassId) ?? [];
+        arr.push(s);
+        byMcId.set(s.masterclassId, arr);
+      }
+
+      const filtered = mcs
+        .filter((mc) => byMcId.has(mc.id))
+        .map((mc) => ({
+          ...mc,
+          sessions: byMcId.get(mc.id) ?? [],
+        }));
+
+      // Apply pagination
+      const total = filtered.length;
+      const paginated = filtered.slice(offset, offset + input.limit);
+
+      return {
+        masterclasses: paginated,
+        total,
+        page: input.page,
+        limit: input.limit,
+        hasMore: offset + input.limit < total,
+      };
     }),
 
   // Create session with participants (TRANSACTIONAL - robust)
