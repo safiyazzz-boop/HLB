@@ -285,3 +285,57 @@ export const reminders = mysqlTable('reminders', {
 export type Reminder = typeof reminders.$inferSelect;
 export type InsertReminder = typeof reminders.$inferInsert;
 
+// ===== DOCUMENTS =====
+export const documents = mysqlTable('documents', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description'),
+  fileUrl: varchar('file_url', { length: 500 }).notNull(), // S3 URL
+  fileKey: varchar('file_key', { length: 500 }).notNull(), // S3 key for reference
+  fileName: varchar('file_name', { length: 255 }).notNull(),
+  fileSize: int('file_size'), // in bytes
+  mimeType: varchar('mime_type', { length: 100 }).default('application/pdf'),
+  uploadedBy: varchar('uploaded_by', { length: 255 }), // admin email
+  isActive: tinyint('is_active').default(1),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
+});
+
+export type Document = typeof documents.$inferSelect;
+export type InsertDocument = typeof documents.$inferInsert;
+
+// ===== DOCUMENT ACCESS LINKS =====
+export const documentAccessLinks = mysqlTable(
+  'document_access_links',
+  {
+    id: serial('id').primaryKey(),
+    documentId: int('document_id').notNull().references(() => documents.id, { onDelete: 'cascade' }),
+    token: varchar('token', { length: 64 }).notNull().unique(),
+    comment: varchar('comment', { length: 255 }), // e.g., client name
+    expiresAt: timestamp('expires_at'), // null = permanent
+    isActive: tinyint('is_active').default(1),
+    accessCount: int('access_count').default(0),
+    lastAccessedAt: timestamp('last_accessed_at'),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
+  },
+  (t) => ({
+    documentIdx: index('dal_document_idx').on(t.documentId),
+    tokenIdx: index('dal_token_idx').on(t.token),
+  })
+);
+
+export type DocumentAccessLink = typeof documentAccessLinks.$inferSelect;
+export type InsertDocumentAccessLink = typeof documentAccessLinks.$inferInsert;
+
+export const documentsRelations = relations(documents, ({ many }) => ({
+  accessLinks: many(documentAccessLinks),
+}));
+
+export const documentAccessLinksRelations = relations(documentAccessLinks, ({ one }) => ({
+  document: one(documents, {
+    fields: [documentAccessLinks.documentId],
+    references: [documents.id],
+  }),
+}));
+

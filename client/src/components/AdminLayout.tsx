@@ -18,6 +18,7 @@ import {
   Key,
   User,
   FileBarChart,
+  FileText,
 } from 'lucide-react';
 import { Button } from './ui/button';
 
@@ -67,6 +68,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
     { id: 'masterclass', label: 'Masterclass', icon: BookOpen, href: '/admin/masterclass' },
     { id: 'ebooks', label: 'Ebooks', icon: BookOpen, href: '/admin/ebooks' },
     { id: 'prospects', label: 'Prospects/Clients', icon: Users, href: '/admin/prospects' },
+    { id: 'documents', label: 'Documents', icon: FileText, href: '/admin/documents' },
     { id: 'payments', label: 'Paiements', icon: CreditCard, href: '/admin/payments' },
     { id: 'reminders', label: 'Rappels', icon: Clock, href: '/admin/reminders' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },

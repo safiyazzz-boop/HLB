@@ -26,6 +26,8 @@ import AdminVerifyEmail from './pages/AdminVerifyEmail';
 import AdminForgotPassword from './pages/AdminForgotPassword';
 import AdminResetPassword from './pages/AdminResetPassword';
 import AdminChangePassword from './pages/AdminChangePassword';
+import AdminDocuments from './pages/AdminDocuments';
+import DocumentDownload from './pages/DocumentDownload';
 import BioLinks from './pages/BioLinks';
 import { Search } from './pages/Search';
 
@@ -37,6 +39,7 @@ function Router() {
       <Route path={"/ebook"} component={Ebook} />
       <Route path={"/bio"} component={BioLinks} />
       <Route path={"/search"} component={Search} />
+      <Route path={"/document/:token"} component={DocumentDownload} />
       <Route path={"/masterclass-success"} component={MasterclassSuccess} />
       <Route path={"/appointment-success"} component={AppointmentSuccess} />
       <Route path={"/admin/login"} component={AdminLogin} />
@@ -55,6 +58,7 @@ function Router() {
       <Route path={"/admin/reminders"} component={AdminReminders} />
       <Route path={"/admin/notifications"} component={AdminNotifications} />
       <Route path={"/admin/accounts"} component={AdminAccounts} />
+      <Route path={"/admin/documents"} component={AdminDocuments} />
       <Route path={"/admin/reporting"} component={AdminReporting} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

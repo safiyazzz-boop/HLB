@@ -9,6 +9,7 @@ import { paymentsRouter } from "./api/routers/payments";
 import { contactRouter } from "./api/routers/contact";
 import { adminRouter } from "./api/routers/admin";
 import { adminAuthRouter } from "./api/routers/adminAuth";
+import { documentsRouter } from "./api/routers/documents";
 
 export const appRouter = router({
   system: systemRouter,
@@ -29,6 +30,7 @@ export const appRouter = router({
   contact: contactRouter,
   admin: adminRouter,
   adminAuth: adminAuthRouter,
+  documents: documentsRouter,
 });
 
 export type AppRouter = typeof appRouter;
